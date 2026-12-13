@@ -68,6 +68,42 @@ class PEInfo:
                     self.imports[self.base + iat + 4 * k] = (dll, nm)
                     k += 1
                 o += 20
+        self._shadow = None
+
+    def section_of(self, va):
+        for name, vs, rva, rs, rp in self.secs:
+            if rva <= va - self.base < rva + max(vs, rs):
+                return name.rstrip(b"\0").decode("latin1")
+        return ""
+
+    def shadow_imports(self):
+        """The binary's own import slots when a copy-protection wrapper (SafeDisc in SimJP.exe) has replaced the
+        import directory with its own: runs of 8 or more consecutive dwords that are RVAs of hint/name entries
+        (2-byte hint, then a printable name). The code still calls through these slots; the loader-visible table
+        is the wrapper's. -> {slot va: ("(original IAT)", name)}"""
+        if self._shadow is not None:
+            return self._shadow
+        d, out = self.d, {}
+        name_ok = lambda b: b and all(32 < c < 127 for c in b)
+        for name, vs, va, rs, rp in self.secs:
+            run = []
+            for o in range(rp, rp + rs - 3, 4):
+                v = struct.unpack_from("<I", d, o)[0]
+                no = self.r2o(v) if 0 < v < self.size else None
+                nm = d[no + 2:no + 600].split(b"\0")[0] if no is not None else b""
+                if name_ok(nm):
+                    run.append((self.base + va + (o - rp), nm.decode("latin1")))
+                    continue
+                if v == 0 and run:              # a zero ends one DLL's slots; the next DLL follows
+                    run.append(None)
+                    continue
+                if sum(1 for x in run if x) >= 8:
+                    out.update(x for x in run if x)
+                run = []
+            if sum(1 for x in run if x) >= 8:
+                out.update(x for x in run if x)
+        self._shadow = {k: ("(original IAT)", v) for k, v in out.items() if k not in self.imports}
+        return self._shadow
     def r2o(self, rva):
         for name, vs, va, rs, rp in self.secs:
             if va <= rva < va + max(vs, rs):
@@ -158,8 +194,11 @@ def check(res, sym, rtype, addend, field_va, orig_field, our_data=None, orig_tar
         return "unverified", f"{sym}: relocation type {rtype:#x} not checked"
     if sym.startswith("__imp_"):
         want = import_name(sym)
-        got = pe.imports.get(target)
+        got = pe.imports.get(target) or pe.shadow_imports().get(target)
         if got is None:
+            sec = pe.section_of(target)
+            if sec.startswith((".cms", "PSGSFD")):     # SafeDisc rewrote this call to go through its own stub
+                return "unverified", f"{sym}: the original calls through the SafeDisc stub at {target:#x}"
             return "bad", f"{sym}: original uses {target:#x}, not an import slot"
         return ("ok", "") if got[1] == want or got[1].split("@")[0].lstrip("_") == want else \
                ("bad", f"{sym}: original imports {got[0]}!{got[1]}")

@@ -24,7 +24,17 @@ public:
     TGUIColour(float red, float green, float blue, float alpha);            // components in 0..1
     TGUIColour(unsigned int argb, FormatARGB format);
     TGUIColour(unsigned int abgr, FormatABGR format);
+#ifdef TGUICOLOUR_IMPLICIT_COPY    // SimJP copies the four bytes inline
+    TGUIColour(const TGUIColour& other)
+    {
+        m_ucAlpha = other.m_ucAlpha;
+        m_ucRed = other.m_ucRed;
+        m_ucGreen = other.m_ucGreen;
+        m_ucBlue = other.m_ucBlue;
+    }
+#else
     TGUIColour(const TGUIColour& other);
+#endif
 
     TGUIColour& operator=(const TGUIColour& other)
     {

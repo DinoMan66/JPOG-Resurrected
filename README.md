@@ -21,13 +21,13 @@ Progress is measured by an independent verification tool, never by hand
 The table below is rewritten by that tool after every session.
 
 <!-- status:start -->
-Verified by the independent checker on 2026-11-13 (tools intact: yes, rule violations: 0). Only the first row counts as reconstruction.
+Verified by the independent checker on 2026-12-13 (tools intact: yes, rule violations: 0). Only the first row counts as reconstruction.
 
 | | Functions | Share of 20,432 |
 |---|---:|---:|
-| Readable reconstruction (matched, real names) | 3,302 | 16.2% |
+| Readable reconstruction (matched, real names) | 9,677 | 47.4% |
 | Matched, honest placeholder names (to be documented) | 0 | 0.0% |
-| Written but not matching yet | 466 | 2.3% |
+| Written but not matching yet | 1,396 | 6.8% |
 <!-- status:end -->
 
 The 20,432 functions cover all 18 DLLs (6,768 functions) **and** `SimJP.exe` (13,664 functions);

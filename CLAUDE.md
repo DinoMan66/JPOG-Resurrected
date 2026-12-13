@@ -172,7 +172,8 @@ match (MATCH-PENDING in the anti-cheat report). Use the trick as a clue to the r
 
 ## Reference sections - read `Notes\WORKFLOW_REFERENCE.md` when the task needs them
 These moved out of this file to keep it short; the full text there is unchanged and still binding. The rules in them:
-- **Mismatch sessions (walls):** classify the wall first; budget 6 build rounds per function per session for a
+- **Mismatch sessions (walls):** work group by group (`mismatch.py groups`, the local model's digests read before any
+  diff, one fix applied to the whole group in one build); classify the wall first; budget 6 build rounds per function per session for a
   register / schedule wall, 2 real attempts for everything else, then write it up in `Notes\OPEN_WALLS.md` and move on
   (only the user extends a budget). One function must never consume a session. Never commit a steering construct.
   Probe sessions need the user (`C:\anticheat_allow_cmd.txt` in the VM): ask first, say which probe and why.
@@ -261,17 +262,21 @@ then `next.py --min-size 400`. Never hand off to avoid a cheap function, and nev
    into `Src\`, `Tools\` or `Notes\` - those folders are published.
 
 ## Current state (newest sessions; older entries in Notes\HISTORY.md)
-- **2026-11-14 (TRenderD3DInterface, rounds 530-568, largest-first session).** scoreall: TRenderD3DInterface 144 -> 227 matched (13 open, 2 compiler-limited, 68 not written); regress rebuilds after the shared-header changes (TObject.h, TMath.h, TModel.h, TTextureResource.h): TRenderInterface 923 / TGuiInterface 716 / PGUICore 475 / PPropertyParser 206 / TInputDXInterface 92 / TInputInterface 85, all unchanged. Levers: gamma/colour helpers (TMath::Clip/Gain, GetHALMemInfo), index/vertex pool and block resources, TModelD3D (TModel slots renamed to the exported Create/Delete/Load/Unload/LoadTMDHAL; inline IsLoaded in TModel.h), the SAFE_RELEASE macro (original double null test, in d3d8min.h with the evidence comment), CreateModel, DestroyDisplay/AdjustDisplay, FailedD3D/FailedDisplay message boxes (strings read from the original), accelerator table, SetTextureAddressMode/SetDefaultRenderStates (new D3D enums), TTextureFactoryHAL::CreateTextureFromFile (friend + overload slot order: ICC gives overloaded virtuals their slots in reverse declaration order). Open/parked (in PERMUTER_TARGETS.txt and FOR_OPUS.md): IsTextureFormatSupported, Supports32BitTextures (filed), TMSWindow::Destroy and CreateAcceleratorTableA (the original does not inline the small callees), TVertexBlockResource::DestroyHAL, DestroyAdapterDatabase, TIndexBlockResource copy ctor. Handed to Opus: 7 lines. Placeholders renamed: m_iUnk10 -> m_hInstance (TMSWindow). Anti-cheat NOT re-run. Last build round: round-568. Next step: TRenderD3DInterface emitter/TWString/TD3DAdapter headers (BeginScene/EndScene/Update/Create/Destroy), HALBuffer structs, then the smaller DLLs without a Src dir (TRenderD3DInterface is the largest DLL already started; continue with the next unstarted DLL).
-- **2026-11-13 (PGUICore + TGuiInterface, rounds 468-516, evening session).** scoreall: PGUICore 456 -> 475 matched (59 open, 15 compiler-limited, 274 not written; PGUIDialog::OnButtonPress now matches, TGUIScreen::GetPointerPositionX/Y moved inline into the header); TGuiInterface 689 -> 716 (49 open, 26 compiler-limited, 368 not written; new minimal TGUIInputContext.h/.cpp with SetScreen, TGUIScreen::SetInputContext, TGUIScreen::OnButtonRelease; FindLayoutClass/FindComponentClass filed 2/2). Levers: GetStaticWidgetInfo/ms_widget_info on the 11 PGUICore widgets, TGUIInterface class-list statics (Add*/Get*ClassList), TGUIFont::SetScale, TGUIScreen accessors and members (+0xF8..+0x140), Clone for ListBox/MenuDialog/MenuBar/SliderBar/TableBox (MenuBar/SliderBar/TableBox needed trailing member placeholders m_unkAC/m_unkB4/m_unkDC to get the object size right; the TableBox member layout before +0xDC does not match its constructor and needs a rework). Open: Find*Class loops and FindFont/DeleteAllSkus (shrink-wrap/regalloc), TNodeList InsertTail family, dtor 'set vtable then call base' wall. Handed to Opus: 6 lines in FOR_OPUS.md. No placeholders renamed. Anti-cheat NOT re-run. Last build round: round-516. Next step: fix the PGUITableBox member layout against its ctor (0x18d90: emitters at +0x8C/+0x98, list at +0xA4), TGUIInputManager slots, then the smaller DLLs (no Src dir yet).
-- **2026-11-13 (PGUICore, session 07:14-09:09 UTC, rounds up to 467).** scoreall: PGUICore 433 matched (62 open differences, 14 compiler-limited,
-  314 not written yet; the last full figure of the previous list was 399 at round 436). Anti-cheat NOT re-run: scoreall numbers only. New/extended
-  sources: PGUIMenuDialog/MenuBar/MenuTree (FindItemData, GetItemAtIndex, OnButtonRepeat, AddMenus/RemoveMenus, InvokeMenu(int,int,int)),
-  PGUIMenuTreeItem (RemoveItem, ChooseChildItem, ChooseNextItem, FindChildItem), PGUIListBox (NotifyFocusLost, OnButtonRepeat, FindItemWidget,
-  FindWidgetItem, GetFirstItemWidget, Deserialise, DeleteItemList; new TU PGUIListBoxStyles.cpp for the style properties), PGUITableBox
-  (OnButtonRepeat, IsItemVisible), PGUIButton/PGUILayoutManager abstract factories, DiscLayout Val_offsetangle, TableBox Initialise/InsertStampWidgets, MenuTreeItemStyle::GetParameterCount, OverlayLayout::SetForceSameWidth, GridLayout::SetNumRows. Open walls (2/2 or 1/2, in
-  PERMUTER_TARGETS.txt): TNodeList::InsertTail hoisted-lea family (ListBox/TableBox AddItemImpl, MenuTreeItem::AddItem, DiscardButton x2,
-  DiscardDialog), callee-saved rotation (RemoveAllItemsImpl x2, SizeToFit, EnsureVisibleImpl x2), Val_ regalloc, PropagateState (stack frame).
-  Not written: functions that need TGUIWidget slots 34+ (slot 33 = Pack, 34 = Layout(-1,-1)), TGUIScreen members (+0x114/+0x118, +0xCC stack),
-  emitters (Throw), TMath::PI (kernel-internal header only), the TGUIInterface FindStyleInstance declaration. Last build round: round-467.
-  Next step: declare TGUIWidget slots 34-41 in TGUIWidget.h (check that TGuiInterface's vtable still links), then Layout/Paint/UpdateSelection
-  families; then PGUICore ctors/dtors and InitialiseStatic/DeinitialiseStatic; then the next smaller DLL (TRenderD3DInterface).
+- **2026-12-13 evening (SimJP.exe, rounds 756-779).** scoreall (NOT anti-cheat verified): SimJP.exe 5,899 matched at round 754 -> 6,136 at round 779 (810 open, 28 compiler-limited, 6,690 not written).
+  Sources: save/load functions (member names taken from the save labels), inline default-value getters in ASaveData.h.
+  Shared headers changed without regress.py (ASaveData.h, AUnit.h, AUnitManager.h, ADrive.h, ARegisteredClasses.h and others):
+  run the anti-cheat with --rebuild. AUnitVehicle and AUnitHelicopter now derive from AUnitStaff (their saves call it).
+  Two wrong compiler-limited entries (ADinosaurDriveSystem / AHumanDriveSystem::CreateObject, caused by a header edit in
+  round 771) were removed by hand from COMPILER_LIMITED.md, attempts.csv and the tracker; both match since round 772.
+  Next: more save/load functions (many classes have headers on the PC that need only Serialise/Deserialise declared),
+  then the HUD SetHudVisibility cluster (needs the common base class; FOR_OPUS.md).
+- **2026-12-13 afternoon (SimJP.exe, rounds 740-755; ended on the usage limit).** scoreall (NOT anti-cheat verified):
+  SimJP.exe 5,533 matched at round 739 -> 5,899 at round 754.
+- **2026-12-13 (SimJP.exe, rounds 709-739).** scoreall (NOT anti-cheat verified): SimJP.exe 5,533 matched, 804 open, 25 compiler-limited,
+  7,302 not written (5,239 matched at round 708). Sources: script accessors, getters/setters, small forwarders, handlers. Two build errors were
+  introduced and fixed: round 731 (duplicate AAnimationRef, fixed in 732 with AAnimationRef.h) and round 737 (TQList<ATreeNode> member in
+  AUnitBuilding needs the complete node type; reverted in 738, so AUnitBuilding::GetTreeList stays unwritten). Round 709 had overwritten
+  Src\include\TInputInterface.h with a stub; restored in round 710. Parked functions: FOR_OPUS.md and PERMUTER_TARGETS.txt.
+  Header clash to resolve: ARootTask.h declares a stub `class AGameController` that duplicates AGameController.h (blocks
+  AGameController::GetParticleSystem). Next: run `anticheat.py` with --rebuild (the 2026-12-12 report did not re-verify TInputDXInterface /
+  TInputInterface), then continue small SimJP functions.

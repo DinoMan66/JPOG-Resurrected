@@ -185,3 +185,27 @@ above on 2026-10-28 were counted as a second attempt because the header change a
 | TGuiInterface.dll | TGUIInterface::FindComponentClass | 0x10a90 | shrink-wrap | `push   esi` / `mov    ecx,dword ptr [esp+0x4]` | 2026-11-13 |
 | TRenderD3DInterface.dll | TRenderContextD3D::Update | 0x6ac0 | regalloc | `push   esi` / `push   ebp` | 2026-11-13 |
 | TRenderD3DInterface.dll | TRenderD3DInterface::Supports32BitTextures | 0x8630 | regalloc | `push   ebp` / `push   esi` | 2026-11-14 |
+| SimJP.exe | AParam::GetInt32 | 0x6dc00 | shrink-wrap | `push ebx` / `sub esp, 0x1c` | 2026-12-12 |
+| SimJP.exe | AUnitDinosaur::IsOrderAllowed_Move | 0xcef30 | regalloc | `mov eax, dword ptr [eax + 0xc]` / `mov eax, dword ptr [eax + 8]` | 2026-12-12 |
+| SimJP.exe | BlendOutTransition::CreateObjectInPlace | 0x111540 | sched | `mov dword ptr [ebp], 0` / `xor eax, eax` | 2026-12-12 |
+| SimJP.exe | BlendOutTransition::CreateObject | 0x111580 | sched | `mov dword ptr [ebx], 0` / `xor edx, edx` | 2026-12-12 |
+| SimJP.exe | AActiveUnit::SetInterpolation | 0xb19c0 | regalloc | `push ebp` / `push esi` | 2026-12-12 |
+| SimJP.exe | AActiveUnit::IsAnimStatePlaying | 0xb04d0 | regalloc | `push ebp` / `push esi` | 2026-12-12 |
+| SimJP.exe | AActiveUnit::SetAutoLinkAnimOffTarget | 0xb0bf0 | inline | `mov eax, dword ptr [ecx + 0xc8]` / `call 0xffff6f30` | 2026-12-12 |
+| SimJP.exe | ADinopediaDialog::PrevPage | 0x136120 | regalloc | `call dword ptr [eax + 0x24]` / `call dword ptr [eax + 0x68]` | 2026-12-13 |
+| SimJP.exe | ADinopediaDialog::NextPage | 0x136130 | regalloc | `call dword ptr [eax + 0x24]` / `call dword ptr [eax + 0x68]` | 2026-12-13 |
+| SimJP.exe | ADinopediaPopularityDialog::HandleDown | 0x1a2210 | regalloc | `call dword ptr [eax + 0x2c]` / `call dword ptr [eax + 0x60]` | 2026-12-13 |
+| SimJP.exe | ADinopediaPopularityDialog::HandleUp | 0x1a2220 | regalloc | `call dword ptr [eax + 0x28]` / `call dword ptr [eax + 0x64]` | 2026-12-13 |
+| SimJP.exe | ADinopediaTextDialog::HandleDown | 0x1a5ca0 | regalloc | `call dword ptr [eax + 0x2c]` / `call dword ptr [eax + 0x60]` | 2026-12-13 |
+| SimJP.exe | ADinopediaTextDialog::HandleUp | 0x1a5cb0 | regalloc | `call dword ptr [eax + 0x28]` / `call dword ptr [eax + 0x64]` | 2026-12-13 |
+| SimJP.exe | AActiveUnit::SetKillCause | 0xafb50 | regalloc | `call dword ptr [eax + 0x21c]` / `call dword ptr [eax + 0x20c]` | 2026-12-13 |
+| SimJP.exe | AParkEntranceComponent::HaveArrival | 0xf4eb0 | shrink-wrap | `mov eax, dword ptr [0]` / `push esi` | 2026-12-13 |
+| SimJP.exe | AUnitBuilding::GetMasterBuilding | 0xc9110 | shrink-wrap | `mov eax, ecx` / `push esi` | 2026-12-13 |
+| SimJP.exe | AMiniGameState::GetVehicle | 0x14c5e0 | shrink-wrap | `mov eax, dword ptr [ecx + 0x68]` / `push esi` | 2026-12-13 |
+| SimJP.exe | AGeomRayIntersectResult::Set | 0x24c9c0 | regalloc | `push ebx` / `push ebp` | 2026-12-13 |
+| SimJP.exe | ASteerManager::GetPassabilityRaw | 0x98db0 | shrink-wrap | `push eax` / `mov eax, dword ptr [ecx + eax*4 + 0x104]` | 2026-12-13 |
+| SimJP.exe | ADinoInfo::GetCommonRatingFromWorth | 0x695b0 | fp | `fmul dword ptr [0xc]` / `fdiv dword ptr [0xce6124]` | 2026-12-13 |
+| SimJP.exe | AHurtDrive::Need | 0x213960 | shrink-wrap | `mov    eax,dword ptr [esp+0x4]` / `push   esi` | 2026-12-13 |
+| SimJP.exe | ADebugCamera::ConstDefaultPitch | 0x8d620 | fp | `fmul   dword ptr ds:0x3c` / `fdiv   dword ptr ds:0xcf37fc` | 2026-12-13 |
+| SimJP.exe | APhotoAlbum::GetPhotoFromIndex | 0x1be1e0 | regalloc | `mov    eax,dword ptr [esp+0x4]` / `mov    edx,dword ptr [esp+0x4]` | 2026-12-13 |
+| SimJP.exe | AActualStaffController::Serialise | 0xe7ad0 | regalloc | `mov    eax,dword ptr [edi+0x48]` / `mov    eax,dword ptr [edi+0x14]` | 2026-12-13 |

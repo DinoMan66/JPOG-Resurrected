@@ -1,0 +1,32 @@
+// AVisitorTemptationRef (SimJP.exe): where a visitor found something that tempts them.
+#ifndef AVISITORTEMPTATIONREF_H
+#define AVISITORTEMPTATIONREF_H
+
+class ARoadPoint;
+class ARoadSegment;
+class AUnitBuilding;
+class AVisitorTemptation;
+
+class AVisitorTemptationRef
+{
+public:
+    int GetDistance() const;
+    ARoadPoint* GetRoadPoint() const;
+    ARoadSegment* GetRoadSegment() const;
+    AUnitBuilding* GetBuilding() const;
+    const AVisitorTemptation* GetTemptation() const;
+    bool IsNullTemptation() const;
+
+private:
+    /* 0x00 */ const AVisitorTemptation* m_pTemptation;
+    /* 0x04 */ AUnitBuilding* m_pBuilding;
+    /* 0x08 */ ARoadSegment* m_pRoadSegment;
+    /* 0x0C */ ARoadPoint* m_pRoadPoint;
+    /* 0x10 */ int m_iDistance;
+
+public:
+    void AssignBuildingTemptation(const AVisitorTemptation* temptation, AUnitBuilding* building);
+    void AssignRoadTemptation(const AVisitorTemptation* temptation, ARoadSegment* segment, ARoadPoint* point, int distance);
+};
+
+#endif

@@ -1,0 +1,51 @@
+id,folder,file,name,va,size,result,diff_bytes,seconds,note
+ae0b59f916,SimJP,ACameraMove,?CreateObject@BlendTransition@ACameraMove@@CGPAVTObject@Toshi@@XZ,0x511640,48,SKIPPED,,,definition not found or overloaded
+3b8b761e99,SimJP,AMission,?GetEscapedDinoCount@AMission@@QAE?AVAParam@@ABVAParams@@AAV3@@Z,0x6a1c90,48,COMPILE-ERROR,,2,"AMission.cpp(166): error: no suitable conversion function from ""const AParams"" to ""AParam *"" exists"
+5277d74afa,TGuiInterface,TGUIScreen,?SetSizeMode@TGUIWidget@Toshi@@QAEXW4SizeMode@12@0@Z,0x10007740,32,SKIPPED,,,definition not found or overloaded
+dbfef9c4be,PGUICore,PGUIOverlayLayout,?Get_fillvertical_property@PGUIOverlayLayout@@QBE?AVPPropertyValue@@XZ,0x10024e80,32,MATCH,0,1,
+c72b794b70,SimJP,ADriveManager,?CreateObjectInPlace@ADriveManager@@CGPAVTObject@Toshi@@PAX@Z,0x4905a0,32,MISMATCH,34,2,first difference at +0x0
+c43d3eac41,TKernelInterface,TCString,?Format@TCString@Toshi@@QAAAAV12@PBDZZ,0x10009960,96,MISMATCH,10,4,first difference at +0xd
+1fca46e095,TKernelInterface,TFileManager,?Next@TSysPathIter@TFileManager@Toshi@@QAE_NAAVTCString@3@@Z,0x1000b740,96,COMPILE-ERROR,,4,"TFileManager.cpp(90): error: no instance of overloaded function ""Toshi::TCString::Find"" matches the argument list"
+3ea49b184f,SimJP,ADialogClasses,?CreateObject@AParkFinanceDialog@@CGPAVTObject@Toshi@@XZ,0x576370,48,COMPILE-ERROR,,2,ADialogClasses.cpp(627): error: expected an identifier
+6bda5a2caa,TKernelInterface,TFileManager,?SetWorkingDirectory@TFileManager@Toshi@@QAEXABVTCString@2@@Z,0x1000b470,64,COMPILE-ERROR,,1,"TFileManager.cpp(158): error: no suitable constructor exists to convert from ""Toshi::TFileManager *"" to ""Toshi::TCString"""
+0721af3f6b,TKernelInterface,TFileManager,??1TFileSystem@Toshi@@UAE@XZ,0x1000bd30,32,SKIPPED,,,definition not found or overloaded
+000aca5183,PGUICore,PGUIListBox,?Val_selectionmode_property@PGUIListBox@@QAE_NABVPPropertyValue@@@Z,0x1000c4f0,32,COMPILE-ERROR,,12,PGUIListBox.cpp(213): error: a nonstatic member reference must be relative to a specific object
+edeee027e9,SimJP,ACameraMove,?CreateObjectInPlace@BlendTransition@ACameraMove@@CGPAVTObject@Toshi@@PAX@Z,0x511620,32,SKIPPED,,,definition not found or overloaded
+9c0f6c92ba,TKernelInterface,TNullFile,?DestroyFile@TNullFileSystem@Toshi@@UAEXPAVTFile@2@@Z,0x10012770,48,COMPILE-ERROR,,2,TNullFile.cpp(44): error: a nonstatic member reference must be relative to a specific object
+255fedea71,TGuiInterface,TGUIWidget,?NotifyFocusLost@TGUIWidget@Toshi@@UAEXPAV12@0@Z,0x1001e660,32,MISMATCH,22,2,first difference at +0x3
+4cffd84c17,TKernelInterface,TUser,??4TUserHandler@Toshi@@QAEAAV01@ABV01@@Z,0x1000adf0,32,SKIPPED,,,definition not found or overloaded
+8040495b98,TRenderInterface,TIndexFactoryResourceInterface,??0TIndexFactoryResourceInterface@Toshi@@QAE@XZ,0x1000cc60,32,SKIPPED,,,definition not found or overloaded
+ed4a8815fa,SimJP,ADialogClasses,?CreateObjectInPlace@ADialogSliderField@@CGPAVTObject@Toshi@@PAX@Z,0x58a910,32,MISMATCH,34,2,first difference at +0x0
+d40bce7c06,PPropertyParser,PProperties,?GetOptionalProperty@PProperties@@QBEPBVPPropertyValue@@ABVTPCString@Toshi@@PBVTClass@4@@Z,0x10001640,96,SKIPPED,,,definition not found or overloaded
+38c1c5fc61,SimJP,AAccessorTable,?IsVehicle@AUnit@@QBE_NXZ,0x46d450,32,SKIPPED,,,definition not found or overloaded
+de1b3d4748,SimJP,ADialogClasses,?OnUpdate@AHeadOfficeMainDialog@@UAE_NM@Z,0x5a9290,32,COMPILE-ERROR,,1,"ADialogClasses.cpp(1108): error: argument of type ""AGameDialog *"" is incompatible with parameter of type ""float"""
+df0e38c916,TRenderD3DInterface,TIndexPoolResource,?Create@TIndexPoolResource@Toshi@@MAE_NPAVTIndexFactoryResourceInterface@2@II@Z,0x1000c5b0,112,MISMATCH,13,3,first difference at +0x37
+570d3ae51c,TRenderInterface,TGFXFileObject,?Create@TGFXFileObject@Toshi@@UAE_NPAD@Z,0x1000ff80,48,SKIPPED,,,definition not found or overloaded
+55c8666ff1,SimJP,AActiveUnit,?PlayRandomIdleAnim@AActiveUnit@@UAE?AVAParam@@ABVAParams@@@Z,0x4c0040,32,MISMATCH,28,2,first difference at +0x0
+360ddf243f,SimJP,ARegisteredClasses,?CreateObjectInPlace@ASteerInteractionManager@@CGPAVTObject@Toshi@@PAX@Z,0x64a840,32,MISMATCH,34,2,first difference at +0x0
+da06443c4e,PPropertyParser,PPropertyReader,??4PPropertyReaderParseError@@QAEAAV0@ABV0@@Z,0x10005ea0,48,SKIPPED,,,definition not found or overloaded
+b883b8a9ac,TGuiInterface,TGUIDisplayContext,?DrawFilledRectangle@TGUIDisplayContext@Toshi@@QAEXABVTGUIRectangle@2@ABVTGUIColour@2@@Z,0x1000a590,64,SKIPPED,,,definition not found or overloaded
+c871e0efd5,TKernelInterface,TKernelFiles,?PutCChar@TMemFile@Toshi@@UAEHD@Z,0x1001d8e0,48,COMPILE-ERROR,,1,TKernelFiles.cpp(242): error: expected an expression
+9c275fb733,SimJP,AActionValues,?GetMessageId@AActionValues@@QAEHW4AActionTypes@1@@Z,0x46c110,32,MATCH,0,1,
+1560deafb9,SimJP,AAnimatableObject,?SetFacingLock@AAnimatableObject@@QAE_N_N@Z,0x654b60,48,MATCH,0,3,
+83f76f98e5,TGuiInterface,TGUIColour,??XTGUIColour@Toshi@@QAEAAV01@ABV01@@Z,0x10008910,80,SKIPPED,,,definition not found or overloaded
+549d6276dd,TKernelInterface,TNativeFile,?ReadUnbuffered@TNativeFile@Toshi@@AAEHPAXH@Z,0x10006b90,128,MISMATCH,120,6,first difference at +0x0
+37590e02f2,SimJP,ASafariSteer,?SetRestPoint@ASafariSteer@@QAEXAAVTVector3@Toshi@@@Z,0x643210,48,MISMATCH,8,2,first difference at +0x1f
+d9f53f73b1,TRenderInterface,TGFXFileObject,?CreateInstance@TGFXFileObject@Toshi@@QAEPAVTGFXFileInstanceObject@2@PBDPAVTResource@2@@Z,0x1000ffb0,64,SKIPPED,,,definition not found or overloaded
+be726ebaad,TRenderInterface,TCameraObject,?SetScale@TTransformObject@Toshi@@QAEXM@Z,0x1000f560,32,SKIPPED,,,definition not found or overloaded
+9d89117d6d,TLineShaderD3D,TLineShaderHAL,?CreateObjectInPlace@TLineMeshHAL@Toshi@@CGPAVTObject@2@PAX@Z,0x10001960,32,SKIPPED,,,definition not found or overloaded
+7cecbf0d96,SimJP,ARegisteredClasses,?CreateObject@AWeatherHudElement@@CGPAVTObject@Toshi@@XZ,0x5ba320,48,COMPILE-ERROR,,9,ARegisteredClasses.cpp(795): error: expected an identifier
+a57fffa7cd,TKernelInterface,TUser,??0TUserHandler@Toshi@@IAE@XZ,0x100267c0,32,SKIPPED,,,definition not found or overloaded
+9531a135a3,TKernelInterface,TKernelClass,??8TClass@Toshi@@QBE_NABV01@@Z,0x100202b0,32,SKIPPED,,,definition not found or overloaded
+2fbc29f074,TKernelInterface,TVector4,??8TVector4@Toshi@@QBE_NABV01@@Z,0x10008a90,32,SKIPPED,,,definition not found or overloaded
+574a2bdad0,TRenderInterface,TJPShadowFudgeNode,??0TJPShadowFudgeNode@Toshi@@QAE@XZ,0x100102f0,32,SKIPPED,,,definition not found or overloaded
+edd006de00,TKernelInterface,TThread,?GetPriority@TThread@Toshi@@CG_NPAXAAW4PRIORITY@12@@Z,0x10007fb0,32,SKIPPED,,,definition not found or overloaded
+e8e49b1b6b,TKernelInterface,TCString,?AllocBuffer@TCString@Toshi@@AAE_NH_N@Z,0x1000a220,176,COMPILE-ERROR,,8,"TCString.cpp(290): error: more than one operator ""="" matches these operands:"
+b2ce33d32b,SimJP,ASaveData,?PutValue@ASaveData@@QAEXPBDABG@Z,0x482ca0,32,SKIPPED,,,definition not found or overloaded
+71c18a1788,SimJP,AUnitOrder,?GetLabel@AUnitOrder@@QBE?AVTLString@Toshi@@XZ,0x46cf60,32,COMPILE-ERROR,,2,"AUnitOrder.cpp(11): error: no suitable conversion function from ""const Toshi::TLString"" to ""Toshi::TPCString *"" exists"
+2d3dc6049e,PGUICore,PGUILayoutManager,?Val_sameheight_property@PGUILayoutManager@Toshi@@QAE_NABVPPropertyValue@@@Z,0x100232b0,32,COMPILE-ERROR,,1,PGUILayoutManager.cpp(123): error: a nonstatic member reference must be relative to a specific object
+73381ffa1e,SimJP,ADynamics,?SetEuler@ADynamics@@QAEXABM0@Z,0x6455d0,32,MATCH,0,1,
+08fec15a6a,PGUICore,PGUITableBox,?Get_selectionmode_property@PGUITableBox@@QBE?AVPPropertyValue@@XZ,0x1001afd0,32,MATCH,0,1,
+4041ef1dc3,SimJP,AParkManager,?CreateObjectInPlace@AParkManager@@CGPAVTObject@Toshi@@PAX@Z,0x5d24b0,32,SKIPPED,,,definition not found or overloaded
+40ffce2fcf,TKernelInterface,TVector3,??KTVector3@Toshi@@QBE?AV01@ABV01@@Z,0x10027730,32,SKIPPED,,,definition not found or overloaded
+9f59b38457,PPropertyParser,PProperties,?SetComment@PProperty@PProperties@@QAEXABVTPCString@Toshi@@@Z,0x10002490,64,SKIPPED,,,definition not found or overloaded

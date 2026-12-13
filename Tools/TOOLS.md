@@ -53,3 +53,8 @@ Python tools run with `python3 -I Tools/<tool>.py ...` on Claude's side or `py T
 
 Tools worth building when there is time (add yours; remove an idea when it's done or dropped):
 - (none yet - add yours)
+
+- **mismatch.py** (free): mismatch sessions. `groups` sorts the open mismatches into groups with the same first
+  difference (Notes\MISMATCH_GROUPS.md, mismatch_groups.csv); `diff <name>` prints a compact aligned diff;
+  `digest` queues local-model digests (first difference, the matching lead, one change to try); `collect` gathers them
+  in Tools\localai\out\MISMATCH_DIGESTS.md. Reads verified_functions.csv (anti-cheat), attempts.csv and Results\.

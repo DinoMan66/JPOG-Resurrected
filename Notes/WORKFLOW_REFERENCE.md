@@ -5,6 +5,16 @@ CLAUDE.md's "Reference sections" summarises the rules in them.
 
 ## Mismatch sessions (walls)
 A session devoted to functions that are written but do not match. Rules, in this order:
+0. **Work by group, with the local model reading ahead** (Tools\mismatch.py). At the start, in ONE run request:
+   `mismatch.py groups` (writes `Notes\MISMATCH_GROUPS.md`: the open mismatches grouped by the shape of their first
+   difference) and `mismatch.py digest --top 15` (queues local-model digests for the representative of each large group).
+   Read MISMATCH_GROUPS.md, then take the groups largest first. Per group: read the representative's digest in
+   `Tools\localai\out\MISMATCH_DIGESTS.md` (`mismatch.py collect` rebuilds it) BEFORE opening a diff, use
+   `mismatch.py diff <name>` instead of the full listing, fix the representative, then apply the same change to every
+   member of the group and score them in ONE build. When a group is done or walled, queue `digest --group N` for the
+   next group's members if they differ. A digest is a lead, never evidence; when its TRY was right or wrong, say so in
+   one line under the group's entry in MATCHING_NOTES.md (so we can tell whether the model is worth keeping).
+   Groups go stale as functions match: run `groups` again after each anti-cheat run (it reads verified_functions.csv).
 1. Classify the wall first (CLAUDE.md, "When a function won't match"). Most "compiler" differences are source or build inputs.
 2. **Budget: 6 build rounds per function per session** for a register / schedule wall, 2 real attempts for
    everything else (verdict.py counts). When it is used up, write the state in `Notes\NOT_MATCHING.md` (what differs, what

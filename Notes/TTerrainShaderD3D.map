@@ -1,0 +1,4 @@
+# ---- mapsuggest.py: confirmed by two or more matched functions each
+?ms_fReflectance@TGrassShaderHAL@Toshi@@0MA = 0x493fc
+?ms_fReflectance@TTerrainShaderHAL@Toshi@@0MA = 0x422a4
+?ms_fReflectance@TWaterShaderHAL@Toshi@@0MA = 0x496e0

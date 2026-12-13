@@ -3,3 +3,5 @@
 ?ms_layout_info@PGUIDiscLayout@@0PAVTGUILayoutInfo@Toshi@@A = 0x3af68
 ?ms_layout_info@PGUIGridLayout@@0PAVTGUILayoutInfo@Toshi@@A = 0x3af28
 ?ms_layout_info@PGUIStackLayout@@0PAVTGUILayoutInfo@Toshi@@A = 0x3ae68
+# ---- mapsuggest.py: confirmed by two or more matched functions each
+?ms_layout_info@PGUILayoutManager@Toshi@@0PAVTGUILayoutInfo@2@A = 0x3aeac

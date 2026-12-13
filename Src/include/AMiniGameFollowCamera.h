@@ -1,0 +1,40 @@
+// AMiniGameFollowCamera (SimJP.exe): the follow camera used in the mini games.
+#ifndef AMINIGAMEFOLLOWCAMERA_H
+#define AMINIGAMEFOLLOWCAMERA_H
+#include "AFollowCamera.h"
+
+using Toshi::TClass;
+using Toshi::TObject;
+
+class AMiniGameFollowCamera : public AFollowCamera
+{
+    TOSHI_DECLARE_CLASS(AMiniGameFollowCamera)
+
+public:
+    virtual float ConstDefaultPitch() const;
+    virtual float ConstMinDistance() const;
+
+protected:
+    virtual float ConstMaxAltitude() const;
+    virtual float ConstMinAltitude() const;
+
+public:
+    virtual float ConstMaxDistance() const;
+
+public:
+    virtual float ConstMaxPitch() const;
+
+public:
+    virtual float ConstMinPitch() const;
+
+public:
+    virtual ~AMiniGameFollowCamera();
+
+public:
+    void SetExtraDist(float extraDist);
+
+private:
+    /* 0x3F0 */ float m_fExtraDist;
+};
+
+#endif

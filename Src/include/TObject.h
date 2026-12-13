@@ -51,6 +51,7 @@ public:
     virtual TClass& GetClass() const = 0;            // slot 0
     TOBJ_M virtual void Delete();                 // slot 1
     TOBJ_M bool IsA(const TClass& c) const;
+    TOBJ_M bool IsExactly(const TClass& c) const;
     TOBJ_M static TClass m_sClass;
 protected:
     TOBJ_M TObject();

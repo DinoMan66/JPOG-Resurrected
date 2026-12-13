@@ -1,0 +1,242 @@
+// AAirSteer: steering of flying units.
+#include "AAirSteer.h"
+
+TOSHI_DEFINE_CLASS_FUNCTIONS(AAirSteer)
+
+void AAirSteer::SetDesiredSpeed(float)
+{
+}
+
+float AAirSteer::GetSpeedFromModifier(float)
+{
+    return GetSpeed();
+}
+
+bool AAirSteer::SetSeekOffset(float)
+{
+    return false;
+}
+
+float AAirSteer::GetAngularVelocity()
+{
+    return 0.0f;
+}
+
+float AAirSteer::GetSpeedRatio()
+{
+    return 0.0f;
+}
+
+bool AAirSteer::SeekConstant()
+{
+    return false;
+}
+
+const ASteerTraits& AAirSteer::GetTraits()
+{
+    return m_oTraits;
+}
+
+void AAirSteer::SetSpeed(float)
+{
+}
+
+float AAirSteer::GetSpeed()
+{
+    return m_oVelocity.Magnitude();
+}
+
+void AAirSteer::GetMovementDir(Toshi::TVector3& direction)
+{
+    direction = m_oMovementDir;
+}
+
+void AAirSteer::GetVelocity(Toshi::TVector3& velocity)
+{
+    velocity = m_oVelocity;
+}
+
+void AAirSteer::SetFacingDir(Toshi::TVector3& direction)
+{
+    m_oFacing = direction;
+}
+
+void AAirSteer::SetPosition(Toshi::TVector3& position)
+{
+    m_oPosition = position;
+}
+
+void AAirSteer::GetFacingDir(Toshi::TVector3& direction)
+{
+    direction = m_oFacing;
+}
+
+void AAirSteer::GetPosition(Toshi::TVector3& position)
+{
+    position = m_oPosition;
+}
+
+Toshi::TVector3 AAirSteer::GetMovementDir()
+{
+    return m_oMovementDir;
+}
+
+Toshi::TVector3 AAirSteer::GetVelocity()
+{
+    return m_oVelocity;
+}
+
+Toshi::TVector3 AAirSteer::GetFacingDir()
+{
+    return m_oFacing;
+}
+
+Toshi::TVector3 AAirSteer::GetPosition()
+{
+    return m_oPosition;
+}
+
+bool AAirSteer::ArrivalComplete()
+{
+    return m_bArrivalComplete;
+}
+
+void AAirSteer::SetHardCollisions(bool hard)
+{
+    m_bHardCollisions = hard;
+}
+
+float AAirSteer::GetMaxSpeed()
+{
+    return m_fSpeedModifier * GetTraits().m_unk20;
+}
+
+void AAirSteer::RemoveArrival()
+{
+    m_fUnk25C = -1.0f;
+    m_fUnk260 = 0.0f;
+    m_bUnk22C = false;
+    m_bArrivalComplete = false;
+}
+
+void AAirSteer::ApplyForce(const Toshi::TVector3& force)
+{
+    m_oForce.Add(force);
+}
+
+float AAirSteer::Imp_GetCollisionRadius()
+{
+    return m_oTraits.m_unk04;
+}
+
+void AAirSteer::Imp_StopSteeringEffect()
+{
+}
+
+void AAirSteer::Imp_StartSteeringEffect()
+{
+}
+
+int AAirSteer::Imp_GetMaxLOD() const
+{
+    return 0;
+}
+
+void AAirSteer::Imp_ChangedLOD(int)
+{
+}
+
+void AAirSteer::Imp_Draw()
+{
+}
+
+bool AAirSteer::Imp_Command_SeekDrive(unsigned char)
+{
+    return false;
+}
+
+bool AAirSteer::Imp_Command_SeekActionPoint(const AUnit&, const AActionPoint&, bool)
+{
+    return false;
+}
+
+bool AAirSteer::Imp_Command_MaintainDistance(AUnit&, float)
+{
+    return false;
+}
+
+bool AAirSteer::Imp_Command_SetAvoidUnit(AUnit&, float, bool)
+{
+    return false;
+}
+
+bool AAirSteer::Imp_Command_None()
+{
+    return false;
+}
+
+bool AAirSteer::Imp_Command_StandStill()
+{
+    return false;
+}
+
+bool AAirSteer::Imp_Command_SeekRandomly()
+{
+    return false;
+}
+
+bool AAirSteer::Imp_Command_WanderLines()
+{
+    return false;
+}
+
+bool AAirSteer::Imp_Command_WanderPathfindingSpecific()
+{
+    return false;
+}
+
+bool AAirSteer::Imp_Command_FaceDirection(const Toshi::TVector3&)
+{
+    return false;
+}
+
+bool AAirSteer::Imp_Command_SetTargetUnit(AUnit&, bool, bool, bool)
+{
+    return false;
+}
+
+bool AAirSteer::Imp_Command_SetTargetPoint(const Toshi::TVector3&, const Toshi::TVector3*)
+{
+    return false;
+}
+
+bool AAirSteer::Imp_SetSpeedModifier(float)
+{
+    return true;
+}
+
+bool AAirSteer::Imp_Update(float)
+{
+    m_bUnk251 = false;
+    return true;
+}
+
+void AAirSteer::Imp_SetFacing(const Toshi::TVector3& facing)
+{
+    m_oFacing = facing;
+}
+
+bool AAirSteer::Imp_SetPosition(const Toshi::TVector3& position)
+{
+    m_oPosition = position;
+    return true;
+}
+
+void AAirSteer::Imp_ClearTarget()
+{
+}
+
+bool AAirSteer::Imp_Create(ASteer&, int)
+{
+    return false;
+}

@@ -1,0 +1,4 @@
+# ---- mapsuggest.py: confirmed by two or more matched functions each
+?ms_fReflectance@TSkinShaderHAL@Toshi@@0MA = 0xd20c
+?ms_oAtmosphere@TSkinShaderHAL@Toshi@@0VTAtmosphere@2@A = 0xe020
+?ms_oSun@TSkinShaderHAL@Toshi@@0VTSun@2@A = 0xdfc0
