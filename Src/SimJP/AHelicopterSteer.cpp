@@ -1,38 +1,23 @@
 // AHelicopterSteer: steering and flight states of a helicopter.
 #include "AHelicopterSteer.h"
+#include "AUnit.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AHelicopterSteer)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AHelicopterSteer)
 
-const AHelicopterSteer::State& AHelicopterSteer::GetSteerState()
-{
-    return m_eState;
-}
 
 bool AHelicopterSteer::IsAvoidanceSteer()
 {
     return false;
 }
 
-float AHelicopterSteer::GetSwayModifier() const
-{
-    return m_fSwayModifier;
-}
 
 AUnit* AHelicopterSteer::GetTargetedUnit() const
 {
     return TargettedUnit();
 }
 
-void AHelicopterSteer::Command_RotateWorld(float amount)
-{
-    Command_Rotate(amount);
-}
 
-void AHelicopterSteer::Command_ElevateWorld(float amount)
-{
-    Command_Elevate(amount);
-}
 
 bool AHelicopterSteer::IsTakingOff() const
 {
@@ -55,32 +40,32 @@ bool AHelicopterSteer::IsFlying() const
 
 void AHelicopterSteer::Command_Hover()
 {
-    f631170();
-    f633860(1);
+    InitTargetData();
+    SetCommandMode(static_cast<CommandMode>(1));
 }
 
 void AHelicopterSteer::Command_Land(const AUnitBuilding& building)
 {
-    f631290(building);
-    f633860(4);
+    InitTargetData(building);
+    SetCommandMode(static_cast<CommandMode>(4));
 }
 
 void AHelicopterSteer::Command_FlyTo(AUnit& unit, float height)
 {
-    f6338a0(unit, height);
-    f633860(2);
+    InitTargetData(unit, height);
+    SetCommandMode(static_cast<CommandMode>(2));
 }
 
 void AHelicopterSteer::Command_FlyTo(const Toshi::TVector3& point, float height)
 {
-    f631230(point, height);
-    f633860(2);
+    InitTargetData(point, height);
+    SetCommandMode(static_cast<CommandMode>(2));
 }
 
 void AHelicopterSteer::Command_SetUserControl()
 {
-    f631170();
-    f633860(0);
+    InitTargetData();
+    SetCommandMode(static_cast<CommandMode>(0));
 }
 
 void AHelicopterSteer::ResetOrientationAesthetics()
@@ -125,11 +110,7 @@ void AHelicopterSteer::SetState_PreTakeoff()
 
 bool AHelicopterSteer::OverWaypoint() const
 {
-    if (GetDistToWaypoint2d() < 0.1f)
-    {
-        return true;
-    }
-    return false;
+    return GetDistToWaypoint2d() < 0.1f;
 }
 
 float AHelicopterSteer::GetHeightFromCoord(const Toshi::TVector3& point) const
@@ -144,26 +125,89 @@ bool AHelicopterSteer::Imp_HasArrived() const
 
 bool AHelicopterSteer::Imp_Command_SetTargetUnit(AUnit& unit, bool flag1, bool flag2, bool flag3)
 {
-    f6338a0(unit, 0.0f);
-    f633860(2);
+    InitTargetData(unit, 0.0f);
+    SetCommandMode(static_cast<CommandMode>(2));
     return true;
 }
 
 bool AHelicopterSteer::Imp_Command_SetTargetPoint(const Toshi::TVector3& point, const Toshi::TVector3* facing)
 {
-    f631230(point, 0.0f);
-    f633860(2);
+    InitTargetData(point, 0.0f);
+    SetCommandMode(static_cast<CommandMode>(2));
     return true;
 }
 
 void AHelicopterSteer::Command_Land(const Toshi::TVector3& point)
 {
-    f631230(point, 0.0f);
-    f633860(4);
+    InitTargetData(point, 0.0f);
+    SetCommandMode(static_cast<CommandMode>(4));
 }
 
 void AHelicopterSteer::SetPosition(Toshi::TVector3& position)
 {
     m_oPosition = position;
     ClipCoordsToMap(m_oPosition.x, m_oPosition.z);
+}
+
+bool AHelicopterSteer::Imp_Create(const ASteerTraits& traits, const Toshi::TVector3& position, int lod)
+{
+    AAirSteer::Imp_Create(traits, position, lod);
+    return true;
+}
+
+void AHelicopterSteer::SetCommandMode(CommandMode mode)
+{
+    m_bArrived = false;
+    m_eCommandMode = mode;
+    m_eState = static_cast<State>(1);
+    UpdateWaypoint(true, 0.0f);
+    SetNextState();
+}
+
+void AHelicopterSteer::GetAestheticData(float& a, float& b, float& c, float& d) const
+{
+    b = m_fRollAesthetic;
+    c = m_fPitchAesthetic;
+    a = m_fAestheticYaw;
+    d = m_fAestheticRotorSpeed;
+}
+
+void AHelicopterSteer::Command_FlyTo(AUnit& unit, float height, float speed)
+{
+    InitTargetData(unit, height);
+    m_bTargetAngleValid = true;
+    m_fTargetAngle = speed;
+    SetCommandMode(static_cast<CommandMode>(2));
+}
+
+void AHelicopterSteer::Command_FlyTo(const Toshi::TVector3& point, float height, float speed)
+{
+    InitTargetData(point, height);
+    m_bTargetAngleValid = true;
+    m_fTargetAngle = speed;
+    SetCommandMode(static_cast<CommandMode>(2));
+}
+
+// Where the target will be after some time
+void AHelicopterSteer::PredictTargetPosition(Toshi::TVector3& position, float time) const
+{
+    if (m_eTargetType == 1)
+    {
+        AUnit* unit = m_pTargetProxy->m_pUnit;
+        if (unit)
+        {
+            position = unit->GetSteer().GetPosition() + unit->GetSteer().GetVelocity() * time;
+            return;
+        }
+        position = m_oTargetPos;
+    }
+    else
+    {
+        position = m_oTargetPos;
+    }
+}
+
+float AHelicopterSteer::GetDistToWaypoint2d() const
+{
+    return Toshi::TVector2(m_oCurrWaypoint.x - m_oPosition.x, m_oCurrWaypoint.z - m_oPosition.z).Magnitude();
 }

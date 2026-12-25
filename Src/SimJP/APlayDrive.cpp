@@ -2,7 +2,7 @@
 #include "APlayDrive.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(APlayDrive)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(APlayDrive)
 
 float APlayDrive::Need(const AActiveUnit& unit)
 {

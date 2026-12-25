@@ -20,18 +20,32 @@ class TQuaternion;
 using Toshi::TClass;
 using Toshi::TObject;
 
-class ASteerTraits
+class __declspec(dllexport) ASteerTraits
 {
+    friend class ACreatureSteer;
 public:
     /* 0x04 */ float m_unk04;
     /* 0x08 */ float m_unk08;
     /* 0x0C */ float m_unk0C;
     /* 0x10 */ float m_unk10;
-    /* 0x14 */ unsigned char m_unk14[0xC];
+    /* 0x14 */ float m_unk14;
+    /* 0x18 */ float m_fArrivalDistance;          // name: caller (AHelicopterSteer passes it to AttachArrival)
+    /* 0x1C */ float m_unk1C;
     /* 0x20 */ float m_unk20;
+    /* 0x24 */ float m_unk24;
+    /* 0x28 */ float m_unk28;
 
 public:
+    ASteerTraits();
+    ASteerTraits& operator=(const ASteerTraits& other)
+    {
+        Toshi::TSystem::MemCopy(this, &other, sizeof(*this));
+        return *this;
+    }
     virtual ~ASteerTraits();
+
+private:
+    void Init();
 };
 
 #include "AInteriorNetworkNames.h"
@@ -89,10 +103,17 @@ public:
 
 public:
     virtual ~ASteerKinematics();
+    ASteerKinematics();
 };
 
 class ASteer : public Toshi::TObject
 {
+    friend class AUnitHelicopter;
+    friend class ARoadAddonInteraction;
+    friend class AMission;
+    friend class AActiveUnit;
+    friend class ARoadSegment;
+
     TOSHI_DECLARE_CLASS(ASteer)
 
     enum ASteerType { };
@@ -111,17 +132,68 @@ class ASteer : public Toshi::TObject
     void SetToCurrentFullDesiredSpeed();
     float GetCurrentFullSpeed();
     float GetSpeedModifier() const;
-    bool SetSpeedModifier(float modifier);
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) bool SetSpeedModifier(float modifier)
+    {
+        if (modifier < 0.0f)
+        {
+            return false;
+        }
+        m_fSpeedModifier = modifier;
+        return true;
+    }
     Toshi::TEmitter<ASteer, SteerEvent>& GetSteerEvent();
-    AUnit& GetParentUnit() const;
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) AUnit& GetParentUnit() const
+    {
+        return *m_pUnitProxy.Get()->m_pUnit;
+    }
     const ARoadPoint* GetNextRoadPoint() const;
-    const ARoadSegment* GetCurrentRoadSegment() const;
-    const ARoadPoint* GetCurrentRoadPoint() const;
-    void RoadPointInvalidated(const ARoadPoint* roadPoint);
+    __declspec(dllexport) const ARoadSegment* GetCurrentRoadSegment() const
+    {
+        return Imp_GetCurrentRoadSegment();
+    }
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) const ARoadPoint* GetCurrentRoadPoint() const
+    {
+        return Imp_GetCurrentRoadPoint();
+    }
+    __declspec(dllexport) void RoadPointInvalidated(const ARoadPoint* roadPoint)
+    {
+        Imp_RoadPointInvalidated(roadPoint);
+    }
     void RoadSegmentInvalidated(const ARoadSegment* roadSegment);
-    bool IsOnRoadSegment(const ARoadSegment& roadSegment) const;
-    AUnitBuilding* GetCurrentlyInsideBuilding() const;
-    bool IsInBuilding(const AUnit& building) const;
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) bool IsOnRoadSegment(const ARoadSegment& roadSegment) const
+    {
+        return Imp_IsOnRoadSegment(roadSegment);
+    }
+    __declspec(dllexport) AUnitBuilding* GetCurrentlyInsideBuilding() const
+    {
+        return Imp_GetCurrentlyInsideBuilding();
+    }
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) void SetLOD(int currentLOD, int newLOD)
+    {
+        int maxLOD = Imp_GetMaxLOD();
+        if (currentLOD > maxLOD)
+        {
+            currentLOD = maxLOD;
+        }
+        if (newLOD > maxLOD)
+        {
+            newLOD = maxLOD;
+        }
+        if (newLOD != currentLOD)
+        {
+            Imp_ChangedLOD(newLOD);
+        }
+    }
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) bool IsInBuilding(const AUnit& building) const
+    {
+        return Imp_IsInBuilding(building);
+    }
     void SetLockToGround(bool lock);
     __declspec(dllexport) void StopSteeringEffect()
     {
@@ -131,17 +203,35 @@ class ASteer : public Toshi::TObject
     {
         Imp_StartSteeringEffect();
     }
-    void SetFacing(const Toshi::TVector3& facing);
+    __declspec(dllexport) void SetFacing(const Toshi::TVector3& facing)
+    {
+        Imp_SetFacing(facing);
+    }
     float GetCollisionRadius();
     void Draw();
     __declspec(dllexport) void ClearTarget()
     {
         Imp_ClearTarget();
     }
-    bool Command_SetTargetBuilding(AUnitBuilding& building, AInteriorNetworkNames::NetworkTypes type);
-    bool Command_SetTargetRoadSegment(ARoadSegment& roadSegment);
-    bool Command_DisconnectFromRoadNetwork();
-    bool Command_ConnectToRoadNetwork(ARoadPoint& roadPoint);
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) bool Command_SetTargetBuilding(AUnitBuilding& building, AInteriorNetworkNames::NetworkTypes type)
+    {
+        return Imp_Command_SetTargetBuilding(building, type);
+    }
+    __declspec(dllexport) bool Command_SetTargetRoadSegment(ARoadSegment& roadSegment)
+    {
+        return Imp_Command_SetTargetRoadSegment(roadSegment);
+    }
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) bool Command_DisconnectFromRoadNetwork()
+    {
+        return Imp_Command_DisconnectFromRoadNetwork();
+    }
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) bool Command_ConnectToRoadNetwork(ARoadPoint& roadPoint)
+    {
+        return Imp_Command_ConnectToRoadNetwork(roadPoint);
+    }
     bool Command_SetPushed(const Toshi::TVector3& direction, float force);
     __declspec(dllexport) bool Command_FaceDirection(const Toshi::TVector3& direction)
     {
@@ -171,7 +261,10 @@ class ASteer : public Toshi::TObject
     {
         return Imp_HasArrived();
     }
-    bool Update(float deltaTime);
+    __declspec(dllexport) bool Update(float deltaTime)
+    {
+        return Imp_Update(deltaTime);
+    }
 
     virtual bool Serialise(ASaveData& data, AUnit& unit, int version);        // 3
     virtual bool Deserialise(ASaveData& data, AUnit& unit, int version);
@@ -214,6 +307,8 @@ class ASteer : public Toshi::TObject
 
 protected:
     void ValidateLOD(int& lod);
+    void SerialiseKinematics(ASaveData& data);
+    ASteerKinematics* DeserialiseKinematics(ASaveData& data, const Toshi::TClass* kinematicsClass);
 
 protected:
     virtual bool Imp_Update(float deltaTime);                                   // 41
@@ -242,8 +337,8 @@ protected:
 protected:
     virtual bool Imp_SetPosition(const Toshi::TVector3& position);
 protected:
-    virtual bool Imp_Create(ASteer& other, int lod);
     virtual bool Imp_Create(const ASteerTraits& traits, const Toshi::TVector3& position, int lod);
+    virtual bool Imp_Create(ASteer& other, int lod);
     virtual void Imp_SetFacing(const Toshi::TVector3& facing);
     virtual int Imp_GetMaxLOD() const;
     virtual void Imp_StartSteeringEffect();
@@ -263,15 +358,30 @@ protected:
 
 protected:
     /* 0x04 */ Toshi::TEmitter<ASteer, SteerEvent> m_oSteerEvent;
-    /* 0x10 */ AUnitProxy* m_pUnitProxy;
+    /* 0x10 */ Toshi::TManagedPtr<AUnitProxy> m_pUnitProxy;
     /* 0x14 */ float m_fSpeedModifier;
 
 public:
     // declared after the virtual overload so that it does not move that one's vtable slot
-    bool SetPosition(const Toshi::TVector3& position);
+    __declspec(dllexport) bool SetPosition(const Toshi::TVector3& position)
+    {
+        return Imp_SetPosition(position);
+    }
 
 private:
     static unsigned int ms_uiDebugFlags;
+
+public:
+    __declspec(dllexport) bool Create(const Toshi::TVector3& position, AUnit& unit, int lod)
+    {
+        ValidateLOD(lod);
+        m_pUnitProxy = unit.m_oProxy;
+        return Imp_Create(*unit.GetUnitSteerTraits(), position, lod);
+    }
+    bool Create(ASteer &, int);
+
+protected:
+    Toshi::TVector2 GetRelativeToVehicle2D(const Toshi::TVector2&);
 };
 
 #endif

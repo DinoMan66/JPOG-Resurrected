@@ -1,7 +1,7 @@
 # CLAUDE: START HERE (JPOG / Toshi matching decompilation)
 
 Read this file first in every session. It replaces re-reading old conversations.
-Goal: byte-matching C++ for the 18 code files of Jurassic Park: Operation Genesis (`Original\DLLS\*_inst.dll`,
+Goal: byte-matching C++ for the 19 code files of Jurassic Park: Operation Genesis (`Original\DLLS\*_inst.dll`,
 `Original\SimJP.exe`). Usage limits are the bottleneck, so work in a cheap, scripted way.
 
 ## ANTI-CHEAT RULES (read every session; they override anything else in this file)
@@ -68,14 +68,16 @@ violation fails the whole check, so there is nothing to gain from any of these:
 | `Notes\FOR_OPUS.md` | Hard functions handed off by Sonnet sessions; the starting list of Opus sessions |
 | `Notes\WORKFLOW_REFERENCE.md` | Mismatch sessions, permuter, helpers, map entries, improving the setup (full text) |
 | `Notes\HISTORY.md` | Older "Current state" entries |
+| `Notes\DEFERRED_DECISIONS.md` | Functions on hold until the user decides (original assembly, `-Op`): evidence, list, options |
 | `Notes\FROM_ZOO.md` | Leads from the Zoo Tycoon project to test here: read before parking a wall or filing compiler-limited |
 | `Notes\READABILITY_STANDARD.md` | **What counts as readable source** - every file in Src must meet it |
 | `Notes\READABILITY_REVIEW.md` | 2026-10-27 review: files removed / pending your decision; notes in `Notes\removed\` |
 | `Notes\VERIFIED_PROGRESS.md` | **The only progress numbers to report** (anti-cheat output, honest tiers) |
 | `Notes\classes.csv` / `classes.md` | Tools\classmap.py: 1,024 vtables in all 19 binaries - class, base class, ctors/dtors, every slot's exported name, slots done |
 | `Tools\show.py <Dll> <name or rva>` | One function at once: tracker/attempts rows, Ghidra C, annotated disassembly. Use it instead of grepping |
-| `Notes\generated\` | From trivial.py: `trivial_<Dll>.cpp`, `clusters.md`, `summary.txt` |
+| `Notes\generated\` | From trivial.py: `trivial_<Dll>.cpp`, `clusters.md` (old: use `Notes\TWINS.md`), `summary.txt` |
 | `decompiled\<Dll>_inst.dll.c` | Ghidra output. Large - grep for the function, never read whole |
+| `Notes\simjp_imports.csv` | The 1,107 DLL functions and variables SimJP.exe imports: address, name, parameters, decorated name |
 | `Results\ALL.txt` | Build bundle (10+ MB). Never read it - feed it to scoreall.py |
 
 ## The cheap workflow (do it this way)
@@ -84,22 +86,43 @@ violation fails the whole check, so there is nothing to gain from any of these:
    `python3 -I Tools/next.py` (`--folder TKernelInterface`, `--max-size N`) ranks the unwritten functions cheapest first:
    size, naming evidence, how much of the class already matches, named callees, the closest matched neighbour.
    It is an estimate; the generated lists below stay the first stop for trivial bodies and clusters.
+   **For a big round: `python3 -I Tools/next.py --round 200`** lists about 200 unwritten functions from ALL game files, grouped by
+   source file. About half of the workable ones are in the DLLs (TGuiInterface, TKernelInterface and PGUICore most), and rounds
+   944-965 hardly touched those. SimJP functions with signs of `-Op` are left out by itself.
    **Breadth across DLLs:** take the list without `--folder`, so the cheapest functions of every DLL compete. When a
    DLL's remaining targets mostly need missing pieces (undeclared vtable slots, unknown members, headers that do not
    exist yet), stop there: put that structural work in `Notes\FOR_OPUS.md` as one line per class and move to the DLL
    with the next cheapest functions.
 1. **Choose work from `Notes\generated\` first**, before opening Ghidra output:
-   - `clusters.md`: "FREE WIN" clusters already have a matched member - copy its source to the others.
-     Other clusters: write one function, reuse the shape for the rest.
+   - `Notes\TWINS.md` (`python3 -I Tools/twins.py` remakes it; it replaces `clusters.md`), all 19 files, biggest payoff first.
+     List A: the same code as a verified function - copy that source's form. List B: families of unwritten functions - write
+     ONE, build it, copy it to the rest once it matches. Take entries from it in every round, large families in Opus sessions.
    - `trivial_<Dll>.cpp`: ready-made bodies for getters/setters/constants/empty functions. Paste into the
      class's .cpp, rename `m_unkXX` to the real member (offset is in the comment).
 2. **Batch**: put a whole class or .cpp file into one build round, not one function per round.
+   **Changed a header? Run `python3 -I Tools/layoutcheck.py <changed headers>` before sending the round** (seconds, free): it
+   compares our class sizes with the sizes the game allocates (`Notes\class_sizes.csv`, 485 classes) and every member with its
+   offset comment. Fix each SIZE / OFFSET line you caused: one wrong size in ACamera cost 47 matches in round 917. Stage all of
+   `Src\include` for it. `--class X` prints our layout of X. Clean does not mean proven: abstract classes have no known size.
+   Never send a round with a SIZE line you have not explained (round 955 did, and lost 5 matches).
+   **Then run `python3 -I Tools/precheck.py <every .cpp you wrote or changed>`** (seconds, free, same files staged plus `Original`):
+   it finds compile errors, and functions that call another function, use another vtable slot or member than the original. Read the
+   original again for each one it names, fix or drop it, and send the round once. It is no evidence for a match. Its warnings
+   are few and usually right since 2026-12-25, most about constructors; still never bend source to silence one.
 3. **Build round** (the user's XP VM runs `Tools\watch.bat`):
    - commit the changed `Src\<Dll>\*.cpp` / `Src\include\*.h`;
-   - commit `Tools\queue\request.txt` containing `round-NNN <unix time> <Dll>` (write it from a uniquely named
+   - commit `Tools\queue\request.txt` containing `round-NNN <unix time>` - no folder: every round covers all 19 binaries, and the build
+     is incremental (only changed .cpp files and the files including a changed header are compiled; Results\DONE.txt says
+     `OK incremental, N file(s)` or `OK full (reason)`). After a large header refactor commit `Tools\queue\full_rebuild.txt`
+     (any content) to force a full rebuild. Write the request from a uniquely named
      local file - the bridge can serve a cached copy of a same-named file);
    - check `Results\DONE.txt` with device_list_dir until its mtime is newer than the request, then stage
      `Results\ALL.txt` only.
+   When DONE.txt says `N FILE(S) DID NOT COMPILE`, repair the files listed in `Results\FAILED.txt` first: their functions are missing
+   from the build while the tracker still calls them matched.
+   ALL.txt leaves out repeated copies of the same header function (`Tools\bundle.c`, accepted from proposal slim_bundle), so its size is
+   no reason to trim includes any more. If it is still near 400 MB (the staging limit), the proposal is not installed or
+   `Results\bundle.log` says why the plain bundle was written: tell the user.
 4. **Score with one command** and read nothing else:
    `python3 -I Tools/scoreall.py <staged ALL.txt> <Dll>`
    It prints one summary line per DLL, then only functions that changed:
@@ -112,12 +135,14 @@ violation fails the whole check, so there is nothing to gain from any of these:
    **after every scored round** (verdict.py writes them on your side; the wall budget and Notes\SESSIONS.csv read them on the PC).
 6. New habits learned -> one numbered line in `MATCHING_NOTES.md`. Keep it short.
 7. End of session: update "Current state" below (numbers + next step). Re-run
-   `python3 -I Tools/trivial.py jpog` when many functions changed status.
+   `python3 -I Tools/twins.py` and `python3 -I Tools/trivial.py jpog` when many functions changed status.
 
 ## ORIGINAL ASSEMBLY (the game itself contains hand-written code here)
 - TRenderD3DInterface 0x1002D01D, 0x100317CD, 0x10032445: MMX routines; 0x10038B87: CPU detection (cpuid).
 - SimJP.exe: sections `.cms_t`/`.cms_d` (same names SecuROM copy protection uses) and `PSGSFD00`..`PSGSFD_B`
   (unidentified, ~15 KB) are not game code - exclude them.
+- TKernelInterface: 13 TMath / TRandom functions that look like original assembly, and the `-Op` flag for SimJP.exe: **deferred by the user** until
+  experienced decompilers have advised. Do not attempt them, add assembly or look for a substitute: `Notes\DEFERRED_DECISIONS.md`.
 These are the only places where `__asm` could be legitimate. Ask the user first.
 
 ## Code-rules profile (where names come from, what may change bytes)
@@ -157,12 +182,22 @@ step 4 and helper recovery (one attempt each, note the result in COMPILER_LIMITE
 match (MATCH-PENDING in the anti-cheat report). Use the trick as a clue to the real source, then remove it.
 
 ## Rules that save usage
-- Re-read the ANTI-CHEAT RULES and this section at the start of every build round - rules fade as the
-  context fills (momo5502). Keep context small: one file/class per round, fresh session for a new area.
+- Re-read the ANTI-CHEAT RULES and this section (not the whole file) every 60 minutes - rules fade as the
+  context fills (momo5502).
+- **Big rounds (user, 2026-12-20):** every round covers as many functions as possible across every file that still has
+  unwritten ones. Keep context small by reading per function (show.py, grep), not by making rounds small.
+- **Check once.** Score each round once, and check only what that round changed: scoreall.py for the round, regress.py
+  after a shared header change. Do not re-run a check that passed, re-score an unchanged build, or re-read a file
+  you just wrote. The full check is the user's anti-cheat run at the end.
 - Routine rounds (trivial bodies, clusters, renames, helper application) run fine on a cheaper model; the
   harness (verdict.py + anti-cheat) is what keeps them honest. Save the strongest model for walls and reviews.
 - Retry budget is 2 real attempts per function (verdict.py counts them), each one aimed at the wall class above. Don't hand-craft a 3rd variant of a
   regalloc/sched difference - it is almost always the compiler build (see MATCHING_NOTES #23).
+- **Variant files stay small** (Src\<Dll>\Var*.cpp): put only the function(s) being varied in each `namespace vN`, with
+  the includes they need - never a whole .cpp per variant. A whole-file copy is only for a definition-order or
+  inline-budget test, at most 3 per round. The build refuses a variant file over 128 KB (its compile.txt says
+  REFUSED). On 2026-12-16 seven 450-680 KB variant files (whole PGUIDiscLayout.cpp x 60 namespaces) cost 25-50 s each
+  to compile, 15 MB of listings each and minutes of bundling per round.
 - Flag sweeps run unattended in the VM (Results\sweep*). Read only their log summary, never the outputs.
 - Don't read whole dumpbin, ALL.txt, Ghidra files or MATCHING_NOTES.md; grep/slice by function name or
   address, and go through `Notes\NOTES_INDEX.md` for notes. Add new notes as short entries (a finding and
@@ -193,6 +228,8 @@ These moved out of this file to keep it short; the full text there is unchanged 
   function through.
 
 ## Local model (reads for you) - use it every session
+(Cloud sessions without access to the PC cannot reach it: skip this section and the next one, but use PREREAD.md when the
+user hands it over.)
 When `Tools\localai\watch_ai.py` runs on the user's PC (`start_local_ai.bat`), a local model reads project files
 on the PC and writes short answers, so the text never enters your context. Reading is your largest cost; hand
 the model every job below instead of reading the input yourself:
@@ -238,45 +275,91 @@ code, so it is the cheapest readable gain there is; leave a placeholder alone wh
 ## Hand-off to Opus (`Notes\FOR_OPUS.md`)
 Sonnet sessions do breadth: many functions, each cheap. A function that is clearly hard goes to `Notes\FOR_OPUS.md`
 WITHOUT an attempt, so no budget is spent on it. Hand off when any of these holds:
-- original size over 400 bytes (the `size` column of next.py; Sonnet sessions use `next.py --max-size 400`);
+- original size over 256 bytes (the `size` column of next.py; Sonnet sessions use `next.py --max-size 256`);
 - heavy x87 floating point, or STLport / template-heavy code (several inlined container or string calls);
 - the function belongs to a family that already has an open wall (OPEN_WALLS.md, NOT_MATCHING.md, COMPILER_LIMITED.md);
 - it needs one of the judgement leads in `Notes\FROM_ZOO.md` (inline budget, definition order, out-of-line helpers).
 Also hand off every function you park after using its budget, with what you tried. One line each, format at the top
 of the file. Opus sessions (their prompt says so) work FOR_OPUS.md top to bottom under the same rules and budgets,
-then `next.py --min-size 400`. Never hand off to avoid a cheap function, and never delete someone else's open line.
+then `next.py --min-size 256`. Never hand off to avoid a cheap function, and never delete someone else's open line.
 
 ## End of every session
 0. Check before you stop: `Notes\attempts.csv` committed after the last scored round; `Notes\PERMUTER_TARGETS.txt`
    lists this session's near misses; `Notes\FOR_OPUS.md` has a line for every function you handed off or parked; the placeholders you could not name are still placeholders, not guesses.
-1. Update "Current state" below (keep the three newest entries, move older ones to `Notes\HISTORY.md`; numbers from verdict/scoreall only, last build round, next step) and the notes.
+1. Update "Current state" below and the notes. **It holds ONE entry of at most 15 lines** (date, last round, totals from
+   verdict/scoreall, what is open, next step), rewritten in place - after each scored round too, never a line per round.
+   What each round matched, lost or tried goes to the top of `Notes\HISTORY.md`; compiler findings go to
+   MATCHING_NOTES.md; a lesson joins "Lessons that keep paying off" only if it changes how the next functions are
+   written (at most 20 there). Keep this whole file under 40 KB: every session reads all of it.
 2. Re-run `python3 -I Tools/notes_index.py Notes/MATCHING_NOTES.md` if notes were added, and commit `Notes\NOTES_INDEX.md`.
 3. Update `README.md` in the project folder when something a visitor should know has changed: what is covered,
    new tools, how to build, the layout. Do NOT touch the block between `<!-- status:start -->` and
    `<!-- status:end -->` - the anti-cheat rewrites it with verified numbers.
-4. Tell the user to run the anti-cheat. It also adds a row to `Notes\SESSIONS.csv` (readable change, verdicts,
+4. If source files became empty, list them for the user to delete BEFORE any anti-cheat run, queue one more round after they are
+   gone, and only then tell the user to run the anti-cheat: a result without its source file is a hard-rule violation.
+   After a normal session run it without `--rebuild`: it verifies the build of the last round in about a
+   minute. `--rebuild` compiles everything again (about 9 minutes): for the first run after an accepted build tool, before publishing,
+   and about once a week. It also adds a row to `Notes\SESSIONS.csv` (readable change, verdicts,
    permuter/local-model/host-build use since the last run): read it when judging which helpers pay off; never edit it.
    On a CLEAN run it refreshes the README status and rebuilds the
    `public repository` folder (the files meant for GitHub; nothing copyrighted or personal is copied). Never write
    into `public repository` yourself, and never put game files, third-party files or anything about the user's PC
    into `Src\`, `Tools\` or `Notes\` - those folders are published.
 
-## Current state (newest sessions; older entries in Notes\HISTORY.md)
-- **2026-12-13 evening (SimJP.exe, rounds 756-779).** scoreall (NOT anti-cheat verified): SimJP.exe 5,899 matched at round 754 -> 6,136 at round 779 (810 open, 28 compiler-limited, 6,690 not written).
-  Sources: save/load functions (member names taken from the save labels), inline default-value getters in ASaveData.h.
-  Shared headers changed without regress.py (ASaveData.h, AUnit.h, AUnitManager.h, ADrive.h, ARegisteredClasses.h and others):
-  run the anti-cheat with --rebuild. AUnitVehicle and AUnitHelicopter now derive from AUnitStaff (their saves call it).
-  Two wrong compiler-limited entries (ADinosaurDriveSystem / AHumanDriveSystem::CreateObject, caused by a header edit in
-  round 771) were removed by hand from COMPILER_LIMITED.md, attempts.csv and the tracker; both match since round 772.
-  Next: more save/load functions (many classes have headers on the PC that need only Serialise/Deserialise declared),
-  then the HUD SetHudVisibility cluster (needs the common base class; FOR_OPUS.md).
-- **2026-12-13 afternoon (SimJP.exe, rounds 740-755; ended on the usage limit).** scoreall (NOT anti-cheat verified):
-  SimJP.exe 5,533 matched at round 739 -> 5,899 at round 754.
-- **2026-12-13 (SimJP.exe, rounds 709-739).** scoreall (NOT anti-cheat verified): SimJP.exe 5,533 matched, 804 open, 25 compiler-limited,
-  7,302 not written (5,239 matched at round 708). Sources: script accessors, getters/setters, small forwarders, handlers. Two build errors were
-  introduced and fixed: round 731 (duplicate AAnimationRef, fixed in 732 with AAnimationRef.h) and round 737 (TQList<ATreeNode> member in
-  AUnitBuilding needs the complete node type; reverted in 738, so AUnitBuilding::GetTreeList stays unwritten). Round 709 had overwritten
-  Src\include\TInputInterface.h with a stub; restored in round 710. Parked functions: FOR_OPUS.md and PERMUTER_TARGETS.txt.
-  Header clash to resolve: ARootTask.h declares a stub `class AGameController` that duplicates AGameController.h (blocks
-  AGameController::GetParticleSystem). Next: run `anticheat.py` with --rebuild (the 2026-12-12 report did not re-verify TInputDXInterface /
-  TInputInterface), then continue small SimJP functions.
+## Standing decisions of the user
+- Rounds as big as possible, across all game files; write what is unwritten in every file that still has some (2026-12-19/20).
+- Structure first: put a class's virtual functions in the binary's slot order (`Notes\classes.csv`) and recover its real
+  members before writing the functions that depend on them (2026-12-20).
+- After scoring a round update CLAUDE.md, attempts.csv, function_tracker.csv and COMPILER_LIMITED.md, then start the next round.
+  Sessions with access to the PC write them there directly and attach nothing; only cloud sessions without it send the files (2026-12-23).
+- Deferred, do not work on them: `-Op` for SimJP.exe and the assembly-looking TMath / TRandom functions
+  (`Notes\DEFERRED_DECISIONS.md`). The user decides on `-Op` near the end of the decompilation (2026-12-23): do not ask before then.
+
+## Lessons that keep paying off (evidence: HISTORY.md and MATCHING_NOTES.md)
+1. **A filed "limited" is often our header.** The scorer files a regalloc / sched / fp function after two misses; several
+   of those were a wrong class size, base or inline getter of ours. Check size, base, slot order and the original's calls first.
+2. A function that makes a virtual call matches only when the slot index agrees. Compare our layout
+   (`clang -Xclang -fdump-vtable-layouts`) with `Notes\classes.csv` before writing it.
+3. To fix a virtual's access, put an access label around it in place; moving the declaration changes the slot order.
+   The access level is part of the decorated name.
+4. Declare every override the binary's vtables show, or a call binds to the base class's function.
+5. A getter the original reads directly and never calls goes inline in the class as `__declspec(dllexport)`. First count
+   its callers: in the inline-export block (SimJP RVA 0x66000-0x6a000) some are still called out of line.
+6. The reverse, the TU-split rule: a callee (base ctors and dtors too) the original calls out of line must live in
+   another .cpp (`<File>Calls.cpp`, `*Constructors.cpp`).
+7. Read the original's calls before chasing registers: a call it does not make (or one it makes and we inline) shows up as
+   "regalloc" at the first instruction. Then diff with the registers renamed; only about 1 in 20 is a pure register difference.
+8. The original calls the const `AVisibleUnit::GetComponent` overloads; ours must too, or the target differs.
+9. A static under a name the binary does not export byte-matches but cannot be verified. Look up its address before
+   renaming: the exported name can show that it was the wrong global.
+10. SimJP's DLL calls are named in `decompiled\SimJP.exe.c` and in show.py: `(*Toshi::TTask::Activate)(1)`; Ghidra leaves out
+    `this`. Address, signature and decorated name of every slot: `Notes\simjp_imports.csv` (`importnames.py --look <x>`). Only
+    `(*DAT_00d8cec0)` stays unknown: a shared SafeDisc stub, so judge the function from the arguments and context.
+11. An exported implicit dtor needs a class-level `__declspec(dllexport)`; a written-out `~X() {}` stores the vptr first.
+    `??4`, `??_F` or an implicit copy ctor in the export table also mean a class-level export.
+12. A member stored before a class-type member's ctor belongs in the initialiser list. A pad's use in the destructor
+    names the member's type: read that first.
+13. An array element type with a declared ctor gives `new[]` a null test and `delete[]` a doubled `je`.
+14. ICC normalises branch layout, so swapping if / else often changes nothing. A `switch`, a block-scoped local, or a local
+    computed before a call did change the bytes. The bodies of a `switch` come out in reverse order of the cases (round 949).
+    Same instructions in other registers = another spelling (one boolean return, `+=`, `else if`): MATCHING_NOTES, session 2026-12-24, third.
+15. ICC instantiates member templates that clang skips: check the include order of the headers that define
+    TNODELIST_NO_DTOR (AUnitManager.h, AUnitBuilding.h, ARoadPoint.h), or a whole .cpp fails to compile.
+16. A list or array header change touches all 19 binaries: run regress.py before keeping it.
+17. Test shapes: up to 20 spellings of one function in one small Var file answer a question in one round.
+18. `delete p` written out as `~X(); tfree(p)` in the original means the whole class is exported (`class __declspec(dllexport) X`).
+19. A call whose result the original ignores is not a dummy local: it is a chain that ends in a static or inline function,
+    `g_oTheApp.GetRootTask()->GetGameController()->SetInitialisePark(true)`. Look for an exported setter of the global written next, and
+    at the global's name: `@@0` = private, `@@1` = protected, so other classes can only have used an accessor. Two names of ours for
+    one address hide this. New functions go into the class's existing .cpp unless lesson 6 asks for a split.
+20. Shader DLLs: CreateMaterial / CreateMesh share one shape, and a platform class's ctor / dtor goes out of line in its
+    own .cpp (round 906 in HISTORY.md).
+
+## Current state (one entry; older ones in Notes\HISTORY.md)
+- **2026-12-25 Opus session (rounds 966-973).** scoreall after round 973 (NOT anti-cheat verified): 16,543 matched in all files (session start 16,142);
+  SimJP.exe 10,765 matched, 679 open, 332 compiler-limited, 21 need a human, 1,867 not written. Nothing is queued or unscored. Next round: 974.
+  Done: the original forms of TArray::Add / SetCapacity and TSortedArray::Add, many PGUICore / TGuiInterface / terrain functions, second attempts.
+  Next: (1) apply Notes\UNSENT_974.txt (a diff against the source of round 973; written, not built; run precheck on it first).
+  (2) Notes\ONE_ATTEMPT_LEFT.txt: near misses with one attempt left and no -Op sign. (3) the leads block at the top of Notes\FOR_OPUS.md.
+  Details: Notes\HISTORY.md; findings: Notes\MATCHING_NOTES.md, "Session 2026-12-25".
+  User: run the anti-cheat with --rebuild (the clean-up of old files is done and the delete folder is gone).

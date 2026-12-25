@@ -6,10 +6,7 @@ namespace Toshi {
 
 bool TGenericNodeList::IsEmpty() const
 {
-    if (m_oRoot.Next() == &m_oRoot) {
-        return true;
-    }
-    return false;
+    return m_oRoot.Next() == &m_oRoot ? true : false;
 }
 
 } // namespace Toshi

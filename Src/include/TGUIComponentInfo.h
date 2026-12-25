@@ -22,7 +22,10 @@ public:
     void SetComponentLabel(const TPCString& label);
     void AddElementName(const TPCString& name);
 
-    const TPCString& GetComponentName() const;
+    const TPCString& GetComponentName() const
+    {
+        return m_oComponentName;
+    }
     const TPCString& GetComponentLabel() const;
     const TClass* GetTClass() const;
     int GetElementCount() const { return m_aElementNames.Count(); }

@@ -26,7 +26,7 @@ Python tools run with `python3 -I Tools/<tool>.py ...` on Claude's side or `py T
 | `permuter\permute.py <file> <Class::method>` | Background permuter (PC + VM, no AI usage): mechanical rewrites of one function until it matches; report in `Notes\permuter\`; `--list` ranks the real near misses of the last build (bytes differ); for functions a few bytes off, not big differences; `--auto N` works through `Notes\PERMUTER_TARGETS.txt` and then the closest near misses overnight (summary `Notes\permuter\AUTO_<date>.md`) |
 | `neighbours.py <Dll> <name or rva>` | Nearest matched neighbours: the already-matched functions whose original code is most like the target's, with their source - read before writing a function (`--show N`, `--top N`, `--all`) |
 | `batch.py <folder\file.cpp> ...` | Judges every function of the given files in one table (MATCH / DIFF / size / first difference); `--open`, `--host`, `--results DIR` - for rounds of many small functions; a quick look, not the verdict |
-| `next.py` | Which functions to write next: unwritten functions ranked by estimated cost (size, naming evidence, class progress, named callees, closest matched neighbour); `--folder`, `--max-size`, `--json` |
+| `next.py` | Which functions to write next: unwritten functions ranked by estimated cost (size, naming evidence, class progress, named callees, closest matched neighbour); `--folder`, `--max-size`, `--json`; `--round N` (JPOG) = about N unwritten functions from all game files for one big round |
 | `mapsuggest.py` | Map entries for references the anti-cheat could not check: re-compares matched functions, takes the original's targets, proposes entries (`Notes\map_suggestions.md`); `--write` adds only those confirmed by two or more functions |
 | `inlinecheck.py` | Functions our build calls that the original never calls (usually inline there; in Zoo possibly BBT-pasted) and which non-matching functions they block -> `Notes\inline_candidates.md` |
 | `fields.py <Dll> <Class>` | Fields of a class from its methods in the original binary: every offset touched through `this`, with size, reads/writes, a type guess, and a draft `m_unkXX` member list |
@@ -35,7 +35,7 @@ Python tools run with `python3 -I Tools/<tool>.py ...` on Claude's side or `py T
 | `notes_index.py <notes.md>` | Index of the notes (`Notes\NOTES_INDEX.md`); `--show <id>` prints one entry, `--find words` searches - read notes through this, not whole |
 | `localai\watch_ai.py` | Runs on the PC: a local model (llama-server or Ollama; `localai\start_local_ai.bat` starts model + watcher) reads files named in `Tools\queue\ask_<id>.json` and writes a short answer to `Tools\localai\out\` - saves Claude's usage on long inputs; answers are hints, not evidence |
 | `localai\preread.py` | Local-model digests: of `next.py`'s top targets (PREREAD.md, run by `start_local_ai.bat`), of chosen functions (`--va`), and naming evidence for placeholders (`--evidence`, out\ev_*.md); a session asks via `Tools\queue\preread_<id>.txt` |
-| `show.py <Dll> <name or rva>` | Everything about one function: tracker/attempts rows, Ghidra's C, annotated disassembly |
+| `show.py <Dll> <name or rva>` | Everything about one function: tracker/attempts rows, Ghidra's C, annotated disassembly; `show.py --source Src/<folder> [--part N]` prints a whole source folder in 370 KB parts (for sessions without a shell) |
 | `dis.py` | Annotated disassembly of a whole DLL (objdump + names), split per function |
 | `classmap.py` | Classes from vtables in all 19 binaries: base classes, ctors/dtors, slot names (`--slots NAME`) -> `Notes\classes.csv` / `classes.md` |
 | `vtables.py <dll>` | Every exported vtable of one DLL with slot names |
@@ -53,8 +53,29 @@ Python tools run with `python3 -I Tools/<tool>.py ...` on Claude's side or `py T
 
 Tools worth building when there is time (add yours; remove an idea when it's done or dropped):
 - (none yet - add yours)
+- **scoreall on Windows** (2026-12-14): scoring ALL.txt on the build PC fails two ways. (1) scoreall's verdict command
+  line passes every result path and runs past Windows' 32,767-character limit when the results sit under a long Temp
+  path; a short `--res C:\r` folder avoids it. (2) verdict.py puts Tools first on sys.path, so Tools\dis.py hides the
+  standard library's `dis`, which capstone imports; capstone then fails silently and Windows has no objdump. Rename
+  Tools\dis.py or append Tools to sys.path instead (verdict.py is protected, so this needs the trial).
 
-- **mismatch.py** (free): mismatch sessions. `groups` sorts the open mismatches into groups with the same first
-  difference (Notes\MISMATCH_GROUPS.md, mismatch_groups.csv); `diff <name>` prints a compact aligned diff;
-  `digest` queues local-model digests (first difference, the matching lead, one change to try); `collect` gathers them
-  in Tools\localai\out\MISMATCH_DIGESTS.md. Reads verified_functions.csv (anti-cheat), attempts.csv and Results\.
+- **mismatch.py** (free): mismatch sessions. `groups` finds out what differs in each open mismatch (calls first, then the
+  structure with all registers under one name, registers last) and groups them by it (Notes\MISMATCH_GROUPS.md,
+  mismatch_groups.csv); `diff <name>` prints the diagnosis and a compact aligned diff (`~` = only registers differ);
+  `recheck` writes Notes\SECOND_LOOK.md: functions filed as compiler-limited whose calls or logic still differ (advice
+  only, it reopens nothing); `digest` queues local-model digests; `collect` gathers them in
+  Tools\localai\out\MISMATCH_DIGESTS.md. Reads verified_functions.csv (anti-cheat), attempts.csv and Results\.
+- **importnames.py** (free): writes the real names of the DLL functions SimJP.exe calls into decompiled\SimJP.exe.c
+  (`(*DAT_00739d48)(1)` becomes `(*Toshi::TTask::Activate)(1)`; line numbers do not change). Run it once after every new Ghidra
+  export of SimJP.exe. `--look <address or name>` prints a slot's full signature and decorated name. Table:
+  Notes\simjp_imports.csv (1,107 slots). show.py uses the same table in its disassembly.
+- **twins.py** (free): finds unwritten functions whose machine code repeats, over all 19 files, and writes Notes\TWINS.md:
+  A = same code as a verified function, B = families to write once and copy. Needs capstone. Run it again after big rounds.
+- **layoutcheck.py** (free, needs clang: cloud sessions): checks the class layouts in Src\include before a round is sent, against
+  the sizes the game allocates (Notes\class_sizes.csv, from its CreateObject functions) and against our own offset comments. All headers take
+  15 seconds, one header with everything that includes it less than a second. `--class X` prints a layout, `--build-table` remakes the table.
+- **bundle.c** (protected once proposal slim_bundle is accepted; compiled in the VM by build_core.bat): writes Results\ALL.txt. Leaves out a
+  function when its name, code and relocations equal a copy already written for the same game file. The separate files in Results\ stay complete.
+- **precheck.py** (free, needs clang and capstone: cloud sessions): looks at the new functions before a round is sent. Compiles the
+  .cpp files with clang and reports compile errors and functions whose calls, vtable slots, or member offsets differ from the
+  original's. Not a match check: registers and order are not compared, and it counts no attempts.

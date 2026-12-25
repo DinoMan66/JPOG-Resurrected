@@ -7,6 +7,8 @@
 #include "TNodeList.h"
 #include "PGUIItemData.h"
 
+namespace Toshi { class TGUIActionEvent; class PGUIItemChangeEvent; class PGUIRowChangeEvent; class PGUIRowSelectEvent; }
+
 
 
 namespace Toshi {
@@ -19,11 +21,25 @@ class PPropertyValue;
 class PGUI_API PGUIListBox : public Toshi::TGUIWidget
 {
 public:
+    PGUIListBox();
+    virtual ~PGUIListBox();
+    virtual Toshi::TClass& GetClass() const;      // slot 0
+    static Toshi::TClass m_sClass;
+
+private:
+    static Toshi::TObject* __stdcall CreateObject();
+    static Toshi::TObject* __stdcall CreateObjectInPlace(void* memory);
+    static void __stdcall InitialiseStatic();
+    static void __stdcall DeinitialiseStatic();
+
+public:
     virtual PGUIListBox* Clone() const;                                  // slot 13
     bool Val_scrollbarpos_property(const PPropertyValue& value);
     bool Val_orientation_property(const PPropertyValue& value);
     virtual bool Deserialise(const PProperties* properties);     // slot 3
     virtual bool Serialise(PProperties* properties);             // slot 4
+    virtual void Pack();                                                // slot 33
+    virtual void Layout(short width, short height);                     // slot 34
     // How the items are arranged and how many can be selected; the enumerator values are not known yet
     enum ArrangeMode
     {
@@ -45,8 +61,18 @@ public:
     virtual Toshi::TGUIWidget* AllowsFocus(Toshi::TGUIWidget* from);    // slot 17
     void SelectItemAtPoint(int x, int y);
 
+#ifdef PGUICORE_EXPORTS
     Toshi::TNodeList<PGUIItemData>* GetItemData();
+#else
+    // inline here: SimJP reads the member and does not import the function
+    Toshi::TNodeList<PGUIItemData>* GetItemData() { return &m_oItemData; }
+#endif
+#ifdef PGUICORE_EXPORTS
     PGUIItemData* GetSelectedItem();
+#else
+    // inline here: SimJP reads the member and does not import the function
+    PGUIItemData* GetSelectedItem() { return m_pSelectedItem; }
+#endif
     SelectionMode GetSelectionMode() const;
     bool GetHoverSelectMode() const;
     Toshi::TGUIStyle* GetScrollBarStyle() const;
@@ -83,16 +109,26 @@ public:
     void DeleteItemList();
     bool IsItemVisible(PGUIItemData* item);
     void EnsureVisible(PGUIItemData* item);
-    void SelectItem(PGUIItemData* item);
     void RemoveItem(PGUIItemData* item);
+#ifdef PGUICORE_EXPORTS
+    void SelectItem(PGUIItemData* item);
     void AddItem(PGUIItemData* item);
     void RemoveAllItems();
+#else
+    // inline here: SimJP calls the Impl functions
+    void SelectItem(PGUIItemData* item) { SelectItemImpl(item); }
+    void AddItem(PGUIItemData* item) { AddItemImpl(item); }
+    void RemoveAllItems() { RemoveAllItemsImpl(); }
+#endif
     PGUIListItem* GetFirstItemWidget();
+    Toshi::TEmitter<PGUIListBox, Toshi::TGUIActionEvent>* GetSelectEmitter() { return &m_oSelectEmitter; }      // name: guess, from m_oSelectEmitter
     void SizeToFit(int rows, int columns);
     void RefreshItemList();
     static const Toshi::TGUIWidgetInfo* GetStaticWidgetInfo();
 
 protected:
+    virtual bool DeserialiseChildren(const PProperties* properties);   // slot 37
+    virtual bool SerialiseChildren(PProperties* properties);           // slot 40
     PGUIListBox(const PGUIListBox& other);
     virtual void NotifyFocusLost(Toshi::TGUIWidget* from, Toshi::TGUIWidget* to);       // slot 21
     virtual bool OnButtonRepeat(Toshi::TInputInterface::InputEvent* event, int doodad);  // slot 25
@@ -110,9 +146,14 @@ protected:
     void SelectItemImpl(PGUIItemData* item);
     void EnsureVisibleImpl(PGUIItemData* item);
 
-private:
+protected:
     static Toshi::TGUIWidgetInfo* ms_widget_info;
-    unsigned char m_unk8C[0x18];                    // +0x8C
+    static Toshi::TSortedArray<Toshi::TGUIPropertySpec*, Toshi::TGUIPropertySpec::Comparator>* ms_oPropertySetOrdered;
+    static Toshi::TArray<Toshi::TGUIPropertySpec*>* ms_oPropertySet;
+
+private:
+    Toshi::TEmitter<PGUIListBox, Toshi::PGUIItemChangeEvent> m_oItemChangeEmitter;  // +0x8C name: guess (from the callbacks OnItemChange)
+    Toshi::TEmitter<PGUIListBox, Toshi::TGUIActionEvent> m_oSelectEmitter;          // +0x98 name: caller (AFossilMarketDialog::OnActivate)
     ArrangeMode m_eArrangeMode;                     // +0xA4
     Placement m_eScrollBarPosition;                 // +0xA8
     Toshi::TGUIStyle* m_pScrollBarStyle;            // +0xAC
@@ -120,20 +161,41 @@ private:
     PGUIItemData* m_pBlankItem;                     // +0xB4
     PGUIItemData* m_pFirstItem;                     // +0xB8
     PGUIItemData* m_pSelectedItem;                  // +0xBC
-    Toshi::TGUIWidget* m_unkC0;                     // +0xC0
+    PGUIListItem* m_pSelectedWidget;                // +0xC0 the widget that shows the selected item. name: caller (RefreshItemList)
     Toshi::TNodeList<PGUIItemData> m_oItemData;     // +0xC4
-    int m_unkD4;                                    // +0xD4
-    unsigned char m_unkD8[0xC];                     // +0xD8
-    int m_unkE4;                                    // +0xE4
+    int m_unkD4;                                    // +0xD4 zero until GenerateItemList has made the item widgets
+    int m_iNumVisibleItems;                         // +0xD8 name: caller (RefreshItemList)
+    int m_unkDC;                                    // +0xDC
+    int m_iColumnCount;                             // +0xE0 of the grid. name: caller (DoButtonEvent)
+    int m_iFirstItemWidget;                         // +0xE4 the children before it are not items. name: caller (GetFirstItemWidget)
     bool m_bHasScrollBar;                           // +0xE8
     bool m_bHoverSelect;                            // +0xE9
     unsigned char m_unkEA[2];                       // +0xEA
     SelectionMode m_eSelectionMode;                 // +0xEC
-    int m_unkF0;                                    // +0xF0
-    int m_unkF4;                                    // +0xF4
+    int m_iItemWidth;                               // +0xF0 names: caller (SizeToFit)
+    int m_iItemHeight;                              // +0xF4
 
-    static Toshi::TSortedArray<Toshi::TGUIPropertySpec*, Toshi::TGUIPropertySpec::Comparator>* ms_oPropertySetOrdered;
-    static Toshi::TArray<Toshi::TGUIPropertySpec*>* ms_oPropertySet;
+
+protected:
+    void GenerateItemList();
+
+protected:
+    bool Navigate(Toshi::TInputInterface::InputEvent*, int);
+
+protected:
+    virtual bool OnButtonPress(Toshi::TInputInterface::InputEvent*, int);
+
+protected:
+    virtual void NotifyFocusGained(Toshi::TGUIWidget*, Toshi::TGUIWidget*);
+
+protected:
+    Toshi::TGUIWidget* MakeNewItem();
+
+protected:
+    void HitSelectedItem();
+
+public:
+    void SizeToFit(int);
 };
 
 #endif

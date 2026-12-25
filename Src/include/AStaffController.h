@@ -2,16 +2,24 @@
 #ifndef ASTAFFCONTROLLER_H
 #define ASTAFFCONTROLLER_H
 #include "AUnitComponent.h"
+#include "AMessagePopupState.h"
 
 class PPropertyValue;
 
-extern unsigned char g_8b72d0[];
+class AAccessorTable;
+extern AAccessorTable g_8b72d0;
 
 class ASaveData;
 
 class AStaffController : public AUnitComponent
 {
     TOSHI_DECLARE_CLASS(AStaffController)
+
+public:
+    virtual ~AStaffController();
+
+public:
+    AStaffController();
 
 public:
     // Virtual slots 32 to 37.
@@ -29,7 +37,11 @@ public:
     void StaffFire(int staff);
     void StaffFire();
     void StaffHire();
-    int GetNumStaff();
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) int GetNumStaff()
+    {
+        return m_iNumStaff;
+    }
     int GetMaxStaff();
     virtual AAccessorTable* GetAccessorTable();
     void JumpToButton(const PPropertyValue& value);
@@ -66,6 +78,26 @@ public:
 public:
     virtual bool Serialise(ASaveData& data);
     virtual bool Deserialise(ASaveData& data);
+
+private:
+    /* 0x2C */ bool m_bFireStaffOnDamage;        // name: string "FireStaffOnDamage"
+    /* 0x2D */ unsigned char m_unk2D[3];
+    /* 0x30 */ Toshi::TListener<AStaffController, AMessagePopupState, AMessagePopupState::ResponseEvent> m_oFireListener;      // name: caller (FireStaffButton)
+
+public:
+    void HireStaffButton(const PPropertyValue&);
+    void FireStaffButton(const PPropertyValue&);
+public:
+    virtual void Initialise(AUnit &, PProperties const *);
+
+public:
+    virtual void DebugCreateAllSlaveUnits();
+
+protected:
+    virtual void Imp_UpdateControl(float);
+
+protected:
+    static bool __stdcall OnFireConfirm(AStaffController*, AMessagePopupState*, AMessagePopupState::ResponseEvent*);
 };
 
 #endif

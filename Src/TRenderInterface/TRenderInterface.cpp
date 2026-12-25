@@ -16,7 +16,7 @@ namespace Toshi {
 TRenderInterface* TRenderInterface::s_Interface;
 
 TRenderInterface::TRenderInterface()                                    // 0xab70
-    : m_iUnk4(0), m_bInScene(false), m_bCreated(false), m_bDisplayCreated(false),
+    : m_iRefCount(0), m_bInScene(false), m_bCreated(false), m_bDisplayCreated(false),
       m_ScreenOffset(TVector2(0.0f, 0.0f)), m_pCurrentContext(0), m_pCreatedContext(0), m_pKernel(0),
       m_pDebugText(0), m_pInvalidTexture(0), m_uiNextUId(1), m_uiFrameCount(0), m_bHasDyingResources(false),
       m_BeginSceneEmitter(this), m_EndSceneEmitter(this)
@@ -195,8 +195,8 @@ const TRenderAdapter::Mode::Device* TRenderInterface::FindDevice(const DisplayPa
                         windowedOk = false;
                 }
 
-                if (device->GetMode()->GetWidth() == params->uiWidth &&
-                    device->GetMode()->GetHeight() == params->uiHeight &&
+                if (device->GetMode()->GetWidth() == params->iWidth &&
+                    device->GetMode()->GetHeight() == params->iHeight &&
                     device->IsDepthStencilFormatSupported(params->eDepthStencilFormat) == true &&
                     colourOk == true && windowedOk == true)
                     return device;
@@ -211,95 +211,17 @@ TRenderAdapter::Mode::Device::DEPTHSTENCILFORMAT
 TRenderInterface::MakeDepthStencilFormat(unsigned int depthBits, unsigned int stencilBits) // 0xb650
 {
     typedef TRenderAdapter::Mode::Device::DEPTHSTENCILFORMAT DSF;
-#ifndef TRI_MDSF
-#define TRI_MDSF 2       // round 60: 53 -> 23
-#endif
-#if TRI_MDSF == 1
-    switch (depthBits)
-    {
-    case 16: if (stencilBits == 0) return (DSF)0; break;
-    case 15: if (stencilBits == 1) return (DSF)1; break;
-    case 24:
-        if (stencilBits == 1) return (DSF)2;
-        if (stencilBits == 8) return (DSF)3;
-        break;
-    case 32: if (stencilBits == 0) return (DSF)4; break;
-    }
-    return (DSF)-1;
-#elif TRI_MDSF == 2
-    if (depthBits == 16)
-    {
-        if (stencilBits == 0)
-            return (DSF)0;
-        return (DSF)-1;
-    }
-    if (depthBits == 15)
-    {
-        if (stencilBits == 1)
-            return (DSF)1;
-        return (DSF)-1;
-    }
-    if (depthBits == 24)
-    {
-        if (stencilBits == 1)
-            return (DSF)2;
-        if (stencilBits == 8)
-            return (DSF)3;
-        return (DSF)-1;
-    }
+    if (depthBits == 16 && stencilBits == 0)
+        return (DSF)0;
+    if (depthBits == 15 && stencilBits == 1)
+        return (DSF)1;
+    if (depthBits == 24 && stencilBits == 1)
+        return (DSF)2;
+    if (depthBits == 24 && stencilBits == 8)
+        return (DSF)3;
     if (depthBits == 32 && stencilBits == 0)
         return (DSF)4;
     return (DSF)-1;
-#elif TRI_MDSF == 3
-    DSF format = (DSF)-1;
-    if (depthBits == 16)
-    {
-        if (stencilBits == 0)
-            format = (DSF)0;
-    }
-    else if (depthBits == 15)
-    {
-        if (stencilBits == 1)
-            format = (DSF)1;
-    }
-    else if (depthBits == 24)
-    {
-        if (stencilBits == 1)
-            format = (DSF)2;
-        else if (stencilBits == 8)
-            format = (DSF)3;
-    }
-    else if (depthBits == 32)
-    {
-        if (stencilBits == 0)
-            format = (DSF)4;
-    }
-    return format;
-#else
-    if (depthBits == 16)
-    {
-        if (stencilBits == 0)
-            return (DSF)0;
-    }
-    else if (depthBits == 15)
-    {
-        if (stencilBits == 1)
-            return (DSF)1;
-    }
-    else if (depthBits == 24)
-    {
-        if (stencilBits == 1)
-            return (DSF)2;
-        if (stencilBits == 8)
-            return (DSF)3;
-    }
-    else if (depthBits == 32)
-    {
-        if (stencilBits == 0)
-            return (DSF)4;
-    }
-    return (DSF)-1;
-#endif
 }
 
 static int s_iDumpDepth;                                                 // 0x1002c980
@@ -339,38 +261,12 @@ void TRenderInterface::DumpResourceTree(TResource* resource)            // 0xb6b
     TCString().Format("<--Renderer resource dump End--\n").Print();
 }
 
-#if defined(TRI_SALC) && TRI_SALC != 0
-static inline TResource* ParentRet(TResource* r)
-{
-    if (r->m_pParent == 0 || r->m_pParent == r->m_pTree->GetRoot())
-        return 0;
-    return r->m_pParent;
-}
-#endif
 
 void TRenderInterface::SetAsLastChild(TResource* resource)              // 0xba00
 {
-#if defined(TRI_SALC) && TRI_SALC == 1
-    if (resource && ParentRet(resource))
-    {
-        TResource* parent = resource->Parent();
-#elif defined(TRI_SALC) && TRI_SALC == 2
-    if (resource && resource->Parent())
-    {
-        TResource* parent = resource->m_pParent;
-        if (parent == 0 || parent == resource->m_pTree->GetRoot())
-            parent = 0;
-#elif defined(TRI_SALC) && TRI_SALC == 3
-    if (resource && ParentRet(resource))
-    {
-        TResource* parent = resource->m_pParent;
-        if (parent == 0 || parent == resource->m_pTree->GetRoot())
-            parent = 0;
-#else
     if (resource && resource->Parent())
     {
         TResource* parent = resource->Parent();
-#endif
         m_Resources.Remove(*resource, false);
         if (parent)
             m_Resources.Insert(parent, resource);
@@ -460,13 +356,16 @@ TResource* TRenderInterface::FindResource(const char* name, TResource* parent) /
         while ((token = tokens.GetNextToken()) != 0)
         {
             resource = list;
-            while (resource)
+            if (list)
             {
-                if (TSystem::StringCompareNoCase(resource->GetName(), token, -1) == 0)
-                    break;
-                resource = resource->m_pNext;
-                if (resource == list)
-                    resource = 0;
+                do
+                {
+                    if (TSystem::StringCompareNoCase(resource->GetName(), token, -1) == 0)
+                        break;
+                    resource = resource->Next();
+                    if (resource == list)
+                        resource = 0;
+                } while (resource);
             }
             if (!resource)
                 return 0;
@@ -479,17 +378,14 @@ TResource* TRenderInterface::FindResource(const char* name, TResource* parent) /
 TResource* TRenderInterface::FindOrphanedResource(const char* name, TResource* parent) // 0xbc30
 {
     FindFirstData find;
+    find.m_iIndex = 0;
     find.m_szName = name;
     find.m_pStart = parent;
-    find.m_iIndex = 0;
     FindResourceData data;
     data.m_iCount = 0;
     data.m_pResult = 0;
     data.m_pFind = &find;
-    if (parent)
-        m_Resources.RecurseSimple(FindResourceCallback, parent, false, &data);
-    else
-        m_Resources.RecurseSimple(FindResourceCallback, m_Resources.m_oRoot.m_pChild, true, &data);
+    m_Resources.RecurseSimple(FindResourceCallback, parent, &data);
     return data.m_pResult;
 }
 
@@ -498,12 +394,7 @@ void TRenderInterface::DestroyDyingResources(TResource* resource)       // 0xbfc
     TResource* start = resource;
     while (resource)
     {
-#ifndef TRI_DDR_PLAIN
         TNodeTree<TResource>::TNode* node = resource;
-#define DDR_CHILD node->m_pChild
-#else
-#define DDR_CHILD resource->m_pChild
-#endif
         TResource* next = resource->m_pNext;
         if (next == start)
             next = 0;
@@ -513,30 +404,20 @@ void TRenderInterface::DestroyDyingResources(TResource* resource)       // 0xbfc
                 start = next;
             DeleteResource(resource);
         }
-        else if (DDR_CHILD)
-            DestroyDyingResources(DDR_CHILD);
-#undef DDR_CHILD
+        else if (node->m_pChild)
+            DestroyDyingResources(node->m_pChild);
         resource = next;
     }
 }
 
 void TRenderInterface::DestroyResourceRecurse(TResource* resource)      // 0xc040
 {
-#ifndef TRI_DRR
-#define TRI_DRR 3       // round 57: the original walks the children through a TNode* local
-#endif
-#if TRI_DRR & 2
     TResource* last = 0;
     if (resource)
         last = resource->m_pPrev;
-#else
-    TResource* last = resource ? resource->m_pPrev : 0;
-#endif
     while (resource)
     {
-#if TRI_DRR & 1
         TNodeTree<TResource>::TNode* node = resource;
-#endif
         TResource* next = resource->m_pNext;
         if (resource == last)
             next = 0;
@@ -544,16 +425,8 @@ void TRenderInterface::DestroyResourceRecurse(TResource* resource)      // 0xc04
         {
             m_bHasDyingResources = true;
             resource->m_iFlags |= TResource::FLAG_DYING;
-#if TRI_DRR & 1
             if (node->m_pChild)
                 DestroyResourceRecurse(node->m_pChild);
-#elif TRI_DRR & 4
-            if (resource->Child())
-                DestroyResourceRecurse(resource->Child());
-#else
-            if (resource->m_pChild)
-                DestroyResourceRecurse(resource->m_pChild);
-#endif
             resource->Invalidate();
         }
         resource = next;
@@ -570,75 +443,6 @@ void TRenderInterface::DeleteResourceRecurse(TResource* resource)       // 0xc0d
         DeleteResourceAtomic(resource);
         resource = next;
     }
-}
-
-void TRenderInterface::DeleteResourceAtomic(TResource* resource)        // 0xc120
-{
-    if (resource)
-    {
-        if (resource->m_pChild)
-            DeleteResourceRecurse(resource->m_pChild);
-        if (resource->IsCreated() == true)
-            resource->OnDestroy();
-        m_Resources.Remove(*resource, false);
-        if (resource->m_iFlags & TResource::FLAG_INPLACE)
-            resource->~TResource();
-        else
-            delete resource;
-    }
-}
-
-bool TRenderInterface::CreateSystemResources()                          // 0xbce0
-{
-    TCString("  Adding base resources\n").Print();
-
-    m_SystemResources[0] = CreateResource(&TNullResource::m_sClass, "VFactories", 0);
-
-    TVertexFactoryFormat sysFormat;
-    m_SystemResources[1] = CreateResource(TClass::Find("TVertexFactoryResource", 0), "VFSYSVNDUV1",
-                                          m_SystemResources[0]);
-    sysFormat.m_uiNumStreams = 1;
-    sysFormat.m_aStreamFormats[0].m_uiVertexSize = 24;
-    sysFormat.m_aStreamFormats[0].m_uiUnk = 0;
-    ((TVertexFactoryResourceInterface*)m_SystemResources[1])->Create(&sysFormat, 11000, 0);
-
-    TVertexFactoryFormat skinFormat;
-    m_SystemResources[2] = CreateResource(TClass::Find("TVertexFactoryResource", 0), "VFSKIN",
-                                          m_SystemResources[0]);
-    skinFormat.m_uiNumStreams = 1;
-    skinFormat.m_aStreamFormats[0].m_uiVertexSize = 40;
-    skinFormat.m_aStreamFormats[0].m_uiUnk = 0;
-    ((TVertexFactoryResourceInterface*)m_SystemResources[2])->Create(&skinFormat, 11000, 0);
-
-    m_SystemResources[7] = CreateResource(&TNullResource::m_sClass, "Shaders", 0);
-    m_SystemResources[8] = CreateResource(TClass::Find("TSysShaderHAL", 0), "SHSYS", m_SystemResources[7]);
-    m_SystemResources[8]->Create();
-    m_SystemResources[9] = CreateResource(TClass::Find("TSkinShaderHAL", 0), "SHSKIN", m_SystemResources[7]);
-    m_SystemResources[9]->Create();
-    m_SystemResources[11] = CreateResource(TClass::Find("TLineShaderHAL", 0), "SHLINE", m_SystemResources[7]);
-    m_SystemResources[11]->Create();
-
-    m_SystemResources[5] = CreateResource(&TNullResource::m_sClass, "IFactories", 0);
-    m_SystemResources[6] = CreateResource(TClass::Find("TIndexFactoryResource", 0), "IFSYS",
-                                          m_SystemResources[5]);
-    ((TIndexFactoryResourceInterface*)m_SystemResources[6])->Create(11000, 0);
-
-    m_SystemResources[12] = CreateResource(&TNullResource::m_sClass, "Storage", 0);
-    m_SystemResources[13] = CreateResource(&TNullResource::m_sClass, "Meshes", m_SystemResources[12]);
-    m_SystemResources[14] = CreateResource(&TNullResource::m_sClass, "Textures", m_SystemResources[12]);
-    m_SystemResources[15] = CreateResource(&TNullResource::m_sClass, "Sounds", m_SystemResources[12]);
-    m_SystemResources[16] = CreateResource(&TNullResource::m_sClass, "GFXFiles", m_SystemResources[12]);
-    m_SystemResources[17] = CreateResource(&TScene::m_sClass, "Scene", 0);
-    m_SystemResources[17]->Create();
-    m_SystemResources[18] = CreateResource(TClass::Find("TTextureFactoryHAL", 0), "TextureFactory", 0);
-    m_SystemResources[18]->Create();
-
-    // the material library manager's default shaders (+0x14..+0x20)
-    m_MaterialLibraryManager.SetShader(0, (TShader*)m_SystemResources[9]);
-    m_MaterialLibraryManager.SetShader(1, (TShader*)m_SystemResources[10]);
-    m_MaterialLibraryManager.SetShader(2, (TShader*)m_SystemResources[10]);
-    m_MaterialLibraryManager.SetShader(3, (TShader*)m_SystemResources[8]);
-    return true;
 }
 
 static bool s_bFlushShaderSorted;                                       // 0x1002c984
@@ -672,18 +476,12 @@ void TRenderInterface::DestroyResourceTypeRecurse(const TClass& cls, TResource* 
     TResource* start = resource;
     while (resource)
     {
-#ifndef TRI_DDR_PLAIN
         TNodeTree<TResource>::TNode* node = resource;
-#define DDR_CHILD node->m_pChild
-#else
-#define DDR_CHILD resource->m_pChild
-#endif
         TResource* next = resource->m_pNext;
         if (next == start)
             next = 0;
-        if (DDR_CHILD)
-            DestroyResourceTypeRecurse(cls, DDR_CHILD);
-#undef DDR_CHILD
+        if (node->m_pChild)
+            DestroyResourceTypeRecurse(cls, node->m_pChild);
         if (!(resource->m_iFlags & TResource::FLAG_DYING) && resource->IsA(cls))
             DestroyResource(resource);
         resource = next;
@@ -742,10 +540,7 @@ TResource* TRenderInterface::FindNextResource(FindFirstData& find)      // 0xc44
     data.m_iCount = 0;
     data.m_pResult = 0;
     data.m_pFind = &find;
-    if (find.m_pStart)
-        m_Resources.RecurseSimple(FindResourceCallback, find.m_pStart, false, &data);
-    else
-        m_Resources.RecurseSimple(FindResourceCallback, m_Resources.m_oRoot.m_pChild, true, &data);
+    m_Resources.RecurseSimple(FindResourceCallback, find.m_pStart, &data);
     return data.m_pResult;
 }
 

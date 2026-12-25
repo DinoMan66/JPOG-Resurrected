@@ -1,8 +1,8 @@
 // AInteriorAnimatingPathData: the settings of an animated path inside a building.
-#include "AInteriorAnimatingPathData.h"
+#include "AInteriorAnimatingPath.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AInteriorAnimatingPathData)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AInteriorAnimatingPathData)
 
 const TClass& AInteriorAnimatingPathData::GetPathClass()
 {

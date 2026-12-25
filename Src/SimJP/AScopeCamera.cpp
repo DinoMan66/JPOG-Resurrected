@@ -2,22 +2,7 @@
 #include "AScopeCamera.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AScopeCamera)
-
-void AScopeCamera::SetVertBoundAngleDown(float angle)
-{
-    m_fVertBoundAngleDown = angle;
-}
-
-void AScopeCamera::SetVertBoundAngleUp(float angle)
-{
-    m_fVertBoundAngleUp = angle;
-}
-
-void AScopeCamera::SetHorizBoundAngle(float angle)
-{
-    m_fHorizBoundAngle = angle;
-}
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AScopeCamera)
 
 float AScopeCamera::ConstDefaultDistance() const
 {
@@ -61,7 +46,7 @@ const Toshi::TVector2& AScopeCamera::GetAimCursorInScreenCoords() const
 
 void AScopeCamera::MoveViewFree(float x, float y)
 {
-    f51dfb0(x, y, true);
+    MoveAim(x, y, true);
 }
 
 bool AScopeCamera::IsAimCursorLocked() const
@@ -71,22 +56,22 @@ bool AScopeCamera::IsAimCursorLocked() const
 
 void AScopeCamera::InputPushLeft(float amount)
 {
-    f51dfb0(-amount, 0.0f, false);
+    MoveAim(-amount, 0.0f, false);
 }
 
 void AScopeCamera::InputPushRight(float amount)
 {
-    f51dfb0(amount, 0.0f, false);
+    MoveAim(amount, 0.0f, false);
 }
 
 void AScopeCamera::InputPushBackwards(float amount)
 {
-    f51dfb0(0.0f, -amount, false);
+    MoveAim(0.0f, -amount, false);
 }
 
 void AScopeCamera::InputPushForwards(float amount)
 {
-    f51dfb0(0.0f, amount, false);
+    MoveAim(0.0f, amount, false);
 }
 
 void AScopeCamera::SnapFacingToBaseFacing()
@@ -107,7 +92,7 @@ void AScopeCamera::SetBasePosition(const Toshi::TVector3& position)
 
 void AScopeCamera::UpdatePosition()
 {
-    f50b260(m_oBasePosition, false);
+    SetFocalPoint(m_oBasePosition, false);
 }
 
 void AScopeCamera::ClampCameraFacingToBounds()
@@ -115,4 +100,33 @@ void AScopeCamera::ClampCameraFacingToBounds()
     bool clampedX;
     bool clampedY;
     ClampCameraFacingToBounds(clampedX, clampedY);
+}
+
+void AScopeCamera::SetAimToCentre()
+{
+    ACamera::GetGuiScreenSize(m_oAimCursor);
+    m_oAimCursor.Multiply(0.5f);
+}
+
+const ACamera& AScopeCamera::operator=(const ACamera& other)
+{
+    AWorldCamera::operator=(other);
+    SetDistance(0.0f, false);
+    return *this;
+}
+
+void AScopeCamera::SetZoomEffect(float zoom)
+{
+    SetFieldOfView(ACamera::DEFAULT_FIELDOFVIEW / zoom);
+    ClampCameraFacingToBounds();
+}
+
+void AScopeCamera::LockAimCursor(bool lock)
+{
+    SetFlag(static_cast<FLAGS>(0x11), lock);
+    if (lock)
+    {
+        SnapFacingToAimCursor();
+        SetAimToCentre();
+    }
 }

@@ -2,9 +2,19 @@
 #define PGUICORE_EXPORTS
 #include "PGUIMenuDialog.h"
 #include "PGUIMenuTree.h"
+#include "TNewDelete.h"
+#include "TGUIWidgetInfo.h"
+#include "TGUIPropertySpec.h"
+#include "TSystem.h"
+#include "TGUIInterface.h"
+#include "TGUIStateVarInfo.h"
 
 Toshi::TSortedArray<Toshi::TGUIPropertySpec*, Toshi::TGUIPropertySpec::Comparator>* PGUIMenuDialog::ms_oPropertySetOrdered;
 Toshi::TArray<Toshi::TGUIPropertySpec*>* PGUIMenuDialog::ms_oPropertySet;
+
+PGUIMenuDialog::~PGUIMenuDialog()
+{
+}
 
 bool PGUIMenuDialog::AcceptsFocus() const
 {
@@ -153,4 +163,71 @@ void PGUIMenuDialog::DiscardButton(Toshi::TGUIWidget* button)
 PGUIMenuDialog* PGUIMenuDialog::Clone() const
 {
     return new PGUIMenuDialog(*this);
+}
+
+Toshi::TClass PGUIMenuDialog::m_sClass("PGUIMenuDialog", &PGUIDialog::m_sClass, PGUIMenuDialog::CreateObject, PGUIMenuDialog::CreateObjectInPlace,
+                                       PGUIMenuDialog::InitialiseStatic, PGUIMenuDialog::DeinitialiseStatic, 0x10000);
+
+Toshi::TObject* __stdcall PGUIMenuDialog::CreateObjectInPlace(void* memory)
+{
+    return new (memory) PGUIMenuDialog;
+}
+
+Toshi::TObject* __stdcall PGUIMenuDialog::CreateObject()
+{
+    return new PGUIMenuDialog;
+}
+
+Toshi::TClass& PGUIMenuDialog::GetClass() const
+{
+    return m_sClass;
+}
+
+// Copies the base class's properties, then registers the class with the GUI
+void __stdcall PGUIMenuDialog::InitialiseStatic()
+{
+    ms_oPropertySet = new Toshi::TArray<Toshi::TGUIPropertySpec*>;
+    ms_oPropertySetOrdered = new Toshi::TSortedArray<Toshi::TGUIPropertySpec*, Toshi::TGUIPropertySpec::Comparator>;
+    for (Toshi::TArray<Toshi::TGUIPropertySpec*>::Iterator it = PGUIDialog::ms_oPropertySet->Begin(); it.IsValid(); ++it) {
+        Toshi::TGUIPropertySpec* property = (*it)->Clone();
+        ms_oPropertySet->Add(property);
+        ms_oPropertySetOrdered->Add(property);
+    }
+    ms_widget_info->GetComponentNameSet().Add(Toshi::TSystem::GetCStringPool()->Get("background"));
+    ms_widget_info->GetComponentNameSet().Add(Toshi::TSystem::GetCStringPool()->Get("menubackground"));
+    ms_widget_info->AddInputAction(0x2);
+    ms_widget_info->SetWidgetName(Toshi::TSystem::GetCStringPool()->Get("PGUIMenuDialog"));
+    ms_widget_info->SetWidgetLabel(Toshi::TSystem::GetCStringPool()->Get("Menu Dialog"));
+    ms_widget_info->SetProperties(ms_oPropertySetOrdered);
+    ms_widget_info->AddStateVars(PGUIDialog::ms_widget_info->GetStateVarSet());
+    ms_widget_info->SetConcrete(true);
+    ms_widget_info->GetComponentNameSet().SetCapacity(ms_widget_info->GetComponentCount());
+    Toshi::TGUIInterface::AddWidgetClass(*ms_widget_info);
+}
+
+// Frees the widget info and the property specs that InitialiseStatic made
+void __stdcall PGUIMenuDialog::DeinitialiseStatic()
+{
+    delete ms_widget_info;
+    for (Toshi::TArray<Toshi::TGUIPropertySpec*>::Iterator it = ms_oPropertySet->Begin(); it.IsValid(); ++it) {
+        delete *it;
+    }
+    delete ms_oPropertySet;
+    delete ms_oPropertySetOrdered;
+    ms_oPropertySet = 0;
+    ms_oPropertySetOrdered = 0;
+}
+
+void PGUIMenuDialog::SetRootItem(PGUIMenuTreeItem* item)
+{
+    m_pRootItem = item;
+    m_pSelectedItem = 0;
+    UpdateMenu();
+    SetSelectedButton(0);
+}
+
+PGUIMenuDialog::PGUIMenuDialog(const PGUIMenuDialog& other)
+    : PGUIDialog(other), m_pMenuTree(other.m_pMenuTree), m_pRootItem(0), m_pSelectedItem(0), m_pSelectedButton(0), m_pMenuPanel(0),
+      m_unkC4(0), m_unkC8(0), m_unkCC(0), m_eDisplayLevel(other.m_eDisplayLevel), m_oButtonListeners(this, OnButtonAction)
+{
 }

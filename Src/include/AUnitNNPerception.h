@@ -2,32 +2,45 @@
 #ifndef AUNITNNPERCEPTION_H
 #define AUNITNNPERCEPTION_H
 #include "TObject.h"
+#include "TCString.h"
+#include "AUnitNNManager.h"
 
+class AUnit;
 struct NNOutputs;
-
-struct AUnitNNPerceptionData
-{
-    /* 0x00 */ unsigned char m_unk00[0x1C];
-    /* 0x1C */ const float* m_pfInputs;
-    /* 0x20 */ const NNOutputs* m_pOutputs;
-    /* 0x24 */ bool m_bInputsZero;
-};
+class ANeuralNetInterface;
 
 using Toshi::TClass;
 using Toshi::TObject;
+
+enum NNPERCEPTION_OUTPUTS { };
 
 class AUnitNNPerception : public Toshi::TObject
 {
     TOSHI_DECLARE_CLASS(AUnitNNPerception)
 
 public:
+    virtual ~AUnitNNPerception();
+
+public:
+    AUnitNNPerception();
     bool Save();
     bool AreInputsZero();
     const NNOutputs* GetOutputs();
     const float* GetInputs();
 
 private:
-    /* 0x04 */ AUnitNNPerceptionData* m_pNetwork;
+    /* 0x04 */ AUnitNNManager::AUnitNNNode* m_pNetwork;       // name: function CreateUnitNNNode
+    /* 0x08 */ ANeuralNetInterface* m_pNeuralNet;
+    /* 0x0C */ unsigned int m_uiFlags;                        // bit 0: the neural net belongs to this object
+
+public:
+    NNPERCEPTION_OUTPUTS GetOutputType(const AUnit& unit, NNPERCEPTION_OUTPUTS output, float threshold);
+
+public:
+    bool Create(const Toshi::TCString& name, bool shared);
+
+private:
+    bool ComputeNNOutputs(const AUnit& unit, float* outputs);
 };
 
 #endif

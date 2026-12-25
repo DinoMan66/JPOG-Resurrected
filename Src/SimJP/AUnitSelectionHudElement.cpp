@@ -2,7 +2,7 @@
 #include "AUnitSelectionHudElement.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AUnitSelectionHudElement)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AUnitSelectionHudElement)
 
 void AUnitSelectionHudElement::SetSize(int width, int height)
 {
@@ -41,7 +41,12 @@ void AUnitSelectionHudElement::GetBBox(Toshi::TGUIRectangle& rect) const
     rect.m_iHeight = 0;
 }
 
-Toshi::TListener<AUnitSelectionHudElement, AUnitSelection, AUnitSelection::UnitSelectionEvent>& AUnitSelectionHudElement::GetUnitSelectionListener()
+bool __stdcall AUnitSelectionHudElement::OnGuiPaintHandler(AUnitSelectionHudElement* element, Toshi::TGUIScreen* screen, Toshi::TGUIScreenPaintEvent* event)
 {
-    return m_oUnitSelectionListener;
+    bool result = true;
+    if (element->m_bVisible && element->m_bEnabled)
+    {
+        result = element->OnGuiPaint(screen, event);
+    }
+    return result;
 }

@@ -8,6 +8,11 @@ TLineShaderHAL::TLineShaderHAL()
 {
 }
 
+bool TLineShaderHAL::Create()
+{
+    return TLineShader::Create();
+}
+
 TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(TLineMaterialHAL)
 TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(TLineMeshHAL)
 TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(TLineShaderHAL)

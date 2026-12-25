@@ -11,6 +11,14 @@ class AFrontEndState : public ARootState
 public:
     AFrontEndState();
     virtual ~AFrontEndState();
+    virtual void OnInsertion();
+    virtual void OnRemoval();
+
+protected:
+    virtual bool ParentAllowed(ARootState& parent);
+
+protected:
+    static int sm_iFERefCount;     // front end states alive; the front end controller loads with the first
 };
 
 #endif

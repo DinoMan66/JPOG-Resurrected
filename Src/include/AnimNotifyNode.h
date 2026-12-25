@@ -10,7 +10,8 @@ public:
     ~AnimNotifyNode();
 
 public:
-    AnimNotifyNode();
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) AnimNotifyNode() {}
 
 public:
     /* 0x0C */ int m_unk0C;

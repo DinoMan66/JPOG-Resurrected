@@ -1,6 +1,7 @@
 // ASafariSteer: state flags, simple accessors and the steering overrides of the safari jeep.
 #include "ASafariSteer.h"
 #include "TNewDelete.h"
+#include "ASafariNetwork.h"
 
 TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ASafariSteer)
 
@@ -14,20 +15,8 @@ const float __stdcall ASafariSteer::ImpassableMountainHeight()
     return -ms_fImpassableMountainHeight;
 }
 
-const Toshi::TVector3& ASafariSteer::GetRestPoint()
-{
-    return m_oRestPoint;
-}
 
-void ASafariSteer::SetAvoidState(const int& state)
-{
-    m_iAvoidState = state;
-}
 
-void ASafariSteer::SetSteerState(const int& state)
-{
-    m_iSteerState = state;
-}
 
 Toshi::TVector3 ASafariSteer::CalculateVehicleMomentum(const float&)
 {
@@ -48,11 +37,13 @@ void ASafariSteer::ClipToTerrain(Toshi::TVector3&)
 
 float ASafariSteer::MaxTurnRate()
 {
-    if (m_iSteerState != 6)
+    switch (m_iSteerState)
     {
+    case 6:
+        return m_fMaxTurnRate;
+    default:
         return m_pTraits->m_unk10;
     }
-    return m_fMaxTurnRate;
 }
 
 void ASafariSteer::StopAndWait()
@@ -61,87 +52,16 @@ void ASafariSteer::StopAndWait()
     m_fUnk54 = 0.0f;
 }
 
-const float& ASafariSteer::GetRPMs()
-{
-    return m_fRPMs;
-}
 
-const float& ASafariSteer::GetCurrentTraction()
-{
-    return m_fTraction;
-}
 
-bool ASafariSteer::IsAvoidState(const int& state)
-{
-    return m_iAvoidState == state;
-}
 
-bool ASafariSteer::IsSteerState(const int& state)
-{
-    return m_iSteerState == state;
-}
 
-void ASafariSteer::ResetFuel()
-{
-    m_fFuel = m_fMaxFuel;
-    m_uiFlags &= ~0x200;
-}
 
-bool ASafariSteer::HasFuelLeft()
-{
-    if (m_fFuel <= 0.0f)
-    {
-        return false;
-    }
-    return true;
-}
 
-void ASafariSteer::WantsUserControl(bool wants)
-{
-    if (wants == true)
-    {
-        m_uiFlags |= 0x8;
-    }
-    else
-    {
-        m_uiFlags &= ~0x8;
-    }
-}
 
-void ASafariSteer::SetFleeState()
-{
-    m_uiFlags |= 0x4;
-}
 
-bool ASafariSteer::IsFlagSet(JeepFlags flag)
-{
-    return (m_uiFlags & flag) != 0;
-}
 
-void ASafariSteer::RemoveFlag(JeepFlags flag)
-{
-    m_uiFlags &= ~flag;
-}
 
-void ASafariSteer::SetFlag(JeepFlags flag)
-{
-    m_uiFlags |= flag;
-}
-
-bool ASafariSteer::IsAtRestPoint()
-{
-    return IsSteerState(3);
-}
-
-void ASafariSteer::StopSteeringEffect()
-{
-    f643240();
-}
-
-bool ASafariSteer::IsRideComplete()
-{
-    return m_bRideComplete;
-}
 
 void ASafariSteer::SetUserControlled(bool controlled)
 {
@@ -250,7 +170,8 @@ void ASafariSteer::GetFacingDir(Toshi::TVector3& direction)
 
 Toshi::TVector3 ASafariSteer::GetMovementDir()
 {
-    return Toshi::TVector3(0.0f, 0.0f, 0.0f);
+    Toshi::TVector3 direction(0.0f, 0.0f, 0.0f);
+    return direction;
 }
 
 Toshi::TVector3 ASafariSteer::GetDesiredPosition()
@@ -453,12 +374,35 @@ void ASafariSteer::GetMovementDir(Toshi::TVector3& direction)
     direction = Toshi::TVector3(0.0f, 0.0f, 0.0f);
 }
 
-float ASafariSteer::GetNormalisedFuelLeft()
+void ASafariSteer::AssignSafariNetwork(ASafariNetwork* network)
 {
-    float fuel = m_fFuel;
-    if (fuel > 0.0f)
+    m_pNetwork = network;
+    m_pCurrentPoint = network->GetSafariPoint(m_iPointIndex);
+    if (m_iPointIndex <= 0)
     {
-        fuel /= m_fMaxFuel;
+        m_pPreviousPoint = 0;
     }
-    return fuel;
+    else
+    {
+        m_pPreviousPoint = m_pNetwork->GetSafariPoint(m_iPointIndex - 1);
+    }
+}
+
+void ASafariSteer::ManualSteer(float deltaTime)
+{
+    if (m_iSteerState != 3 && m_iSteerState != 2 && m_bSteeringEffect)
+    {
+        AvoidUnits();
+    }
+    ApplyVelocity(deltaTime);
+    ApplyDirection(deltaTime);
+    if (m_bDepotDoorOpen)
+    {
+        m_fGarageDoorWaitTime += deltaTime;
+    }
+}
+
+void ASafariSteer::GetVelocity(Toshi::TVector3& velocity)
+{
+    velocity = m_oFacing * m_fSpeed;
 }

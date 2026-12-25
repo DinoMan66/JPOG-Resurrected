@@ -1,37 +1,56 @@
 // AOptions: the player's settings.
 #include "AOptions.h"
 #include "TNewDelete.h"
+#include "PProperties.h"
+#include "PPropertyValue.h"
+#include "TSystem.h"
+#include "TVector.h"
 
-extern AOptions* g_84b060;
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AOptions)
 
-int AOptions::GetAutoSaveState() const
+
+
+
+
+
+// A setting is read only when it can be taken as the type asked for
+bool AOptions::GetOption(const char* name, unsigned int& value)
 {
-    return m_iAutoSaveState;
+    const PPropertyValue* property = m_pCurrentProperties->GetProperty(Toshi::TSystem::GetCStringPool()->Get(name));
+    if (!property || !property->CanBeType(PPropertyValue::TYPE_UINT32))
+    {
+        return false;
+    }
+    value = property->GetUINT32();
+    return true;
 }
 
-void AOptions::SetAutoSaveState(int state)
+bool AOptions::GetOption(const char* name, bool& value)
 {
-    m_iAutoSaveState = state;
+    const PPropertyValue* property = m_pCurrentProperties->GetProperty(Toshi::TSystem::GetCStringPool()->Get(name));
+    if (!property || !property->CanBeType(PPropertyValue::TYPE_BOOL))
+    {
+        return false;
+    }
+    value = property->GetBoolean();
+    return true;
 }
 
-PProperties* AOptions::GetCurrentProperties()
+bool AOptions::GetOption(const char* name, Toshi::TVector2& value)
 {
-    return m_pCurrentProperties;
+    const PPropertyValue* property = m_pCurrentProperties->GetProperty(Toshi::TSystem::GetCStringPool()->Get(name));
+    if (!property || !property->IsType(PPropertyValue::TYPE_ARRAY))
+    {
+        return false;
+    }
+    return property->GetArray()->GetTVector2(value);
 }
 
-Toshi::TEmitter<AOptions, AOptionChangeEvent>* AOptions::GetOptionChangeEmitter()
+// Writing a setting tells every listener which one changed
+void AOptions::PutOption(const char* name, const bool& value)
 {
-    return &m_oOptionChangeEmitter;
-}
-
-Toshi::TEmitter<AOptions, AOptionLoadEvent>* AOptions::GetOptionLoadEmitter()
-{
-    return &m_oOptionLoadEmitter;
-}
-
-AOptions* __stdcall AOptions::GetOptions()
-{
-    return g_84b060;
+    Toshi::TPCString key = Toshi::TSystem::GetCStringPool()->Get(name);
+    m_pCurrentProperties->PutPropertyUnique(key, PPropertyValue(value));
+    AOptionChangeEvent event(key);
+    m_oOptionChangeEmitter.Throw(event);
 }

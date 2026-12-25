@@ -2,7 +2,7 @@
 #include "AParkEventLocation.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AParkEventLocation)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AParkEventLocation)
 
 bool AParkEventLocation::CanDoAction(AParkEvent::ActionType& type)
 {

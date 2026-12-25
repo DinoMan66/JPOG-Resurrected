@@ -2,9 +2,9 @@
 #ifndef ASHELLPARTICLES_H
 #define ASHELLPARTICLES_H
 #include "TMath.h"
-#include "AParticleSystem.h"
+#include "AParticles.h"
 
-class AShellParticles
+class AShellParticles : public AParticles
 {
 public:
     virtual AParticleSystem::MESH GetMeshType();
@@ -12,14 +12,22 @@ public:
     void SetModel(AParticleSystem::MESH mesh);
 
 private:
-    /* 0x04 */ unsigned char m_unk04[0x18];
     /* 0x1C */ Toshi::TVector3 m_vecForceDir;
-    /* 0x28 */ unsigned char m_unk28[0x24];
+    /* 0x28 */ unsigned char m_unk28[0xC];
+    /* 0x34 */ Toshi::TVector3 m_oMeshPosition;       // names: caller (Render places and turns the mesh with them)
+    /* 0x40 */ Toshi::TVector3 m_oRotationAxis;
     /* 0x4C */ AParticleSystem::MESH m_eMesh;
-    /* 0x50 */ unsigned char m_unk50[4];
+    /* 0x50 */ float m_fRotationAngle;
     /* 0x54 */ float m_fEjectionForce;
 public:
-    void SetForceDir(const Toshi::TVector3& direction);
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) void SetForceDir(const Toshi::TVector3& direction)
+    {
+        m_vecForceDir = direction;
+    }
+
+protected:
+    virtual void Render();
 };
 
 #endif

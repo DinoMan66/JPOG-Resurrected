@@ -9,6 +9,9 @@ namespace Toshi {
 template <class Key, class Value>
 struct TGUIPairNode : public TNodeList<TGUIPairNode<Key, Value> >::TNode
 {
+    // by value: TGUIStyle::SetFixedWidgetProperty makes copies of both first
+    TGUIPairNode(Key key, Value value) : m_oKey(key), m_oValue(value) {}
+
     Key m_oKey;         // +0x0C
     Value m_oValue;     // +0x10
 };

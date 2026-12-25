@@ -15,7 +15,7 @@ namespace Toshi {
 class TGUI_API TGUIWindow : public TGUIWidget
 {
 public:
-    TGUIWindow();
+    TGUIWindow();     // out of line: PGUIDialog's constructor calls it (PGUICore 0x4db0)
     virtual ~TGUIWindow();
 
     virtual TClass& GetClass() const;                           // slot 0
@@ -33,11 +33,16 @@ protected:
     }
     virtual void NotifyFocusGained(TGUIWidget* from, TGUIWidget* to);   // slot 22
     virtual void NotifyFocusLost(TGUIWidget* from, TGUIWidget* to);     // slot 21
+    virtual void NotifyParentChange(TGUIWidget* parent);                // slot 41
 
 public:
+    virtual TGUIWidget* GetAutoFocus();                                 // slot 42
     TGUIWidget* GetDefaultFocus() const { return m_pDefaultFocus; }
     static const TGUIWidgetInfo* GetStaticWidgetInfo() { return ms_widget_info; }
     void SetDefaultFocus(TGUIWidget* widget);
+    TGUIWidget* GetFocusNeighbour(TGUIWidget* widget, NeighbourDirection direction) const;
+    TGUIWidget* FindFocusNeighbour(TGUIWidget* widget, NeighbourDirection direction) const;
+    void SetFocusNeighbour(TGUIWidget* widget, NeighbourDirection direction, TGUIWidget* neighbour);
 
     // set from the "default_focus" property, which names the child
     bool Val_default_focus_property(const PPropertyValue& value);
@@ -51,6 +56,7 @@ private:
     static TObject* __stdcall CreateObjectInPlace(void* memory);
     static void __stdcall InitialiseStatic();
     static void __stdcall DeinitialiseStatic();
+    static bool __stdcall clone_stateslaves_callback(TGUIWidget* widget, void* data);
 
 protected:
     static TGUIWidgetInfo* ms_widget_info;
@@ -71,7 +77,32 @@ private:
 
     TGUIWidget* m_pDefaultFocus;    // +0x8C
     TGUIWidget* m_pFocus;           // +0x90 the child that will get the focus next
-    TSortedArray<FocusNeighbour, FocusNeighbour::Comparator> m_oFocusMap;    // +0x94
+    mutable TSortedArray<FocusNeighbour, FocusNeighbour::Comparator> m_oFocusMap;    // +0x94
+
+protected:
+    bool DeserialiseFocusMap(const PProperties*);
+
+protected:
+    bool DeserialiseStateSlaves(const PProperties*);
+
+protected:
+    bool SerialiseFocusMap(PProperties*);
+
+private:
+    static bool __stdcall serialise_stateslaves_callback(TGUIWidget*, void*);
+};
+
+// The focus map is ordered by the widget, then by the direction
+struct TGUIWindow::FocusNeighbour::Comparator
+{
+    static int Compare(const FocusNeighbour& a, const FocusNeighbour& b)
+    {
+        int order = (int)a.m_pWidget - (int)b.m_pWidget;
+        if (order == 0) {
+            order = a.m_eDirection - b.m_eDirection;
+        }
+        return order;
+    }
 };
 
 } // namespace Toshi

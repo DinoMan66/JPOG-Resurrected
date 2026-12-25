@@ -15,13 +15,21 @@ class AScrollingState : public AGameState
     TOSHI_DECLARE_CLASS(AScrollingState)
 
 public:
-    void SetAllowRotate(bool allow);
-    void SetAllowZoom(bool allow);
-    void SetAllowTranslate(bool allow);
+    __declspec(dllexport) void SetAllowRotate(bool allow)
+    {
+        m_bAllowRotate = allow;
+    }
+    __declspec(dllexport) void SetAllowZoom(bool allow)
+    {
+        m_bAllowZoom = allow;
+    }
+    __declspec(dllexport) void SetAllowTranslate(bool allow)
+    {
+        m_bAllowTranslate = allow;
+    }
     void DisableLockToCenter();
 
 private:
-    /* 0x1C */ unsigned char m_unk1C[0x2C];
     /* 0x48 */ bool m_bAllowTranslate;
     /* 0x49 */ bool m_bAllowZoom;
     /* 0x4A */ bool m_bAllowRotate;
@@ -45,6 +53,8 @@ public:
 public:
     AScrollingState();
     virtual ~AScrollingState();
+public:
+    virtual bool OnUpdate(float);
 };
 
 #endif

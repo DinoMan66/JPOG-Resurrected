@@ -66,19 +66,9 @@ bool TGUIPropertySpec::AllowsAutoInstall() const
     return m_bAutoInstall;
 }
 
-void TGUIPropertySpec::SetType(const TClass* type)
-{
-    m_pType = type;
-}
-
 const TClass* TGUIPropertySpec::GetType() const
 {
     return m_pType;
-}
-
-void TGUIPropertySpec::SetName(const TPCString& name)
-{
-    m_oName = name;
 }
 
 TGUIPropertySpec::TGUIPropertySpec(const TPCString& name)
@@ -154,14 +144,17 @@ TGUIPropertySpec::TGUIPropertySpec(const TGUIPropertySpec& other)
     : m_pType(other.m_pType), m_oName(other.m_oName), m_bAutoInstall(other.m_bAutoInstall),
       m_pSourceClass(other.m_pSourceClass), m_iKind(other.m_iKind)
 {
-    if (m_iKind == KIND_ENUMERATION) {
+    switch (m_iKind) {
+    case KIND_ENUMERATION:
         m_iEnumCount = other.m_iEnumCount;
         m_aEnumNames = new TPCString[m_iEnumCount];
         for (int i = 0; i < m_iEnumCount; i++) {
             m_aEnumNames[i] = other.m_aEnumNames[i];
         }
-    } else if (m_iKind == KIND_CLASS_NAME) {
+        break;
+    case KIND_CLASS_NAME:
         m_pBaseClass = other.m_pBaseClass;
+        break;
     }
 }
 

@@ -20,7 +20,7 @@ bool ARopeParticles::Update(float deltaTime)
 
 int ARopeParticles::NumSections()
 {
-    return Toshi::TMath::Max(0, m_iNumPoints - 1);
+    return Toshi::TMath::Max(0, m_aPoints.Count() - 1);
 }
 
 unsigned int ARopeParticles::GetVertsPerNumParticles(unsigned int count)
@@ -30,14 +30,21 @@ unsigned int ARopeParticles::GetVertsPerNumParticles(unsigned int count)
 
 void ARopeParticles::ResetPoints()
 {
-    if (m_pPoints)
-        delete[] m_pPoints;
-    m_pPoints = 0;
-    m_unk64 = 0;
-    m_iNumPoints = 0;
+    m_aPoints.Clear();
 }
 
 void ARopeParticles::SetRopeWidth(float width)
 {
     m_fRopeWidth = width;
+}
+
+void ARopeParticles::Deinitialize()
+{
+    AParticles::Deinitialize();
+}
+
+void ARopeParticles::AddPoint(const Toshi::TVector3& point)
+{
+    m_aPoints.Add(point);
+    m_oPosition = point;
 }

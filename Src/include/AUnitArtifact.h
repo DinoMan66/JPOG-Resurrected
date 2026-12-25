@@ -3,6 +3,7 @@
 #define AUNITARTIFACT_H
 #include "ADynamics.h"
 #include "TObject.h"
+#include "AActiveUnit.h"
 
 class ASaveData;
 
@@ -14,16 +15,24 @@ class TVector3;
 using Toshi::TClass;
 using Toshi::TObject;
 
-class AUnitArtifact : public Toshi::TObject
+class AParticles;
+
+class AUnitArtifact : public AVisibleUnit
 {
     TOSHI_DECLARE_CLASS(AUnitArtifact)
+
+public:
+    virtual ~AUnitArtifact();
+
+public:
+    AUnitArtifact();
 
 public:
     virtual bool IsAtRest();
     virtual bool IsSerialiseable();
 
 private:
-    /* 0x04 */ unsigned char m_unk04[0x78];
+
     /* 0x7C */ ADynamics m_oDynamics;
 
 public:
@@ -37,6 +46,24 @@ public:
 
 public:
     virtual bool Deserialise(ASaveData&);
+
+private:
+    /* 0xE8 */ float m_fDinoCheckTime;                  // name: caller (CheckForNearbyDinos)
+    /* 0xEC */ AParticles* m_pParticles;
+public:
+    virtual void InitialiseUnit(Toshi::TVector3 const &, Toshi::TVector3 const &);
+
+public:
+    virtual bool OnCreate();
+
+protected:
+    virtual void Imp_UpdateAesthetics(float);
+
+public:
+    virtual void EmitLureGas();
+
+public:
+    void RefreshObject();
 };
 
 #endif

@@ -15,9 +15,6 @@ class AUnitStaticData : public Toshi::TObject
 public:
     virtual void Initialise(const PProperties* properties);
 
-    /* 0x04 */ int m_iCapacity;
-    /* 0x08 */ int m_iMaxHealth;
-
 public:
     AUnitStaticData();
     virtual ~AUnitStaticData();

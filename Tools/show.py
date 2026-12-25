@@ -10,6 +10,11 @@ Usage:  python show.py <Dll> <name-substring | rva> [--asm-only | --c-only]
 Run from anywhere; reads Original\\, Notes\\function_tracker.csv, Notes\\attempts.csv, decompiled\\<file>.c.
 Accepts Class::method (also ctors/dtors) as well as parts of decorated names; up to four matches are all shown.
 Needs capstone or GNU objdump.
+
+        python show.py --source Src/include [--part N]
+Prints every source file (.cpp/.h/flags) under one folder of Src\\ in one go, each after a line
+"##FILE <path> <mtime ms> <crlf|lf>", cut into parts of PART characters (a session without a shell gets a whole
+folder with a few run requests instead of staging hundreds of files). Read-only; nothing outside Src\\ is printed.
 """
 import os as _os, sys as _sys
 # the standard 'dis' (and capstone, which needs it) must load before Tools\dis.py can hide it
@@ -68,13 +73,45 @@ def find_binary(name):
     sys.exit(f"no binary called {name} under Original\\")
 
 
+PART = 370_000                      # watch_ai.py cuts the output of one request at 400 KB
+
+
+def print_sources(args):
+    """all source files under a folder of Src\\, as one text cut into parts"""
+    src = os.path.join(ROOT, "Src")
+    folder = os.path.abspath(os.path.join(ROOT, args[0]))
+    if os.path.commonpath([src, folder]) != src:
+        sys.exit("--source only prints files under Src\\")
+    part = int(args[args.index("--part") + 1]) if "--part" in args else 1
+    out = []
+    for p in sorted(glob.glob(os.path.join(folder, "**", "*"), recursive=True)):
+        if not p.lower().endswith((".cpp", ".h", ".txt", ".flags")):
+            continue
+        raw = open(p, "rb").read()
+        text = raw.decode("latin1").replace("\r\n", "\n")
+        kind = ("crlf" if b"\r\n" in raw else "lf") + ("" if text.isascii() else " non-ascii")
+        name = os.path.relpath(p, ROOT).replace("\\", "/")
+        out.append(f"##FILE {name} {int(os.path.getmtime(p) * 1000)} {kind}\n{text.encode('ascii', 'backslashreplace').decode()}\n")
+    text = "".join(out)
+    print(f"##PART {part} of {max(1, -(-len(text) // PART))} ({len(out)} files)")
+    print(text[(part - 1) * PART:part * PART] + "##ENDPART")
+
+
 def main():
+    if len(sys.argv) > 2 and sys.argv[1] == "--source":
+        return print_sources(sys.argv[2:])
     if len(sys.argv) < 3:
         sys.exit(__doc__)
     dll, what, opts = sys.argv[1], sys.argv[2], sys.argv[3:]
     path = find_binary(dll)
     d = open(path, "rb").read()
     base, secs, r2o, imp = DI.imports(d)
+    if os.path.basename(path).lower() == "simjp.exe":        # the game's own import table (Tools\\importnames.py)
+        table = os.path.join(ROOT, "Notes", "simjp_imports.csv")
+        if os.path.exists(table):
+            for r in csv.DictReader(open(table, newline="", encoding="utf-8")):
+                imp[int(r["address"], 16)] = f"imp {r['name']}{r['parameters']}  {r['decorated']}"
+        imp[0xd8cec0] = "SafeDisc stub: the DLL function meant is not recorded"
     _, _, exports, code = C.load_dll(path)
     byrva = {r: n for n, r in exports.items()}
     if re.match(r"^(0x)?[0-9a-fA-F]+$", what):

@@ -1,22 +1,23 @@
 // AGUIMenuItem: an item of a menu.
 #include "AGUIMenuItem.h"
 
-void AGUIMenuItem::SetHintType(AGUIMenuItem::HintTypes type)
+AGUIMenuItem* AGUIMenuItem::FindChildItem(const Toshi::TPCString& command, bool recursive)
 {
-    m_eHintType = type;
-}
-
-AGUIMenuItem::ItemType AGUIMenuItem::GetType() const
-{
-    return m_eType;
-}
-
-Toshi::TLString AGUIMenuItem::GetHint() const
-{
-    return m_aoHints[m_eHintType];
-}
-
-Toshi::TPCString AGUIMenuItem::GetCommand() const
-{
-    return m_oCommand;
+    for (Toshi::TNodeList<PGUIItemData>::Iterator it = GetChildren().Begin(); it != GetChildren().End(); ++it)
+    {
+        AGUIMenuItem* item = static_cast<AGUIMenuItem*>(it.Get());
+        if (item->GetCommand() == command)
+        {
+            return item;
+        }
+        if (recursive == true)
+        {
+            AGUIMenuItem* child = item->FindChildItem(command, true);
+            if (child)
+            {
+                return child;
+            }
+        }
+    }
+    return 0;
 }

@@ -9,6 +9,10 @@ namespace Toshi {
 
 TThreadManager* TThreadManager::s_pThreadManager;
 
+TThread::TThread()
+{
+}
+
 // ---- TThreadManager
 TThreadManager* __stdcall TThreadManager::GetThreadManager()
 {

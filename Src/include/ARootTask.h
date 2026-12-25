@@ -2,6 +2,12 @@
 #ifndef AROOTTASK_H
 #define AROOTTASK_H
 #include "TObject.h"
+#include "TTask.h"
+#include "AGameController.h"
+#include "TPString.h"
+#include "TRandom.h"
+#include "TManagedPtr.h"
+#include "TRenderInterface.h"
 
 using Toshi::TClass;
 using Toshi::TObject;
@@ -11,7 +17,9 @@ class ACameraManager;
 class AFeatureInfo;
 class AFrontEndController;
 class AGUISystem;
+class ASaveData;
 class AInputHandler;
+class AVibrationManager;
 class AMissionController;
 class AOptions;
 class AParticleSystem;
@@ -23,56 +31,100 @@ class AUnitManager;
 namespace Toshi
 {
 class AMoviePlayer;
+class TLString;
 
-class TRandom
-{
-public:
-    __declspec(dllimport) float GetFloat2();
-    unsigned char m_unk00[4];
-};
 }
 
-class AGameController
-{
-public:
-    /* 0x00 */ unsigned char m_unk00[0x24];
-    /* 0x24 */ AUnitManager* m_pUnitManager;
-};
 
+// One entry per material library name (ARootTask::FindMaterialLibrary searches 26 names).
 struct AMaterialLibraryRef
 {
-    /* 0x00 */ int m_iRefCount;
-    /* 0x04 */ int m_iUnk04;
+    /* 0x00 */ unsigned int m_uiLibrary;  // handle given back to TMaterialLibraryManager::UnloadMaterialLibrary (name invented)
+    /* 0x04 */ int m_iRefCount;
 };
 
-class ARootTask : public Toshi::TObject
+class ARootTask : public Toshi::TTask
 {
     TOSHI_DECLARE_CLASS(ARootTask)
 
 public:
+    enum
+    {
+        NUM_MATERIAL_LIBRARIES = 26,        // FindMaterialLibrary's loop bound and "not found" result
+        FIRST_DINOSAUR_LIBRARY = 16,        // UnloadDinosaurLibraries' range (names invented)
+        LAST_DINOSAUR_LIBRARY = 24
+    };
+
     ARootTask();
+    virtual ~ARootTask();
 public:
-    static void __stdcall ShowLoadTip(bool show);
-    static float __stdcall GetFarClip();
-    static void __stdcall SetFarClip(float farClip);
-    Toshi::AMoviePlayer* GetMoviePlayer();
-    bool IsDeserialising();
-    void SetCheatMode(bool cheatMode);
-    bool IsCheatMode() const;
-    AFeatureInfo* GetFeatureInfo();
-    AParticleSystem* GetParticleSystem() const;
+    __declspec(dllexport) static void __stdcall ShowLoadTip(bool show)
+    {
+        ms_bShowLoadTip = show;
+    }
+    __declspec(dllexport) static float __stdcall GetFarClip()
+    {
+        return ms_fFarClip;
+    }
+    __declspec(dllexport) static void __stdcall SetFarClip(float farClip)
+    {
+        ms_fFarClip = farClip;
+    }
+    __declspec(dllexport) Toshi::AMoviePlayer* GetMoviePlayer()
+    {
+        return m_pMoviePlayer;
+    }
+    __declspec(dllexport) bool IsDeserialising()
+    {
+        return m_bDeserialising;
+    }
+    __declspec(dllexport) void SetCheatMode(bool cheatMode)
+    {
+        m_bCheatMode = cheatMode;
+    }
+    __declspec(dllexport) bool IsCheatMode() const
+    {
+        return m_bCheatMode;
+    }
+    __declspec(dllexport) AFeatureInfo* GetFeatureInfo()
+    {
+        return m_pFeatureInfo;
+    }
+    __declspec(dllexport) AParticleSystem* GetParticleSystem() const
+    {
+        return m_pParticleSystem;
+    }
     __declspec(dllexport) ASoundManager* GetSoundSystem() { return m_pSoundSystem; }
-    AMissionController* GetMissionController();
-    ARenderer* GetARenderer();
-    AFrontEndController* GetFrontEndController() const;
-    AGameController* GetGameController();
-    AOptions* GetOptions();
+    __declspec(dllexport) AMissionController* GetMissionController()
+    {
+        return m_pMissionController;
+    }
+    __declspec(dllexport) ARenderer* GetARenderer()
+    {
+        return m_pRenderer;
+    }
+    __declspec(dllexport) AFrontEndController* GetFrontEndController() const
+    {
+        return m_pFrontEndController;
+    }
+    // In-class inline: the original never calls it out of line (AMission::RemoveAllMailMessages reads the pointer directly).
+    __declspec(dllexport) AGameController* GetGameController()
+    {
+        return m_pGameController;
+    }
+    __declspec(dllexport) AOptions* GetOptions()
+    {
+        return m_pOptions;
+    }
     ARootStateController* GetRootStateController() const;
     AInputHandler* GetInputSystem();
     AGUISystem* GetGUISystem();
     ACameraManager* GetCameraManager() const;
     AAnimationSystem* GetAnimationSystem();
-    Toshi::TRandom& GetRandom();
+    __declspec(dllexport) Toshi::TRandom& GetRandom()
+    {
+        return m_oRandom;
+    }
     static void __stdcall GetWaterSettings(int& reflection, int& quality);
     static void __stdcall SetWaterSettings(int reflection, int quality);
     static void __stdcall GetSkySettings(int& setting0, int& setting1, float& setting2);
@@ -83,9 +135,35 @@ public:
     const char* GetSkuName();
     AUnitManager* GetUnitManager();
     virtual bool OnUpdate(float deltaTime);
+    void UnloadMaterialLibrary(int library);
+    void UnloadFrontEndController();
+    void UnloadGameController();
+    void LoadFrontEndController();
+    int FindMaterialLibrary(const char* name);
+    void UnloadDinosaurLibraries();
+
+protected:
+    virtual void OnDestroy();
 
 private:
-    /* 0x04 */ unsigned char m_unk04[0x20];
+    bool CreateRenderInterface();
+    void CreateARenderer();
+    void InitialiseConstants();
+    void CreateMissionController();
+    void CreateSoundSystem();
+    void CreateGameStateController();
+    void CreateCameraManager();
+    void CreateAnimationSystem();
+    void CreateGUISystem();
+
+public:
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) Toshi::TManagedPtr<Toshi::TRenderInterface> GetRenderInterface()
+    {
+        return m_pRenderInterface;
+    }
+
+private:
     /* 0x24 */ AOptions* m_pOptions;
     /* 0x28 */ AFrontEndController* m_pFrontEndController;
     /* 0x2C */ AGameController* m_pGameController;
@@ -93,21 +171,20 @@ private:
     /* 0x34 */ AGUISystem* m_pGUISystem;
     /* 0x38 */ AInputHandler* m_pInputSystem;
     /* 0x3C */ Toshi::TRandom m_oRandom;
-    /* 0x40 */ unsigned char m_unk40[0x94];
+    /* 0xD0 */ Toshi::TManagedPtr<Toshi::TRenderInterface> m_pRenderInterface;
     /* 0xD4 */ ARenderer* m_pRenderer;
     /* 0xD8 */ ARootStateController* m_pRootStateController;
     /* 0xDC */ ASoundManager* m_pSoundSystem;
     /* 0xE0 */ AMissionController* m_pMissionController;
     /* 0xE4 */ AFeatureInfo* m_pFeatureInfo;
-    /* 0xE8 */ unsigned char m_unkE8[0x4];
+    /* 0xE8 */ AVibrationManager* m_pVibrationManager;
     /* 0xEC */ ACameraManager* m_pCameraManager;
     /* 0xF0 */ Toshi::AMoviePlayer* m_pMoviePlayer;
     /* 0xF4 */ AParticleSystem* m_pParticleSystem;
-    /* 0xF8 */ unsigned char m_unkF8[0x4];
-    /* 0xFC */ AMaterialLibraryRef m_aMaterialLibraries[16];
-    /* 0x17C */ unsigned char m_unk17C[0x4C];
+    /* 0xF8 */ AMaterialLibraryRef m_aMaterialLibraries[NUM_MATERIAL_LIBRARIES];
     /* 0x1C8 */ bool m_bCheatMode;
     /* 0x1C9 */ bool m_bDeserialising;
+    /* 0x1CA */ unsigned char m_unk1CA[0xA];
 
     static bool ms_bShowLoadTip;
     static float ms_fFarClip;
@@ -117,6 +194,69 @@ private:
     static int ms_iSkySetting1;
     static float ms_fSkySetting2;
     static const char* ms_apszMaterialLibraryNames[];
+public:
+    virtual bool OnCreate();
+
+public:
+    virtual void OnChildDied(Toshi::TClass const &, Toshi::TTask const *);
+
+public:
+    virtual void OnActivate();
+
+public:
+    virtual void OnDeactivate();
+
+private:
+    void AllocateAnimationSystem();
+    void AllocateGameStateController();
+    void AllocateSoundSystem();
+    void AllocateMissionController();
+
+public:
+    Toshi::TPCString GetSkuString();
+
+public:
+    void LoadMaterialLibrary(int);
+
+private:
+    void AllocateCameraManager();
+    void AllocateARenderer();
+
+public:
+    void EndLoadingProgress();
+
+public:
+    bool IsRenderWorld();
+    bool Serialise(ASaveData &);
+
+private:
+    void CreateInputSystem();
+
+public:
+    void SetStatusMessage(char const *);
+    void SetStatusMessage(Toshi::TCString const &);
+    void SetStatusMessage(Toshi::TLString const &);
+
+private:
+    void AllocateRenderInterface();
+    void AllocateGUISystem();
+    void FinishFrontEndLoading();
+
+private:
+    void AllocateInputSystem();
+
+public:
+    void LoadGameController();
+
+public:
+    static void __stdcall SerialiseOptions();
+    static void __stdcall DeserialiseOptions();
+
+public:
+    static void __stdcall ResetOptions();
+
+private:
+    const Toshi::TRenderAdapter::Mode::Device* CreateDisplayDevice(Toshi::TRenderInterface::DisplayParams&, bool);
 };
 
 #endif

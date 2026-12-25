@@ -100,7 +100,7 @@ void TVertexBlockResource::Unlock()
     if (m_uiLockCount > 0)
     {
         for (unsigned int stream = 0; stream < m_pFactory->GetVertexFormat()->m_uiNumStreams; stream++)
-            TRenderD3DInterface::TD3DAssert(m_apD3DBuffers[stream]->Unlock(), "Couldn't unlock stream vertex buffer!");
+            TRenderD3DInterface::TD3DAssert(m_oHAL.m_apD3DBuffers[stream]->Unlock(), "Couldn't unlock stream vertex buffer!");
         m_uiLockCount--;
     }
 }
@@ -109,58 +109,23 @@ void TVertexBlockResource::DestroyHAL()
 {
     TMemory::HALMemInfo before;
     TMemory::GetHALMemInfo(before);
-    for (unsigned int stream = 0; stream < m_uiNumStreams; stream++)
+    for (unsigned int stream = 0; stream < m_oHAL.m_uiNumStreams; stream++)
     {
-        if (m_apD3DBuffers[stream] != 0)
+        if (m_oHAL.m_apD3DBuffers[stream] != 0)
         {
-            SAFE_RELEASE(m_apD3DBuffers[stream]);
-            m_apD3DBuffers[stream] = 0;
+            SAFE_RELEASE(m_oHAL.m_apD3DBuffers[stream]);
+            m_oHAL.m_apD3DBuffers[stream] = 0;
             s_iCurrentNumHALCreated--;
             s_iTotalNumHALDestroyed++;
-            s_iCurrentVertexBufferBytesAllocated -= m_pFactory->GetVertexFormat()->m_aStreamFormats[stream].m_uiVertexSize * m_usMaxVertices;
+            s_iCurrentVertexBufferBytesAllocated -= GetMaxVertices() * m_pFactory->GetVertexFormat()->m_aStreamFormats[stream].m_uiVertexSize;
         }
     }
-    m_uiNumStreams = 0;
+    m_oHAL.m_uiNumStreams = 0;
     TMemory::HALMemInfo after;
     TMemory::GetHALMemInfo(after);
     s_iHALMemoryUsage -= after.m_iUnk28;
-    if (s_iTotalVertexBufferBytesAllocated < s_iHALMemoryUsage)
+    if (s_iHALMemoryUsage > s_iTotalVertexBufferBytesAllocated)
         s_iWastedVertexBufferBytesAllocated = s_iHALMemoryUsage - s_iTotalVertexBufferBytesAllocated;
-}
-
-bool TVertexBlockResource::CreateHAL()
-{
-    DestroyHAL();
-    TVertexFactoryFormat* format = m_pFactory->GetVertexFormat();
-    TRenderD3DInterface* renderer = (TRenderD3DInterface*)GetRenderer();
-    m_uiNumStreams = format->m_uiNumStreams;
-    for (unsigned int stream = 0; stream < m_uiNumStreams; stream++)
-    {
-        unsigned int bufferSize = format->m_aStreamFormats[stream].m_uiVertexSize * m_usMaxVertices;
-        unsigned int usage = D3DUSAGE_WRITEONLY;
-        if ((m_uiFlags & 1) == 0)
-        {
-            usage = D3DUSAGE_WRITEONLY | D3DUSAGE_DYNAMIC;
-            m_unk3C = 0;
-        }
-        if (renderer->GetCurrentDevice()->SupportsHardwareTransfomations() == false)
-            usage |= D3DUSAGE_SOFTWAREPROCESSING;
-        int pool = ((m_uiFlags & 1) != 0) ? D3DPOOL_MANAGED : D3DPOOL_DEFAULT;
-        long result = renderer->GetD3DDevice()->CreateVertexBuffer(bufferSize, usage, 0, pool, (void**)&m_apD3DBuffers[stream]);
-        TRenderD3DInterface::TD3DAssert(result, "Unable to create a new vertex buffer!");
-        if (result < 0)
-            return false;
-        TMemory::HALMemInfo info;
-        TMemory::GetHALMemInfo(info);
-        s_iTotalVertexBufferBytesAllocated += bufferSize;
-        s_iHALMemoryUsage += info.m_iUnk28;
-        s_iCurrentNumHALCreated++;
-        s_iTotalNumHALCreated++;
-        s_iCurrentVertexBufferBytesAllocated += bufferSize;
-        if (s_iTotalVertexBufferBytesAllocated < s_iHALMemoryUsage)
-            s_iWastedVertexBufferBytesAllocated = s_iHALMemoryUsage - s_iTotalVertexBufferBytesAllocated;
-    }
-    return true;
 }
 
 bool TVertexBlockResource::Create(TVertexFactoryResource* factory, unsigned short maxVertices, unsigned int flags)
@@ -177,5 +142,20 @@ TVertexBlockResource::~TVertexBlockResource()
 
 TOSHI_DEFINE_CLASS(TVertexBlockResource, TResource)
 TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(TVertexBlockResource)
+
+TVertexBlockResource::TVertexBlockResource()
+    : m_pFactory(0), m_uiFlags(0), m_usMaxVertices(0), m_unk3C(0), m_uiVerticesUsed(0), m_uiLockCount(0), m_unk48(0)
+{
+}
+
+bool TVertexBlockResource::GetHAL(HALBuffer* buffer)
+{
+    if (Validate() == true)
+    {
+        *buffer = m_oHAL;
+        return true;
+    }
+    return false;
+}
 
 } // namespace Toshi

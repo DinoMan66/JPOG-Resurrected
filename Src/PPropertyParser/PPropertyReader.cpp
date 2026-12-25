@@ -10,12 +10,9 @@
 #include "TSystem.h"
 
 PPropertyReader::PPropertyReader()
-    : m_oDefinitionBlocks(10), m_oBlockLines(10), m_oParseErrorEmitter(this)
+    : m_pFile(0), m_pLexer(0), m_oDefinitionBlocks(10), m_bLoadComments(false), m_bAssertOnError(true),
+      m_oBlockLines(10), m_oParseErrorEmitter(this)
 {
-    m_pFile = 0;
-    m_pLexer = 0;
-    m_bLoadComments = false;
-    m_bAssertOnError = true;
 }
 
 TOSHI_DEFINE_CLASS(PPropertyReader, TObject)
@@ -49,7 +46,7 @@ bool PPropertyReader::Open(const TCString& fileName)                       // 0x
     }
     m_pLexer = new TFileLexerUTF8(m_pFile, 2);
     m_pLexer->m_bOutputComments = m_bLoadComments;
-    m_oLexerListener.Connect(&m_pLexer->m_oParseErrorEmitter, this, OnLexerParseError, 0);
+    m_oLexerListener.Connect(m_pLexer->GetParseErrorEmitter(), this, OnLexerParseError, 0);
     return true;
 }
 
@@ -69,7 +66,7 @@ bool PPropertyReader::Open(const TCString& fileName, TFile* file)           // 0
     m_pFile = file;
     m_pLexer = new TFileLexerUTF8(m_pFile, 2);
     m_pLexer->m_bOutputComments = m_bLoadComments;
-    m_oLexerListener.Connect(&m_pLexer->m_oParseErrorEmitter, this, OnLexerParseError, 0);
+    m_oLexerListener.Connect(m_pLexer->GetParseErrorEmitter(), this, OnLexerParseError, 0);
     return true;
 }
 
@@ -94,51 +91,6 @@ void PPropertyReader::AddDefinitionBlock(TManagedPtr<PPropertyBlock> block) // 0
     TArray<BlockEntry>::Iterator it = m_oDefinitionBlocks.FindSorted(entry, found);
     m_oDefinitionBlocks.InsertAt(it.m_index, 1);
     m_oDefinitionBlocks[it] = entry;
-}
-
-bool PPropertyReader::Load()                                                // 0x3680
-{
-    Token token;
-    token = m_pLexer->PeekNextToken(0);
-    while (token.GetType() != TFileLexer::TOKEN_EOF)
-    {
-        TPCString name;
-        if (!LoadBlockHeader(name))
-            return false;
-        TArray<BlockEntry>::Iterator it = m_oDefinitionBlocks.Find(BlockEntry(name));
-        if (it.m_index == -1)
-        {
-            Warning(token, TCString().Format("Unknown block labelled '%s' found -- skipping",
-                                             name.GetCString().GetString(0)));
-            SkipBlock();
-        }
-        else
-        {
-            TManagedPtr<PPropertyBlock> definition = it->m_pBlock;
-            definition->Load(this);
-        }
-        token = m_pLexer->PeekNextToken(0);
-    }
-    return true;
-}
-
-bool PPropertyReader::Load(const TCString& fileName, PProperties& properties)  // 0x38c0
-{
-    if (!Open(fileName))
-        return false;
-    Token token = m_pLexer->PeekNextToken(0);
-    if (token.GetType() != TFileLexer::TOKEN_EOF)
-    {
-        m_oBlockLines.Clear();
-        if (LoadProperty(&properties))
-        {
-            if (m_pLexer->PeekNextToken(0).GetType() == TFileLexer::TOKEN_EOF)
-                return true;
-            Error(TCString("Unexpected data at end of file!"));
-        }
-    }
-    Close();
-    return false;
 }
 
 PProperties* PPropertyReader::LoadPropertyBlock()                         // 0x39d0
@@ -199,107 +151,21 @@ bool __stdcall PPropertyReader::OnLexerParseError(PPropertyReader* self, TFileLe
     return true;
 }
 
-// Reads "name[sub] <op> ..." statements into properties until the closing "}" (or end of
-// file at the outer level). Operators: ";" (no value), "=" value ";", "." (descend into a
-// sub-block, creating it if needed) and "{" (nested block, read recursively).
-bool PPropertyReader::LoadProperty(PProperties* properties)              // 0x3b00
-{
-    Token semicolon;
-    PProperties* current = properties;
-    for (;;)
-    {
-        Token token = m_pLexer->PeekNextToken(0);
-        if (token.GetType() == TFileLexer::TOKEN_CLOSEBRACE)
-        {
-            m_oBlockLines.Pop();
-            m_pLexer->GetNextToken();
-            return true;
-        }
-        if (token.GetType() == TFileLexer::TOKEN_EOF && m_oBlockLines.Count() != 0)
-        {
-            Error(token, TCString().Format("Unexpected end of file in middle of property block (started at line %d)",
-                                           m_oBlockLines.Last()));
-            m_oBlockLines.Pop();
-            return false;
-        }
-        if (token.GetType() != TFileLexer::TOKEN_IDENT && token.GetType() != TFileLexer::TOKEN_STRING &&
-            token.GetType() != TFileLexer::TOKEN_COMMENT)
-            return true;
-
-        TPCString comment;
-        TPCString name;
-        TPCString subName;
-        while (token.GetType() == TFileLexer::TOKEN_COMMENT && token.GetType() != TFileLexer::TOKEN_EOF)
-        {
-            comment = token.GetString();
-            m_pLexer->GetNextToken();
-            token = m_pLexer->PeekNextToken(0);
-        }
-        if (!LoadPropertyName(name, subName))
-            return false;
-
-        PPropertyName propertyName(name, subName);
-        Token op = m_pLexer->GetNextToken();
-        if (op.GetType() == TFileLexer::TOKEN_OPENBRACE)
-        {
-            m_oBlockLines.AddEmpty() = op.GetLine();
-            PProperties* block = new PProperties(current);
-            current->PutProperty(propertyName, PPropertyValue(block), comment);
-            if (!LoadProperty(block))
-                return false;
-        }
-        else if (op.GetType() == TFileLexer::TOKEN_DOT)
-        {
-            const PPropertyValue* value = current->GetProperty(propertyName);
-            if (value)
-                current = value->GetProperties();
-            else
-            {
-                PProperties* block = new PProperties(current);
-                current->PutProperty(propertyName, PPropertyValue(block), comment);
-                current = block;
-            }
-        }
-        else if (op.GetType() == TFileLexer::TOKEN_SEMICOLON)
-        {
-            current->PutProperty(propertyName, PPropertyValue(), comment);
-        }
-        else if (op.GetType() == TFileLexer::TOKEN_EQUAL)
-        {
-            PPropertyValue value;
-            if (!GetValue(value))
-                return false;
-            current->PutProperty(propertyName, value, comment);
-            if (!m_pLexer->Expect(TFileLexer::TOKEN_SEMICOLON, semicolon))
-            {
-                Error(semicolon, TCString().Format("Expected semicolon at end of property assignment"));
-                return false;
-            }
-            current = properties;
-        }
-        else
-        {
-            Error(op, TCString().Format("Unexpected operator after property '%s'",
-                                        propertyName.GetString().GetCString().GetString(0)));
-            return false;
-        }
-    }
-}
-
 PPropertyValue PPropertyReader::Token2Value(const Token& token)            // 0x4af0
 {
     static TPCString s_true = TSystem::GetCStringPool()->Get(TCString(L"true"));
     static TPCString s_false = TSystem::GetCStringPool()->Get(TCString(L"false"));
-    if (token.GetType() == TFileLexer::TOKEN_INTEGER)
-        return PPropertyValue(token.GetInteger());
-    else if (token.GetType() == TFileLexer::TOKEN_UINTEGER)
-        return PPropertyValue(token.GetUInteger());
-    else if (token.GetType() == TFileLexer::TOKEN_FLOAT)
-        return PPropertyValue(token.GetFloat());
-    else if (token.GetType() == TFileLexer::TOKEN_STRING)
-        return PPropertyValue(token.GetString());
-    else if (token.GetType() == TFileLexer::TOKEN_IDENT)
+    switch (token.GetType())
     {
+    case TFileLexer::TOKEN_INTEGER:
+        return PPropertyValue(token.GetInteger());
+    case TFileLexer::TOKEN_UINTEGER:
+        return PPropertyValue(token.GetUInteger());
+    case TFileLexer::TOKEN_FLOAT:
+        return PPropertyValue(token.GetFloat());
+    case TFileLexer::TOKEN_STRING:
+        return PPropertyValue(token.GetString());
+    case TFileLexer::TOKEN_IDENT:
         if (token.GetString() == s_true)
             return PPropertyValue(true);
         if (token.GetString() == s_false)
@@ -307,40 +173,6 @@ PPropertyValue PPropertyReader::Token2Value(const Token& token)            // 0x
         return PPropertyValue(token.GetString());
     }
     return PPropertyValue();
-}
-
-// name  or  name[subname]  where subname is an identifier, a string or a string-pool index.
-bool PPropertyReader::LoadPropertyName(TPCString& name, TPCString& subName) // 0x44f0
-{
-    Token closeToken;
-    Token token = m_pLexer->GetNextToken();
-    Token next = m_pLexer->PeekNextToken(0);
-    if (token.GetType() != TFileLexer::TOKEN_IDENT && token.GetType() != TFileLexer::TOKEN_STRING)
-    {
-        Error(token, TCString("Expecting property name to be identifer"));
-        return false;
-    }
-    name = token.GetString();
-    if (next.GetType() == TFileLexer::TOKEN_OPENSQR)
-    {
-        m_pLexer->GetNextToken();
-        Token sub = m_pLexer->GetNextToken();
-        if (m_pLexer->Expect(TFileLexer::TOKEN_CLOSESQR, closeToken) != true)
-        {
-            Error(closeToken, TCString("Expected close bracket after property sub-name"));
-            return false;
-        }
-        if (sub.GetType() == TFileLexer::TOKEN_IDENT || sub.GetType() == TFileLexer::TOKEN_STRING)
-            subName = sub.GetString();
-        else if (sub.GetType() == TFileLexer::TOKEN_INTEGER)
-            subName = TSystem::GetCStringPool()->Get(sub.GetInteger());
-        else
-        {
-            Error(sub, TCString("Expecting property subname to be identifier or integer"));
-            return false;
-        }
-    }
-    return true;
 }
 
 // "[ name ]" - comments in front of it are skipped when comments are being loaded.
@@ -386,7 +218,7 @@ bool PPropertyReader::GetValue(PPropertyValue& value)                     // 0x4
                 m_pLexer->GetNextToken();
                 break;
             }
-            if (!GetValue(array->m_oValues.AddEmpty()))
+            if (!GetValue(array->AddEmpty()))
             {
                 delete array;
                 return false;

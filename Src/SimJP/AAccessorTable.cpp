@@ -3,7 +3,7 @@
 
 bool AAccessorTable::IsEmpty()
 {
-    if (!m_iNumAccessors)
+    if (!m_oAccessors.Count())
     {
         return true;
     }

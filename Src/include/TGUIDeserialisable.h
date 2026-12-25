@@ -15,6 +15,7 @@
 
 class PProperties;
 class PPropertyValue;
+class PPropertyName;
 
 namespace Toshi {
 
@@ -43,8 +44,18 @@ public:
     bool ValidateProperty(const TPCString& name, const PPropertyValue& value) const;
     PPropertyValue GetProperty(const TGUIPropertySpec* spec, bool& found) const;
     PPropertyValue GetProperty(const TPCString& name, bool& found) const;
+    // A property name is looked up by its main name only
+    bool SetProperty(const PPropertyName& name, const PPropertyValue& value);
+    bool ValidateProperty(const PPropertyName& name, const PPropertyValue& value) const;
+    PPropertyValue GetProperty(const PPropertyName& name, bool& found) const;
 
 protected:
+    const PPropertyValue* GetRequiredProperty(const PProperties* properties, const TPCString& name, const TClass* type);
+    const PPropertyValue* GetRequiredProperty(const PProperties* properties, const TPCString& name, const TPCString& subName, const TClass* type);
+    const PPropertyValue* GetRequiredProperty(const PProperties* properties, const PPropertyName& name, const TClass* type);
+    const PPropertyValue* GetOptionalProperty(const PProperties* properties, const TPCString& name, const TClass* type);
+    const PPropertyValue* GetOptionalProperty(const PProperties* properties, const TPCString& name, const TPCString& subName, const TClass* type);
+    const PPropertyValue* GetOptionalProperty(const PProperties* properties, const PPropertyName& name, const TClass* type);
     virtual const TArray<TGUIPropertySpec*>* GetPropertyInfoSet() const = 0;            // slot 11
     // slot 12: the same specs, sorted
     virtual const TSortedArray<TGUIPropertySpec*, TGUIPropertySpec::Comparator>* GetPropertyInfoOrderedSet() const = 0;
@@ -57,6 +68,9 @@ private:
     static TObject* __stdcall CreateObjectInPlace(void* memory);
     static void __stdcall InitialiseStatic();
     static void __stdcall DeinitialiseStatic();
+
+public:
+    static TGUIDeserialisable* __stdcall Create(TGUIInterface*, const PProperties*);
 };
 
 } // namespace Toshi

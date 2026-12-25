@@ -144,11 +144,6 @@ bool TKernelInterface::Pause(bool pause)
     return previous;
 }
 
-bool TKernelInterface::IsPaused()
-{
-    return m_bPaused;
-}
-
 TScheduler* TKernelInterface::GetScheduler() const
 {
     return m_pScheduler;
@@ -237,6 +232,37 @@ float TScheduler::GetCurrentTimeDelta()
 TKernelInterface* TScheduler::GetKernelInterface()
 {
     return m_pKernelInterface;
+}
+
+TISOFileSystem::ISO9660Directory* TISOFileSystem::ISO9660Directory::GetSubDir(const TCString& name)
+{
+    for (int i = 0; i < m_ucSubDirCount; i++) {
+        if (name.CompareNoCase(m_pSubDirs[i].GetName(), -1) == 0) {
+            return &m_pSubDirs[i];
+        }
+    }
+    return 0;
+}
+
+TKernelInterfaceDLL::TKernelInterfaceDLL()
+{
+}
+
+TKernelInterfaceDLL* TKernelInterface::FindInterface(const TCString& name)
+{
+    for (TNodeList<TKernelInterfaceDLL>::Iterator it = m_oInterfaces.Begin(); it != m_oInterfaces.End(); ++it) {
+        if (it->GetFilename() == name) {
+            return it.Get();
+        }
+    }
+    return 0;
+}
+
+void TKernelInterface::UnloadInterface(TKernelInterfaceDLL& dll)
+{
+    dll.Unload();
+    m_oInterfaces.Remove(&dll);
+    delete &dll;
 }
 
 } // namespace Toshi

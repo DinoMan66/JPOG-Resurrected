@@ -7,6 +7,7 @@ class ADinoEventTypes
 {
 public:
     enum EDINO_EVENT_TYPES { };
+    static int __stdcall GetEventID(const Toshi::TWString& name, int index);
     static int __stdcall GetEventID(EDINO_EVENT_TYPES type, int index);
     ~ADinoEventTypes();
 

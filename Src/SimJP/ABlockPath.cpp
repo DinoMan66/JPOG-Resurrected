@@ -2,7 +2,7 @@
 #include "ABlockPath.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ABlockPath)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ABlockPath)
 
 float ABlockPath::SteepnessMultiplier()
 {
@@ -11,7 +11,7 @@ float ABlockPath::SteepnessMultiplier()
 
 unsigned int ABlockPath::BlockSize()
 {
-    return g_8b1528;
+    return sm_uiBlockSize;
 }
 
 void ABlockPath::NoIntersections(bool noIntersections)
@@ -40,23 +40,23 @@ void ABlockPath::DrawPath(const Toshi::TVector3& offset)
 
 Toshi::TVector2& ABlockPath::GetNext()
 {
-    if (m_pCurrent->m_pNext)
-        return m_pCurrent->m_pNext->m_oPosition;
+    if (m_pCurrent->m_pNextOnPath)
+        return m_pCurrent->m_pNextOnPath->m_oPosition;
     return m_pCurrent->m_oPosition;
 }
 
 bool ABlockPath::IsLast() const
 {
-    if (m_pCurrent->m_pNext)
+    if (m_pCurrent->m_pNextOnPath)
         return false;
     return true;
 }
 
 bool ABlockPath::Pop()
 {
-    if (m_pCurrent->m_pNext)
+    if (m_pCurrent->m_pNextOnPath)
     {
-        m_pCurrent = m_pCurrent->m_pNext;
+        m_pCurrent = m_pCurrent->m_pNextOnPath;
         return false;
     }
     return true;
@@ -65,4 +65,17 @@ bool ABlockPath::Pop()
 Toshi::TVector3 ABlockPath::GetCurrent(const Toshi::TVector3& offset)
 {
     return Toshi::TVector3(m_pCurrent->m_oPosition.x, 0.0f, m_pCurrent->m_oPosition.y);
+}
+
+// The distance along the two axes
+float ABlockPath::StraightLineDistance(const Toshi::TVector2& start, const Toshi::TVector2& end)
+{
+    Toshi::TVector2 distance = m_oGoal - m_unk04;
+    distance.Abs();
+    return distance.x + distance.y;
+}
+
+bool ABlockPath::IsObstructed(Toshi::TVector2& position)
+{
+    return IsPositionObstructed(position, 8, 8, false);
 }

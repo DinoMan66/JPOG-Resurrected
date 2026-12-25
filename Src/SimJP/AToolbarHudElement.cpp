@@ -2,12 +2,7 @@
 #include "AToolbarHudElement.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AToolbarHudElement)
-
-PGUIMenuBar* AToolbarHudElement::GetMenuBar()
-{
-    return m_pMenuBar;
-}
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AToolbarHudElement)
 
 void AToolbarHudElement::Imp_UpdateAesthetics(float deltaTime)
 {

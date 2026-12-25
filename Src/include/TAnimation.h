@@ -5,9 +5,6 @@
 // Layouts from the accessors and constructors; names partly from OpenToshi (Toshi 2.0).
 #ifndef TANIMATION_H
 #define TANIMATION_H
-#ifndef TANIM_PACK
-#define TANIM_PACK 2   // round 34: a union with a 32-bit view makes the implicit operator= copy one dword
-#endif
 #include "TRenderAPI.h"
 #include "TVector.h"
 #include "TQList.h"
@@ -29,22 +26,14 @@ public:
     bool Compare(const char* name, int length)                          // inline in the original (GetBoneID)
     {
         if (m_iLength == (unsigned char)length)
-        {
-            if (TSystem::StringCompareNoCase(m_szName, name, length) == 0)
-                return true;
-            return false;
-        }
+            return TSystem::StringCompareNoCase(m_szName, name, length) == 0 ? true : false;
         return false;
     }
     bool Compare(const char* name)                                      // inline in the original (GetLibrary)
     {
         unsigned char length = (unsigned char)TSystem::StringLength(name);
         if (m_iLength == length)
-        {
-            if (TSystem::StringCompareNoCase(m_szName, name, length) == 0)
-                return true;
-            return false;
-        }
+            return TSystem::StringCompareNoCase(m_szName, name, length) == 0 ? true : false;
         return false;
     }
     int GetNameLength();
@@ -130,18 +119,7 @@ public:
     TKeyframeLibraryInstance();
     TKeyframeLibrary* Create(TKeyframeLibrary* library);
     TKeyframeLibrary* CreateEx(TKeyframeLibrary* library, int tcount, int qcount, int scount, int tbase, int qbase, int sbase);
-#ifdef TANIM_HDR_INLINE
-    void Destroy()
-    {
-        if (m_pLibrary)
-        {
-            m_pLibrary->m_iReferenceCount--;
-            m_pLibrary = 0;
-        }
-    }
-#else
     void Destroy();
-#endif
     ~TKeyframeLibraryInstance();
     void SetSCount(int count);
     void SetQCount(int count);
@@ -217,14 +195,7 @@ public:
     unsigned short GetKeyCount();
     TAnimationTQKey& GetKey(unsigned short index);
 
-#if TANIM_PACK == 1
-    struct { unsigned short m_iFlags; unsigned short m_iKeyCount; };            // +0, +2
-#elif TANIM_PACK == 2
     union { unsigned int m_uiPacked; struct { unsigned short m_iFlags; unsigned short m_iKeyCount; }; };
-#else
-    unsigned short m_iFlags;            // +0
-    unsigned short m_iKeyCount;         // +2
-#endif
 };                                      // TAnimationTQKey keys[] follow (+4)
 
 class TRENDER_API TSkeletonSequence             // 0x20 + bone pointers
@@ -275,11 +246,7 @@ public:
     short GetAutoBoneCount() { return m_iBoneCount - m_iManualBoneCount; } // inline in the original
     short GetBoneCount();
     int GetSize();
-#ifdef TANIM_HDR_INLINE
-    TSkeletonSequence* GetSequence(int index) { return m_ppSequences[index]; }
-#else
     TSkeletonSequence* GetSequence(int index);
-#endif
     TSkeletonSequence* GetSequence(const char* name, int length);
     TSkeletonSequence** GetSequences();
     TSkeletonBone* GetBone(int index);
@@ -353,14 +320,7 @@ public:
     }
 
     TSkeletonInstance* m_pInstance;     // +0x08
-#if TANIM_PACK == 1
-    struct { short m_iSequence; unsigned short m_iFlags; };                     // +0x0C, +0x0E
-#elif TANIM_PACK == 2
     union { unsigned int m_uiPacked; struct { short m_iSequence; unsigned short m_iFlags; }; };
-#else
-    short              m_iSequence;     // +0x0C
-    unsigned short     m_iFlags;        // +0x0E
-#endif
     int                m_iUnk10;        // +0x10
     MODE               m_eMode;         // +0x14
     float              m_fSpeed;        // +0x18
@@ -424,6 +384,54 @@ public:
     unsigned int           m_uiLastUpdateFrame;     // +0x34 (TRenderInterface frame count)
     int                    m_iUnk38;                // +0x38
 };
+
+#ifndef TRENDERINTERFACE_EXPORTS
+// The game has these functions inline, so the original header holds them.
+inline short TAnimation::GetSequence()
+{
+    return m_iSequence;
+}
+
+inline float TAnimation::GetTotalTime()
+{
+    return m_fTotalTime;
+}
+
+inline float TAnimation::GetSeqTime()
+{
+    return m_fSeqTime;
+}
+
+inline TAnimation::MODE TAnimation::GetMode()
+{
+    return m_eMode;
+}
+
+inline TSkeleton* TSkeletonInstance::GetSkeleton()
+{
+    return m_pSkeleton;
+}
+
+inline TSkeletonSequence* TSkeleton::GetSequence(int index)
+{
+    return m_ppSequences[index];
+}
+
+inline float TSkeletonSequence::GetLength()
+{
+    return m_fLength;
+}
+
+inline ResourceName& TSkeletonSequence::GetResourceName()
+{
+    return m_oName;
+}
+
+inline const char* ResourceName::GetName()
+{
+    return m_szName;
+}
+#endif
 
 } // namespace Toshi
 #endif

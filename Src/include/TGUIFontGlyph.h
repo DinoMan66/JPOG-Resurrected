@@ -14,6 +14,8 @@ class TGUI_API TGUIFontGlyph : public TGUITextureSection
 public:
     TGUIFontGlyph();
     explicit TGUIFontGlyph(unsigned short character);
+    TGUIFontGlyph(short texture, const TPCString& name, int x, int y, int width, int height, unsigned short character, short baseline,
+                  short kerningLeft, short kerningRight);
     virtual ~TGUIFontGlyph();
 
     virtual TGUIFontGlyph* Clone() const;

@@ -1,16 +1,16 @@
 // AGUIMenu (SimJP.exe)
 #include "AGUIMenuItem.h"
 #include "AGUISystem.h"
+#include "TNewDelete.h"
 
-void __stdcall AGUIMenu::InitialiseStatic()
-{
-}
-
-void __stdcall AGUIMenu::DeinitialiseStatic()
-{
-}
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AGUIMenu)
 
 AGUIMenuItem* AGUIMenu::FindItemByCommand(const Toshi::TPCString& command, bool recursive)
 {
-    return m_pRootItem->FindChildItem(command, recursive);
+    return GetRootItem()->FindChildItem(command, recursive);
+}
+
+void AGUIMenu::ResolveUnits()
+{
+    ResolveUnits(GetRootItem());
 }

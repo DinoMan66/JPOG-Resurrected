@@ -3,7 +3,7 @@
 #include "ACommandDrive.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ACommandDrive)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ACommandDrive)
 
 float ACommandDrive::Avail(const AActiveUnit& unit)
 {

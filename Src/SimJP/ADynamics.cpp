@@ -1,8 +1,16 @@
 // ADynamics: the small rigid body simulation used for tumbling units.
 #include "ADynamics.h"
 #include "TNewDelete.h"
+#include "AAnimParticleLibrary.h"
+#include "AApplication.h"
+#include "AGameController.h"
+#include "AParticles.h"
+#include "AParticleSystem.h"
+#include "ARootTask.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ADynamics)
+extern AApplication g_oTheApp;
+
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ADynamics)
 
 const Toshi::TQuaternion& ADynamics::CurrentOrientation()
 {
@@ -102,4 +110,30 @@ void ADynamics::Initialise()
 const Toshi::TVector3& ADynamics::CurrentPosition()
 {
     return m_oPosition;
+}
+
+bool ADynamics::UpdateTumbleEffect_Integrate(float deltaTime)
+{
+    if (m_uiFlags & 2)
+    {
+        m_oNextPosition = m_oPosition + m_oVelocity * deltaTime;
+    }
+    return true;
+}
+
+void ADynamics::Effect_EmitDust(const Toshi::TVector3& position)
+{
+    AAnimParticleLibrary::AAnimParticleSetting* setting =
+        g_oTheApp.GetRootTask()->GetParticleSystem()->GetAnimParticleLibrary()->GetSetting("Small_Impact");
+    if (setting != 0)
+    {
+        AParticleSystem* particleSystem = g_oTheApp.GetRootTask()->GetGameController()->GetParticleSystem();
+        ASplashParticles* particles = particleSystem->CreateSplashParticles(position, Toshi::TVector3::VEC_NEGY, setting->m_unk78, setting->m_unk7C,
+                                                                            setting->m_unk74, setting->m_unk6C, setting->m_unk70, 0.0f);
+        if (particles != 0)
+        {
+            setting->vf1(particles);
+            particles->SetMaterial(AParticleSystem::MATERIAL_SMOKE2);
+        }
+    }
 }

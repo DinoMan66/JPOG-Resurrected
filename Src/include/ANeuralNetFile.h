@@ -6,11 +6,14 @@
 using Toshi::TClass;
 using Toshi::TObject;
 
+class ANeuralNet;
+
 class ANeuralNetFile : public Toshi::TObject
 {
     TOSHI_DECLARE_CLASS(ANeuralNetFile)
 
 public:
+    ANeuralNetFile();
     bool ContainsWeights();
     float GetWeight(int index);
     int GetLearningIterations();
@@ -27,6 +30,16 @@ private:
 
 public:
     void SetWeight(int index, float weight);
+
+public:
+    virtual ~ANeuralNetFile();
+    bool Assume(ANeuralNet* net);
+    bool Read(const char* fileName);
+    bool Write(const char* fileName);
+    void CreateNetFile(int layerCount, int* layerSizes);
+
+private:
+    void Clear();
 };
 
 #endif

@@ -22,7 +22,7 @@ TRenderD3DInterface& TRenderContextD3D::GetRenderer()
 
 void TRenderContextD3D::Update()
 {
-    if (IsDirty())
+    if (IsDirty() == true)
     {
         if (m_eProjType == PROJTYPE_PERSPECTIVE)
         {

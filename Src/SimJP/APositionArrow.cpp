@@ -1,25 +1,20 @@
 // APositionArrow: the arrow that marks a position on the ground.
 #include "APositionArrow.h"
+#include "TJPShadowFudgeNode.h"
+#include "TLightingNode.h"
+#include "TTransformObject.h"
+#include "TGFXFileInstanceObject.h"
+#include "AInstanceNode.h"
+#include "AGameController.h"
+#include "ARootTask.h"
+#include "AApplication.h"
 #include "AAnimatableObject.h"
 #include "TVector.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(APositionArrow)
+extern AApplication g_oTheApp;
 
-void APositionArrow::SetWaveFreq(const float& frequency)
-{
-    m_fWaveFreq = frequency;
-}
-
-void APositionArrow::SetWaveAmplitude(const float& amplitude)
-{
-    m_fWaveAmplitude = amplitude;
-}
-
-void APositionArrow::SetTerrainHeightOffset(const float& offset)
-{
-    m_fTerrainHeightOffset = offset;
-}
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(APositionArrow)
 
 const Toshi::TVector2& APositionArrow::GetPosition()
 {
@@ -37,4 +32,21 @@ void APositionArrow::SetPosition(const Toshi::TVector3& position)
     Toshi::TVector2 position2D;
     position2D.SetXZFromVector3(position);
     m_oPosition = position2D;
+}
+
+void APositionArrow::Render()
+{
+    m_pAnimObject->SetScaleDirect(3.5f);
+}
+
+bool APositionArrow::IsVisible()
+{
+    return m_pAnimObject->IsVisible();
+}
+
+void APositionArrow::SetSceneGraphGroup(const AGameController::SCENEGRAPHMODELGROUPS& group)
+{
+    AGameController* gameController = g_oTheApp.GetRootTask()->GetGameController();
+    Toshi::TLightingNode* node = gameController->GetSceneGraphGroup(group);
+    m_pAnimObject->GetModelInstance()->m_pInstanceNode->GetInstance()->GetTransformObject()->SetParent(node);
 }

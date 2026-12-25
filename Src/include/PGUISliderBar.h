@@ -4,11 +4,25 @@
 #define PGUISLIDERBAR_H
 #include "PGUIAPI.h"
 #include "TGUIWidget.h"
+#include "TMath.h"
 
 class PPropertyValue;
+namespace Toshi { class TGUIValueChangeEvent; }
 
 class PGUI_API PGUISliderBar : public Toshi::TGUIWidget
 {
+public:
+    PGUISliderBar();
+    virtual ~PGUISliderBar();
+    virtual Toshi::TClass& GetClass() const;      // slot 0
+    static Toshi::TClass m_sClass;
+
+private:
+    static Toshi::TObject* __stdcall CreateObject();
+    static Toshi::TObject* __stdcall CreateObjectInPlace(void* memory);
+    static void __stdcall InitialiseStatic();
+    static void __stdcall DeinitialiseStatic();
+
 public:
     virtual PGUISliderBar* Clone() const;                                  // slot 13
     static const Toshi::TGUIWidgetInfo* GetStaticWidgetInfo();
@@ -26,6 +40,7 @@ public:
     virtual bool Deserialise(const PProperties* properties);     // slot 3
     virtual bool Serialise(PProperties* properties);             // slot 4
     virtual void Pack();                                                // slot 33
+    virtual void Layout(short width, short height);                     // slot 34
     virtual bool AcceptsFocus() const;                                  // slot 16
 
     float GetStepValue() const;
@@ -68,13 +83,24 @@ protected:
     PGUISliderBar(const PGUISliderBar& other);
     virtual void NotifyFocusLost(Toshi::TGUIWidget* from, Toshi::TGUIWidget* to);       // slot 21
     void PackComponents();
+    void LayoutComponents(int& width, int& height);
+    void ThrowValueChange();
     void UpdateKnob();
 
     virtual const Toshi::TArray<Toshi::TGUIPropertySpec*>* GetPropertyInfoSet() const;      // slot 11
     virtual const Toshi::TSortedArray<Toshi::TGUIPropertySpec*, Toshi::TGUIPropertySpec::Comparator>* GetPropertyInfoOrderedSet() const;   // slot 12
 
+public:
+    Toshi::TEmitter<PGUISliderBar, Toshi::TGUIValueChangeEvent> m_oValueChangeEmitter;  // +0x8C name: guess
+
+protected:
+    static Toshi::TGUIWidgetInfo* ms_widget_info;
+    static Toshi::TSortedArray<Toshi::TGUIPropertySpec*, Toshi::TGUIPropertySpec::Comparator>* ms_oPropertySetOrdered;
+    static Toshi::TArray<Toshi::TGUIPropertySpec*>* ms_oPropertySet;
+
 private:
-    unsigned char m_unk8C[0x14];        // +0x8C
+    int m_unk98;                        // +0x98
+    int m_unk9C;                        // +0x9C
     float m_fMinimumValue;              // +0xA0
     float m_fMaximumValue;              // +0xA4
     float m_fCurrentValue;              // +0xA8
@@ -82,9 +108,44 @@ private:
     int m_iOrientation;                 // +0xB0
     int m_unkB4;                        // +0xB4
 
-    static Toshi::TGUIWidgetInfo* ms_widget_info;
-    static Toshi::TSortedArray<Toshi::TGUIPropertySpec*, Toshi::TGUIPropertySpec::Comparator>* ms_oPropertySetOrdered;
-    static Toshi::TArray<Toshi::TGUIPropertySpec*>* ms_oPropertySet;
+
+public:
+    virtual bool OnPointerMove(int, int);
+
+public:
+    virtual bool OnButtonRepeat(Toshi::TInputInterface::InputEvent*, int);
+
+public:
+    virtual bool OnButtonRelease(Toshi::TInputInterface::InputEvent*, int);
 };
+
+#ifndef PGUICORE_EXPORTS
+// The game has these three functions inline, so the original header holds them.
+inline void PGUISliderBar::SetCurrentValue(float value)
+{
+    m_fCurrentValue = Toshi::TMath::Max(m_fMinimumValue, Toshi::TMath::Min(m_fMaximumValue, value));
+    UpdateKnob();
+}
+
+inline void PGUISliderBar::SetMaximumValue(float value)
+{
+    m_fMaximumValue = Toshi::TMath::Max(value, m_fMinimumValue);
+    m_fCurrentValue = Toshi::TMath::Min(m_fCurrentValue, m_fMaximumValue);
+    UpdateKnob();
+}
+
+inline void PGUISliderBar::SetRange(float minimum, float maximum)
+{
+    m_fMinimumValue = minimum;
+    m_fMaximumValue = Toshi::TMath::Max(minimum, maximum);
+    m_fCurrentValue = Toshi::TMath::Max(m_fMinimumValue, Toshi::TMath::Min(m_fMaximumValue, m_fCurrentValue));
+    UpdateKnob();
+}
+
+inline void PGUISliderBar::SetStepValue(float value)
+{
+    m_fStepValue = Toshi::TMath::Max(0.0f, value);
+}
+#endif
 
 #endif

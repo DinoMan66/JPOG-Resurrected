@@ -64,35 +64,20 @@ void TGenericPool::Reset()
     }
 }
 
-bool TGenericPool::AllocBlock()
-{
-    int total = m_iBlockSize + m_iTotalSize;
-    if (m_iMaxSize == 0 || total <= m_iMaxSize) {
-        TBlock* block = (TBlock*)tmalloc(m_iAlignment + m_iBlockSize, 0, -1);
-        if (block != 0) {
-            block->m_pNext = m_pBlocks;
-            m_pBlocks = block;
-            m_iTotalSize = total;
-            ResetBlock(block);
-            return true;
-        }
-    }
-    return false;
-}
-
 void TGenericPool::ResetBlock(TBlock* block)
 {
     // The units start after the block header, rounded up to the pool's alignment, and are chained into the
     // free list in address order.
     char* first = (char*)(((unsigned int)block + sizeof(TBlock) + m_iAlignment - 1) & ~(m_iAlignment - 1));
-    char* last = first + (m_iBlockSize - m_iUnitSize);
+    int lastOffset = m_iBlockSize - m_iUnitSize;
+    char* last = first + lastOffset;
     char* unit = first;
     while (unit != last) {
         char* next = unit + m_iUnitSize;
         ((TNode*)unit)->m_pNext = (TNode*)next;
         unit = next;
     }
-    ((TNode*)last)->m_pNext = m_pFree;
+    ((TNode*)(first + lastOffset))->m_pNext = m_pFree;
     m_pFree = (TNode*)first;
 }
 

@@ -21,6 +21,14 @@ public:
 public:
     AVisShelterComponent();
     virtual ~AVisShelterComponent();
+public:
+    virtual bool IsPathExitUnlocked(AUnit const &, int);
+
+public:
+    virtual void UnitExitedPath(AUnit &, int);
+
+public:
+    virtual void AffectTemptation(AVisitorTemptation &);
 };
 
 #endif

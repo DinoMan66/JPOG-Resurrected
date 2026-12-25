@@ -184,4 +184,14 @@ void TFileManager::DestroyFile(TFile* file)
     }
 }
 
+// The file systems with a name of their own come first
+TFileSystem* TFileManager::FindFileSystem(const TCString& name)
+{
+    TFileSystem* fileSystem = FindFileSystem(m_oPrefixedSystems, name);
+    if (fileSystem != 0) {
+        return fileSystem;
+    }
+    return FindFileSystem(m_oMountedSystems, name);
+}
+
 } // namespace Toshi

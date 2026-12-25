@@ -12,6 +12,9 @@ class ADinopediaDNADialog : public ADinopediaTextDialog
     TOSHI_DECLARE_CLASS(ADinopediaDNADialog)
 
 public:
+    ADinopediaDNADialog();
+
+public:
     virtual ADinopediaDialog::DINOPEDIA_TYPE GetType() const;
 
 public:
@@ -22,6 +25,8 @@ public:
 
 public:
     virtual ~ADinopediaDNADialog();
+public:
+    virtual void UpdatePage();
 };
 
 #endif

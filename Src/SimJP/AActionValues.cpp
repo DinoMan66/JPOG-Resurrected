@@ -26,3 +26,15 @@ const Toshi::TCString& __stdcall AActionValues::GetName(AActionTypes action)
 {
     return ms_aoNames[action];
 }
+
+int __stdcall AActionValues::GetID(const char* name)
+{
+    for (int i = 0; i < NUM_ACTIONS; i++)
+    {
+        if (scm_aActions[i] == name)
+        {
+            return i;
+        }
+    }
+    return -1;
+}

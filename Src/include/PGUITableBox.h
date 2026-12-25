@@ -5,11 +5,26 @@
 #include "PGUIAPI.h"
 #include "PGUIPanel.h"
 #include "PGUIRowData.h"
+#include "TGUIRectangle.h"
+
+namespace Toshi { class TGUIActionEvent; class PGUIItemChangeEvent; class PGUIRowChangeEvent; class PGUIRowSelectEvent; }
 
 class PPropertyValue;
 
 class PGUI_API PGUITableBox : public PGUIPanel
 {
+public:
+    PGUITableBox();
+    virtual ~PGUITableBox();
+    virtual Toshi::TClass& GetClass() const;      // slot 0
+    static Toshi::TClass m_sClass;
+
+private:
+    static Toshi::TObject* __stdcall CreateObject();
+    static Toshi::TObject* __stdcall CreateObjectInPlace(void* memory);
+    static void __stdcall InitialiseStatic();
+    static void __stdcall DeinitialiseStatic();
+
 public:
     virtual PGUITableBox* Clone() const;                                  // slot 13
     static const Toshi::TGUIWidgetInfo* GetStaticWidgetInfo();
@@ -27,8 +42,18 @@ public:
 
     virtual bool AcceptsFocus() const;                                  // slot 16
 
+#ifdef PGUICORE_EXPORTS
     Toshi::TNodeList<PGUIRowData>* GetItemData();
+#else
+    // inline here: SimJP reads the member and does not import the function
+    Toshi::TNodeList<PGUIRowData>* GetItemData() { return &m_oRows; }
+#endif
+#ifdef PGUICORE_EXPORTS
     PGUIRowData* GetSelectedItem();
+#else
+    // inline here: SimJP reads the member and does not import the function
+    PGUIRowData* GetSelectedItem() { return m_pSelectedRow; }
+#endif
     SelectionMode GetSelectionMode() const;
     bool GetHoverSelectMode() const;
     int GetColumnCount() const;
@@ -40,7 +65,14 @@ public:
     bool Val_columns_property(const PPropertyValue& value);
     PPropertyValue Get_columns_property() const;
     void Set_columns_property(const PPropertyValue& value);
+#ifdef PGUICORE_EXPORTS
     void SetHoverSelectMode(bool hover);
+#else
+    // inline here: SimJP writes the member and does not import the function
+    void SetHoverSelectMode(bool hover) { m_bHoverSelect = hover; }
+#endif
+    Toshi::TEmitter<PGUITableBox, Toshi::PGUIRowChangeEvent>* GetRowChangeEmitter() { return &m_oRowChangeEmitter; }  // names: guess
+    Toshi::TEmitter<PGUITableBox, Toshi::PGUIRowSelectEvent>* GetRowSelectEmitter() { return &m_oRowSelectEmitter; }
     bool IsScrollableBackward() const;
     bool IsScrollableForward() const;
     void SetScrollableBackward(bool value);
@@ -55,6 +87,10 @@ public:
     void SelectItemAtPoint(int x, int y);
     virtual bool Deserialise(const PProperties* properties);     // slot 3
     virtual bool Serialise(PProperties* properties);             // slot 4
+    virtual void Pack();                                                // slot 33
+    virtual void Layout(short width, short height);                     // slot 34
+
+    virtual void Flush();                                               // slot 42 (first added by this class)
 
     void Initialise();
 
@@ -78,8 +114,14 @@ protected:
     void InsertStampWidgets();
     void RemoveStampWidgets();
 
+protected:
+    static Toshi::TGUIWidgetInfo* ms_widget_info;
+    static Toshi::TSortedArray<Toshi::TGUIPropertySpec*, Toshi::TGUIPropertySpec::Comparator>* ms_oPropertySetOrdered;
+    static Toshi::TArray<Toshi::TGUIPropertySpec*>* ms_oPropertySet;
+
 private:
-    unsigned char m_unk8C[0x18];                    // +0x8C
+    Toshi::TEmitter<PGUITableBox, Toshi::PGUIRowChangeEvent> m_oRowChangeEmitter;   // +0x8C names: caller (AStructureSummaryDialog::Initialise)
+    Toshi::TEmitter<PGUITableBox, Toshi::PGUIRowSelectEvent> m_oRowSelectEmitter;   // +0x98
     int m_iColumnCount;                             // +0xA4
     Toshi::TNodeList<PGUIRowData> m_oRows;          // +0xA8
     Toshi::TGUIWidget** m_ppStampWidgets;           // +0xB8 one stamp widget per column; name: export InsertStampWidgets (high)
@@ -87,19 +129,53 @@ private:
     PGUIRowData* m_pFirstRow;                       // +0xC0
     PGUIRowData* m_unkC4;                           // +0xC4
     PGUIRowData* m_pSelectedRow;                    // +0xC8
-    int m_unkCC;                                    // +0xCC
-    unsigned char m_unkD0[4];                       // +0xD0
+    int m_iNumVisibleRows;                          // +0xCC name: caller (SelectItemAtPoint)
+    int m_iOrientation;                             // +0xD0 name: guess (Pack puts the arrows beside or above the rows)
     bool m_bHoverSelect;                            // +0xD4
     unsigned char m_unkD5[3];                       // +0xD5
     SelectionMode m_eSelectionMode;                 // +0xD8
-    int m_unkDC;                                    // +0xDC set to 10 by the constructor
-    int m_unkE0;                                    // +0xE0
-    int m_unkE4;                                    // +0xE4
-    int m_unkE8;                                    // +0xE8 end of object (0xEC bytes)
+    Toshi::TArray<Toshi::TGUIRectangle> m_oRowBBoxes;   // +0xDC where the visible rows are. name: caller (SelectItemAtPoint)
 
-    static Toshi::TGUIWidgetInfo* ms_widget_info;
-    static Toshi::TSortedArray<Toshi::TGUIPropertySpec*, Toshi::TGUIPropertySpec::Comparator>* ms_oPropertySetOrdered;
-    static Toshi::TArray<Toshi::TGUIPropertySpec*>* ms_oPropertySet;
+
+public:
+    bool FindItemAtPoint(int, int, PGUIRowData*&, int&);
+
+protected:
+    int UpdateWidgets(PGUIRowData*);
+
+public:
+    virtual bool OnPaint(Toshi::TGUIDisplayContext*);
+
+protected:
+    virtual bool OnButtonPress(Toshi::TInputInterface::InputEvent*, int);
+
+protected:
+    bool Navigate(Toshi::TInputInterface::InputEvent*, int);
 };
+
+#ifndef PGUICORE_EXPORTS
+// The game has these functions inline, so the original header holds them.
+inline void PGUITableBox::SetSelectionMode(SelectionMode mode)
+{
+    m_eSelectionMode = mode;
+}
+
+inline void PGUITableBox::SelectItem(PGUIRowData* row)
+{
+    SelectItemImpl(row);
+    RefreshItemList();
+}
+
+inline void PGUITableBox::RemoveAllItems()
+{
+    RemoveAllItemsImpl();
+    RefreshItemList();
+}
+
+inline void PGUITableBox::AddItem(PGUIRowData* row)
+{
+    AddItemImpl(row);
+}
+#endif
 
 #endif

@@ -20,7 +20,10 @@ public:
     TGUILayoutInfo(const TPCString& name, const TPCString& label, TArray<TGUIPropertySpec*>* properties);
     ~TGUILayoutInfo();
 
-    const TPCString& GetLayoutName() const;
+    const TPCString& GetLayoutName() const
+    {
+        return m_oLayoutName;
+    }
     const TPCString& GetLayoutLabel() const;
     const TClass* GetTClass() const;
     int GetPropertyCount() const;

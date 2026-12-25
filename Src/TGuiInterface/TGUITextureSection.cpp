@@ -16,6 +16,12 @@ TGUITextureSection::TGUITextureSection(const TGUITextureSection& other)
     Assign(other);
 }
 
+TGUITextureSection& TGUITextureSection::operator=(const TGUITextureSection& other)
+{
+    Assign(other);
+    return *this;
+}
+
 void TGUITextureSection::Set(short texture, const TPCString& name, int x, int y, int width, int height, int rotation,
                              bool wrap, bool mirrorX, bool mirrorY)
 {
@@ -70,6 +76,23 @@ TObject* __stdcall TGUITextureSection::CreateObjectInPlace(void* memory)
 TObject* __stdcall TGUITextureSection::CreateObject()
 {
     return new TGUITextureSection;
+}
+
+TGUITextureSection::TGUITextureSection(short texture, const TPCString& name, int x, int y, int width, int height, int rotation,
+                                       bool wrap, bool mirrorX, bool mirrorY)
+    : m_sTexture(texture), m_oName(name), m_usX(x), m_usY(y), m_usWidth(width), m_usHeight(height), m_ucRotation(rotation),
+      m_bWrap(wrap), m_bMirrorX(mirrorX), m_bMirrorY(mirrorY)
+{
+}
+
+bool TGUITextureSection::operator==(const TGUITextureSection& other)
+{
+    if (m_sTexture != other.m_sTexture || !(m_oName == other.m_oName) || m_usX != other.m_usX || m_usY != other.m_usY ||
+        m_usWidth != other.m_usWidth || m_usHeight != other.m_usHeight || m_ucRotation != other.m_ucRotation ||
+        m_bWrap != other.m_bWrap || m_bMirrorX != other.m_bMirrorX || m_bMirrorY != other.m_bMirrorY) {
+        return false;
+    }
+    return true;
 }
 
 } // namespace Toshi

@@ -81,23 +81,30 @@ bool TTimer::OnUpdate(float deltaTime)
 {
     float elapsed = m_unk40 + deltaTime;
     m_unk40 = elapsed;
-    if (m_iMode == 1) {
-        TriggerEvent event(1, 0, 0.0f, elapsed);
+    switch (m_iMode) {
+    case 1: {
+        TriggerEvent event(m_iMode, 0, 0.0f, elapsed);
         m_oEmitter.Throw(event);
-    } else if (m_iMode == 2) {
+        break;
+    }
+    case 2:
         m_unk38++;
         if (m_unk38 > m_iLoopCount) {
-            TriggerEvent event(2, m_iLoopCount, 0.0f, elapsed);
+            TriggerEvent event(m_iMode, m_iLoopCount, 0.0f, elapsed);
             m_oEmitter.Throw(event);
         }
-    } else if (m_iMode == 3) {
+        break;
+    case 3:
         if (elapsed >= m_fWaitTime) {
-            TriggerEvent event(3, 0, m_fWaitTime, elapsed);
+            TriggerEvent event(m_iMode, 0, m_fWaitTime, elapsed);
             m_oEmitter.Throw(event);
         }
-    } else if (m_iMode == 4) {
-        TriggerEvent event(4, 0, 0.0f, elapsed);
+        break;
+    case 4: {
+        TriggerEvent event(m_iMode, 0, 0.0f, elapsed);
         m_oEmitter.Throw(event);
+        break;
+    }
     }
     return true;
 }

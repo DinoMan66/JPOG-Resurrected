@@ -3,6 +3,7 @@
 #define ABUILDINGSTEER_H
 #include "ASteer.h"
 #include "AUnitBuilding.h"
+#include "AInteriorPath.h"
 
 class ABuildingSteer : public ASteer
 {
@@ -13,6 +14,8 @@ public:
 
 public:
     ABuildingSteer();
+    virtual bool Serialise(ASaveData& data, AUnit& unit, int lod);
+    virtual bool Deserialise(ASaveData& data, AUnit& unit, int lod);
 
 public:
     virtual ASteerKinematics* GetSteerKinematics();
@@ -63,16 +66,30 @@ private:
 private:
     /* 0x18 */ ASteerKinematics* m_pKinematics;
     /* 0x1C */ AUnitBuilding* m_pBuilding;
-    /* 0x20 */ const ARoadPoint* m_pExitRoadPoint;
-    /* 0x24 */ class AInteriorPath* m_pInteriorPath;
-    /* 0x28 */ unsigned char m_unk28[0x10];
+    /* 0x20 */ ARoadPoint* m_pExitRoadPoint;
+    /* 0x24 */ AInteriorPath::AUserData m_oUserData;
     /* 0x38 */ int m_iState;
-    /* 0x3C */ unsigned char m_unk3C[0x18];
-    /* 0x54 */ ASteerInteraction* m_pSteerInteraction;
+    /* 0x3C */ Toshi::TVector3 m_oStartPosition;        // names: caller (GetPathStartPosition)
+    /* 0x48 */ Toshi::TVector3 m_oStartDirection;
+    /* 0x54 */ Toshi::TManagedPtr<ASteerInteraction> m_pSteerInteraction;
 
     static int ms_iMaxLOD;
-    static const Toshi::TClass* ms_pNearKinematicsClass;
-    static const Toshi::TClass* ms_pFarKinematicsClass;
+    static const Toshi::TClass& scm_rKinematicsLOD_0;
+    static const Toshi::TClass& scm_rKinematicsLOD_1;
+public:
+    virtual void PostDeserialiseLink();
+
+public:
+    virtual bool AssignSteerInteraction(ASteerInteraction *);
+
+public:
+    virtual bool CancelSteerInteraction();
+
+protected:
+    virtual bool Imp_Update(float);
+
+public:
+    bool Create(AUnit &, int, AUnitBuilding &, ABuildingExit &, AInteriorLink &);
 };
 
 #endif

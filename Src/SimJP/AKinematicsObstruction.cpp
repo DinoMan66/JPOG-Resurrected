@@ -1,5 +1,5 @@
 // AKinematicsObstruction (SimJP.exe).
-#include "ARegisteredClasses.h"
+#include "AKinematicsObstructions.h"
 
 AKinematicsObstruction::AKinematicsObstruction()
 {

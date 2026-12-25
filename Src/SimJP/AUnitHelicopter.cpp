@@ -3,12 +3,21 @@
 #include "AHelicopterSteer.h"
 #include "AUnitHelicopter.h"
 #include "TNewDelete.h"
+#include "ASoundManager.h"
+#include "AApplication.h"
+#include "ARootTask.h"
+#include "ASteer.h"
+#include "AParkManager.h"
+#include "ASimJPTerrain.h"
+#include "AWeatherManager.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AUnitHelicopter)
+extern AApplication g_oTheApp;
 
-void AUnitHelicopter::GetFlyingCoordinate(Toshi::TVector3& position)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AUnitHelicopter)
+
+AHelicopterSteer& AUnitHelicopter::GetCopterSteer()
 {
-    position.y = -GetCopterSteer().GetFlyingHeight(position);
+    return *static_cast<AHelicopterSteer*>(m_pSteer);
 }
 
 float AUnitHelicopter::GetFuelRemaining() const
@@ -54,12 +63,12 @@ void AUnitHelicopter::GetStats(Statistic* statistics, float* values, unsigned in
 
 void AUnitHelicopter::CmdHover()
 {
-    GetCopterSteer().Command_Hover();
+    static_cast<AHelicopterSteer*>(m_pSteer)->Command_Hover();
 }
 
 void AUnitHelicopter::CmdLand(const AUnitBuilding& building)
 {
-    GetCopterSteer().Command_Land(building);
+    static_cast<AHelicopterSteer*>(m_pSteer)->Command_Land(building);
 }
 
 bool AUnitHelicopter::IsUnitDead() const
@@ -69,38 +78,38 @@ bool AUnitHelicopter::IsUnitDead() const
 
 void AUnitHelicopter::CmdFlyAway(const Toshi::TVector3& point)
 {
-    GetCopterSteer().Command_Hover();
+    static_cast<AHelicopterSteer*>(m_pSteer)->Command_Hover();
     m_bFlyingAway = true;
 }
 
 void AUnitHelicopter::CmdFlyToStrafe(AUnit& unit, float a, float b, float c, float d)
 {
-    GetCopterSteer().Command_FlyToStrafe(unit, a, b, c, d);
+    static_cast<AHelicopterSteer*>(m_pSteer)->Command_FlyToStrafe(unit, a, b, c, d);
 }
 
 void AUnitHelicopter::CmdFlyTo(const Toshi::TVector3& point, float height)
 {
-    GetCopterSteer().Command_FlyTo(point, height);
+    static_cast<AHelicopterSteer*>(m_pSteer)->Command_FlyTo(point, height);
 }
 
 void AUnitHelicopter::CmdFlyTo(const Toshi::TVector3& point, float height, float speed)
 {
-    GetCopterSteer().Command_FlyTo(point, height, speed);
+    static_cast<AHelicopterSteer*>(m_pSteer)->Command_FlyTo(point, height, speed);
 }
 
 void AUnitHelicopter::CmdFlyTo(AUnit& unit, float height)
 {
-    GetCopterSteer().Command_FlyTo(unit, height);
+    static_cast<AHelicopterSteer*>(m_pSteer)->Command_FlyTo(unit, height);
 }
 
 void AUnitHelicopter::CmdFlyTo(AUnit& unit, float height, float speed)
 {
-    GetCopterSteer().Command_FlyTo(unit, height, speed);
+    static_cast<AHelicopterSteer*>(m_pSteer)->Command_FlyTo(unit, height, speed);
 }
 
 void AUnitHelicopter::CmdUserControlled()
 {
-    GetCopterSteer().Command_SetUserControl();
+    static_cast<AHelicopterSteer*>(m_pSteer)->Command_SetUserControl();
 }
 
 bool AUnitHelicopter::AssignTask(const AServiceTarget* task)
@@ -136,4 +145,82 @@ void AUnitHelicopter::SetFuelTankSize(float size)
         m_bInfiniteFuel = false;
     else
         m_bInfiniteFuel = true;
+}
+
+void AUnitHelicopter::CmdIslandArrival(float time)
+{
+    m_fTimeUntilIslandArrival = time;
+    m_bArrivedAtIsland = false;
+    static_cast<AHelicopterSteer*>(m_pSteer)->Command_Hover();
+    SetVisible(false);
+    m_bSelectable = false;
+    m_uiUnitFlags &= ~0x100;
+    ASoundManager* soundManager = g_oTheApp.GetRootTask()->GetSoundSystem();
+    if (m_iOutsideSoundChannel >= 0)
+    {
+        soundManager->StopSound(m_iOutsideSoundChannel);
+        m_iOutsideSoundChannel = -1;
+    }
+}
+
+void AUnitHelicopter::ArrivalNotification()
+{
+    m_bArrivedAtIsland = true;
+    SetVisible(true);
+    m_bSelectable = true;
+    m_uiUnitFlags |= 0x100;
+    ASoundManager* soundManager = g_oTheApp.GetRootTask()->GetSoundSystem();
+    m_iOutsideSoundChannel = soundManager->PlaySound3D(0x2DA, GetSteer().GetPosition(), 0, 1.0f);
+}
+
+void AUnitHelicopter::SetInCopterView(bool inside)
+{
+    ASoundManager* soundManager = g_oTheApp.GetRootTask()->GetSoundSystem();
+    if (inside)
+    {
+        if (m_iOutsideSoundChannel >= 0)
+        {
+            soundManager->StopSound(m_iOutsideSoundChannel);
+            m_iOutsideSoundChannel = -1;
+        }
+        m_iInsideSoundChannel = soundManager->PlaySound(0x2DB, 0, 1.0f);
+    }
+    else
+    {
+        if (m_iInsideSoundChannel >= 0)
+        {
+            soundManager->StopSound(m_iInsideSoundChannel);
+            m_iInsideSoundChannel = -1;
+        }
+        m_iOutsideSoundChannel = soundManager->PlaySound3D(0x2DA, GetSteer().GetPosition(), 0, 1.0f);
+    }
+    m_bInCopterView = inside;
+}
+
+bool AUnitHelicopter::IsFuelUsedUp() const
+{
+    bool hasFuel = m_fFuel > Toshi::TMath::FLOATEPSILON || m_bInfiniteFuel;
+    return !hasFuel;
+}
+
+// Tells the helicopter about the weather it starts in.
+void AUnitHelicopter::UpdateWeatherFeatures()
+{
+    AWeatherManager* weather = AParkManager::GetWeatherManager();
+    AWeatherManager::AWeatherChangedEvent event;
+    event.m_eWeather = weather->GetCurrentWeather();
+    event.m_fTemperature = weather->GetCurrentTemperature();
+    OnWeatherChanged(weather, &event);
+}
+
+bool __stdcall AUnitHelicopter::OnWeatherChangedHandler(AUnitHelicopter* helicopter, AWeatherManager* weather, AWeatherManager::AWeatherChangedEvent* event)
+{
+    return helicopter->OnWeatherChanged(weather, event);
+}
+
+float AUnitHelicopter::GetTerrainHeight(const Toshi::TVector3& position) const
+{
+    Toshi::TVector3 ground = position;
+    AParkManager::GetTerrain()->GetHeight(ground);
+    return -ground.y;
 }

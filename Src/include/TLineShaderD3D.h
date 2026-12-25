@@ -12,6 +12,8 @@ class TLineShader : public TShader
 {
 public:
     TLineShader();
+    virtual ~TLineShader();
+    virtual bool Create();
 };
 
 class TLineShaderHAL;
@@ -27,7 +29,9 @@ protected:
     TLineMaterial();
 };
 
-class TLineMesh : public TMesh
+// a class-level export: its implicit copy constructor is exported (0x1440) and TLineMeshHAL's copy constructor
+// (0x1b30) has it inline, with TMesh's member copies and no call
+class __declspec(dllexport) TLineMesh : public TMesh
 {
     TOSHI_DECLARE_CLASS(TLineMesh)
 public:
@@ -60,11 +64,14 @@ public:
     TLineMaterialHAL* GetMaterial();
 };
 
-class TLineShaderHAL : public TLineShader
+// the original exports the implicit copy constructor and destructor too: a class-level export
+// with no declared destructor (~TLineShaderHAL has no vptr store of its own)
+class __declspec(dllexport) TLineShaderHAL : public TLineShader
 {
     TOSHI_DECLARE_CLASS(TLineShaderHAL)
 public:
     TLineShaderHAL();
+    virtual bool Create();
     virtual TLineMesh* CreateMesh(const char* name);
     virtual TLineMaterial* CreateMaterial(const char* name);
     virtual void OnDestroy();

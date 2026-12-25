@@ -1,16 +1,26 @@
 // Z:\Toshi\Source\TGUI - TGUIWidget. The original file name is not in the binary's strings.
-// Only the accessors and the class boilerplate are written so far.
+// Only the accessors, InitialiseStatic and the class boilerplate are written so far.
 #define TGUIINTERFACE_EXPORTS
 #include "TNewDelete.h"
+// The property spec header comes before the class headers: TGUIDeserialisable is still only declared
+// when its Setter/Getter member pointer types are formed, so they take the 8-byte form that
+// TGUIPropertySpecSimple.cpp and the binary use (InitialiseStatic passes each one as two words).
+#include "TGUIPropertySpecSimple.h"
 #include "TGUIWidget.h"
 #include "TGUIWidgetInfo.h"
+#include "TGUIWidgetInputEvent.h"
 #include "TGUILayoutManager.h"
 #include "TGUIRectangle.h"
 #include "TGUIStyle.h"
 #include "TGUITextureSection.h"
 #include "TGUIScreen.h"
 #include "TGUIWindow.h"
+#include "TGUIInterface.h"
+#include "TSystem.h"
 #include "PPropertyValue.h"
+#include "TGUIComponentCache.h"
+#include "TGUIWidgetPaintEvent.h"
+#include "PProperties.h"
 
 namespace Toshi {
 
@@ -82,49 +92,37 @@ void TGUIWidget::SetFixedWidth(int width)
 // The height and width only change while the widget's size is not fixed
 void TGUIWidget::SetHeight(int height)
 {
-    if (m_eSizeModeVert != SIZE_MODE_0) {
-        if (m_sHeight != height) {
-            m_bValidated = false;
-        }
-        m_sHeight = height;
+    if (m_eSizeModeVert == SIZE_MODE_0) {
+        return;
     }
+    if (m_sHeight != height) {
+        m_bValidated = false;
+    }
+    m_sHeight = height;
 }
 
 void TGUIWidget::SetWidth(int width)
 {
-    if (m_eSizeModeHoriz != SIZE_MODE_0) {
-        if (m_sWidth != width) {
-            m_bValidated = false;
-        }
-        m_sWidth = width;
+    if (m_eSizeModeHoriz == SIZE_MODE_0) {
+        return;
     }
+    if (m_sWidth != width) {
+        m_bValidated = false;
+    }
+    m_sWidth = width;
 }
 
 // A widget can be resized or moved by its layout unless its parent has a layout manager
 bool TGUIWidget::CanResizeHoriz() const
 {
-    if (m_eSizeModeHoriz != SIZE_MODE_0) {
-        if (m_eSizeModeHoriz != SIZE_MODE_2) {
-            return false;
-        }
-        if (m_pParent != 0 && m_pParent->GetLayoutManager() != 0) {
-            return false;
-        }
-    }
-    return true;
+    return m_eSizeModeHoriz == SIZE_MODE_0
+        || (m_eSizeModeHoriz == SIZE_MODE_2 && (m_pParent == 0 || m_pParent->GetLayoutManager() == 0));
 }
 
 bool TGUIWidget::CanResizeVert() const
 {
-    if (m_eSizeModeVert != SIZE_MODE_0) {
-        if (m_eSizeModeVert != SIZE_MODE_2) {
-            return false;
-        }
-        if (m_pParent != 0 && m_pParent->GetLayoutManager() != 0) {
-            return false;
-        }
-    }
-    return true;
+    return m_eSizeModeVert == SIZE_MODE_0
+        || (m_eSizeModeVert == SIZE_MODE_2 && (m_pParent == 0 || m_pParent->GetLayoutManager() == 0));
 }
 
 bool TGUIWidget::IsDescendantOf(const TGUIWidget* ancestor) const
@@ -135,14 +133,6 @@ bool TGUIWidget::IsDescendantOf(const TGUIWidget* ancestor) const
         }
     }
     return false;
-}
-
-bool TGUIWidget::IsAncestorOf(const TGUIWidget* descendant) const
-{
-    if (descendant == 0) {
-        return false;
-    }
-    return descendant->IsDescendantOf(this);
 }
 
 // The window is the closest widget (this one included) that is a TGUIWindow
@@ -160,8 +150,9 @@ TGUIWindow* TGUIWidget::GetWindow()
 void TGUIWidget::RemoveFocus()
 {
     SetState(STATE_FOCUSED, 0u);
-    TNodeList<TGUIWidget>::Iterator end(m_oChildren.End());
-    for (TNodeList<TGUIWidget>::Iterator it = m_oChildren.Begin(); it != end; ++it) {
+    TNodeList<TGUIWidget>::Iterator it = m_oChildren.Begin();
+    TNodeList<TGUIWidget>::Iterator end = m_oChildren.End();
+    for (; it != end; ++it) {
         it->RemoveFocus();
     }
 }
@@ -216,15 +207,14 @@ void TGUIWidget::GetInteriorSize(int& width, int& height) const
 // Only widgets with a calculated size mode are resized
 void TGUIWidget::SetSize(int width, int height)
 {
-    if (m_eSizeModeHoriz != SIZE_MODE_0) {
-        if (m_eSizeModeVert != SIZE_MODE_0) {
-            if (m_sWidth != width || m_sHeight != height) {
-                m_bValidated = false;
-            }
-            m_sWidth = width;
-            m_sHeight = height;
-        }
+    if (m_eSizeModeHoriz == SIZE_MODE_0 || m_eSizeModeVert == SIZE_MODE_0) {
+        return;
     }
+    if (m_sWidth != width || m_sHeight != height) {
+        m_bValidated = false;
+    }
+    m_sWidth = width;
+    m_sHeight = height;
 }
 
 // The widget owns its layout manager
@@ -248,8 +238,7 @@ int TGUIWidget::GetInteriorWidth() const
     int width = m_sWidth;
     if (style)
     {
-        width -= style->GetMarginLeft();
-        width -= style->GetMarginRight();
+        width = width - style->GetMarginLeft() - style->GetMarginRight();
     }
     return width;
 }
@@ -260,8 +249,7 @@ int TGUIWidget::GetInteriorHeight() const
     int height = m_sHeight;
     if (style)
     {
-        height -= style->GetMarginTop();
-        height -= style->GetMarginBottom();
+        height = height - style->GetMarginTop() - style->GetMarginBottom();
     }
     return height;
 }
@@ -269,6 +257,59 @@ int TGUIWidget::GetInteriorHeight() const
 bool TGUIWidget::OnPointerExit()
 {
     SetState(STATE_ROLLOVER, 0u);
+    return false;
+}
+
+// The input handlers first offer the event to the listeners of the input emitter
+bool TGUIWidget::OnButtonRepeat(TInputInterface::InputEvent* event, int doodad)
+{
+    TGUIWidgetInputEvent message;
+    message.m_pEvent = event;
+    message.m_bHandled = false;
+    m_oInputEmitter.Throw(message);
+    if (message.m_bHandled)
+    {
+        return true;
+    }
+    return false;
+}
+
+bool TGUIWidget::OnButtonRelease(TInputInterface::InputEvent* event, int doodad)
+{
+    TGUIWidgetInputEvent message;
+    message.m_pEvent = event;
+    message.m_bHandled = false;
+    m_oInputEmitter.Throw(message);
+    if (message.m_bHandled)
+    {
+        return true;
+    }
+    return false;
+}
+
+bool TGUIWidget::OnButtonHit(TInputInterface::InputEvent* event, int doodad)
+{
+    TGUIWidgetInputEvent message;
+    message.m_pEvent = event;
+    message.m_bHandled = false;
+    m_oInputEmitter.Throw(message);
+    if (message.m_bHandled)
+    {
+        return true;
+    }
+    return false;
+}
+
+bool TGUIWidget::OnAxisMove(TInputInterface::InputEvent* event, int doodad)
+{
+    TGUIWidgetInputEvent message;
+    message.m_pEvent = event;
+    message.m_bHandled = false;
+    m_oInputEmitter.Throw(message);
+    if (message.m_bHandled)
+    {
+        return true;
+    }
     return false;
 }
 
@@ -463,24 +504,14 @@ bool TGUIWidget::Val_ypos_property(const PPropertyValue& value)
 // The widget has to end inside its parent
 bool TGUIWidget::Val_width_property(const PPropertyValue& value)
 {
-    if (!value.CanBeType(PPropertyValue::TYPE_INT)) {
-        return false;
-    }
-    if (m_pParent == 0) {
-        return true;
-    }
-    return m_sX + value.GetInteger() < m_pParent->GetWidth();
+    return value.CanBeType(PPropertyValue::TYPE_INT) && (m_pParent == 0
+        || m_sX + value.GetInteger() < m_pParent->GetWidth());
 }
 
 bool TGUIWidget::Val_height_property(const PPropertyValue& value)
 {
-    if (!value.CanBeType(PPropertyValue::TYPE_INT)) {
-        return false;
-    }
-    if (m_pParent == 0) {
-        return true;
-    }
-    return m_sY + value.GetInteger() < m_pParent->GetHeight();
+    return value.CanBeType(PPropertyValue::TYPE_INT) && (m_pParent == 0
+        || m_sY + value.GetInteger() < m_pParent->GetHeight());
 }
 
 void TGUIWidget::Set_height_property(const PPropertyValue& value)
@@ -526,7 +557,7 @@ TClass& TGUIWidget::GetClass() const
 void __stdcall TGUIWidget::DeinitialiseStatic()
 {
     delete ms_widget_info;
-    for (TArray<TGUIPropertySpec*>::Iterator it(*ms_oPropertySet); it.IsValid(); ++it) {
+    for (TArray<TGUIPropertySpec*>::Iterator it = ms_oPropertySet->Begin(); it.IsValid(); ++it) {
         delete *it;
     }
     delete ms_oPropertySet;
@@ -538,8 +569,121 @@ void __stdcall TGUIWidget::DeinitialiseStatic()
     }
 }
 
+const char* const TGUIWidget::ms_paSizeModeNames[] = { "fixed", "preferred", "free" };
+const char* const TGUIWidget::ms_paPlaceModeNames[] = { "fixed", "managed" };
+
+// The names used when reading and writing widgets. InitialiseStatic sets each from the string of the same
+// name; the binary exports none of them, so they are file statics (name: from that string).
+static TPCString s_oWidgetName;         // "widget"
+static TPCString s_oNameName;           // "name"
+static TPCString s_oStyleName;          // "style"
+static TPCString s_oTypeName;           // "type"
+static TPCString s_oLayoutName;         // "layout"
+static TPCString s_oWidthName;          // "width"
+static TPCString s_oHeightName;         // "height"
+static TPCString s_oXPosName;           // "xpos"
+static TPCString s_oYPosName;           // "ypos"
+static TPCString s_oStateName;          // "state"
+static TPCString s_oAnimSyncName;       // "animsync"
+
+// The widget's own properties, its five state variables and its widget class, then the names used when
+// reading and writing widgets
 void __stdcall TGUIWidget::InitialiseStatic()
 {
+    ms_oPropertySet = new TArray<TGUIPropertySpec*>(4, 0);
+    ms_oPropertySetOrdered = new TSortedArray<TGUIPropertySpec*, TGUIPropertySpec::Comparator>;
+
+    int sortHint = 0;
+    TGUIPropertySpec* spec;
+
+    spec = new TGUIPropertySpecSimple(TSystem::GetCStringPool()->Get("name"),
+        static_cast<TGUIPropertySpecSimple::Setter>(&TGUIWidget::Set_name_property),
+        static_cast<TGUIPropertySpecSimple::Getter>(&TGUIWidget::Get_name_property),
+        PPropertyValue::TYPE_TPCSTRING, false, &m_sClass, sortHint++);
+    ms_oPropertySet->Add(spec);
+    ms_oPropertySetOrdered->Add(spec);
+
+    spec = new TGUIPropertySpecSimple(TSystem::GetCStringPool()->Get("sizemode_horiz"),
+        static_cast<TGUIPropertySpecSimple::Setter>(&TGUIWidget::Set_sizemode_horiz_property),
+        static_cast<TGUIPropertySpecSimple::Getter>(&TGUIWidget::Get_sizemode_horiz_property),
+        PPropertyValue::TYPE_INT, true, &m_sClass, sortHint++, 3, ms_paSizeModeNames);
+    ms_oPropertySet->Add(spec);
+    ms_oPropertySetOrdered->Add(spec);
+
+    spec = new TGUIPropertySpecSimple(TSystem::GetCStringPool()->Get("sizemode_vert"),
+        static_cast<TGUIPropertySpecSimple::Setter>(&TGUIWidget::Set_sizemode_vert_property),
+        static_cast<TGUIPropertySpecSimple::Getter>(&TGUIWidget::Get_sizemode_vert_property),
+        PPropertyValue::TYPE_INT, true, &m_sClass, sortHint++, 3, ms_paSizeModeNames);
+    ms_oPropertySet->Add(spec);
+    ms_oPropertySetOrdered->Add(spec);
+
+    spec = new TGUIPropertySpecSimple(TSystem::GetCStringPool()->Get("placemode"),
+        static_cast<TGUIPropertySpecSimple::Setter>(&TGUIWidget::Set_placemode_property),
+        static_cast<TGUIPropertySpecSimple::Getter>(&TGUIWidget::Get_placemode_property),
+        PPropertyValue::TYPE_INT, true, &m_sClass, sortHint++, 2, ms_paPlaceModeNames);
+    ms_oPropertySet->Add(spec);
+    ms_oPropertySetOrdered->Add(spec);
+
+    spec = new TGUIPropertySpecSimple(TSystem::GetCStringPool()->Get("xpos"),
+        static_cast<TGUIPropertySpecSimple::Setter>(&TGUIWidget::Set_xpos_property),
+        static_cast<TGUIPropertySpecSimple::Getter>(&TGUIWidget::Get_xpos_property),
+        PPropertyValue::TYPE_INT, false, &m_sClass, sortHint++);
+    ms_oPropertySet->Add(spec);
+    ms_oPropertySetOrdered->Add(spec);
+
+    spec = new TGUIPropertySpecSimple(TSystem::GetCStringPool()->Get("ypos"),
+        static_cast<TGUIPropertySpecSimple::Setter>(&TGUIWidget::Set_ypos_property),
+        static_cast<TGUIPropertySpecSimple::Getter>(&TGUIWidget::Get_ypos_property),
+        PPropertyValue::TYPE_INT, false, &m_sClass, sortHint++);
+    ms_oPropertySet->Add(spec);
+    ms_oPropertySetOrdered->Add(spec);
+
+    spec = new TGUIPropertySpecSimple(TSystem::GetCStringPool()->Get("width"),
+        static_cast<TGUIPropertySpecSimple::Setter>(&TGUIWidget::Set_width_property),
+        static_cast<TGUIPropertySpecSimple::Getter>(&TGUIWidget::Get_width_property),
+        PPropertyValue::TYPE_INT, false, &m_sClass, sortHint++);
+    ms_oPropertySet->Add(spec);
+    ms_oPropertySetOrdered->Add(spec);
+
+    spec = new TGUIPropertySpecSimple(TSystem::GetCStringPool()->Get("height"),
+        static_cast<TGUIPropertySpecSimple::Setter>(&TGUIWidget::Set_height_property),
+        static_cast<TGUIPropertySpecSimple::Getter>(&TGUIWidget::Get_height_property),
+        PPropertyValue::TYPE_INT, false, &m_sClass, sortHint++);
+    ms_oPropertySet->Add(spec);
+    ms_oPropertySetOrdered->Add(spec);
+
+    spec = new TGUIPropertySpecSimple(TSystem::GetCStringPool()->Get("animsync"),
+        static_cast<TGUIPropertySpecSimple::Setter>(&TGUIWidget::Set_animsync_property),
+        static_cast<TGUIPropertySpecSimple::Getter>(&TGUIWidget::Get_animsync_property),
+        PPropertyValue::TYPE_FLOAT, false, &m_sClass, sortHint++);
+    ms_oPropertySet->Add(spec);
+    ms_oPropertySetOrdered->Add(spec);
+
+    ms_widget_info->GetStateVarSet().Add(TGUIStateVarInfo(TSystem::GetCStringPool()->Get("Enabled"), 1));
+    ms_widget_info->GetStateVarSet().Add(TGUIStateVarInfo(TSystem::GetCStringPool()->Get("Visible"), 4));
+    ms_widget_info->GetStateVarSet().Add(TGUIStateVarInfo(TSystem::GetCStringPool()->Get("Focused"), 2));
+    ms_widget_info->GetStateVarSet().Add(TGUIStateVarInfo(TSystem::GetCStringPool()->Get("Rollover"), 8));
+    ms_widget_info->GetStateVarSet().Add(TGUIStateVarInfo(TSystem::GetCStringPool()->Get("Selected"), 0x10));
+
+    ms_widget_info->SetWidgetName(TSystem::GetCStringPool()->Get("TGUIWidget"));
+    ms_widget_info->SetWidgetLabel(TSystem::GetCStringPool()->Get("Widget"));
+    ms_widget_info->SetProperties(ms_oPropertySetOrdered);
+    ms_widget_info->SetConcrete(false);
+    ms_widget_info->GetComponentNameSet().SetCapacity(ms_widget_info->GetComponentCount());
+    TGUIInterface::AddWidgetClass(*ms_widget_info);
+
+    TCStringPool* pool = TSystem::GetCStringPool();
+    s_oWidgetName = pool->Get("widget");
+    s_oNameName = pool->Get("name");
+    s_oStyleName = pool->Get("style");
+    s_oTypeName = pool->Get("type");
+    s_oLayoutName = pool->Get("layout");
+    s_oWidthName = pool->Get("width");
+    s_oHeightName = pool->Get("height");
+    s_oXPosName = pool->Get("xpos");
+    s_oYPosName = pool->Get("ypos");
+    s_oStateName = pool->Get("state");
+    s_oAnimSyncName = pool->Get("animsync");
 }
 
 // TGUIWidget is abstract (Clone is pure virtual), so its factory functions create nothing
@@ -564,7 +708,7 @@ void TGUIWidget::Create(TGUIInterface* gui, TGUIStyle* style, const TPCString& n
 int TGUIWidget::GetPropertyCount() const
 {
     if (m_pStyle != 0) {
-        return m_pStyle->GetParameterCount() + m_pWidgetInfo->GetPropertyCount();
+        return m_pWidgetInfo->GetPropertyCount() + m_pStyle->GetParameterCount();
     }
     return m_pWidgetInfo->GetPropertyCount();
 }
@@ -580,13 +724,8 @@ const TGUIPropertySpec* TGUIWidget::GetPropertyInfo(int index) const
 
 bool TGUIWidget::CanMove() const
 {
-    if (m_ePlaceMode == PLACE_MODE_0) {
-        return true;
-    }
-    if (m_ePlaceMode == PLACE_MODE_1) {
-        return true;
-    }
-    return false;
+    return m_ePlaceMode == PLACE_MODE_0
+        || (m_ePlaceMode == PLACE_MODE_1 && (m_pParent == 0 || m_pParent->GetLayoutManager() == 0));
 }
 
 // The children are numbered from 0 in list order
@@ -615,8 +754,9 @@ TGUIWidget::NeighbourDirection TGUIWidget::GetDirectionEnum(const TPCString& nam
 // A depth-first search for the child with the given name
 TGUIWidget* TGUIWidget::FindNamedChild(const TPCString& name) const
 {
-    TNodeList<TGUIWidget>::Iterator end(m_oChildren.End());
-    for (TNodeList<TGUIWidget>::Iterator it = m_oChildren.Begin(); it != end; ++it) {
+    TNodeList<TGUIWidget>::Iterator it = m_oChildren.Begin();
+    TNodeList<TGUIWidget>::Iterator end = m_oChildren.End();
+    for (; it != end; ++it) {
         if (it->m_oName == name) {
             return it.Get();
         }
@@ -675,16 +815,24 @@ void TGUIWidget::Set_state_property(int index, bool set)
 
 bool TGUIWidget::Get_state_property(int index)
 {
-    return (m_uiState & m_pWidgetInfo->GetStateVarInfo(index)->m_uiStateBits) != 0;
+    return IsState(m_pWidgetInfo->GetStateVarInfo(index)->m_uiStateBits);
 }
 
 bool TGUIWidget::Get_state_property(const TPCString& name)
 {
     const TGUIStateVarInfo* info = m_pWidgetInfo->GetStateVarInfo(name);
     if (info != 0) {
-        return (m_uiState & info->m_uiStateBits) != 0;
+        return IsState(info->m_uiStateBits);
     }
     return false;
+}
+
+// A wide string parameter is stored as a temporary localised string
+void TGUIWidget::SetParameter(int index, const TWString& value)
+{
+    m_pStyle->GetParameterInfo(index);
+    m_pParameters[index].SetTLString(TSystem::GetLocale()->GetTemporary(value));
+    InvalidateComponentCache(false);
 }
 
 void TGUIWidget::SetParameter(int index, const TLString& value)
@@ -699,6 +847,16 @@ void TGUIWidget::SetParameter(int index, TGUITextureSection* value)
     m_pStyle->GetParameterInfo(index);
     m_pParameters[index].SetTObject(value);
     InvalidateComponentCache(false);
+}
+
+// A parameter the style declares without a type is stored without rebuilding the components
+void TGUIWidget::SetParameter(int index, const PPropertyValue& value)
+{
+    const TGUIStyleParameterInfo* info = m_pStyle->GetParameterInfo(index);
+    m_pParameters[index] = value;
+    if (info->m_pType != PPropertyValue::TYPE_UNDEF) {
+        InvalidateComponentCache(false);
+    }
 }
 
 PPropertyValue TGUIWidget::GetParameter(int index) const
@@ -723,12 +881,11 @@ PPropertyValue TGUIWidget::Get_style_parameter(TGUIStyleParameterInfo* info) con
 void TGUIWidget::TransformDeviceToWidget(int x, int y, int& widgetX, int& widgetY) const
 {
     const TGUIWidget* widget = this;
-    const TGUIWidget* parent = widget->m_pParent;
-    while (parent != 0) {
-        x -= widget->m_sX;
+    const TGUIWidget* parent;
+    while ((parent = widget->m_pParent) != 0) {
         y -= widget->m_sY;
+        x -= widget->m_sX;
         widget = parent;
-        parent = widget->m_pParent;
     }
     widgetX = x - widget->m_sX;
     widgetY = y - widget->m_sY;
@@ -737,12 +894,11 @@ void TGUIWidget::TransformDeviceToWidget(int x, int y, int& widgetX, int& widget
 void TGUIWidget::TransformWidgetToDevice(int x, int y, int& deviceX, int& deviceY) const
 {
     const TGUIWidget* widget = this;
-    const TGUIWidget* parent = widget->m_pParent;
-    while (parent != 0) {
-        x += widget->m_sX;
+    const TGUIWidget* parent;
+    while ((parent = widget->m_pParent) != 0) {
         y += widget->m_sY;
+        x += widget->m_sX;
         widget = parent;
-        parent = widget->m_pParent;
     }
     deviceX = x + widget->m_sX;
     deviceY = y + widget->m_sY;
@@ -762,6 +918,198 @@ const TGUIPropertySpec* TGUIWidget::FindPropertyInfo(const TPCString& name) cons
         }
     }
     return 0;
+}
+
+} // namespace Toshi
+
+namespace Toshi {
+
+unsigned int TGUIWidget::GetStateSlaveMask(TGUIWidget* slave)
+{
+    for (StateSlaveInfo* info = m_oStateSlaves.Begin(); info != m_oStateSlaves.End(); info = info->Next())
+    {
+        if (info->m_pSlave == slave)
+        {
+            return info->m_uiMask;
+        }
+    }
+    return 0;
+}
+
+void TGUIWidget::SetInterface(TGUIInterface* gui)
+{
+    m_pInterface = gui;
+    for (TNodeList<TGUIWidget>::Iterator it = m_oChildren.Begin(); it != m_oChildren.End(); ++it) {
+        if (it->GetInterface() != gui) {
+            it->SetInterface(gui);
+        }
+    }
+}
+
+void TGUIWidget::RemoveWidget(TGUIWidget* widget)
+{
+    NotifyDescendantRemoval(widget);
+    TGUIWidget* parent = widget->m_pParent;
+    m_oChildren.Remove(widget);
+    widget->m_pParent = 0;
+    widget->NotifyParentChange(0);
+    NotifyDescendantRemoved(widget, parent);
+}
+
+// Calls enter for this widget and every widget below it before their children and leave after them; filter, if
+// given, is called first and stops the walk when it does not return true. (Parameter names invented.)
+void TGUIWidget::RecurseTree(bool (__stdcall* enter)(TGUIWidget*, void*), bool (__stdcall* leave)(TGUIWidget*, void*),
+                             bool (__stdcall* filter)(TGUIWidget*, void*), void* data)
+{
+    if (filter == 0 || filter(this, data) == true) {
+        if (enter != 0) {
+            enter(this, data);
+        }
+        RecurseTree2(enter, leave, filter, data);
+        if (leave != 0) {
+            leave(this, data);
+        }
+    }
+}
+
+// Makes the slave follow the state bits of the mask, in addition to the ones it follows already
+void TGUIWidget::AddStateSlave(TGUIWidget* slave, unsigned int mask)
+{
+    for (StateSlaveInfo* info = m_oStateSlaves.Begin(); info != m_oStateSlaves.End(); info = info->Next()) {
+        if (info->m_pSlave == slave) {
+            info->m_uiMask |= mask;
+            return;
+        }
+    }
+    m_oStateSlaves.InsertTail(new StateSlaveInfo(slave, mask));
+}
+
+void TGUIWidget::RemoveStateSlave(TGUIWidget* slave, unsigned int mask)
+{
+    for (StateSlaveInfo* info = m_oStateSlaves.Begin(); info != m_oStateSlaves.End(); info = info->Next()) {
+        if (info->m_pSlave == slave) {
+            info->m_uiMask &= ~mask;
+            if (info->m_uiMask == 0) {
+                info->Remove();
+                delete info;
+            }
+            break;
+        }
+    }
+}
+
+bool TGUIWidget::OnPaint(TGUIDisplayContext* context)
+{
+    if (m_pStyle != 0) {
+        m_pStyle->Paint(context, this, m_uiState, m_pParameters, m_pComponentCaches);
+    }
+    TGUIWidgetPaintEvent event;
+    event.m_pContext = context;
+    m_oPaintEmitter.Throw(event);
+    return false;
+}
+
+// The topmost child at the point that has the state
+TGUIWidget* TGUIWidget::GetChildAtPoint(int x, int y, unsigned int flags, unsigned int mask)
+{
+    for (TNodeList<TGUIWidget>::Iterator it = m_oChildren.Tail(); it != m_oChildren.End(); --it) {
+        if (it->IsState(flags, mask)) {
+            int localX = x - it->m_sX;
+            int localY = y - it->m_sY;
+            if (localX >= 0 && localX < it->m_sWidth && localY >= 0 && localY < it->m_sHeight) {
+                return it.Get();
+            }
+        }
+    }
+    return 0;
+}
+
+// A widget that moves to another parent stops leading its state slaves
+void TGUIWidget::NotifyParentChange(TGUIWidget* parent)
+{
+    while (!m_oStateSlaves.IsEmpty()) {
+        StateSlaveInfo* info = m_oStateSlaves.Head();
+        info->Remove();
+        delete info;
+    }
+    if (parent != 0) {
+        parent->NotifyDescendantAddition(this);
+    }
+}
+
+void TGUIWidget::SetComponentBBox(int component, int x, int y, int width, int height)
+{
+    TGUIComponentCache& cache = m_pComponentCaches[component];
+    if (cache.m_oBBox.m_iWidth != width || cache.m_oBBox.m_iHeight != height) {
+        cache.Invalidate();
+    }
+    cache.m_oBBox.m_iX = x;
+    cache.m_oBBox.m_iY = y;
+    cache.m_oBBox.m_iWidth = width;
+    cache.m_oBBox.m_iHeight = height;
+}
+
+void TGUIWidget::GetComponentBBox(int component, int& x, int& y, int& width, int& height)
+{
+    const TGUIRectangle& bbox = m_pComponentCaches[component].m_oBBox;
+    x = bbox.m_iX;
+    y = bbox.m_iY;
+    width = bbox.m_iWidth;
+    height = bbox.m_iHeight;
+}
+
+// The layout manager packs the children, or each child packs itself
+void TGUIWidget::PackChildren()
+{
+    if (m_pLayoutManager != 0) {
+        m_pLayoutManager->DoPack(this);
+    } else {
+        for (TNodeList<TGUIWidget>::Iterator it = m_oChildren.Begin(); it != m_oChildren.End(); ++it) {
+            it->Pack();
+        }
+    }
+}
+
+bool TGUIWidget::SerialiseChildren(PProperties* properties)
+{
+    TSystem::GetCStringPool();
+    for (TNodeList<TGUIWidget>::Iterator it = m_oChildren.Begin(); it != m_oChildren.End(); ++it) {
+        PProperties* childProperties = new PProperties;
+        properties->PutProperty(s_oWidgetName, PPropertyValue(childProperties));
+        it->Serialise(childProperties);
+    }
+    return true;
+}
+
+// The layout manager decides the size of a widget with children; without one it is empty
+void TGUIWidget::LayoutChildren(short width, short height)
+{
+    for (TNodeList<TGUIWidget>::Iterator it = m_oChildren.Begin(); it != m_oChildren.End(); ++it) {
+        it->Layout(width, height);
+        if (!it->m_bLayoutValid && (m_eSizeModeHoriz != 0 || m_eSizeModeVert != 0)) {
+            m_bLayoutValid = false;
+        }
+    }
+    if (m_eSizeModeHoriz != 0 || m_eSizeModeVert != 0) {
+        if (m_pLayoutManager != 0) {
+            int layoutWidth = 0;
+            int layoutHeight = 0;
+            m_pLayoutManager->DoLayout(this, layoutWidth, layoutHeight);
+            if (m_eSizeModeHoriz != 0) {
+                SetWidth(layoutWidth);
+            }
+            if (m_eSizeModeVert != 0) {
+                SetHeight(layoutHeight);
+            }
+        } else {
+            if (m_eSizeModeHoriz != 0) {
+                SetWidth(0);
+            }
+            if (m_eSizeModeVert != 0) {
+                SetHeight(0);
+            }
+        }
+    }
 }
 
 } // namespace Toshi

@@ -1,5 +1,5 @@
 // APopupHudElementTypes (SimJP.exe): constructors and destructors of the APopupHudElement subclasses.
-#include "ARegisteredClasses.h"
+#include "APopupHudClasses.h"
 
 ADinoRampageHudElement::ADinoRampageHudElement()
 {

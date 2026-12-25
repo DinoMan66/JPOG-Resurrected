@@ -12,10 +12,15 @@ class ADinopediaDietDialog : public ADinopediaTextDialog
     TOSHI_DECLARE_CLASS(ADinopediaDietDialog)
 
 public:
+    ADinopediaDietDialog();
+
+public:
     virtual ADinopediaDialog::DINOPEDIA_TYPE GetType() const;
 
 public:
     virtual ~ADinopediaDietDialog();
+public:
+    virtual void UpdatePage();
 };
 
 #endif

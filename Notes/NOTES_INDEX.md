@@ -1,4 +1,4 @@
-# Index of MATCHING_NOTES.md (37 KB, 45 entries)
+# Index of MATCHING_NOTES.md (109 KB, 57 entries)
 
 Made by Tools/notes_index.py - do not edit; re-run it after adding notes. Read an entry with
 `python3 -I Tools/notes_index.py Notes/MATCHING_NOTES.md --show <id or heading words>`.
@@ -49,4 +49,16 @@ Made by Tools/notes_index.py - do not edit; re-run it after adding notes. Read a
 | section | 308-319 | 1.2 KB | Re-examination after the Zoo Tycoon findings (rounds 254-257, 2026-11-03) - A base-class pointer conversion (`TGeneric |
 | section | 320-342 | 2.1 KB | Kernel files, tasks and lexer (rounds 361-382, 2026-11-13) - `<windows.h>` defines `CreateFile` as `CreateFileA`, whic |
 | section | 343-350 | 1.1 KB | PGUICore start, accessor-only classes (rounds 388-400, 2026-11-13) - Accessor-only classes compile fine with offset-na |
-| section | 351-367 | 3.5 KB | PGUICore, widget lists and menu classes (rounds 401-462, 2026-11-13) - TNode/TNodeList offsets: |
+| section | 351-368 | 3.5 KB | PGUICore, widget lists and menu classes (rounds 401-462, 2026-11-13) - TNode/TNodeList offsets: |
+| section | 369-401 | 3.7 KB | Session 2026-12-16 (mismatch session, rounds 826-828) - **SimJP.exe is compiled with `-Op`** on top of `-Qsfalign-`; |
+| section | 402-423 | 2.6 KB | Session 2026-12-16 (second mismatch session, rounds 832-836) - CORRECTION to "-Op" above: |
+| section | 424-471 | 5.6 KB | Session 2026-12-16/17 (mismatch sessions, rounds 837-851) - **Early return kept in place**: |
+| section | 472-545 | 39.3 KB | Session 2026-12-17 (cloud mismatch session, rounds 862-863) - Round 862 (+12): |
+| section | 546-575 | 3.1 KB | Session 2026-12-23 (Opus sessions, rounds 907-918) - **Unit attributes.** The 16 `const char*` overloads of `AUnitFact |
+| section | 576-602 | 2.7 KB | Session 2026-12-23, rounds 920-925 - **Look for `COMPILE ERRORS` in every scoreall output, and `compilation aborted` i |
+| section | 603-621 | 1.9 KB | Session 2026-12-23, evening (rounds 928-935) - **if / else-if chain or switch (open).** VarShapes in round 932, the sa |
+| section | 622-651 | 3.2 KB | Session 2026-12-24 (rounds 936-943) - **A "regalloc" difference at the first instruction is normally a call or an inli |
+| section | 652-674 | 2.8 KB | Session 2026-12-24, second (rounds 944-951) - **Steer positions are returned by value.** A virtual call at slot 0x38 o |
+| section | 675-703 | 3.6 KB | Session 2026-12-24, third (rounds 952-958) - **"regalloc" with a structural distance of 0 is a source spelling.** The  |
+| section | 704-724 | 2.5 KB | Session 2026-12-24, fourth (rounds 959-965) - `switch`: |
+| section | 725-732 | 1.0 KB | Session 2026-12-25 (rounds 966-973) - TArray::SetCapacity(0) calls Clear(); |

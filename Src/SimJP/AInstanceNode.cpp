@@ -1,7 +1,8 @@
 // AInstanceNode: a node holding a model instance.
 #include "AInstanceNode.h"
+#include "AModelRepos.h"
 
-Toshi::TGFXFileInstanceObject* AInstanceNode::GetInstance()
+bool AInstanceNode::IsVisible()
 {
-    return m_pModel->m_pInstance;
+    return m_pModel->m_pOwnerList == &m_pOwnerModel->m_oVisibleInstances;
 }

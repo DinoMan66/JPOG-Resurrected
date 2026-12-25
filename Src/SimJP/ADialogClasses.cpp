@@ -1,6 +1,17 @@
 // ADialogClasses: class registration functions of the dialogs, popups and dialog fields.
 #include "ADialogClasses.h"
 #include "TNewDelete.h"
+#include "ARootStateController.h"
+#include "ARootState.h"
+#include "AParkManager.h"
+#include "ADNAManager.h"
+#include "ADinoList.h"
+#include "PPropertyValue.h"
+#include "AGUISystem.h"
+#include "PGUIDialog.h"
+#include "AApplication.h"
+#include "ARootTask.h"
+#include "TGUIWidgetAction.h"
 
 void __stdcall ADNAInventoryDialog::DeinitialiseStatic()
 {
@@ -1173,6 +1184,12 @@ bool __stdcall ADNAInventoryDialog::OnSequencingCompleted(ADNAInventoryDialog* s
     return true;
 }
 
+bool __stdcall ADNAInventoryDialog::OnSequenceItemConfirm(ADNAInventoryDialog* dialog, AMessagePopupState* popup,
+                                                          AMessagePopupState::ResponseEvent* event)
+{
+    return true;
+}
+
 AParkFinanceDialog::~AParkFinanceDialog()
 {
 }
@@ -1239,4 +1256,94 @@ ADinopediaDialog::DINOPEDIA_TYPE ADinopediaEnvironmentDialog::GetType() const
 ADinopediaDialog::DINOPEDIA_TYPE ADinopediaExperienceDialog::GetType() const
 {
     return (ADinopediaDialog::DINOPEDIA_TYPE)4;
+}
+
+// Commands 4 to 6 are swallowed while the analyser is open.
+bool APhotoAnalyserDialog::ProcessCommand(AGUICommands::eSimJPCommandEnum command, Toshi::TGUIWidget* widget)
+{
+    bool handled = false;
+    if (command == 4 || command == 5 || command == 6)
+    {
+        handled = true;
+    }
+    if (!handled)
+    {
+        return AGameDialog::ProcessCommand(command, widget);
+    }
+    return handled;
+}
+
+bool __stdcall AWindowsControlsOptionsDialog::OnCancelButtonAction(AWindowsControlsOptionsDialog* dialog, PGUIButton* button, Toshi::TGUIActionEvent* event)
+{
+    ARootStateController::ms_pRootStateController->GetCurrentGameState().RemoveSelf();
+    return true;
+}
+
+bool __stdcall AWindowsScreenResDialog::OnCancelButtonAction(AWindowsScreenResDialog* dialog, PGUIButton* button, Toshi::TGUIActionEvent* event)
+{
+    ARootStateController::ms_pRootStateController->GetCurrentGameState().RemoveSelf();
+    return true;
+}
+
+bool ADNAModificationDialog::IsValidDinoType(int type) const
+{
+    ADinoList* dinoList = AParkManager::GetDNAManager()->GetDinoList();
+    int numTypes = dinoList->GetNumDinoTypes();
+    if (type < 0 || type >= numTypes)
+    {
+        return false;
+    }
+    // only ordinary species whose DNA is complete can be modified
+    const ADinoInfo* info = dinoList->GetDinoInfo(type);
+    if (!info->IsSpecial() && info->GetDNALevel() == 100)
+    {
+        return true;
+    }
+    return false;
+}
+
+void __stdcall ADialogFieldManager::TranslateScale100(const PPropertyValue& value, PPropertyValue& result)
+{
+    result = value.GetFloat() * 100.0f;
+}
+
+void AWindowsScreenResDialog::SetGUIDialog(const char* name)
+{
+    m_pDialog = AGUISystem::GetGUISystem()->GetSkuDialog(name);
+    m_pDialog->SetEnabled(true);
+}
+
+extern AApplication g_oTheApp;
+
+bool __stdcall APhotoAnalyserDialog::OnOKButton(APhotoAnalyserDialog* dialog, PGUIButton* button, Toshi::TGUIActionEvent* event)
+{
+    g_oTheApp.GetRootTask()->GetRootStateController()->GetCurrentGameState().RemoveSelf();
+    return true;
+}
+
+bool __stdcall ADNAModificationDialog::OnSpeciesSelect(ADNAModificationDialog* dialog, Toshi::TGUIWidgetAction* action, Toshi::TGUIWidgetAction::Event* event)
+{
+    dialog->EnableSliders(true);
+    return true;
+}
+
+void __stdcall ADialogFieldManager::TranslateNegate(const PPropertyValue& value, PPropertyValue& result)
+{
+    if (value.GetType() == PPropertyValue::TYPE_FLOAT)
+    {
+        result.SetFloat(-value.GetFloat());
+    }
+    else if (value.GetType() == PPropertyValue::TYPE_INT)
+    {
+        result.SetInteger(-value.GetInteger());
+    }
+    else
+    {
+        result = value;
+    }
+}
+
+void __stdcall ADialogFieldManager::TranslateFloatToInt(const PPropertyValue& value, PPropertyValue& result)
+{
+    result.SetInteger(static_cast<int>(value.GetFloat()));
 }

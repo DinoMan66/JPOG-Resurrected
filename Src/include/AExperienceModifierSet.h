@@ -20,6 +20,9 @@ public:
 class AExperienceModifierSet
 {
 public:
+    AExperienceModifierSet(int numModifiers);
+    ~AExperienceModifierSet();
+    AExperienceModifierSet(int numModifiers, const float (*const values)[3]);
     int GetNumModifiers() const;
     const AExperienceModifiers* GetModifier(int index) const;
     void SetModifier(int index, const float* const values);

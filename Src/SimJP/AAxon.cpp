@@ -3,7 +3,13 @@
 #include "ASoma.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AAxon)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AAxon)
+
+AAxon::AAxon()
+    : m_pSource(0),
+      m_pTarget(0)
+{
+}
 
 float AAxon::GetWeight()
 {
@@ -17,12 +23,12 @@ ASoma* AAxon::Target()
 
 float AAxon::ComputeErrorInput()
 {
-    return m_fWeight * m_pTarget->GetError();
+    return m_pTarget->GetError() * m_fWeight;
 }
 
 float AAxon::ComputeActivationInput()
 {
-    return m_fWeight * m_pSource->GetActivation();
+    return m_pSource->GetActivation() * m_fWeight;
 }
 
 void AAxon::Create(ASoma* source, ASoma* target)
@@ -35,8 +41,9 @@ void AAxon::Create(ASoma* source, ASoma* target)
 float AAxon::SetWeight(float weight)
 {
     float oldWeight = m_fWeight;
-    if (m_pSource != NULL)
-        m_fWeight = weight;
+    if (m_pSource == NULL)
+        return oldWeight;
+    m_fWeight = weight;
     return oldWeight;
 }
 

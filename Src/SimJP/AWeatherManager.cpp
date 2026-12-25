@@ -1,5 +1,6 @@
 // AWeatherManager: weather, wind, rain and seasons of the park.
 #include "AWeatherManager.h"
+#include "AUnitManager.h"
 #include "AEnvironmentManager.h"
 
 extern AEnvironmentManager* g_85005c;
@@ -23,11 +24,6 @@ void AWeatherManager::LockCurrentWeatherType(bool lock)
     m_bWeatherLocked = lock;
 }
 
-const Toshi::TQuaternion& AWeatherManager::GetWindObjectFacing()
-{
-    return m_oWindObjectFacing;
-}
-
 float AWeatherManager::GetWindStrengthInKPH()
 {
     return m_fWindStrength;
@@ -36,15 +32,6 @@ float AWeatherManager::GetWindStrengthInKPH()
 const Toshi::TVector3& AWeatherManager::GetWindDir()
 {
     return m_oWindDir;
-}
-
-bool AWeatherManager::IsRaining()
-{
-    if (m_eCurrentWeather == 1 || m_eCurrentWeather == 2)
-    {
-        return true;
-    }
-    return false;
 }
 
 float AWeatherManager::GetNextNextTemperature()
@@ -87,15 +74,6 @@ AWeatherManager::WEATHERTYPE AWeatherManager::GetPreviousWeather()
     return m_ePreviousWeather;
 }
 
-AWeatherManager::WEATHERTYPE AWeatherManager::GetCurrentWeather()
-{
-    return m_eCurrentWeather;
-}
-
-float AWeatherManager::GetCurrentTemperature()
-{
-    return m_fCurrentTemperature;
-}
 
 float AWeatherManager::GetVisitorFatigueModifier()
 {
@@ -143,12 +121,12 @@ void AWeatherManager::IncrementVisitorStats(int count, bool raining)
 
 void AWeatherManager::UpdateHeatWave(float deltaTime, WEATHERFADE fade)
 {
-    f5fb3e0(deltaTime, g_8c56bc, g_8c56c0, 1);
+    UpdateTreeDensity(deltaTime, g_8c56bc, g_8c56c0, 1);
 }
 
 void AWeatherManager::UpdateTornado(float deltaTime, WEATHERFADE fade)
 {
-    f5f4da0(deltaTime);
+    UpdateLightning(deltaTime);
 }
 
 void AWeatherManager::UpdateNormal(float deltaTime, WEATHERFADE fade)
@@ -177,12 +155,12 @@ void AWeatherManager::DeinitNormal()
 
 void AWeatherManager::RenderSky()
 {
-    m_pSky->f51f5b0();
+    m_pSky->Render();
 }
 
 void __stdcall AWeatherManager::SetScatteringNearFarOffset(float offset)
 {
-    ms_fScatteringNearFarOffset = offset;
+    sm_fScatteringNearFarOffset = offset;
 }
 
 float AWeatherManager::GetRainMag()
@@ -197,7 +175,7 @@ void AWeatherManager::OverrideNextWeather(WEATHERTYPE weather)
 
 void AWeatherManager::SetWeatherProbability(WEATHERTYPE weather, WEATHERSEASON season, signed char probability)
 {
-    ms_aacWeatherProbability[weather][season] = probability;
+    sm_aiWeatherProbabilities[weather][season] = probability;
 }
 
 void AWeatherManager::SetAestheticsPaused(bool paused)
@@ -215,12 +193,7 @@ void AWeatherManager::OnActivate()
 
 void AWeatherManager::Test()
 {
-    m_pSky->f51fea0();
-}
-
-Toshi::TEmitter<AWeatherManager, AWeatherManager::AWeatherChangedEvent>& AWeatherManager::GetWeatherChangeEmitter()
-{
-    return m_oWeatherChangeEmitter;
+    m_pSky->ReadValsFromFile();
 }
 
 float AWeatherManager::GetWindStrengthAtPosKPH(float x, float y)
@@ -230,16 +203,16 @@ float AWeatherManager::GetWindStrengthAtPosKPH(float x, float y)
 
 float AWeatherManager::GetWeatherInterp()
 {
-    if (m_fCurWeatherTime >= m_unk38)
+    if (m_fCurWeatherTime >= m_fEndOfFade)
         return 1.0f;
-    return m_fCurWeatherTime / m_unk38;
+    return m_fCurWeatherTime / m_fEndOfFade;
 }
 
 float AWeatherManager::GetWindStrengthAsMag()
 {
-    if (m_fWindStrength > m_unk238)
+    if (m_fWindStrength > m_fWindSpeed)
         return 1.0f;
-    return m_fWindStrength / m_unk238;
+    return m_fWindStrength / m_fWindSpeed;
 }
 
 AWeatherManager::WEATHERSEASON AWeatherManager::GetCurSeason()
@@ -254,9 +227,9 @@ float AWeatherManager::GetWindStrengthInMPH()
 
 void AWeatherManager::InitNormal()
 {
-    m_unk1EC = 0.0f;
-    m_unk204 = 1.0f;
-    g_85005c->SetGlobalButterflyMag(1.0f, m_unk38);
+    m_fEndWaterHeight = 0.0f;
+    m_fEndGrassMod = 1.0f;
+    g_85005c->SetGlobalButterflyMag(1.0f, m_fEndOfFade);
 }
 
 void AWeatherManager::GetLightDirection(WEATHERTYPE weather, Toshi::TVector3& direction)
@@ -269,4 +242,14 @@ void AWeatherManager::RenderLightning(Toshi::TPlane& plane)
     if (m_fLightningTime <= 0.0f)
         return;
     RenderLightning(plane, m_unk270, m_unk274);
+}
+
+void AWeatherManager::DeinitTornado()
+{
+    AUnit* tornado = AUnit::GetUnitFromProxy(m_oTornado);
+    if (tornado)
+    {
+        AUnitManager::GetUnitManager()->DestroyUnit(tornado);
+        m_oTornado = 0;
+    }
 }

@@ -122,12 +122,10 @@ unsigned int TMemory::GetGlobalFlags()
 
 TMemory::MemNode* __stdcall TMemory::GetMemNodeFromAddress(void* address)
 {
-    if (((unsigned int)address & 3) == 0) {
-        if (address != 0) {
-            return (MemNode*)address - 1;
-        }
+    if (((unsigned int)address & 3) != 0 || address == 0) {
+        return 0;
     }
-    return 0;
+    return (MemNode*)address - 1;
 }
 
 TMemory::MemBlock* __stdcall TMemory::IsMemNodeMB(MemNode* node)

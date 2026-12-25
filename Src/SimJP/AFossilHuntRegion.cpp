@@ -1,20 +1,28 @@
 // AFossilHuntRegion: one region of the fossil hunting map.
 #include "AFossilHuntRegion.h"
 #include "TNewDelete.h"
+#include "TSystem.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AFossilHuntRegion)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AFossilHuntRegion)
 
-const Toshi::TVector2& AFossilHuntRegion::GetPosition() const
+AFossilHuntRegion::AFossilHuntRegion()
 {
-    return m_oPosition;
 }
 
-Toshi::TLString AFossilHuntRegion::GetTitle() const
+void __stdcall AFossilHuntRegion::ConvertTextureName(Toshi::TCString& name)
 {
-    return m_oTitle;
-}
-
-Toshi::TPCString AFossilHuntRegion::GetName() const
-{
-    return m_oName;
+    int slash = name.Find('/', 0);
+    if (slash != -1)
+    {
+        name[slash] = '_';
+    }
+    int extension = name.Length() - 4;
+    if (name[extension] == '.')
+    {
+        name.Truncate(extension);
+    }
+    if (Toshi::TSystem::StringCompare(name.GetString(0), "Fosl", 4) == 0)
+    {
+        name.Format("Fsl%s", name.GetString(4));
+    }
 }

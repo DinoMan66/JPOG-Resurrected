@@ -1,10 +1,14 @@
 // APlayerInfo: the player's money and entry fee.
+#include "TMath.h"
 #include "AMission.h"
 #include "AParkInfo.h"
 #include "APlayerInfo.h"
 #include "TNewDelete.h"
+#include "AApplication.h"
+#include "ARootTask.h"
+#include "AGameController.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(APlayerInfo)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(APlayerInfo)
 
 Toshi::TEmitter<APlayerInfo, APlayerInfo::MoneyPreviewEvent>& APlayerInfo::GetMoneyPreviewEmitter()
 {
@@ -14,16 +18,6 @@ Toshi::TEmitter<APlayerInfo, APlayerInfo::MoneyPreviewEvent>& APlayerInfo::GetMo
 Toshi::TEmitter<APlayerInfo, APlayerInfo::MoneyChangeEvent>& APlayerInfo::GetMoneyChangeEmitter()
 {
     return m_oMoneyChangeEmitter;
-}
-
-int APlayerInfo::GetPlayerMoney() const
-{
-    return m_iMoney;
-}
-
-unsigned int APlayerInfo::GetEntryFee() const
-{
-    return m_uiEntryFee;
 }
 
 unsigned int APlayerInfo::GetMaxEntryFee() const
@@ -38,7 +32,7 @@ void APlayerInfo::Update(float deltaTime)
 
 void APlayerInfo::Create()
 {
-    f5d6020();
+    SetInitialMoney();
 }
 
 bool APlayerInfo::IsMoneyTypeExpense(APlayerInfo::MoneyType type)
@@ -59,19 +53,6 @@ bool APlayerInfo::IsMoneyTypeIncome(APlayerInfo::MoneyType type)
     return false;
 }
 
-int APlayerInfo::MoneyPreviewEvent::GetPreviewValue()
-{
-    return m_iPreviewValue;
-}
-
-APlayerInfo::MoneyChangeEvent& APlayerInfo::MoneyChangeEvent::operator=(const MoneyChangeEvent& other)
-{
-    m_unk00 = other.m_unk00;
-    m_unk04 = other.m_unk04;
-    m_unk08 = other.m_unk08;
-    return *this;
-}
-
 void APlayerInfo::SetEntryFee(unsigned int fee)
 {
     m_uiEntryFee = fee;
@@ -81,16 +62,36 @@ void APlayerInfo::SetEntryFee(unsigned int fee)
 void APlayerInfo::ModifyEntryFee(int amount)
 {
     int fee = m_uiEntryFee + amount;
-    m_uiEntryFee = fee < 0 ? 0 : (fee > (int)g_8c54c4 ? (int)g_8c54c4 : fee);
+    Toshi::TMath::Clip(fee, 0, g_8c54c4);
+    m_uiEntryFee = fee;
     g_850048->UpdateThroughput();
 }
 
-bool APlayerInfo::MoneyPreviewEvent::CanAfford()
+bool APlayerInfo::CanCost(int cost, MoneyType type)
 {
-    return m_bCanAfford;
+    // with money disabled (game system 2) everything can be paid for
+    if (g_oApplication.GetRootTask()->GetGameController()->AreGameSystemsDisabled(2))
+    {
+        return true;
+    }
+    if (type == 6 || type == 7 || type == 8)
+    {
+        if (m_iMoney - cost < 0)
+        {
+            return false;
+        }
+        return true;
+    }
+    if (type == 5 || type == 9)
+    {
+        return true;
+    }
+    return false;
 }
 
-Toshi::TLString APlayerInfo::MoneyPreviewEvent::GetDescription()
+void APlayerInfo::SetMoneySystemEnabled(bool enabled)
 {
-    return m_oDescription;
+    m_bMoneySystemEnabled = enabled;
+    MoneyChangeEvent event(m_iMoney, 0, enabled);
+    m_oMoneyChangeEmitter.Throw(event);
 }

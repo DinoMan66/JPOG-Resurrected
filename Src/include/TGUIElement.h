@@ -11,15 +11,18 @@
 #include "TObject.h"
 #include "TGUIAlignment.h"
 #include "TGUIColour.h"
+#include "TGUIMemory.h"
 
 class PProperties;
 class PPropertyValue;
 
 namespace Toshi {
 
+class TGUIDisplayContext;
 class TGUIFont;
 class TGUIFormattedText;
 class TGUIInterface;
+class TGUIRectangle;
 class TGUITextureSection;
 
 class TGUI_API TGUIElement
@@ -39,11 +42,20 @@ public:
     };
 
     TGUIElement();
+    TGUIElement(const TGUIElement& other);
     ~TGUIElement();
+
+    // Elements live in the GUI's own memory pile (see TGUIMemory.h)
+    static void* operator new(size_t size) { return TGUINew(size); }
+    static void* operator new(size_t size, void* memory) { return memory; }
+    static void* operator new[](size_t size) { return TGUINew(size); }
+    static void operator delete(void* memory) { TGUIDelete(memory); }
+    static void operator delete[](void* memory) { TGUIDelete(memory); }
     TGUIElement& operator=(const TGUIElement& other);
 
     static const TPCString& GetElementTypeName(ElementType type);
     static int GetElementTypeCount();
+    static void InitialiseStatic();
     static void DeinitialiseStatic();
 
     TGUIElement& Reset();
@@ -82,8 +94,13 @@ protected:
     void Assign(const TGUIElement& other);
 
 private:
+    friend class TGUIComponent;     // TGUIComponent::IsReferencingFont reads the members directly
+
     TLString& Label() { return *reinterpret_cast<TLString*>(m_abLabel); }
     const TLString& Label() const { return *reinterpret_cast<const TLString*>(m_abLabel); }
+
+    // The label, or the value of the parameter that replaces it. name: guess (GetPreferredSize and FormatText have it inlined)
+    inline TLString GetText(PPropertyValue* values) const;
 
     static TPCString* ms_saElementTypeName;
     static int ms_iElementTypeCount;
@@ -102,6 +119,12 @@ private:
     // +0x20: a TLString that only exists while the type is ELEMENT_TEXT. ChangeType constructs and destroys
     // it by hand, so it is raw storage here and not a member the constructor would initialise.
     unsigned char m_abLabel[sizeof(TLString)];
+
+public:
+    void Paint(TGUIDisplayContext*, const PPropertyValue*, const TGUIRectangle*) const;
+
+public:
+    void Paint(TGUIDisplayContext*, const PPropertyValue*, const TGUIRectangle*, const TGUIRectangle*, const TGUIColour&) const;
 };
 
 } // namespace Toshi

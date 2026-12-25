@@ -3,7 +3,17 @@
 #include "TNewDelete.h"
 #include "AActiveUnit.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AAttachmentObject)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AAttachmentObject)
+
+AAttachmentObject::AAttachmentObject()
+    : m_pObject(0)
+    , m_pType(0)
+    , m_eState(static_cast<State>(0))
+    , m_fStateTime(0.0f)
+    , m_iShowAnimation(0)
+    , m_iHideAnimation(0)
+{
+}
 
 const AAttachmentObjectTypeData* AAttachmentObject::GetType() const
 {
@@ -24,31 +34,6 @@ void AAttachmentObject::SetType(const AAttachmentObjectTypeData* type)
     {
         m_pType = type;
     }
-}
-
-AAttachmentObject::State AAttachmentObject::GetState() const
-{
-    return m_eState;
-}
-
-bool AAttachmentObject::IsTransitionHiding() const
-{
-    return m_eState == 7;
-}
-
-bool AAttachmentObject::IsTransitionShowing() const
-{
-    return m_eState == 3;
-}
-
-bool AAttachmentObject::IsHidden() const
-{
-    return m_eState == 0;
-}
-
-bool AAttachmentObject::IsShown() const
-{
-    return m_eState == 4;
 }
 
 AManualInteraction* AAttachmentObject::GetManualInteraction()

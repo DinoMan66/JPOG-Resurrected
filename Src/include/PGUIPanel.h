@@ -8,8 +8,21 @@
 class PGUI_API PGUIPanel : public Toshi::TGUIWidget
 {
 public:
+    PGUIPanel();
+    virtual ~PGUIPanel();
+    virtual Toshi::TClass& GetClass() const;      // slot 0
+    static Toshi::TClass m_sClass;
+
+private:
+    static Toshi::TObject* __stdcall CreateObject();
+    static Toshi::TObject* __stdcall CreateObjectInPlace(void* memory);
+    static void __stdcall InitialiseStatic();
+    static void __stdcall DeinitialiseStatic();
+
+public:
     static const Toshi::TGUIWidgetInfo* GetStaticWidgetInfo();
     virtual void Pack();                                                // slot 33
+    virtual void Layout(short width, short height);                     // slot 34
     // Bit of the widget state, added to the ones TGUIWidget defines
     enum
     {
@@ -30,7 +43,7 @@ protected:
     virtual const Toshi::TArray<Toshi::TGUIPropertySpec*>* GetPropertyInfoSet() const;      // slot 11
     virtual const Toshi::TSortedArray<Toshi::TGUIPropertySpec*, Toshi::TGUIPropertySpec::Comparator>* GetPropertyInfoOrderedSet() const;   // slot 12
 
-private:
+protected:
     static Toshi::TGUIWidgetInfo* ms_widget_info;
     static Toshi::TSortedArray<Toshi::TGUIPropertySpec*, Toshi::TGUIPropertySpec::Comparator>* ms_oPropertySetOrdered;
     static Toshi::TArray<Toshi::TGUIPropertySpec*>* ms_oPropertySet;

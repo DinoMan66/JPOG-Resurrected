@@ -20,8 +20,8 @@ void THPTimer::Update()
     m_liLast = m_liNow;
     QueryPerformanceCounter(&m_liNow);
 
-    double secondsPerTick = 1.0 / (double)m_liFrequency.QuadPart;
     __int64 elapsed = m_liNow.QuadPart - m_liLast.QuadPart;
+    double secondsPerTick = 1.0 / (double)m_liFrequency.QuadPart;
     m_fDelta = (float)((double)elapsed * secondsPerTick);
     m_fCurrent = (float)((double)m_liNow.QuadPart * secondsPerTick);
 }

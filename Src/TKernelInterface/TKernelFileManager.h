@@ -5,6 +5,7 @@
 #define TKERNELFILEMANAGER_H
 #include "TKernelFiles.h"
 #include "TKernelThreads.h"
+#include "TDListTemplate.h"
 
 namespace Toshi {
 
@@ -48,14 +49,15 @@ private:
     friend class TMemFileSystem;
     friend class TISOFileSystem;
 
+    static TFileSystem* __stdcall FindFileSystem(TDList<TFileSystem, 0>& fileSystems, const TCString& name);
     void InvalidateSystemPath();
     void ValidateSystemPath();
 
     bool m_bSystemPathValid;                // +0x00
     TCString m_oSystemPath;                 // +0x04
     TCString m_oWorkingDirectory;           // +0x0C
-    TGenericDList m_oPrefixedSystems;       // +0x14
-    TGenericDList m_oMountedSystems;        // +0x1C
+    TDList<TFileSystem, 0> m_oPrefixedSystems;       // +0x14
+    TDList<TFileSystem, 0> m_oMountedSystems;        // +0x1C
     TMutex m_oMutex;                        // +0x24
     static TFileManager* s_pFileManager;
 };

@@ -2,7 +2,7 @@
 #include "ASteerKinematicsSimple2D.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ASteerKinematicsSimple2D)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ASteerKinematicsSimple2D)
 
 const Toshi::TVector3& ASteerKinematicsSimple2D::GetPosition()
 {
@@ -94,5 +94,39 @@ bool ASteerKinematicsSimple2D::Seek(const Toshi::TVector3& target)
 {
     m_oSeekTarget = target;
     m_oPosition = target;
+    return true;
+}
+
+void ASteerKinematicsSimple2D::ReconstructExactPosition(Toshi::TVector3& position)
+{
+    position = m_oPosition - m_oSeekTarget;
+    position.Normalise();
+    position.Multiply(m_fSeekConstant);
+    position.Add(m_oSeekTarget);
+}
+
+bool ASteerKinematicsSimple2D::SetPosition(const Toshi::TVector3& position)
+{
+    m_oPosition = position;
+    m_oSeekTarget = position;
+    m_fSeekConstant = 0.0f;
+    return true;
+}
+
+void ASteerKinematicsSimple2D::SetSeekConstant(const Toshi::TVector3& target)
+{
+    m_oSeekTarget = target;
+    Toshi::TVector3 toTarget;
+    toTarget = m_oSeekTarget - m_oPosition;
+    m_fSeekConstant = toTarget.Magnitude();
+}
+
+bool ASteerKinematicsSimple2D::Create(const Toshi::TVector3& position, const Toshi::TVector3& direction, const ASteerTraits& traits, float speed)
+{
+    ASteerKinematics::Create(position, direction, traits, speed);
+    m_fSeekConstant = 0.0f;
+    m_fSpeed = speed;
+    m_oPosition = position;
+    m_oSeekTarget = position;
     return true;
 }

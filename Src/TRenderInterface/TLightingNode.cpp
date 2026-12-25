@@ -14,7 +14,6 @@ TLightingNode::TLightingNode()                                          // 0x103
 
 bool TLightingNode::Render(TScene& scene)                               // 0x103d0
 {
-#ifndef TLN_EARLY
     if (m_uiFlags & FLAG_RENDER)
     {
         TRenderInterface* renderer = GetRenderer();
@@ -36,28 +35,6 @@ bool TLightingNode::Render(TScene& scene)                               // 0x103
         return result;
     }
     return true;
-#else
-    if (!(m_uiFlags & FLAG_RENDER))
-        return true;
-
-    TRenderInterface* renderer = GetRenderer();
-    TRenderContext* context = GetRenderer()->GetCurrentRenderContext();
-
-    TMatrix44 oldLightDirection = renderer->GetLightDirectionMatrix();
-    TMatrix44 oldLightColour = renderer->GetLightColourMatrix();
-    TVector4 oldAmbientColour = context->GetAmbientColour();
-
-    renderer->SetLightDirectionMatrix(m_oLightDirection);
-    renderer->SetLightColourMatrix(m_oLightColour);
-    context->SetAmbientColour(m_oAmbientColour);
-
-    bool result = TSceneObject::Render(scene);
-
-    renderer->SetLightDirectionMatrix(oldLightDirection);
-    renderer->SetLightColourMatrix(oldLightColour);
-    context->SetAmbientColour(oldAmbientColour);
-    return result;
-#endif
 }
 
 TOSHI_DEFINE_CLASS(TLightingNode, TSceneObject)                         // 0x10620

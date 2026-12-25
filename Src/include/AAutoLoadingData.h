@@ -16,24 +16,44 @@ class AAutoLoadingData : public Toshi::TObject
     TOSHI_DECLARE_CLASS(AAutoLoadingData)
 
 public:
+    virtual ~AAutoLoadingData();
+
+public:
+    AAutoLoadingData();
+
     enum LoadType { };
 
+    void Initialise(const AUnit& unit);
     float GetVariableAsFloat(int index) const;
+    int GetVariableAsInt(int index) const;
 
 protected:
-    virtual LoadType GetLoadType() const;
     const AParam& GetParam(int index) const;
     void SetParam(int index, const AParam& param);
     AParam& SetParam(int index);
+    void SetVariable(AParam& param, const AParamNamedType& type, const AUnit& unit, LoadType loadType);
     void SetVariable(int index, float value);
     void SetVariable(int index, int value);
-    virtual const AParamNamedTypeArray* GetVariableTypeArray() const;
-    virtual AParamNamedTypeArray* GetVariableTypeArray();
-    virtual void Imp_Initialise(const AUnit& unit);
 
 private:
-    /* 0x04 */ unsigned char m_unk04[4];
+    /* 0x04 */ bool m_bUnk04;
     /* 0x08 */ AParams m_oParams;
+
+    // virtual functions in the original vtable order
+protected:
+    virtual void Imp_Initialise(const AUnit& unit);
+    AParamNamedType* FindVariableType(const Toshi::TPCString& name) const;
+    virtual AParamNamedTypeArray* GetVariableTypeArray();
+    virtual const AParamNamedTypeArray* GetVariableTypeArray() const;
+    virtual LoadType GetLoadType() const;
+
+protected:
+    bool LoadFromIni(AUnit const &, char const *, Toshi::TPCString &);
+    bool LoadFromIni(AUnit const &, char const *, float &);
+    bool LoadFromIni(AUnit const &, char const *, int &);
+
+public:
+    static void __stdcall InitialiseAllToshiStatics();
 };
 
 #endif

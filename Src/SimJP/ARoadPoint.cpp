@@ -1,6 +1,8 @@
 // ARoadPoint: a point of the road network.
 #include "ARoadPoint.h"
 #include "TNewDelete.h"
+#include "AParkManager.h"
+#include "AParkInfo.h"
 
 TOSHI_DEFINE_CLASS_FUNCTIONS(ARoadPoint)
 
@@ -36,15 +38,6 @@ void ARoadPoint::SetFlag(unsigned char flag)
     m_ucFlags |= flag;
 }
 
-int ARoadPoint::GetAddonIndex() const
-{
-    if (m_pAddon != 0)
-    {
-        return m_pAddon->m_cType;
-    }
-    return -1;
-}
-
 ARoadIntersection* ARoadPoint::GetRoadIntersection() const
 {
     return m_pIntersection;
@@ -55,23 +48,9 @@ bool ARoadPoint::IsValid() const
     return (m_ucFlags & 2) == 0;
 }
 
-const AVisitorTemptation* ARoadPoint::GetTemptation() const
-{
-    if (m_pIntersection != 0)
-    {
-        return m_pIntersection;
-    }
-    return 0;
-}
-
 bool ARoadPoint::IsIntersection() const
 {
     return m_pIntersection != 0;
-}
-
-const ARoadPoint::RoadPosition& ARoadPoint::GetPosition() const
-{
-    return m_oPosition;
 }
 
 bool ARoadPoint::DoesConnectionExist(CONNECTION_FLAGS flags)
@@ -84,11 +63,6 @@ Toshi::TNodeList<ARoadSegmentRefNode>& ARoadPoint::GetRoadSegmentList()
     return m_oSegments;
 }
 
-int ARoadPoint::GetNumSegments() const
-{
-    return m_oSegments.Count();
-}
-
 const Toshi::TNodeList<ARoadSegmentRefNode>& ARoadPoint::GetSegments() const
 {
     return m_oSegments;
@@ -99,7 +73,7 @@ void ARoadPoint::Destroy()
     m_ucFlags |= 2;
     if (m_pIntersection != 0)
     {
-        m_pIntersection->f6157e0();
+        m_pIntersection->RemoveAllBuildings();
     }
     DeleteAllSegments();
     delete this;
@@ -111,24 +85,20 @@ bool ARoadPoint::IsTemptatationChanged()
     {
         return false;
     }
-    if (m_pIntersection == 0)
-    {
-        return false;
-    }
-    return true;
+    return m_pIntersection ? true : false;
 }
 
 void ARoadPoint::RemoveAllBuildings()
 {
     if (m_pIntersection != 0)
     {
-        m_pIntersection->f6157e0();
+        m_pIntersection->RemoveAllBuildings();
     }
 }
 
 void __stdcall ARoadPoint::StartUpdateRenderPoints()
 {
-    ms_iUpdateRenderPoints = !ms_iUpdateRenderPoints;
+    m_iActiveVisibleList = !m_iActiveVisibleList;
 }
 
 void ARoadPoint::SafeDirtyTemptation()
@@ -217,4 +187,46 @@ void ARoadPoint::GetSegmentNormal(signed char segment, Toshi::TVector2& directio
 Toshi::TVector2 ARoadPoint::GetPosition2D() const
 {
     return Toshi::TVector2(m_oPosition.m_sX, m_oPosition.m_sY);
+}
+
+void ARoadPoint::CheckRemoveCausesEmpty()
+{
+    int links = m_oSegments.m_iCount;
+    links += GetNumBuildings();
+    if (links <= 1)
+    {
+        m_ucFlags |= 2;
+    }
+}
+
+// Paths only get dirty when the park's visitors are messy enough to need cleaners.
+bool __stdcall ARoadPoint::ShouldAnyRoadPointsBeDirty()
+{
+    return AParkManager::GetParkInfo()->GetCleanerVisitorLevel() >= 1;
+}
+
+bool ARoadPoint::IsLinkedToBuilding(unsigned int uid) const
+{
+    if (m_pIntersection)
+    {
+        int count = m_pIntersection->GetNumBuildings();
+        for (int i = 0; i < count; i++)
+        {
+            if (m_pIntersection->GetBuilding(i)->GetUID() == uid)
+            {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// A point where more than two road segments meet gets an intersection (flag bit 0)
+void ARoadPoint::AddIntersectionIfNeeded(bool force)
+{
+    if (m_pIntersection == 0 && (m_oSegments.Count() > 2 || force))
+    {
+        m_pIntersection = new ARoadIntersection();
+        m_ucFlags |= 1;
+    }
 }

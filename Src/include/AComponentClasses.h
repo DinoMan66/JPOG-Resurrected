@@ -15,9 +15,12 @@ class AUnitHelicopter;
 using Toshi::TClass;
 using Toshi::TObject;
 
-class AAuxAestheticComponent : public Toshi::TObject
+class AAuxAestheticComponent : public AUnitComponent
 {
     TOSHI_DECLARE_CLASS(AAuxAestheticComponent)
+
+public:
+    virtual ~AAuxAestheticComponent();
 
 public:
     AAuxAestheticComponent();
@@ -27,14 +30,24 @@ private:
     class APlayItem
     {
     public:
-        /* 0x00 */ unsigned char m_unk00[0x8];
+        /* 0x00 */ Toshi::TPCString m_oUnitType;     // name: string "UnitType"
+        /* 0x04 */ int m_iPathNum;                   // name: string "PathNum"
     };
 
     void PlayItem(APlayItem* item);
 
-    /* 0x04 */ unsigned char m_unk04[0x18];
-    /* 0x1C */ APlayItem* m_aItems;
-    /* 0x20 */ unsigned char m_unk20[0xC];
+    /* 0x10 */ Toshi::TArray<APlayItem> m_aItems;
+    /* 0x20 */ float m_fPlayCheckPeriod;         // name: string "PlayCheckPeriod"
+    /* 0x24 */ float m_fPlayCheckChance;         // name: string "PlayCheckChance"
+    /* 0x28 */ float m_fLastPlayCheck;
+public:
+    virtual void Initialise(AUnit &, PProperties const *);
+
+private:
+    virtual void Imp_UpdateControl(float);
+
+public:
+    void PlayRandomItem();
 };
 
 class ASaveData;
@@ -47,6 +60,9 @@ public:
     TOSHI_DECLARE_CLASS(AHelipadEntranceComponent)
 
 public:
+    virtual ~AHelipadEntranceComponent();
+
+public:
     AHelipadEntranceComponent();
     virtual bool Serialise(ASaveData& data);
 
@@ -57,8 +73,22 @@ private:
     AUnitHelicopter* GetLastHelicopter();
 
 private:
-    /* 0x44 */ unsigned char m_unk44[0x8];
+    /* 0x48 */ int m_iMainDoorAnimation;       // name: caller (SetMainDoors)
     /* 0x4C */ Toshi::TManagedPtr<AUnitProxy> m_oHelicopter;
+public:
+    virtual void Initialise(AUnit &, PProperties const *);
+
+public:
+    virtual void UpdateParkState(AParkManager::ParkState);
+
+protected:
+    virtual void StartArrival();
+
+private:
+    void SetMainDoors(bool);
+
+private:
+    void SetMainDoorsRepeat(bool);
 };
 
 class ATerrainAnalyserComponent : public APhotoAnalyserComponent
@@ -67,9 +97,15 @@ class ATerrainAnalyserComponent : public APhotoAnalyserComponent
 
 public:
     ATerrainAnalyserComponent();
+    ATerrainAnalyserComponent(float range, class APhotoAnalyser* analyser);
 
 public:
     virtual ~ATerrainAnalyserComponent();
+public:
+    virtual float DetermineScore(Toshi::TVector2 const &, Toshi::TVector2 const &, float const &);
+
+public:
+    virtual void LoadAnalyserSettings();
 };
 
 class ATreeAnalyserComponent : public APhotoAnalyserComponent
@@ -78,9 +114,18 @@ class ATreeAnalyserComponent : public APhotoAnalyserComponent
 
 public:
     ATreeAnalyserComponent();
+    ATreeAnalyserComponent(float range, class APhotoAnalyser* analyser);
 
 public:
     virtual ~ATreeAnalyserComponent();
+public:
+    virtual float DetermineScore(Toshi::TVector2 const &, Toshi::TVector2 const &, float const &);
+
+public:
+    virtual void LoadAnalyserSettings();
+
+private:
+    static float sm_fFullScoreTreeCount;
 };
 
 class AVisRestComponent : public AVisComponent
@@ -95,6 +140,11 @@ public:
 
 public:
     virtual AVisitorInterface::VisitorDrive GetPrimaryVisitorDrive() const;
+public:
+    virtual bool IsPathExitUnlocked(AUnit const &, int);
+
+public:
+    virtual void AffectTemptation(AVisitorTemptation &);
 };
 
 class AUnit;
@@ -114,6 +164,17 @@ public:
 
 public:
     virtual AVisitorInterface::VisitorDrive GetPrimaryVisitorDrive() const;
+public:
+    virtual int GetPathCodeForName(Toshi::TPCString const &);
+
+public:
+    virtual bool IsPathAllowed(AUnit const &, int);
+
+public:
+    virtual void UnitExitedPath(AUnit &, int);
+
+public:
+    virtual void AffectTemptation(AVisitorTemptation &);
 };
 
 class AWildLifeAnalyserComponent : public APhotoAnalyserComponent
@@ -125,9 +186,12 @@ public:
 
 public:
     AWildLifeAnalyserComponent();
+    AWildLifeAnalyserComponent(float range, class APhotoAnalyser* analyser);
 
 public:
     virtual ~AWildLifeAnalyserComponent();
+public:
+    virtual float DetermineScore(Toshi::TVector2 const &, Toshi::TVector2 const &, float const &);
 };
 
 #endif

@@ -2,7 +2,7 @@
 #include "AVaccinateServiceTarget.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AVaccinateServiceTarget)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AVaccinateServiceTarget)
 
 bool AVaccinateServiceTarget::GetVaccinate(DISEASE_TYPES type) const
 {
@@ -19,6 +19,23 @@ void AVaccinateServiceTarget::AddVaccine(DISEASE_TYPES type)
     m_abVaccinate[type] = true;
 }
 
+// The same unit and the same vaccines
+bool AVaccinateServiceTarget::IsMatch(AServiceTarget& target) const
+{
+    if (target.GetType() != GetType() || target.GetUnit() != GetUnit())
+    {
+        return false;
+    }
+    for (int i = 0; i < 7; i++)
+    {
+        if (m_abVaccinate[i] != static_cast<AVaccinateServiceTarget&>(target).m_abVaccinate[i])
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
 bool AVaccinateServiceTarget::IsMatch(AUnit* unit) const
 {
     return AServiceTarget::IsMatch(unit);
@@ -30,10 +47,6 @@ bool AVaccinateServiceTarget::IsValid() const
     if (GetUnit())
         valid = true;
     return valid;
-}
-
-AVaccinateServiceTarget::AVaccinateServiceTarget()
-{
 }
 
 AVaccinateServiceTarget::~AVaccinateServiceTarget()

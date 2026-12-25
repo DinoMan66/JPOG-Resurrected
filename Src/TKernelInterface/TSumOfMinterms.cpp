@@ -1,7 +1,6 @@
 // Z:\Toshi\Source\TKernel\TMinterm.cpp - TSumOfMinterms (sum of products over a bit mask of inputs).
 // Not written: the TCString overload of MakeFunctionString and ParseFunctionString.
 #define TOSHI_API __declspec(dllexport)
-#define SETCAP 6    // TArray::SetCapacity with new[]/delete[] (see include\TArray.h)
 #include "TNewDelete.h"
 #include "TKernelMisc.h"
 #include "TKernelLogic.h"
@@ -63,6 +62,12 @@ TPCString TSumOfMinterms::MakeFunctionString(const char** const symbols, const T
     TCString text;
     MakeFunctionString(text, symbols, variableNames);
     return TSystem::GetCStringPool()->Get(text);
+}
+
+// Not implemented in the game: it always fails
+bool TSumOfMinterms::ParseFunctionString(const TCString& text, const char** const symbols, const TArray<TPCString>& variableNames)
+{
+    return false;
 }
 
 } // namespace Toshi

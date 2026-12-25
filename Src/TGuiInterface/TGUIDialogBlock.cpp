@@ -1,6 +1,7 @@
 // Z:\Toshi\Source\TGUI - TGUIDialogBlock. The original file name is not in the binary's strings.
 // The constructor, Load and Save are still to do.
 #define TGUIINTERFACE_EXPORTS
+#include "TNewDelete.h"
 #include "TGUIDialogBlock.h"
 
 namespace Toshi {

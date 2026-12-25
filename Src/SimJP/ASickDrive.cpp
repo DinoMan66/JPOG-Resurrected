@@ -1,5 +1,6 @@
 // ASickDrive (SimJP.exe)
-#include "ARegisteredClasses.h"
+#include "ADriveClasses.h"
+#include "AActiveUnit.h"
 
 float ASickDrive::Avail(const AActiveUnit& unit)
 {
@@ -15,4 +16,13 @@ ASickDrive::ASickDrive()
 
 ASickDrive::~ASickDrive()
 {
+}
+
+float ASickDrive::Need(const AActiveUnit& unit)
+{
+    if (const_cast<AActiveUnit&>(unit).IsSick() == true)
+    {
+        return const_cast<AActiveUnit&>(unit).GetVar(8);
+    }
+    return 0.0f;
 }

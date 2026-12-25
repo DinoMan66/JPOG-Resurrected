@@ -8,6 +8,20 @@ namespace Toshi {
 
 class TFileSystem;
 
+// The file systems of the game (GetFileManager is inlined by the callers)
+class __declspec(dllimport) TFileManager
+{
+public:
+    static TFileManager* __stdcall GetFileManager()
+    {
+        return s_pFileManager;
+    }
+    TFileSystem* FindFileSystem(const TCString& name);
+
+private:
+    static TFileManager* s_pFileManager;
+};
+
 class TFile
 {
 public:
@@ -20,7 +34,7 @@ public:
     };
 
     // vtable order from TNativeFile's (TKernelInterface.dll ??_7TNativeFile)
-    enum TSEEK { };
+    enum TSEEK { TSEEK_SET, TSEEK_CUR, TSEEK_END };
     virtual int Read(void* buffer, int size) = 0;                   // +0x00
     virtual int Write(const void* buffer, int size) = 0;            // +0x04
     virtual bool Seek(int offset, TSEEK origin) = 0;                // +0x08

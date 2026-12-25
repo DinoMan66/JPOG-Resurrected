@@ -31,33 +31,60 @@ TClass& PGUITRFontFactory::GetClass() const
 
 int PGUITRFontFactory::GetFontCount() const
 {
-    return m_iFontCount;
+    return m_oFonts.Count();
 }
 
 PGUITRFontFactory::Font* PGUITRFontFactory::GetFont(int id) const
 {
-    return m_ppFonts[id];
+    return m_oFonts[id];
 }
 
 bool PGUITRFontFactory::IsFontIDValid(int id) const
 {
-    if (id >= 0)
-    {
-        if (id < m_iFontCount)
-        {
-            return true;
-        }
+    if (id < 0)
         return false;
-    }
-    return false;
+    return id < m_oFonts.Count() ? true : false;
 }
 
 const TPCString& PGUITRFontFactory::GetFontName(int id) const
 {
-    return m_ppFonts[id]->GetName();
+    return m_oFonts[id]->GetName();
 }
 
 void PGUITRFontFactory::Create(PGUITRDisplayContext* context)
 {
     m_pDisplayContext = context;
+}
+
+PGUITRFontFactory::PGUITRFontFactory()
+    : m_oFonts(10), m_pDisplayContext(0)
+{
+}
+
+PGUITRFontFactory::~PGUITRFontFactory()
+{
+}
+
+PGUITRFontFactory::Font::Font()
+{
+}
+
+PGUITRFontFactory::Font::Font(const TPCString& name)
+    : m_name(name)
+{
+}
+
+PGUITRFontFactory::Font::~Font()
+{
+}
+
+// The number of the font with the name, or -1
+int PGUITRFontFactory::FindFontID(const Toshi::TPCString& name)
+{
+    for (Toshi::TArray<Font*>::Iterator it = m_oFonts.Begin(); it.IsValid(); ++it) {
+        if (name == (*it)->GetName()) {
+            return it.m_index;
+        }
+    }
+    return -1;
 }

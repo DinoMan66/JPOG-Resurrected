@@ -2,6 +2,11 @@
 #ifndef AMUSICMANAGER_H
 #define AMUSICMANAGER_H
 #include "TObject.h"
+#include "TTask.h"
+
+#include "AOptions.h"
+
+struct FSOUND_STREAM;
 
 class AMusic
 {
@@ -12,15 +17,28 @@ public:
 using Toshi::TClass;
 using Toshi::TObject;
 
-class AMusicManager : public Toshi::TObject
+class AMusicManager : public Toshi::TTask
 {
     TOSHI_DECLARE_CLASS(AMusicManager)
+    friend class AMiniSafariState;
 
 public:
-    AMusic::MUSICID GetCurrentTrack();
+    AMusicManager();
+    virtual ~AMusicManager();
+
+public:
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) AMusic::MUSICID GetCurrentTrack()
+    {
+        return m_eCurrentTrack;
+    }
     float GetTimeLeft() const;
     float GetMasterVolume();
     void PauseTrack();
+    void PlayTrack(AMusic::MUSICID music, unsigned int flags, float fadeLength = s_cfFadeLength, bool interrupt = true);
+    void SetMasterVolume(float volume);
+    bool DeserialiseOptions(AOptions& options);
+    bool SerialiseOptions(AOptions& options);
     bool IsReadyForMovie();
 
 private:
@@ -30,20 +48,70 @@ private:
     void ModePaused(float deltaTime);
 
 private:
-    /* 0x04 */ unsigned char m_unk04[0x20];
-    /* 0x24 */ int m_unk24;
+    /* 0x24 */ FSOUND_STREAM* m_pStream;
     /* 0x28 */ unsigned int m_uiFlags;
     /* 0x2C */ AMusic::MUSICID m_eCurrentTrack;
-    /* 0x30 */ unsigned char m_unk30[0x14];
-    /* 0x44 */ int m_unk44;
+    /* 0x30 */ AMusic::MUSICID m_eNextTrack;             // name: caller (StartAmbientLoop)
+    /* 0x34 */ int m_iAmbientIndex;                      // name: caller (SelectNextAmbient)
+    /* 0x38 */ AMusic::MUSICID m_eInterruptedTrack;      // name: guess (PlayTrack keeps the ambient track here)
+    /* 0x3C */ int m_iNumAmbient;                        // name: caller (CreateAmbientLoop)
+    /* 0x40 */ int* m_piAmbient;                         // name: caller (CreateAmbientLoop)
+    /* 0x44 */ int m_iChannel;
     /* 0x48 */ float m_fMasterVolume;
     /* 0x4C */ float m_fTimeLeft;
 
 public:
-    static AMusicManager* __stdcall GetInstance();
+    __declspec(dllexport) static AMusicManager* __stdcall GetInstance() { return s_pInstance; }
+    void StopAllMusic(float fadeLength = s_cfFadeLength);
 
 private:
-    static AMusicManager* ms_pInstance;
+    static AMusicManager* s_pInstance;
+    static const float s_cfFadeLength;
+
+private:
+    /* 0x50 */ int m_unk50;
+    /* 0x54 */ float m_unk54;
+    /* 0x58 */ float m_unk58;
+    /* 0x5C */ int m_unk5C;
+    /* 0x60 */ Toshi::TListener<AMusicManager, AOptions, AOptionLoadEvent> m_oOptionLoadListener;
+
+    // The settings of one track
+    struct AMusicAttrib
+    {
+        /* 0x00 */ int m_unk00;
+        /* 0x04 */ int m_unk04;                       // the ambient tracks come first and have 0 here; name: caller (OnCreate)
+        /* 0x08 */ unsigned char m_unk08;
+        /* 0x09 */ unsigned char m_ucPriority;           // name: caller (PlayTrack)
+        /* 0x0A */ unsigned char m_unk0A[2];
+        /* 0x0C */ unsigned int m_uiFlags;
+    };
+    static AMusicAttrib s_aMusicAttribs[];
+
+    static bool __stdcall OnOptionLoad(AMusicManager* manager, AOptions* options, AOptionLoadEvent* event);
+    void Initialise();
+    bool LoadMusicConfig(const char* fileName);
+    void CreateAmbientLoop();
+    int SelectNextAmbient();
+    void CloseStream(FSOUND_STREAM* stream);
+    void SetSurroundLevels(int level);
+
+public:
+    void StartAmbientLoop();
+    void ResumeTrack();
+public:
+    virtual bool OnCreate();
+
+public:
+    virtual bool OnUpdate(float);
+
+public:
+    virtual void OnDestroy();
+
+public:
+    void EndCurrentTrack();
+
+
+
 };
 
 #endif

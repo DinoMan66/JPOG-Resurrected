@@ -112,26 +112,23 @@ bool TInputDXDeviceController::WasDown(int doodad) const    // 0x1460
 
 int TInputDXDeviceController::GetAxisInt(int doodad, int axis) const       // 0x14b0
 {
-    // NOT MATCHING YET: the binary dispatches with je to both cases and keeps "return 0" inline
-    // (see notes); every switch/if form tried so far compiles to a jne chain.
-    int value;
-    switch (doodad)
+    int value = 0;
+    if (doodad == 0x10019)
     {
-    case 0x10019:
-        if (axis == 0)      value = m_oJoyState.lX - 32000;
-        else if (axis == 1) value = m_oJoyState.lY - 32000;
-        else return 0;
-        break;
-    case 0x1001a:
-        if (axis == 0)      value = m_oJoyState.lZ - 32000;
-        else if (axis == 1) value = m_oJoyState.lRz - 32000;
-        else return 0;
-        break;
-    default:
-        return 0;
+        if (axis == 0)
+            value = m_oJoyState.lX - 32000;
+        else if (axis == 1)
+            value = m_oJoyState.lY - 32000;
+    }
+    else if (doodad == 0x1001a)
+    {
+        if (axis == 0)
+            value = m_oJoyState.lZ - 32000;
+        else if (axis == 1)
+            value = m_oJoyState.lRz - 32000;
     }
     if (value <= STICK_DEADZONE && value >= -STICK_DEADZONE)
-        return 0;
+        value = 0;
     return value;
 }
 

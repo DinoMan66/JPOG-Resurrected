@@ -1,8 +1,9 @@
 // AMissionController: runs the missions and their objectives.
 #include "AMissionController.h"
 #include "TNewDelete.h"
+#include "TSystem.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AMissionController)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AMissionController)
 
 void AMissionController::OnActivate()
 {
@@ -15,26 +16,6 @@ void AMissionController::OnDeactivate()
 bool AMissionController::IsSerialiseable()
 {
     return true;
-}
-
-int AMissionController::GetMissionIndex()
-{
-    return m_iMission;
-}
-
-bool AMissionController::IsMissionRunning()
-{
-    return m_iMission != 0;
-}
-
-bool AMissionController::IsPaused()
-{
-    return g_852e40 > 0;
-}
-
-AMissionController* AMissionController::GetInstance()
-{
-    return g_852e44;
 }
 
 void AMissionController::OpenAllMissions()
@@ -141,49 +122,39 @@ void AMissionController::Pause(bool pause)
 {
     if (pause != true)
     {
-        if (g_852e40 > 0)
+        if (s_iPauseCount > 0)
         {
-            g_852e40--;
+            s_iPauseCount--;
         }
     }
     else
     {
-        g_852e40++;
+        s_iPauseCount++;
     }
 }
 
-bool AMissionController::IsWorldBuilderGame()
+Toshi::TPCString AMissionController::FindObjectiveTip(int index)
 {
-    bool result;
-    if (m_iMission == 0)
+    Toshi::TCString name("Mission_");
+    name.Concat(m_pMissions[m_iMission].m_sFileName.Mid(0, m_pMissions[m_iMission].m_sFileName.Length() - 4), -1);
+    name.Concat("_OT", -1);
+    Toshi::TCString tip;
+    Toshi::TCStringPool* pool = Toshi::TSystem::GetCStringPool();
+    tip.Format("%s%d_1", name.GetString(0), index + 1);
+    if (!pool->IsPresent(tip))
     {
-        result = true;
+        tip.Format("%s%d", name.GetString(0), index + 1);
     }
-    else if (IsMissionTutorial(m_iMission))
-    {
-        result = false;
-    }
-    else
-    {
-        result = !IsMissionAction(m_iMission);
-    }
-    return result;
+    return pool->Get(tip);
 }
 
-bool AMissionController::IsMissionTutorial(int mission) const
+// The name of an objective in the string pool: the file name of the mission without its extension and the number
+Toshi::TPCString AMissionController::FindObjectiveName(int index)
 {
-    if (mission >= 0 && (m_puiMissionFlags[mission] & 4) != 0)
-    {
-        return true;
-    }
-    return false;
-}
-
-bool AMissionController::IsMissionAction(int mission) const
-{
-    if (mission >= 0 && (m_puiMissionFlags[mission] & 8) != 0)
-    {
-        return true;
-    }
-    return false;
+    Toshi::TCString mission = "Mission_";
+    mission.Concat(m_pMissions[m_iMission].m_sFileName.Mid(0, m_pMissions[m_iMission].m_sFileName.Length() - 4), -1);
+    mission.Concat("_O", -1);
+    Toshi::TCString name;
+    name.Format("%s%d", mission.GetString(0), index + 1);
+    return Toshi::TSystem::GetCStringPool()->Get(name);
 }

@@ -2,12 +2,12 @@
 #include "ACheatActivator.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ACheatActivator)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ACheatActivator)
 
 void ACheatActivator::ResetCheatCodeInput()
 {
-    m_iCodeLength = 0;
-    m_iCodeStep = 0;
+    m_oCommands.m_iCodeLength = 0;
+    m_oCommands.m_iCodeStep = 0;
 }
 
 bool ACheatActivator::IsCheatActive(ACheatActivator::Cheats cheat)

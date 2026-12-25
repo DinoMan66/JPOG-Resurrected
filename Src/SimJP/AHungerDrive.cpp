@@ -1,5 +1,7 @@
 // AHungerDrive (SimJP.exe): one of a dinosaur's drives.
-#include "ARegisteredClasses.h"
+#include "ADriveClasses.h"
+#include "APerception.h"
+#include "AActiveUnit.h"
 
 AHungerDrive::AHungerDrive()
 {
@@ -10,4 +12,13 @@ AHungerDrive::AHungerDrive()
 
 AHungerDrive::~AHungerDrive()
 {
+}
+
+float AHungerDrive::Avail(const AActiveUnit& unit)
+{
+    if (unit.GetPerception())
+    {
+        return unit.GetPerception()->GetHighestAvailability(static_cast<APerception::AvailabilityType>(1), unit);
+    }
+    return 0.0f;
 }

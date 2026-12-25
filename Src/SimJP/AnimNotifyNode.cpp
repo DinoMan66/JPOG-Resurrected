@@ -4,7 +4,3 @@
 AnimNotifyNode::~AnimNotifyNode()
 {
 }
-
-AnimNotifyNode::AnimNotifyNode()
-{
-}

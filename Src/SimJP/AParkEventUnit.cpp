@@ -2,12 +2,7 @@
 #include "AParkEventUnit.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AParkEventUnit)
-
-const Toshi::TManagedPtr<AUnitProxy>& AParkEventUnit::GetUnit() const
-{
-    return m_oUnit;
-}
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AParkEventUnit)
 
 bool AParkEventUnit::CanDoAction(AParkEvent::ActionType& type)
 {

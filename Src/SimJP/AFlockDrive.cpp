@@ -2,7 +2,7 @@
 #include "AFlockDrive.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AFlockDrive)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AFlockDrive)
 
 float AFlockDrive::Avail(const AActiveUnit& unit)
 {

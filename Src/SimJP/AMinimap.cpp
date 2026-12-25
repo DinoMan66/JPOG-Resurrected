@@ -2,7 +2,7 @@
 #include "AMinimap.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AMinimap)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AMinimap)
 
 void AMinimap::SetSize(int width, int height)
 {

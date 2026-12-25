@@ -1,8 +1,11 @@
 // AInteriorPath: a path that units follow inside a building.
 #include "AInteriorPath.h"
+#include "AUnitBuilding.h"
+#include "ABuildingAnimation.h"
+#include "ASaveData.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AInteriorPath)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AInteriorPath)
 
 bool AInteriorPath::IsConnectedToLinkedBuilding()
 {
@@ -32,11 +35,6 @@ bool AInteriorPath::IsDieAtEnd()
 bool AInteriorPath::IsPathOnGround()
 {
     return (m_pData->m_usFlags & 1) != 0;
-}
-
-int AInteriorPath::GetNetworkIndex()
-{
-    return m_pData->m_cNetworkIndex;
 }
 
 bool AInteriorPath::DoesHaveAnimation()
@@ -95,11 +93,6 @@ bool AInteriorPath::IsPathAllowed(AUnit& unit, AUserData& user)
     return true;
 }
 
-float AInteriorPath::AUserData::GetTime()
-{
-    return m_fTime;
-}
-
 void AInteriorPath::AUserData::SetSpecialState(int state)
 {
     m_cSpecialState = (signed char)state;
@@ -113,6 +106,11 @@ int AInteriorPath::AUserData::GetSpecialState()
 void AInteriorPath::AUserData::SetSpecialTime(float time)
 {
     m_fSpecialTime = time;
+}
+
+void AInteriorPath::AUserData::IncreaseSpecialTime(float time)
+{
+    m_fSpecialTime += time;
 }
 
 bool AInteriorPath::AUserData::GetFlag(AInteriorPath::AUserData::Flag flag)
@@ -144,4 +142,111 @@ void AInteriorPath::AUserData::SetInitialPath(AInteriorPath* path)
 float AInteriorPath::AUserData::GetSpecialTime()
 {
     return m_fSpecialTime;
+}
+
+// The current path is saved as its network and path index in the building; PostDeserialiseLink turns them back into a pointer.
+bool AInteriorPath::AUserData::Serialise(ASaveData& data, AUnitBuilding& building)
+{
+    m_cNetworkIndex = -1;
+    m_cPathIndex = -1;
+    AInteriorPath* path = m_pCurrentPath;
+    if (path)
+    {
+        m_cNetworkIndex = path->GetNetworkIndex();
+        m_cPathIndex = building.GetInteriorNetworkForIndex(path->GetNetworkIndex()).FindPathIndex(path);
+    }
+    data.PutValue("PathNetworkIndex", m_cNetworkIndex);
+    data.PutValue("PathIndex", m_cPathIndex);
+    data.PutValue("PathTime", m_fTime);
+    data.PutValue("PathFlags", m_ucFlags);
+    data.PutValue("PathSpecialTime", m_fSpecialTime);
+    data.PutValue("PathSpecialState", m_cSpecialState);
+    return true;
+}
+
+bool AInteriorPath::AUserData::Deserialise(ASaveData& data)
+{
+    data.GetValue("PathNetworkIndex", m_cNetworkIndex);
+    data.GetValue("PathIndex", m_cPathIndex);
+    data.GetValue("PathTime", m_fTime);
+    data.GetValue("PathFlags", m_ucFlags);
+    data.GetValue("PathSpecialTime", m_fSpecialTime);
+    data.GetValue("PathSpecialState", m_cSpecialState);
+    m_unk10 = 0;
+    return true;
+}
+
+AInteriorNetworkNames::NetworkTypes AInteriorPath::GetNetworkType(AUnitBuilding& building)
+{
+    return building.GetInteriorNetworkForIndex(m_pData->m_cNetworkIndex).GetNetworkType();
+}
+
+int AInteriorPath::GetNetworkPathNumber(AUnitBuilding& building)
+{
+    return building.GetInteriorNetworkForIndex(m_pData->m_cNetworkIndex).FindPathIndex(this);
+}
+
+bool AInteriorPath::IsUserAtQueueHead(AUnit& unit)
+{
+    if (!m_pQueueUnit || !m_pQueueUnit->m_pUnit)
+    {
+        return false;
+    }
+    return &unit == m_pQueueUnit->m_pUnit;
+}
+
+// A path can share its user count with another path of its network; the count lives on the last
+// path of that chain.
+int AInteriorPath::GetNumUsers(AUnitBuilding& building)
+{
+    AInteriorPath* path = this;
+    while (path->m_pData->m_cSharedPathIndex >= 0)
+    {
+        path = building.GetInteriorNetworkForIndex(path->m_pData->m_cNetworkIndex).m_ppPaths[path->m_pData->m_cSharedPathIndex];
+    }
+    return path->m_ucNumUsers;
+}
+
+bool AInteriorPath::IsPathNumUsersFull(AUnitBuilding& building)
+{
+    AInteriorPath* path = this;
+    while (path->m_pData->m_cSharedPathIndex >= 0)
+    {
+        path = building.GetInteriorNetworkForIndex(path->m_pData->m_cNetworkIndex).m_ppPaths[path->m_pData->m_cSharedPathIndex];
+    }
+    unsigned char maxUsers = path->m_pData->m_ucMaxUsers;
+    if (maxUsers != 0 && maxUsers <= path->m_ucNumUsers)
+    {
+        return true;
+    }
+    return false;
+}
+
+void AInteriorPath::ModifyNumUsers(AUnitBuilding& building, int change)
+{
+    AInteriorPath* path = this;
+    while (path->m_pData->m_cSharedPathIndex >= 0)
+    {
+        path = building.GetInteriorNetworkForIndex(path->m_pData->m_cNetworkIndex).m_ppPaths[path->m_pData->m_cSharedPathIndex];
+    }
+    path->m_ucNumUsers += change;
+}
+
+// A path with a gating animation can only be entered or left when that animation lets the unit through
+bool AInteriorPath::IsPathStartAnimationUnlocked(AUnitBuilding& building, AUnit& unit)
+{
+    if (m_pData->m_cAnimationIndex < 0)
+    {
+        return true;
+    }
+    return building.GetBuildingAnimation(m_pData->m_cAnimationIndex).CanPathUserEnter(unit, m_pData->m_cAnimationPathCode);
+}
+
+bool AInteriorPath::IsPathEndAnimationUnlocked(AUnitBuilding& building, AUnit& unit)
+{
+    if (m_pData->m_cAnimationIndex < 0)
+    {
+        return true;
+    }
+    return building.GetBuildingAnimation(m_pData->m_cAnimationIndex).CanPathUserExit(unit, m_pData->m_cAnimationPathCode);
 }

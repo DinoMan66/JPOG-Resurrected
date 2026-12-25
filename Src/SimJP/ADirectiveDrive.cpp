@@ -2,7 +2,7 @@
 #include "ADirectiveDrive.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ADirectiveDrive)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ADirectiveDrive)
 
 float ADirectiveDrive::Avail(const AActiveUnit& unit)
 {

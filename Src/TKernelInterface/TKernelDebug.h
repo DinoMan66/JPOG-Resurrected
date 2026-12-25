@@ -6,7 +6,7 @@
 
 namespace Toshi {
 
-class __declspec(dllexport) TDebug
+struct __declspec(dllexport) TDebug
 {
 public:
     // Message verbosity. The binary only shows that the default level is 2; the enumerator names are invented.

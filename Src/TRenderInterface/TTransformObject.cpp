@@ -6,9 +6,6 @@
 #include "TRenderInterface.h"
 #include "TRenderContext.h"
 
-#ifndef TTO_SW
-#define TTO_SW 0
-#endif
 
 namespace Toshi {
 
@@ -33,32 +30,6 @@ void TTransformObject::Push(TScene& scene)                              // 0x11a
     TStack<TMatrix44, 20>& stack = scene.GetRenderMatrixStack();
     TMatrix44& parent = stack.Top();
     TMatrix44& matrix = stack.PushNull();
-#if TTO_SW
-    switch (m_eMode)
-    {
-    case MODE_QUAT:
-        matrix.PushQuaternion(GetQuat(), parent, GetTranslate());
-        matrix.Scale(m_vScale.x, m_vScale.y, m_vScale.z);
-        break;
-    case MODE_EULER:
-        matrix = parent;
-        matrix.Translate(GetTranslate());
-        for (int i = 0; i < 3; i++)
-        {
-            switch (m_aEulerOrder[i])
-            {
-            case EROT_X: matrix.RotateX(GetEuler().x); break;
-            case EROT_Y: matrix.RotateY(GetEuler().y); break;
-            case EROT_Z: matrix.RotateZ(GetEuler().z); break;
-            }
-        }
-        matrix.Scale(m_vScale.x, m_vScale.y, m_vScale.z);
-        break;
-    default:
-        matrix.Multiply(parent, m_oMatrix);
-        break;
-    }
-#else
     if (m_eMode == MODE_QUAT)
     {
         matrix.PushQuaternion(GetQuat(), parent, GetTranslate());
@@ -70,7 +41,7 @@ void TTransformObject::Push(TScene& scene)                              // 0x11a
         matrix.Translate(GetTranslate());
         for (int i = 0; i < 3; i++)
         {
-            switch (m_aEulerOrder[i])
+            switch (m_oEulerOrder.m_aAxes[i])
             {
             case EROT_X: matrix.RotateX(GetEuler().x); break;
             case EROT_Y: matrix.RotateY(GetEuler().y); break;
@@ -81,7 +52,6 @@ void TTransformObject::Push(TScene& scene)                              // 0x11a
     }
     else
         matrix.Multiply(parent, m_oMatrix);
-#endif
     GetRenderer()->GetCurrentRenderContext()->SetModelViewMatrix(stack.Top());
 }
 
@@ -108,33 +78,6 @@ void TTransformObject::SetTranslate(const TVector3& translate)          // 0x11d
 
 void TTransformObject::GetLocalMatrix(TMatrix44& matrix)                // 0x11db0
 {
-#if TTO_SW
-    switch (m_eMode)
-    {
-    case MODE_QUAT:
-        matrix.SetFromQuaternion(GetQuat());
-        matrix.SetTranslate(GetTranslate());
-        matrix.Scale(m_vScale.x, m_vScale.y, m_vScale.z);
-        break;
-    case MODE_EULER:
-        matrix.Identity();
-        matrix.SetTranslate(GetTranslate());
-        for (int i = 0; i < 3; i++)
-        {
-            switch (m_aEulerOrder[i])
-            {
-            case EROT_X: matrix.RotateX(GetEuler().x); break;
-            case EROT_Y: matrix.RotateY(GetEuler().y); break;
-            case EROT_Z: matrix.RotateZ(GetEuler().z); break;
-            }
-        }
-        matrix.Scale(m_vScale.x, m_vScale.y, m_vScale.z);
-        break;
-    default:
-        matrix = m_oMatrix;
-        break;
-    }
-#else
     if (m_eMode == MODE_QUAT)
     {
         matrix.SetFromQuaternion(GetQuat());
@@ -147,7 +90,7 @@ void TTransformObject::GetLocalMatrix(TMatrix44& matrix)                // 0x11d
         matrix.SetTranslate(GetTranslate());
         for (int i = 0; i < 3; i++)
         {
-            switch (m_aEulerOrder[i])
+            switch (m_oEulerOrder.m_aAxes[i])
             {
             case EROT_X: matrix.RotateX(GetEuler().x); break;
             case EROT_Y: matrix.RotateY(GetEuler().y); break;
@@ -158,16 +101,15 @@ void TTransformObject::GetLocalMatrix(TMatrix44& matrix)                // 0x11d
     }
     else
         matrix = m_oMatrix;
-#endif
 }
 
 TOSHI_DEFINE_CLASS(TTransformObject, TSceneObject)                     // 0x11f40
 
 void TTransformObject::SetEulerOrder(EROT first, EROT second, EROT third) // 0x11f90
 {
-    m_aEulerOrder[0] = (unsigned char)first;
-    m_aEulerOrder[1] = (unsigned char)second;
-    m_aEulerOrder[2] = (unsigned char)third;
+    m_oEulerOrder.m_aAxes[0] = (unsigned char)first;
+    m_oEulerOrder.m_aAxes[1] = (unsigned char)second;
+    m_oEulerOrder.m_aAxes[2] = (unsigned char)third;
 }
 
 void TTransformObject::SetQuat(const TQuaternion& quat)                 // 0x11fc0

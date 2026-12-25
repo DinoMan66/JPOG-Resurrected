@@ -29,34 +29,29 @@ void TRenderD3DInterface::SetTextureAlphaStage(unsigned int stage, unsigned int 
 bool TRenderD3DInterface::IsTextureFormatSupported(TTEXTURERESOURCEFORMAT format)
 {
     _D3DFORMAT d3dFormat;
-    if (format == 1)
+    switch (format)
     {
+    case 1:
         d3dFormat = D3DFMT_A8R8G8B8;
-    }
-    else if (format == 2)
-    {
+        break;
+    case 2:
         d3dFormat = D3DFMT_X8R8G8B8;
-    }
-    else
-    {
-        if (format != 3)
-        {
-            if (format == 4)
-                return true;
-            return false;
-        }
+        break;
+    case 3:
         d3dFormat = D3DFMT_A1R5G5B5;
+        break;
+    case 4:
+        return true;
+    default:
+        return false;
     }
     return IsTextureFormatSupported(d3dFormat);
 }
 
 bool TRenderD3DInterface::Supports32BitTextures()
 {
-    if (IsTextureFormatSupported((TTEXTURERESOURCEFORMAT)1) == false)
-        return false;
-    if (IsTextureFormatSupported((TTEXTURERESOURCEFORMAT)2) == true)
-        return true;
-    return false;
+    return IsTextureFormatSupported((TTEXTURERESOURCEFORMAT)1)
+        && IsTextureFormatSupported((TTEXTURERESOURCEFORMAT)2);
 }
 
 float TRenderD3DInterface::GetContrast() const
@@ -257,19 +252,6 @@ int TRenderD3DInterface::GetNumAdapters()
     return GetAdapterList()->Count();
 }
 
-void TRenderD3DInterface::CreateAcceleratorTable()
-{
-    DestroyAcceleratorTable();
-    ACCEL accelerators[2];
-    accelerators[0].fVirt = FVIRTKEY;
-    accelerators[0].key = VK_ESCAPE;
-    accelerators[0].cmd = 0;
-    accelerators[1].fVirt = FALT;
-    accelerators[1].key = VK_RETURN;
-    accelerators[1].cmd = 1;
-    m_hAccelTable = ::CreateAcceleratorTable(accelerators, 2);
-}
-
 void TRenderD3DInterface::DestroyAcceleratorTable()
 {
     if (m_hAccelTable != 0)
@@ -286,12 +268,7 @@ TRenderD3DInterface::~TRenderD3DInterface()
 
 void TRenderD3DInterface::DestroyAdapterDatabase()
 {
-    TNodeList<TRenderAdapter>* adapters = GetAdapterList();
-    for (TRenderAdapter* adapter = adapters->Head(); adapter != adapters->End(); adapter = adapters->Head())
-    {
-        adapters->Remove(adapter);
-        delete adapter;
-    }
+    GetAdapterList()->DeleteAll();
 }
 
 _D3DGAMMARAMP* TRenderD3DInterface::GetCurrentColourRamp()

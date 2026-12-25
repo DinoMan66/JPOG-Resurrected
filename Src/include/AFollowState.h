@@ -13,12 +13,13 @@ class AFollowState : public AScrollingState
     TOSHI_DECLARE_CLASS(AFollowState)
 
 public:
+    virtual void SetSelectedUnit(AUnit* unit);
     virtual AUnit* GetSelectedUnit();
 
 protected:
     virtual void UpdateSelection();
 
-private:
+protected:
     /* 0x60 */ unsigned char m_unk60[0x4];
     /* 0x64 */ Toshi::TManagedPtr<AUnitProxy> m_pSelectedUnit;
 
@@ -35,7 +36,13 @@ public:
     virtual bool OnUpdate(float deltaTime);
 
 public:
+    AFollowState(Toshi::TManagedPtr<AUnitProxy> unit);
     virtual ~AFollowState();
+public:
+    virtual void OnInsertion();
+
+public:
+    virtual void OnActivate();
 };
 
 #endif

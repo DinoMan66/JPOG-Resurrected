@@ -4,13 +4,22 @@
 #include "TPString.h"
 #include "TLString.h"
 #include "TObject.h"
+#include "AVisData.h"
 
 using Toshi::TClass;
 using Toshi::TObject;
 
-class AVisFoodData : public Toshi::TObject
+class PProperties;
+
+class AVisFoodData : public AVisData
 {
     TOSHI_DECLARE_CLASS(AVisFoodData)
+
+public:
+    virtual ~AVisFoodData();
+
+public:
+    AVisFoodData();
 
 public:
     int GetMaxReleasedHardLimit();
@@ -19,8 +28,10 @@ public:
     float GetMaxActualFrequency();
     float GetMinActualFrequency();
 
+    friend class AFoodDispComp;
+    friend class AVisFoodComponent;
+
 private:
-    /* 0x04 */ unsigned char m_unk04[0x58];
     /* 0x5C */ int m_iNumTypes;
     /* 0x60 */ int m_iNumReleased;
     /* 0x64 */ int m_iMaxReleasedForTrigger;
@@ -39,11 +50,10 @@ private:
         /* 0x08 */ float m_fDelay;
         /* 0x0C */ int m_iCost;
         /* 0x10 */ float m_fQuality;
-        /* 0x14 */ unsigned char m_unk14[0x3C];
     };
 
     /* 0x74 */ unsigned char m_unk74[4];
-    /* 0x78 */ FoodType m_aoFoodTypes[1];
+    /* 0x78 */ FoodType m_aoFoodTypes[5];
 public:
     float GetFoodTypeQuality(int type) const;
     int GetFoodTypeCost(int type) const;
@@ -53,6 +63,10 @@ public:
 
 public:
     int GetNumFoodTypes() const;
+
+private:
+public:
+    virtual void Initialise(PProperties const *);
 };
 
 #endif

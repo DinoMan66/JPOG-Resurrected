@@ -211,11 +211,11 @@ bool TMemFile::Seek(int offset, TSEEK origin)
         }
         break;
     case TSEEK_CUR: {
-        char* target = m_pCursor + offset;
-        if (target > m_pBuffer + m_iSize) {
+        int target = offset + (int)m_pCursor;
+        if (target > (int)m_pBuffer + m_iSize) {
             m_pCursor = m_pBuffer;
         } else {
-            m_pCursor = target;
+            m_pCursor = (char*)target;
         }
         break;
     }
@@ -344,7 +344,8 @@ int TISOFile::GetWChar()
 
 bool TISOFile::Open(const TCString& path, unsigned int flags)
 {
-    TCString internalPath = GetFileSystem()->MakeInternalPath(path);
+    TISOFileSystem* fileSystem = GetFileSystem();
+    TCString internalPath = fileSystem->MakeInternalPath(path);
     unsigned int isoFlags = 0;
     if (flags & 0x10) {
         isoFlags = 0x10;
@@ -353,11 +354,12 @@ bool TISOFile::Open(const TCString& path, unsigned int flags)
         isoFlags |= 0x20;
     }
     m_uFlags = isoFlags;
-    bool found = GetFileSystem()->GetSubISOFile(this, internalPath);
-    if (found) {
-        if (!(m_uFlags & 0x10)) {
-            m_pBuffer = (unsigned char*)tmemalign(0x40, 0x2000);
-        }
+    bool found = fileSystem->GetSubISOFile(this, internalPath);
+    if (!found) {
+        return found;
+    }
+    if (!(m_uFlags & 0x10)) {
+        m_pBuffer = (unsigned char*)tmemalign(0x40, 0x2000);
     }
     return found;
 }
@@ -368,18 +370,14 @@ int TISOFile::ReadUnbuffered(void* buffer, int size)
     if (size + position > (unsigned int)m_iSize) {
         size = m_iSize - position;
     }
-    TFile* file = GetFileSystem()->m_pISOFile;
     if (position != m_iFilePointer) {
-        if (file->Seek(m_uStart + position, TSEEK_SET) == true) {
-            m_iFilePointer = position;
-        } else {
+        if (GetFileSystem()->m_pISOFile->Seek(position + m_uStart, TSEEK_SET) != true) {
             return 0;
         }
+        m_iFilePointer = m_iPos;
     }
-    file = GetFileSystem()->m_pISOFile;
-    int target = m_iPos + m_uStart;
-    if (file->Tell() != target) {
-        file->Seek(target, TSEEK_SET);
+    if (GetFileSystem()->m_pISOFile->Tell() != m_iPos + m_uStart) {
+        GetFileSystem()->m_pISOFile->Seek(m_iPos + m_uStart, TSEEK_SET);
     }
     int count = GetFileSystem()->m_pISOFile->Read(buffer, size);
     if (count < 0) {
@@ -394,16 +392,12 @@ bool TISOFile::LoadBuffer(int offset)
 {
     if (offset != m_iBufferStart) {
         if (offset != m_iFilePointer) {
-            if (GetFileSystem()->m_pISOFile->Seek(m_uStart + offset, TSEEK_SET) == true) {
-                m_iFilePointer = offset;
-            } else {
+            if (GetFileSystem()->m_pISOFile->Seek(m_uStart + offset, TSEEK_SET) != true)
                 return false;
-            }
+            m_iFilePointer = offset;
         }
-        TFile* file = GetFileSystem()->m_pISOFile;
-        int target = m_uStart + offset;
-        if (file->Tell() != target) {
-            file->Seek(target, TSEEK_SET);
+        if (GetFileSystem()->m_pISOFile->Tell() != m_uStart + offset) {
+            GetFileSystem()->m_pISOFile->Seek(m_uStart + offset, TSEEK_SET);
         }
         int count = GetFileSystem()->m_pISOFile->Read(m_pBuffer, 0x2000);
         if (count < 0) {

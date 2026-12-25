@@ -17,7 +17,12 @@ class PPROPERTYPARSER_API PPropertyBlock : public Toshi::TObject, public Toshi::
 {
     TOSHI_DECLARE_CLASS(PPropertyBlock)
 public:
-    enum Priority { };
+    // The names are placeholders: the values are the ones the GUI's blocks pass
+    enum Priority
+    {
+        PRIORITY_1 = 1,
+        PRIORITY_2 = 2
+    };
 
     PPropertyBlock(const Toshi::TPCString& name, Priority priority);
     virtual ~PPropertyBlock();

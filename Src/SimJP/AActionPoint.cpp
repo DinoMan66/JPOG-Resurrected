@@ -2,7 +2,6 @@
 #include "AActionPoint.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AActionPoint)
 
 float AActionPoint::GetMaxApproachAngle() const
 {

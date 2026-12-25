@@ -17,13 +17,3 @@ void ADialogField::Connect(AGameDialog* dialog)
 {
     m_pDialog = dialog;
 }
-
-Toshi::TPCString ADialogField::GetVarName() const
-{
-    return m_oVarName;
-}
-
-Toshi::TPCString ADialogField::GetGUIName() const
-{
-    return m_oGUIName;
-}

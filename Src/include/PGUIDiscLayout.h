@@ -8,11 +8,23 @@
 #include "TGUILayoutManager.h"
 
 class PPropertyValue;
+namespace Toshi { class TGUIRectangle; }
 
 class PGUI_API PGUIDiscLayout : public Toshi::TGUILayoutManager
 {
 public:
+    virtual Toshi::TClass& GetClass() const;      // slot 0
+    static Toshi::TClass m_sClass;
+
+private:
+    static Toshi::TObject* __stdcall CreateObject();
+    static Toshi::TObject* __stdcall CreateObjectInPlace(void* memory);
+    static void __stdcall InitialiseStatic();
+    static void __stdcall DeinitialiseStatic();
+
+public:
     PGUIDiscLayout();
+    virtual ~PGUIDiscLayout();
     virtual PGUIDiscLayout* Clone() const;                       // slot 13
     virtual void DoPack(Toshi::TGUIWidget* widget) const;                           // slot 14
     virtual void DoLayout(Toshi::TGUIWidget* widget, int& arg1, int& arg2) const;   // slot 15
@@ -47,6 +59,8 @@ public:
 
     bool Val_slotcount_property(const PPropertyValue& value);
     bool Val_offsetangle_property(const PPropertyValue& value);
+    PPropertyValue Get_offsetangle_property() const;      // the property is in degrees, the member in radians
+    void Set_offsetangle_property(const PPropertyValue& value);
     PPropertyValue Get_slotcount_property() const;
     void Set_slotcount_property(const PPropertyValue& value);
     PPropertyValue Get_slotallocation_property() const;
@@ -73,9 +87,14 @@ public:
     void Set_samewidth_property(const PPropertyValue& value);
 
 protected:
+    void CalculateLayoutSizes(Toshi::TGUIWidget* widget, Toshi::TGUIRectangle& box, int& arg1, int& arg2, int& arg3) const;
     PGUIDiscLayout(const PGUIDiscLayout& other);
     virtual const Toshi::TArray<Toshi::TGUIPropertySpec*>* GetPropertyInfoSet() const;      // slot 11
     virtual const Toshi::TSortedArray<Toshi::TGUIPropertySpec*, Toshi::TGUIPropertySpec::Comparator>* GetPropertyInfoOrderedSet() const;   // slot 12
+
+protected:
+    static Toshi::TSortedArray<Toshi::TGUIPropertySpec*, Toshi::TGUIPropertySpec::Comparator>* ms_oPropertySetOrdered;
+    static Toshi::TArray<Toshi::TGUIPropertySpec*>* ms_oPropertySet;
 
 private:
     bool m_bForceSameWidth;             // +0x0C
@@ -89,8 +108,6 @@ private:
     FlowDirection m_eFlowDirection;     // +0x20
     SlotAllocation m_eSlotAllocation;   // +0x24
 
-    static Toshi::TSortedArray<Toshi::TGUIPropertySpec*, Toshi::TGUIPropertySpec::Comparator>* ms_oPropertySetOrdered;
-    static Toshi::TArray<Toshi::TGUIPropertySpec*>* ms_oPropertySet;
     static Toshi::TGUILayoutInfo* ms_layout_info;
 };
 

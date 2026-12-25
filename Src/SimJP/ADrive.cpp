@@ -44,3 +44,10 @@ ADrive::ADrive()
 ADrive::~ADrive()
 {
 }
+
+bool ADrive::Create(unsigned int index, const AActiveUnit& unit)
+{
+    m_oDriveValue.m_uiIDX = index;
+    Update(unit);
+    return true;
+}

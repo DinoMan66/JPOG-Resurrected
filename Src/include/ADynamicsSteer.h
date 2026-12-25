@@ -13,7 +13,10 @@ public:
     virtual ~ADynamicsSteer();
 
 public:
-    bool IsAtRest();
+    __declspec(dllexport) bool IsAtRest()
+    {
+        return m_oDynamics.IsAtRest();
+    }
     void SetFriction(float friction);
     void SetBounceFactor(float factor);
     void SetYawSpeedRatio(float ratio);
@@ -35,8 +38,26 @@ public:
 
 private:
     /* 0x18 */ ADynamics m_oDynamics;
-    /* 0x84 */ unsigned char m_unk84[4];
+    /* 0x84 */ bool m_bUnk84;                    // the unit goes back to its usual steering when it is at rest (Imp_Update)
+    /* 0x85 */ unsigned char m_unk85[3];
     /* 0x88 */ Toshi::TVector3 m_oPositionOffset;
+public:
+    virtual void GetPosition(Toshi::TVector3 &);
+
+public:
+    virtual Toshi::TVector3 GetPosition();
+
+public:
+    virtual void SetVelocity(Toshi::TVector3 const &);
+
+protected:
+    virtual bool Imp_Update(float);
+
+protected:
+    virtual bool Imp_Create(ASteer &, int);
+
+protected:
+    virtual bool Imp_Create(ASteerTraits const &, Toshi::TVector3 const &, int);
 };
 
 #endif

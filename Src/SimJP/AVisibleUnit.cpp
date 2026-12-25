@@ -1,6 +1,9 @@
 // AVisibleUnit: base class of the units that have an animated model and components.
 #include "AActiveUnit.h"
 #include "AAnimatableObject.h"
+#include "AUnitComponent.h"
+#include "AUnitTraits.h"
+#include "ASaveData.h"
 
 AAccessorTable* __stdcall AVisibleUnit::StaticGetAccessorTable()
 {
@@ -84,11 +87,6 @@ int AVisibleUnit::GetNumTraits() const
     return 0x13;
 }
 
-AAnimatableObject* AVisibleUnit::GetAnimatableObject() const
-{
-    return m_pAnimatableObject;
-}
-
 void AVisibleUnit::GetSceneGraphType(bool& isAnimated, int& type)
 {
     isAnimated = false;
@@ -151,23 +149,23 @@ void AVisibleUnit::RipUnitAttach(const AAnimBreakpoint* breakpoint)
 
 void AVisibleUnit::SetSize(float size)
 {
-    m_pAnimatableObject->f6549c0(size);
+    m_pAnimatableObject->SetModelSize(size);
 }
 
 void AVisibleUnit::SetSizeDeltaIncr(float delta, float time)
 {
-    m_pAnimatableObject->f6526c0(delta, time);
+    m_pAnimatableObject->SetModelSizeDeltaIncr(delta, time);
 }
 
 void AVisibleUnit::SetSizeDeltaDecr(float delta, float time)
 {
-    m_pAnimatableObject->f652730(delta, time);
+    m_pAnimatableObject->SetModelSizeDeltaDecr(delta, time);
 }
 
 void AVisibleUnit::PostDeserialiseLink()
 {
-    f4c2870();
-    f4dc700();
+    AUnit::PostDeserialiseLink();
+    PostDeserialiseLinkComponents();
 }
 
 void AVisibleUnit::DestroyAnimationModels()
@@ -184,6 +182,11 @@ void __stdcall AVisibleUnit::DeinitialiseStatic()
 {
 }
 
+Toshi::TClass& AVisibleUnit::GetClass() const
+{
+    return m_sClass;
+}
+
 Toshi::TObject* __stdcall AVisibleUnit::CreateObject()
 {
     return 0;
@@ -194,34 +197,14 @@ Toshi::TObject* __stdcall AVisibleUnit::CreateObjectInPlace(void* memory)
     return 0;
 }
 
-AUnitComponent* AVisibleUnit::GetComponent(int index)
-{
-    return const_cast<AUnitComponent*>(static_cast<const AVisibleUnit*>(this)->GetComponent(index));
-}
-
-AUnitComponent* AVisibleUnit::GetComponent(const Toshi::TClass& c)
-{
-    return const_cast<AUnitComponent*>(static_cast<const AVisibleUnit*>(this)->GetComponent(c));
-}
-
 AUnitComponent* AVisibleUnit::GetComponentExactly(const Toshi::TClass& c)
 {
     return const_cast<AUnitComponent*>(static_cast<const AVisibleUnit*>(this)->GetComponentExactly(c));
 }
 
-void AVisibleUnit::SetToRunMode(SetModeType type, float value)
-{
-    SetSpeedMode(type, value, true);
-}
-
-void AVisibleUnit::SetToWalkMode(SetModeType type, float value)
-{
-    SetSpeedMode(type, value, false);
-}
-
 bool AVisibleUnit::SetHashing(bool enable)
 {
-    bool wasEnabled = (m_uiUnitFlags & UNITFLAG_HASHING) != 0;
+    bool wasEnabled = (m_uiUnitFlags & UNITFLAG_HASHING) != 0 ? true : false;
     if (wasEnabled != enable)
     {
         if (enable == true)
@@ -234,7 +217,7 @@ bool AVisibleUnit::SetHashing(bool enable)
 
 bool AVisibleUnit::SetControl(bool enable)
 {
-    bool wasEnabled = (m_uiUnitFlags & UNITFLAG_CONTROL) != 0;
+    bool wasEnabled = (m_uiUnitFlags & UNITFLAG_CONTROL) != 0 ? true : false;
     if (wasEnabled != enable)
     {
         if (enable == true)
@@ -247,7 +230,7 @@ bool AVisibleUnit::SetControl(bool enable)
 
 bool AVisibleUnit::SetMovement(bool enable)
 {
-    bool wasEnabled = (m_uiUnitFlags & UNITFLAG_MOVEMENT) != 0;
+    bool wasEnabled = (m_uiUnitFlags & UNITFLAG_MOVEMENT) ? true : false;
     if (wasEnabled != enable)
     {
         if (enable == true)
@@ -260,7 +243,7 @@ bool AVisibleUnit::SetMovement(bool enable)
 
 bool AVisibleUnit::SetAesthetics(bool enable)
 {
-    bool wasEnabled = (m_uiUnitFlags & UNITFLAG_AESTHETICS) != 0;
+    bool wasEnabled = (m_uiUnitFlags & UNITFLAG_AESTHETICS) ? true : false;
     if (wasEnabled != enable)
     {
         if (enable == true)
@@ -274,4 +257,77 @@ bool AVisibleUnit::SetAesthetics(bool enable)
 AUnitOrders* __stdcall AVisibleUnit::StaticGetOrders()
 {
     return AUnit::StaticGetOrders();
+}
+
+void AVisibleUnit::OnDestroy()
+{
+    StopAllLoopSounds();
+    SetControl(false);
+    SetMovement(false);
+    SetAesthetics(false);
+    AUnit::OnDestroy();
+}
+
+void AVisibleUnit::AddNewComponent(const Toshi::TClass& c)
+{
+    AUnitComponent* component = static_cast<AUnitComponent*>(c.CreateObject());
+    component->Initialise(*this, 0);
+    component->OnPostCreate();
+    AddComponent(*component);
+}
+
+void AVisibleUnit::LoadINX()
+{
+    LoadParticlesFromINX();
+    LoadSoundBreakPointsFromINX();
+}
+
+void AVisibleUnit::SetVisible(bool visible)
+{
+    m_pAnimatableObject->SetVisible(visible);
+    m_pAnimatableObject->SetRender(visible, false);
+}
+
+// The visible unit's traits follow the unit's nine
+int AVisibleUnit::GetTraitIndex(const Toshi::TCString& name)
+{
+    // the traits of a visible unit follow the nine of AUnit
+    for (int i = 9; i < 19; i++)
+    {
+        if (name.CompareNoCase(AUnitTraits::GetTraitStringDirect(static_cast<ETRAIT_TYPES>(1), i - 9), -1) == 0)
+        {
+            return i;
+        }
+    }
+    return AUnit::GetTraitIndex(name);
+}
+
+// Unit flag bit 4 keeps the unit out of the unit hash; returns the previous setting
+bool AVisibleUnit::SetHashExclude(bool exclude)
+{
+    bool previous = IsHashExclude();
+    if (previous != exclude)
+    {
+        if (exclude == true)
+        {
+            m_uiUnitFlags |= 0x10;
+        }
+        else
+        {
+            m_uiUnitFlags &= ~0x10;
+        }
+    }
+    return previous;
+}
+
+void AVisibleUnit::DeserialiseExistingComponents(ASaveData& data)
+{
+    int numComponents;
+    data.GetValue("NumComponents", numComponents);
+    Toshi::TCString name;
+    for (int i = 0; i < m_iNumComponents; i++)
+    {
+        data.GetValue("ClassName", name);
+        data.f4e1240(m_ppComponents[i]);
+    }
 }

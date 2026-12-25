@@ -53,7 +53,9 @@ public:
         }
         // by value: the original keeps both iterators in registers (round 87)
         bool operator!=(Iterator o) const { return m_pPtr != o.m_pPtr; }
+        bool operator!=(T* ptr) const { return m_pPtr != ptr; }            // End() is a plain pointer
         bool operator==(Iterator o) const { return m_pPtr == o.m_pPtr; }
+        bool operator==(T* ptr) const { return m_pPtr == ptr; }
         T* m_pPtr;
     };
 
@@ -75,22 +77,39 @@ public:
 #if TQLIST_FORM == 2 || TQLIST_FORM == 3
     int IsEmpty() const { return m_oHead.m_pNext == (T*)&m_oHead; }
 #else
-    bool IsEmpty() const { return m_oHead.m_pNext == (T*)&m_oHead; }
+    bool IsEmpty() const { return m_oHead.m_pNext == (T*)&m_oHead ? true : false; }
 #endif
     Iterator Begin() const { return Iterator(m_oHead.m_pNext); }
-    Iterator End() const { return Iterator((T*)&m_oHead); }
+    T* End() const { return (T*)&m_oHead; }
     T* Head() const { return m_oHead.m_pNext; }
+    T* Tail() const { return m_oHead.m_pPrev; }
 
     T* RemoveHead()
     {
 #if TQLIST_FORM == 1 || TQLIST_FORM == 3
         if (m_oHead.m_pNext == (T*)&m_oHead) return 0;
-#else
-        if (IsEmpty()) return 0;
-#endif
         T* p = m_oHead.m_pNext;
         p->Remove();
         return p;
+#else
+        if (!IsEmpty())
+        {
+            T* p = m_oHead.Next();              // through the accessor: the original reads the link again after the test
+            p->Remove();
+            return p;
+        }
+        return 0;
+#endif
+    }
+    T* RemoveTail()
+    {
+        if (!IsEmpty())
+        {
+            T* p = m_oHead.Prev();
+            p->Remove();
+            return p;
+        }
+        return 0;
     }
     void InsertHead(T* p)
     {

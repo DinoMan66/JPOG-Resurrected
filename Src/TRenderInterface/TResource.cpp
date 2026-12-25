@@ -17,29 +17,17 @@ TResource::TResource()                                                  // 0x12b
 
 void TResource::SetName(const char* name)                               // 0x12c10
 {
-#ifdef TRES_SETNAME_B
-    char buf[16];
-    if (name == 0)
-    {
-        name = buf;
-        buf[0] = 'r';
-        buf[1] = 'e';
-        buf[2] = 's';
-        buf[3] = ':';
-        TSystem::StringIntToString(GetUId(), &buf[4], 10);
-    }
-#else
     if (name == 0)
     {
         char buf[16];
-        buf[0] = 'r';
-        buf[1] = 'e';
-        buf[2] = 's';
-        buf[3] = ':';
-        TSystem::StringIntToString(GetUId(), buf + 4, 10);
+        char* p = buf;
         name = buf;
+        *p++ = 'r';
+        *p++ = 'e';
+        *p++ = 's';
+        *p++ = ':';
+        TSystem::StringIntToString(GetUId(), p, 10);
     }
-#endif
     TSystem::StringCopy((char*)m_szName, name, -1);
 }
 
@@ -116,13 +104,6 @@ bool TResource::IsDying()                                               // 0x12f
 bool TResource::IsCreated()                                             // 0x12f10
 {
     return (m_iFlags & FLAG_CREATED) != 0;
-}
-
-bool TResource::IsValid()                                               // 0x12f20
-{
-    if (!IsCreated())
-        return false;
-    return (m_iFlags & FLAG_VALID) != 0;
 }
 
 void TResource::DestroyResource()                                       // 0x12f50

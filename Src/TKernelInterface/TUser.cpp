@@ -123,38 +123,4 @@ TUserHandler& __stdcall TUserHandler::GetSingleton()
     return ms_oSingleton;
 }
 
-TRefCounted::TRefCounted()
-{
-    m_iRefCount = 0;
-}
-
-TRefCounted::TRefCounted(const TRefCounted& other)
-{
-    m_iRefCount = 0;
-}
-
-TRefCounted::~TRefCounted()
-{
-}
-
-TRefCounted& TRefCounted::operator=(const TRefCounted& other)
-{
-    return *this;
-}
-
-int TRefCounted::IncRefCount(void* owner)
-{
-    return ++m_iRefCount;
-}
-
-int TRefCounted::DecRefCount(void* owner)
-{
-    return --m_iRefCount;
-}
-
-int TRefCounted::GetRefCount() const
-{
-    return m_iRefCount;
-}
-
 } // namespace Toshi

@@ -37,11 +37,19 @@ public:
         T* Get() const { return m_pPtr; }
         // by value: the original keeps both iterators in registers (round 87)
         bool operator==(Iterator other) const { return m_pPtr == other.m_pPtr; }
+        bool operator==(const T* ptr) const { return m_pPtr == ptr; }      // End() is a plain pointer
         bool operator!=(Iterator other) const { return m_pPtr != other.m_pPtr; }
+        bool operator!=(const T* ptr) const { return m_pPtr != ptr; }
         Iterator& operator++()
         {
             if (m_pPtr)
                 m_pPtr = m_pPtr->Next();
+            return *this;
+        }
+        Iterator& operator--()
+        {
+            if (m_pPtr)
+                m_pPtr = m_pPtr->Prev();
             return *this;
         }
 
@@ -63,15 +71,16 @@ public:
         m_iCount--;
         return node;
     }
-    void InsertTail(T* node)
+    void InsertBefore(T* position, T* node)
     {
         node->m_pList = this;
-        node->m_pNext = End();
-        node->m_pPrev = m_oRoot.m_pPrev;
+        node->m_pNext = position;
+        node->m_pPrev = position->m_pPrev;
         node->m_pPrev->m_pNext = node;      // reuses the value just stored (AddHandler, LoadMaterialLibrary)
-        m_oRoot.m_pPrev = node;
+        position->m_pPrev = node;
         m_iCount++;
     }
+    void InsertTail(T* node) { InsertBefore(End(), node); }
     void InsertHead(T* node)
     {
         node->m_pList = this;
@@ -102,9 +111,20 @@ public:
     }
     T* RemoveHead()
     {
-        if (m_oRoot.m_pNext == End())
-            return 0;
-        return Remove(m_oRoot.m_pNext);
+        if (!IsEmpty())
+            return Remove(m_oRoot.Next());      // through the accessor: the original reads the link again after the test
+        return 0;
+    }
+    T* RemoveTail()
+    {
+        if (!IsEmpty())
+            return Remove(m_oRoot.Prev());
+        return 0;
+    }
+    void RemoveAll()
+    {
+        while (!IsEmpty())
+            Remove(m_oRoot.m_pNext);
     }
     void DeleteAll()
     {
@@ -115,7 +135,7 @@ public:
         }
     }
 
-    bool IsEmpty() const { return m_oRoot.m_pNext == &m_oRoot; }
+    bool IsEmpty() const { return m_oRoot.m_pNext == &m_oRoot ? true : false; }
     int Count() const { return m_iCount; }
     T* Head() const { return m_oRoot.m_pNext; }
     T* Tail() const { return m_oRoot.m_pPrev; }

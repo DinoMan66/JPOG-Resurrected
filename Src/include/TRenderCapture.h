@@ -12,7 +12,7 @@ class TRENDER_API TRenderCapture
 public:
     enum FORMAT { };
 
-    TRenderCapture();
+    TRenderCapture() {}
     virtual ~TRenderCapture() {}                                        // slot 0
 
     virtual bool Create(FORMAT format, int width, int height) = 0;      // slot 1

@@ -1,6 +1,7 @@
 // Z:\Toshi\Source\TKernel\TFifo.cpp - thread safe ring buffer.
 #define TOSHI_API __declspec(dllexport)
 #include "TKernelFifo.h"
+#include <string.h>
 
 namespace Toshi {
 
@@ -12,7 +13,7 @@ bool TGenericFifo::Create(void* buffer, int count, int itemSize)
     m_pBufferEnd = (unsigned char*)buffer + itemSize * count;
     m_pReadPos = (unsigned char*)buffer;
     m_pWritePos = (unsigned char*)buffer;
-    m_hFreeSlots = CreateSemaphoreA(0, count, count, 0);
+    m_hFreeSlots = CreateSemaphoreA(0, m_iItemCount, m_iItemCount, 0);
     m_hUsedSlots = CreateSemaphoreA(0, 0, m_iItemCount, 0);
     InitializeCriticalSection(&m_oSection);
     return true;
@@ -40,11 +41,7 @@ bool TGenericFifo::Push(const void* item, unsigned int flags)
         return false;
     }
     EnterCriticalSection(&m_oSection);
-    const unsigned char* source = (const unsigned char*)item;
-    unsigned char* destination = m_pWritePos;
-    for (int remaining = m_iItemSize; remaining != 0; remaining--) {
-        *destination++ = *source++;
-    }
+    memcpy(m_pWritePos, item, m_iItemSize);
     if (m_pWritePos + m_iItemSize == m_pBufferEnd) {
         m_pWritePos = m_pBuffer;
     } else {
@@ -67,11 +64,7 @@ bool TGenericFifo::Pop(void* item, unsigned int flags)
         return false;
     }
     EnterCriticalSection(&m_oSection);
-    const unsigned char* source = m_pReadPos;
-    unsigned char* destination = (unsigned char*)item;
-    for (int remaining = m_iItemSize; remaining != 0; remaining--) {
-        *destination++ = *source++;
-    }
+    memcpy(item, m_pReadPos, m_iItemSize);
     if (m_pReadPos + m_iItemSize == m_pBufferEnd) {
         m_pReadPos = m_pBuffer;
     } else {

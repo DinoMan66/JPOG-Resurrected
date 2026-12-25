@@ -4,32 +4,58 @@
 #include "TObject.h"
 #include "TVector.h"
 #include "ACollider2D.h"
+#include "ATrigger.h"
+#include "TArray.h"
 
 using Toshi::TClass;
 using Toshi::TObject;
 
-class AAreaTrigger : public Toshi::TObject
+class ASaveData;
+class ALensFlareParticles;
+
+class AAreaTrigger : public ATrigger
 {
     TOSHI_DECLARE_CLASS(AAreaTrigger)
 
 public:
-    bool IsVisible() const;
-    const Toshi::TVector2& GetTriggerPosition(const int& index);
+    AAreaTrigger();
+
+public:
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) bool IsVisible() const
+    {
+        return m_apParticles.Count() > 0;
+    }
+    __declspec(dllexport) const Toshi::TVector2& GetTriggerPosition(const int& index)
+    {
+        return m_oAreaTrigger.GetPosition(index);
+    }
     const Toshi::TVector2& GetTargetPos() const;
     void SetTargetPos(const Toshi::TVector2& position);
 
+    virtual ~AAreaTrigger();
+    void SetTriggerArea(Toshi::TVector2* points, int version);
+    bool IsPositionInArea(const Toshi::TVector2& position);
+    void SetVisible(bool visible);
+
 protected:
+    void DestroyParticles();
     virtual bool IsConditionMet(float deltaTime);
 
 private:
     ACollider2D& GetAreaTrigger();
+    void SetTargetPosToCenterOfArea();
 
 private:
-    /* 0x04 */ unsigned char m_unk04[0x38];
-    /* 0x3C */ int m_iVisibility;
-    /* 0x40 */ unsigned char m_unk40[0x8];
+    /* 0x38 */ Toshi::TArray<ALensFlareParticles*> m_apParticles; // one for each edge, empty while hidden
+    friend class AMusterTrigger;
     /* 0x48 */ ACollider2D m_oAreaTrigger;
     /* 0x8C */ Toshi::TVector2 m_oTargetPos;
+public:
+    virtual bool Serialise(ASaveData &);
+
+public:
+    virtual bool Deserialise(ASaveData &);
 };
 
 #endif

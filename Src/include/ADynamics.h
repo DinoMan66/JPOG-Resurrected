@@ -68,6 +68,17 @@ public:
 
 public:
     const Toshi::TVector3& CurrentPosition();
+protected:
+    virtual bool UpdateTumbleEffect(float, bool &, bool &);
+
+public:
+    bool OnUpdate(float deltaTime);
+
+protected:
+    virtual bool UpdateTumbleEffect_Integrate(float);
+
+protected:
+    virtual void Effect_EmitDust(Toshi::TVector3 const &);
 };
 
 #endif

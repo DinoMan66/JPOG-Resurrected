@@ -19,9 +19,10 @@ class APhotoAnalyserComponent : public Toshi::TObject
 public:
     const float& GetScoreMultiplier();
     void SetScoreMultiplier(float multiplier);
-    virtual void LoadAnalyserSettings();
-    virtual void SetAnalyserRange(float range);
     virtual float DetermineScore(const Toshi::TVector2& position, const Toshi::TVector2& facing, const float& distance);
+    virtual void SetAnalyserRange(float range);
+    virtual void SetParam(const AParams& params, AParam& result);
+    virtual void LoadAnalyserSettings();
 
 protected:
     APhotoAnalyser* GetOwner();
@@ -33,10 +34,14 @@ private:
 
 public:
     APhotoAnalyserComponent();
+    APhotoAnalyserComponent(float range, class APhotoAnalyser* analyser);
     virtual ~APhotoAnalyserComponent();
 
+protected:
+    virtual bool IsLocationInView(Toshi::TVector2 const &, Toshi::TVector2 const &, Toshi::TVector2 const &, float const &);
+
 public:
-    virtual void SetParam(const AParams& params, AParam& result);
+    void Initialise();
 };
 
 #endif

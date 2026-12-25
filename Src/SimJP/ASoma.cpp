@@ -2,7 +2,11 @@
 #include "ASoma.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ASoma)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ASoma)
+
+ASoma::ASoma()
+{
+}
 
 float ASoma::GetError()
 {
@@ -32,4 +36,9 @@ void ASoma::Create(float activation)
 {
     m_fActivation = activation;
     m_fError = 0.0f;
+}
+
+float ASoma::ComputeDeltaError(float target)
+{
+    return (1.0f - m_fActivation) * m_fActivation * (target - m_fActivation);
 }

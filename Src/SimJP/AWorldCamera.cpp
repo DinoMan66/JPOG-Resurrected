@@ -2,8 +2,9 @@
 #include "AWorldCamera.h"
 #include "AUnit.h"
 #include "TNewDelete.h"
+#include "TMath.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AWorldCamera)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AWorldCamera)
 
 bool AWorldCamera::OnCreate()
 {
@@ -79,7 +80,7 @@ void AWorldCamera::SetZoomLevel(int level)
     {
         m_iZoomLevel = 0;
     }
-    f528d30();
+    SetZoomFromZoomLevel();
 }
 
 void AWorldCamera::InputZoomOut()
@@ -93,7 +94,7 @@ void AWorldCamera::InputZoomOut()
     {
         m_iZoomLevel = level;
     }
-    f528d30();
+    SetZoomFromZoomLevel();
 }
 
 void AWorldCamera::InputZoomIn()
@@ -107,7 +108,7 @@ void AWorldCamera::InputZoomIn()
     {
         m_iZoomLevel = level;
     }
-    f528d30();
+    SetZoomFromZoomLevel();
 }
 
 void AWorldCamera::InputZoomIn(float amount)
@@ -134,7 +135,7 @@ void AWorldCamera::InputRotateRight()
     {
         m_iDirection = direction;
     }
-    f528ce0(1);
+    SetRotationFromDirection(1);
 }
 
 void AWorldCamera::InputRotateLeft()
@@ -148,23 +149,21 @@ void AWorldCamera::InputRotateLeft()
     {
         m_iDirection = 3;
     }
-    f528ce0(0);
+    SetRotationFromDirection(0);
 }
 
 void AWorldCamera::InputRotateDown(float amount)
 {
-    if (amount != 0.0f)
-    {
-        m_fRotateSpeed = -amount * 2.0f;
-    }
+    if (amount == 0.0f)
+        return;
+    m_fRotateSpeed = -amount * 2.0f;
 }
 
 void AWorldCamera::InputRotateUp(float amount)
 {
-    if (amount != 0.0f)
-    {
-        m_fRotateSpeed = amount * 2.0f;
-    }
+    if (amount == 0.0f)
+        return;
+    m_fRotateSpeed = amount * 2.0f;
 }
 
 void AWorldCamera::InputPushDown(float amount)
@@ -183,13 +182,68 @@ float AWorldCamera::ConstMaxAltitude() const
 
 bool __stdcall AWorldCamera::CanCollideWithCamera(AUnit* unit)
 {
-    if (unit)
-    {
-        if (unit->GetUnitFlags() & 0x2000)
-        {
-            return true;
-        }
-        return false;
-    }
-    return false;
+    return unit != 0 ? unit->IsBuilding() : false;
+}
+
+void AWorldCamera::InputRotateRight(float amount)
+{
+    if (amount == 0.0f)
+        return;
+    m_fRotationSpeed = GetRotateSpeed() * amount;
+}
+
+void AWorldCamera::InputRotateLeft(float amount)
+{
+    if (amount == 0.0f)
+        return;
+    m_fRotationSpeed = GetRotateSpeed() * -amount;
+}
+
+void AWorldCamera::InputPushLeft(float amount)
+{
+    if (amount == 0.0f)
+        return;
+    m_fPushSidewaysSpeed = ConstPushSpeed() * -amount;
+}
+
+void AWorldCamera::InputPushRight(float amount)
+{
+    if (amount == 0.0f)
+        return;
+    m_fPushSidewaysSpeed = ConstPushSpeed() * amount;
+}
+
+void AWorldCamera::InputPushBackwards(float amount)
+{
+    if (amount == 0.0f)
+        return;
+    m_fPushForwardSpeed = ConstPushSpeed() * -amount;
+}
+
+void AWorldCamera::InputPushForwards(float amount)
+{
+    if (amount == 0.0f)
+        return;
+    m_fPushForwardSpeed = ConstPushSpeed() * amount;
+}
+
+void AWorldCamera::SetCameraFlags()
+{
+    SetFlag(static_cast<FLAGS>(6), true);
+    SetFlag(static_cast<FLAGS>(8), true);
+    SetFlag(static_cast<FLAGS>(0xE), true);
+    SetFlag(static_cast<FLAGS>(0x12), true);
+    SetFlag(static_cast<FLAGS>(0x15), true);
+    SetFlag(static_cast<FLAGS>(0xB), false);
+    SetFlag(static_cast<FLAGS>(0x16), true);
+    Toshi::TVector3 focalPoint = GetFocalPoint();
+    focalPoint.y = GetTerrainOffset(focalPoint);
+    SetFocalPoint(focalPoint, true);
+    SetFlag(static_cast<FLAGS>(8), true);
+}
+
+// The four directions are a quarter turn apart
+void AWorldCamera::SetRotationFromDirection(bool immediate)
+{
+    SetRotation(m_iDirection * (2.0f * Toshi::TMath::PI) / 4.0f - Toshi::TMath::PI, true, immediate);
 }

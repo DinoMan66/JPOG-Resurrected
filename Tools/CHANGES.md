@@ -37,3 +37,28 @@ Newest last. Protected tools change only through `anticheat.py trial/accept`; fr
 - 2026-12-12 **safedisc_iat** (protected, accepted): safedisc_iat: recognise SimJP.exe's own import slots. Files: Tools/symcheck.py. Trial: +34 accepted, -0 rejected, 0 re-tiered.
 - 2026-12-12 **mismatch.py** (free, new): mismatch groups, compact diffs and local-model digests for mismatch sessions; **localai\watch_ai.py**: mismatch.py may be run from Tools\queue\run_<id>.txt; **CLAUDE.md** / **WORKFLOW_REFERENCE.md**: mismatch sessions work group by group, digest first.
 - 2026-12-13 **safedisc_stub** (protected, accepted): safedisc_stub: calls SafeDisc rewrote are "unverified", not wrong. Files: Tools/symcheck.py. Trial: +28 accepted, -0 rejected, 0 re-tiered.
+- 2026-12-14 **mapsuggest.py** (free): JPOG entries write a target at or above the image base as an address, matching how verdict.py, symcheck.py and read_map read the map; **Notes\SimJP.map**: the 165 data RVAs at or above 0x400000 rewritten as addresses (they were read as addresses, so every mapped string and global in SimJP.exe failed with "relocation target differs").
+- 2026-12-16 **incremental_build** (protected, accepted): incremental_build: compile only what changed. Files: Tools/build_core.bat. Trial: +0 accepted, -0 rejected, 0 re-tiered.
+- 2026-12-16 **incremental_build2** (protected, accepted): incremental_build2: fixes to incremental_build (accepted 2026-12-16). Files: Tools/build_core.bat. Trial: +0 accepted, -0 rejected, 0 re-tiered.
+- 2026-12-16 **show.py** (free): `--source <Src folder> [--part N]` prints every source file of a folder under Src\ (read-only), so a session without a shell reads a folder with a few run requests instead of staging hundreds of files.
+- 2026-12-16 **incremental_build3** (protected, accepted): incremental_build3: fix the header search that stalled round 826. Files: Tools/build_core.bat. Trial: +0 accepted, -0 rejected, 0 re-tiered.
+- 2026-12-16 **variant_size_limit** (protected, accepted): variant_size_limit: refuse variant files over 128 KB. Files: Tools/build_core.bat. Trial: +0 accepted, -0 rejected, 0 re-tiered.
+- 2026-12-19 **limited_template_rows** (protected, accepted): verdict.py: let a COMPILER_LIMITED.md row name a template member by its mangled name. Files: Tools/PROPOSAL_limited_template_rows.md, Tools/verdict.py. Trial: +0 accepted, -0 rejected, 0 re-tiered.
+- 2026-12-22 **importnames.py** (free, new): names the 23,416 calls and reads through SimJP.exe's original import table in decompiled\SimJP.exe.c (untouched export kept as SimJP.exe.c.raw); **show.py**: the same names in SimJP disassembly; **localai\watch_ai.py**: importnames.py may be run from Tools\queue\run_<id>.txt.
+- 2026-12-22 **twins.py** (free, new): replaces trivial.py's clusters.md as the list of repeated code (259 functions with a verified twin, 603 in 266 families).
+- 2026-12-22 **count_fix** (anticheat.py, run by the user): Tools\proposed\count_fix\fix_count.py - totals per (file, address); verification unchanged.
+- 2026-12-23 **layoutcheck.py** (free, new): class sizes and member offsets checked before a build. Recreating the ACamera mistake of round 917 gives 7 SIZE and 7 OFFSET lines; the current headers give 2 and 1.
+- 2026-12-24 **slim_bundle** (protected, PROPOSED): bundle.c (new) writes ALL.txt without repeated copies of header functions; build_core.bat reports files that did not compile in DONE.txt and FAILED.txt.
+- 2026-12-23 **slim_bundle** (protected, accepted): slim_bundle. Files: Tools/build_core.bat, Tools/bundle.c. Trial: +0 accepted, -0 rejected, 0 re-tiered.
+- 2026-12-25 **mismatch.py** (free): new diagnosis (calls, then structure with registers renamed, registers last), padding ignored, new command `recheck` -> Notes\SECOND_LOOK.md. Statuses, budgets and verdict.py's categories are untouched.
+- 2026-12-25 **precheck.py** (free, new): the check before a round, see TOOLS.md. Measured on the 795 source files of 2026-12-13: it
+  named 177 of 9,088 verified functions (1.9%, false alarms) and 693 of 1,243 mismatches (56%). Most of those are one family
+  (constructor calls that ours inlined); without it about 30% of the mismatches. 21 files did not compile in clang (Windows names it lacks).
+- 2026-12-25 **next.py** (free): `--round N` for big rounds over all game files; SimJP functions with signs of `-Op` are left out unless
+  `--all` (1,100 now; the same test hits 19 of the 10,664 matched SimJP functions, so it hides few good targets).
+- 2026-12-24 **shrinkwrap_label** (protected, accepted): shrinkwrap_label: an ordinary push is no longer labelled "shrink-wrap". Files: Tools/triage_lib.py. Trial: +0 accepted, -0 rejected, 0 re-tiered.
+- 2026-12-25 **precheck.py** (free): far fewer false warnings. In rounds 966-973 only 73 of about 269 warnings were real. The first
+  measurement (1.9% false) was misleading: it counted all verified functions, mostly tiny ones. Now helpers are followed on both sides,
+  memory and string housekeeping is ignored, offsets are compared only in functions of up to 40 instructions, GLOBALS is gone and
+  compiler-limited functions are skipped. Same source, PGUICore and TGuiInterface: of 82 new functions that matched it wrongly named 20
+  before and 0 now; of 50 new ones that did not match it named 24 before and 7 now. Source of 2026-12-13: 38 of 9,088 verified functions named (0.4%).

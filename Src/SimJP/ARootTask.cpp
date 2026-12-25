@@ -1,78 +1,28 @@
 // ARootTask: owner of the game's systems.
 #include "ARootTask.h"
 #include "TNewDelete.h"
+#include "TKernelInterface.h"
+#include "TScheduler.h"
+#include "AInputHandler.h"
+#include "AVibrationManager.h"
+#include "AApplication.h"
+
+extern AApplication g_oTheApp;
 
 TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ARootTask)
 
-void __stdcall ARootTask::ShowLoadTip(bool show)
-{
-    ms_bShowLoadTip = show;
-}
 
-float __stdcall ARootTask::GetFarClip()
-{
-    return ms_fFarClip;
-}
 
-void __stdcall ARootTask::SetFarClip(float farClip)
-{
-    ms_fFarClip = farClip;
-}
 
-Toshi::AMoviePlayer* ARootTask::GetMoviePlayer()
-{
-    return m_pMoviePlayer;
-}
 
-bool ARootTask::IsDeserialising()
-{
-    return m_bDeserialising;
-}
 
-void ARootTask::SetCheatMode(bool cheatMode)
-{
-    m_bCheatMode = cheatMode;
-}
 
-bool ARootTask::IsCheatMode() const
-{
-    return m_bCheatMode;
-}
 
-AFeatureInfo* ARootTask::GetFeatureInfo()
-{
-    return m_pFeatureInfo;
-}
 
-AParticleSystem* ARootTask::GetParticleSystem() const
-{
-    return m_pParticleSystem;
-}
 
-AMissionController* ARootTask::GetMissionController()
-{
-    return m_pMissionController;
-}
 
-ARenderer* ARootTask::GetARenderer()
-{
-    return m_pRenderer;
-}
 
-AFrontEndController* ARootTask::GetFrontEndController() const
-{
-    return m_pFrontEndController;
-}
 
-AGameController* ARootTask::GetGameController()
-{
-    return m_pGameController;
-}
-
-AOptions* ARootTask::GetOptions()
-{
-    return m_pOptions;
-}
 
 ARootStateController* ARootTask::GetRootStateController() const
 {
@@ -97,11 +47,6 @@ ACameraManager* ARootTask::GetCameraManager() const
 AAnimationSystem* ARootTask::GetAnimationSystem()
 {
     return m_pAnimationSystem;
-}
-
-Toshi::TRandom& ARootTask::GetRandom()
-{
-    return m_oRandom;
 }
 
 void __stdcall ARootTask::GetWaterSettings(int& reflection, int& quality)
@@ -153,7 +98,7 @@ AUnitManager* ARootTask::GetUnitManager()
 {
     if (m_pGameController != 0)
     {
-        return m_pGameController->m_pUnitManager;
+        return m_pGameController->GetUnitManager();
     }
     return 0;
 }

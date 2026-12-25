@@ -17,6 +17,9 @@
 
 namespace Toshi {
 
+class TGUIComponent;
+class TGUIComponentCache;
+class TGUIDisplayContext;
 class TGUIInterface;
 class TGUIWidgetInfo;
 class TGUIWidget;
@@ -56,6 +59,11 @@ public:
     void ApplyFixedWidgetProperties(TGUIWidget* widget);
     bool IsWidgetPropertyFixed(const TPCString& name) const;
     void SetName(TPCString& name) { m_oName = name; }
+    void Create(TGUIInterface* gui, const TGUIWidgetInfo* info, const TPCString& name);
+    TGUIWidget* CreateWidget();
+    TGUIComponent* CreateComponent(int index, const TPCString& className, TGUIStateRule rule);
+    TGUIComponent* CreateComponent(const TPCString& name, const TPCString& className, TGUIStateRule rule);
+    void Paint(TGUIDisplayContext* context, TGUIWidget* widget, unsigned int state, PPropertyValue* parameters, TGUIComponentCache* caches);
     bool Val_name_property() const;
     PPropertyValue Get_name_property() const;
     void Set_name_property(const PPropertyValue& value);
@@ -78,7 +86,7 @@ public:
     int FindParameter(const TPCString& name) const;
     TGUIStyleState* GetState(const TPCString& component, unsigned int stateBits) const;
     TGUIStyleState* GetState(int component, unsigned int stateBits) const;
-    TGUIStyleRootComponent& GetRootComponent(int index) { return m_pRootComponents[index]; }
+    TGUIStyleRootComponent& GetRootComponent(int index);
 
     // margins, in pixels
     void GetMargins(int& left, int& right, int& top, int& bottom)
@@ -135,6 +143,33 @@ private:
     short m_sMarginBottom;                          // +0x3E
     short m_sMarginLeft;                            // +0x40
     short m_sMarginRight;                           // +0x42
+
+public:
+    bool GetComponentPreferredSize(int, PPropertyValue*, int&, int&);
+
+public:
+    bool GetComponentPreferredSize(int, PPropertyValue*, int&, int&, short, short, bool&);
+
+public:
+    int DeclareParameter(const TPCString&, const TClass*);
+
+public:
+    bool SetParameterCount(int);
+
+protected:
+    void UpdateDependentWidgets();
+
+public:
+    bool IsReferencingTextureSection(const TGUITextureSection*) const;
+
+public:
+    bool IsReferencingFont(const TGUIFont*) const;
+
+public:
+    void SetFixedWidgetProperty(const TPCString&, const PPropertyValue&);
+
+public:
+    bool HitTest(TGUIWidget*, int, int, unsigned int, PPropertyValue*, TGUIComponentCache*);
 };
 
 } // namespace Toshi

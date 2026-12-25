@@ -3,6 +3,7 @@
 #define AUNITCOMPONENT_H
 #include "AUnitStaticData.h"
 #include "TObject.h"
+#include "AUnit.h"
 
 using Toshi::TClass;
 using Toshi::TObject;
@@ -21,21 +22,54 @@ class TPCString;
 
 
 
-class AUnitComponentOwner
-{
-public:
-    /* 0x00 */ unsigned char m_unk00[0x14];
-    /* 0x14 */ AUnit* m_pUnit;
-};
-
-class AUnitComponent : public Toshi::TObject
+class __declspec(dllexport) AUnitComponent : public Toshi::TObject
 {
     TOSHI_DECLARE_CLASS(AUnitComponent)
+    friend class AUnitBuildingDialog;
 
 public:
+    static void __stdcall InitialiseAllToshiStatics();
+    static bool __stdcall f4f3f80(Toshi::TClass* cls, void* data);       // initialises one class
     enum AUserAestheticState { };
 
     // Declared in vtable slot order.
+
+public:
+    // In-class inline: the original never calls it out of line.
+    AUnit* GetOwner()
+    {
+        return m_pOwner->m_pUnit;
+    }
+    const AUnit* GetOwner() const;
+    void SetDoUpdate(bool doUpdate);
+
+protected:
+    const AUnitStaticData* GetUnitStaticData() const;
+    AUnitStaticData* GetUnitStaticData();
+
+public:
+    /* 0x04 */ bool m_bDoUpdate;
+    /* 0x05 */ unsigned char m_unk05[3];
+    /* 0x08 */ Toshi::TManagedPtr<AUnitProxy> m_pOwner;
+    /* 0x0C */ int m_iStaticDataIndex;
+
+public:
+    // In-class inline: the original never calls it out of line.
+    void UpdateControl(float deltaTime)
+    {
+        if (!m_bDoUpdate)
+        {
+            return;
+        }
+        Imp_UpdateControl(deltaTime);
+    }
+
+public:
+    AUnitComponent(bool doUpdate = true);
+    virtual ~AUnitComponent();
+
+    // virtual functions in the original vtable order
+public:
     virtual void Initialise(AUnit& unit, const PProperties* properties);        // 3
     virtual void OnPostCreate();
     virtual bool Serialise(ASaveData& data);
@@ -67,27 +101,8 @@ protected:
     virtual const Toshi::TClass* GetStaticDataClass();                          // 30
     virtual void Imp_UpdateControl(float deltaTime);
 
-public:
-    AUnit* GetOwner();
-    const AUnit* GetOwner() const;
-    void SetDoUpdate(bool doUpdate);
-
-protected:
-    const AUnitStaticData* GetUnitStaticData() const;
-    AUnitStaticData* GetUnitStaticData();
-
-public:
-    /* 0x04 */ bool m_bDoUpdate;
-    /* 0x05 */ unsigned char m_unk05[3];
-    /* 0x08 */ AUnitComponentOwner* m_pOwner;
-    /* 0x0C */ int m_iStaticDataIndex;
-
-public:
-    void UpdateControl(float deltaTime);
-
-public:
-    AUnitComponent(bool doUpdate);
-    virtual ~AUnitComponent();
+private:
+    void SetOwner(AUnit& unit);
 };
 
 #endif

@@ -2,8 +2,6 @@
 #include "ALocatorSet.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ALocatorSet)
-
 Toshi::TNodeList<ALocator>& ALocatorSet::GetFreeLocatorList()
 {
     return m_oFreeLocators;

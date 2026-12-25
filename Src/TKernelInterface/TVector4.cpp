@@ -52,6 +52,18 @@ bool TVector4::operator!=(const TVector4& other) const
     return !IsEqual(other);
 }
 
+TVector4& TVector4::operator/=(float scalar)
+{
+    Divide(scalar);
+    return *this;
+}
+
+TVector4& TVector4::operator/=(const TVector4& other)
+{
+    Divide(other);
+    return *this;
+}
+
 TVector4& TVector4::operator*=(float scalar)
 {
     Multiply(scalar);
@@ -491,15 +503,15 @@ void TVector4::Divide(float s)
 void TVector4::Normalise()
 {
     float lengthSq = x * x + y * y + z * z;
-    if (lengthSq == 0.0f) {
-        x = 0.0f;
-        y = 0.0f;
-        z = 1.0f;
-    } else {
+    if (lengthSq != 0.0f) {
         float inv = 1.0f / (float)sqrt(lengthSq);
         x *= inv;
         y *= inv;
         z *= inv;
+    } else {
+        x = 0.0f;
+        y = 0.0f;
+        z = 1.0f;
     }
 }
 
@@ -508,7 +520,7 @@ void TVector4::RotateX(float angle)
 {
     float s, c;
     TMath::SinCos(angle, s, c);
-    float rotatedY = c * y + -s * z;
+    float rotatedY = y * c + -s * z;
     float rotatedZ = y * s + z * c;
     y = rotatedY;
     z = rotatedZ;
@@ -518,7 +530,7 @@ void TVector4::RotateY(float angle)
 {
     float s, c;
     TMath::SinCos(angle, s, c);
-    float rotatedX = c * x + s * z;
+    float rotatedX = x * c + z * s;
     float rotatedZ = -s * x + z * c;
     x = rotatedX;
     z = rotatedZ;

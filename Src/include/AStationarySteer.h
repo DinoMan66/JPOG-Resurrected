@@ -60,6 +60,11 @@ private:
 public:
     virtual bool Serialise(ASaveData& data, AUnit& unit, int version);
     virtual bool Deserialise(ASaveData& data, AUnit& unit, int version);
+public:
+    virtual bool Imp_Create(ASteer &, int);
+
+public:
+    virtual bool Imp_Create(ASteerTraits const &, Toshi::TVector3 const &, int);
 };
 
 #endif

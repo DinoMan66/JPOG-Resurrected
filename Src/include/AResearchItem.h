@@ -17,9 +17,18 @@ class AResearchRequirement;
 using Toshi::TClass;
 using Toshi::TObject;
 
+class AUnit;
+class PProperties;
+
 class AResearchItem : public Toshi::TObject, public Toshi::TNodeList<AResearchItem>::TNode
 {
+    friend class AResearchDialog;
+    friend class AUnitDialog;
+
     TOSHI_DECLARE_CLASS(AResearchItem)
+
+public:
+    AResearchItem();
 
 public:
     ~AResearchItem();
@@ -34,10 +43,22 @@ public:
     float GetProgress() const;
     Toshi::TGUITextureSection* GetIcon() const;
     int GetPriceCost() const;
-    int GetTimeCost() const;
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) int GetTimeCost() const
+    {
+        return m_iTimeCost;
+    }
     Toshi::TLString GetDescription() const;
-    Toshi::TLString GetScreenName() const;
-    int GetUID() const;
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) Toshi::TLString GetScreenName() const
+    {
+        return m_oScreenName;
+    }
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) int GetUID() const
+    {
+        return m_iUID;
+    }
     __declspec(dllexport) Toshi::TPCString GetName() const { return m_oName; }
     void SetProgress(float progress);
     AResearchManager::ResearchStatus GetStatus() const;
@@ -56,15 +77,21 @@ private:
     /* 0x32 */ bool m_bSendMailOnReceive;
     /* 0x34 */ Toshi::TNodeList<AResearchRequirement> m_oRequirements;
     /* 0x44 */ Toshi::TNodeList<AResearchEffect> m_oEffects;
-    /* 0x54 */ unsigned char m_unk54[4];
+    /* 0x54 */ int m_iReceiveSound;      // name: caller (OnReceive)
     /* 0x58 */ float m_fProgress;
     /* 0x5C */ bool m_bPaidFor;
 
 public:
     bool operator==(const AResearchItem& other) const;
 
+    // virtual functions in the original vtable order
 public:
+    virtual bool Load(Toshi::TPCString const &, int, PProperties *, AResearchManager *);
     virtual bool AreRequirementsSatisfied() const;
+    virtual void OnAvailable(bool);
+    virtual void OnReceive(bool);
+    virtual void OnRetract(bool);
+    virtual void OnApplyToUnit(AUnit *);
 };
 
 #endif

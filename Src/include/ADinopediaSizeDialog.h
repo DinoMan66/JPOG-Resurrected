@@ -11,6 +11,9 @@ class ADinopediaSizeDialog : public ADinopediaDialog
     TOSHI_DECLARE_CLASS(ADinopediaSizeDialog)
 
 public:
+    ADinopediaSizeDialog();
+
+public:
     virtual ADinopediaDialog::DINOPEDIA_TYPE GetType() const;
 
 public:
@@ -18,6 +21,8 @@ public:
 
 public:
     virtual ~ADinopediaSizeDialog();
+public:
+    virtual bool OnActivate();
 };
 
 #endif

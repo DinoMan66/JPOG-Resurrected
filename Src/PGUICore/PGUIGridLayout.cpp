@@ -1,18 +1,14 @@
 // PGUIGridLayout accessors. The original file name is not in the binary's strings.
 #define PGUICORE_EXPORTS
+#include "TGUIPropertySpecSimple.h"
 #include "PGUIGridLayout.h"
 #include "PPropertyValue.h"
 #include "TNewDelete.h"
-
-static inline const int& Min(const int& a, const int& b)
-{
-    return (a < b) ? a : b;
-}
-
-static inline const int& Max(const int& a, const int& b)
-{
-    return (a > b) ? a : b;
-}
+#include "TGUILayoutInfo.h"
+#include "TGUIPropertySpec.h"
+#include "TMath.h"
+#include "TSystem.h"
+#include "TGUIInterface.h"
 
 int PGUIGridLayout::GetNumCOls() const
 {
@@ -96,18 +92,76 @@ bool PGUIGridLayout::Deserialise(const PProperties* properties)
 
 bool PGUIGridLayout::Val_columns_property(const PPropertyValue& value)
 {
-    if (!value.CanBeType(PPropertyValue::TYPE_INT)) {
-        return false;
-    }
-    return value.GetInteger() > 0;
+    return value.CanBeType(PPropertyValue::TYPE_INT) && value.GetInteger() > 0;
 }
 
 void PGUIGridLayout::Set_columns_property(const PPropertyValue& value)
 {
-    m_sNumCols = Min(Max(value.GetInteger(), 1), 16);
+    m_sNumCols = Toshi::TMath::Min(16, Toshi::TMath::Max(1, value.GetInteger()));
 }
 
 void PGUIGridLayout::Set_rows_property(const PPropertyValue& value)
 {
-    m_sNumRows = Min(Max(value.GetInteger(), 1), 64);
+    m_sNumRows = Toshi::TMath::Min(64, Toshi::TMath::Max(1, value.GetInteger()));
+}
+
+Toshi::TClass PGUIGridLayout::m_sClass("PGUIGridLayout", &PGUILayoutManager::m_sClass, PGUIGridLayout::CreateObject, PGUIGridLayout::CreateObjectInPlace,
+                                       PGUIGridLayout::InitialiseStatic, PGUIGridLayout::DeinitialiseStatic, 0x10000);
+
+Toshi::TObject* __stdcall PGUIGridLayout::CreateObjectInPlace(void* memory)
+{
+    return new (memory) PGUIGridLayout;
+}
+
+Toshi::TObject* __stdcall PGUIGridLayout::CreateObject()
+{
+    return new PGUIGridLayout;
+}
+
+Toshi::TClass& PGUIGridLayout::GetClass() const
+{
+    return m_sClass;
+}
+
+// Copies the base class's properties and adds its own, then registers the class with the GUI
+void __stdcall PGUIGridLayout::InitialiseStatic()
+{
+    int sortHint = 0;
+    ms_oPropertySet = new Toshi::TArray<Toshi::TGUIPropertySpec*>;
+    ms_oPropertySetOrdered = new Toshi::TSortedArray<Toshi::TGUIPropertySpec*, Toshi::TGUIPropertySpec::Comparator>;
+    for (Toshi::TArray<Toshi::TGUIPropertySpec*>::Iterator it = Toshi::PGUILayoutManager::ms_oPropertySet->Begin(); it.IsValid(); ++it) {
+        Toshi::TGUIPropertySpec* property = (*it)->Clone();
+        ms_oPropertySet->Add(property);
+        ms_oPropertySetOrdered->Add(property);
+    }
+
+    Toshi::TGUIPropertySpec* spec;
+    spec = new Toshi::TGUIPropertySpecSimple(Toshi::TSystem::GetCStringPool()->Get("columns"),
+        static_cast<Toshi::TGUIPropertySpecSimple::Setter>(&PGUIGridLayout::Set_columns_property),
+        static_cast<Toshi::TGUIPropertySpecSimple::Getter>(&PGUIGridLayout::Get_columns_property),
+        PPropertyValue::TYPE_INT, true, &m_sClass, sortHint++);
+    ms_oPropertySet->Add(spec);
+    ms_oPropertySetOrdered->Add(spec);
+
+    spec = new Toshi::TGUIPropertySpecSimple(Toshi::TSystem::GetCStringPool()->Get("rows"),
+        static_cast<Toshi::TGUIPropertySpecSimple::Setter>(&PGUIGridLayout::Set_rows_property),
+        static_cast<Toshi::TGUIPropertySpecSimple::Getter>(&PGUIGridLayout::Get_rows_property),
+        PPropertyValue::TYPE_INT, true, &m_sClass, sortHint++);
+    ms_oPropertySet->Add(spec);
+    ms_oPropertySetOrdered->Add(spec);
+
+    Toshi::TGUIInterface::AddLayoutClass(new Toshi::TGUILayoutInfo(Toshi::TSystem::GetCStringPool()->Get("PGUIGridLayout"), Toshi::TSystem::GetCStringPool()->Get("Grid Layout"), ms_oPropertySet));
+}
+
+// Frees the layout info and the property specs that InitialiseStatic made
+void __stdcall PGUIGridLayout::DeinitialiseStatic()
+{
+    delete ms_layout_info;
+    for (Toshi::TArray<Toshi::TGUIPropertySpec*>::Iterator it = ms_oPropertySet->Begin(); it.IsValid(); ++it) {
+        delete *it;
+    }
+    delete ms_oPropertySet;
+    delete ms_oPropertySetOrdered;
+    ms_oPropertySet = 0;
+    ms_oPropertySetOrdered = 0;
 }

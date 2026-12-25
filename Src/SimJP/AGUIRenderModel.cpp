@@ -1,5 +1,5 @@
 // AGUIRenderModel (SimJP.exe)
-#include "ARegisteredClasses.h"
+#include "AGUIRenderClasses.h"
 
 void AGUIRenderModel::SetViewAngle(float angle)
 {

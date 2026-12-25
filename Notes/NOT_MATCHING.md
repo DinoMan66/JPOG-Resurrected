@@ -321,3 +321,58 @@ Total: 272 functions. Progress numbers: Notes\VERIFIED_PROGRESS.md only.
 | TRenderInterface | TRenderInterface::CreateSystemResources | 0xbce0 |  |
 | TRenderInterface | TRenderInterface::FindNextResource | 0xc440 |  |
 
+## Walls written up on 2026-12-16 (mismatch session, rounds 826-830)
+
+- PGUICore, the 21 open `X::DeinitialiseStatic` with a TArray iterator: every block and instruction agrees except the callee-saved register
+  (ours ebx, original edi) and the saves that follow from it. One shape for all of them; attempts are in attempts.csv.
+- TNodeList::InsertTail callers (TGUIStyleState::AddComponent, TViewport::AddHandler, TGUIInterface::AddStyleInstance / AddTextureSection, the
+  PGUI AddItem functions): the original computes `&list` and `&list.m_oRoot` before the first store and needs one more register; ours computes
+  each just before its store. Store order is the same. Best lead: a local for End() taken before the stores (MATCHING_NOTES, round 830 experiment).
+- TMath::CeilToInt / FloorToInt: `fld; sub esp, 8; fist; fisub; fstp; pop; pop; setg/adc`. The compiler never emits `fist` + `pop` for C++;
+  this looks like inline assembly in the original. Ask the user before touching them (ORIGINAL ASSEMBLY rule).
+- AAnimatableObject::UpdateAllBones: not a wall; AAnimationSystem.h lacks about 25 pure virtual slots (original calls slot 46, ours 16).
+- AUnitHelicopter::GetFlyingCoordinate: the original calls GetCopterSteer, ours inlines it. With GetCopterSteer defined outside the class body
+  (round 829) it matches, but then the Cmd* functions stop matching. Solved in round 836: the Cmd* functions cast m_pSteer directly.
+
+## Session 2026-12-16 (second mismatch session)
+### Depends on -Op (flag not allowed by the anti-cheat, removed in round 832)
+53 SimJP functions matched in round 831 and do not match without `-Op`. Nothing in the source can replace it: the original reloads stored float
+locals (`fstp [esp+n]; fld [esp+n]`), keeps `fdiv` by a constant and keeps `fmul` by 2.0. verdict.py files them one after the other as
+compiler-limited; the cause is the flag.
+AActiveUnit::CanFlock, AActiveUnit::IAmLarge, AActiveUnit::IAmSmall, AActiveUnit::IsAwayFromFlock, AActiveUnit::IsUnitInsideTerritory,
+AActiveUnit::SeekRandomPointInsideTerritory, AActiveUnit::SetLookSpeed, AActiveUnit::SetSpeedDirect, AActiveUnit::SetSpeedModifier,
+AActiveUnit::SetSpeedModifierWalk, AActiveUnit::SetVariable, AActiveUnit::SetVisibility, AActiveUnit::StopLoopingSound,
+AAirSteer::GetMaxSpeed, AAutoLoadingData::GetVariableAsFloat, ACamera::SetFieldOfViewDegrees, ACommonBuildingComponent::AddSatChange,
+ADebugCamera::ConstDefaultPitch, ADriveSystem::Subsume, ADynamics::SetFriction, AFollowCamera::InputPushLeft,
+AFollowCamera::InputRotateRight, AHelicopterSteer::OverWaypoint, AInteriorPath::GetTimeToEnd, AMiniGameState::TimePenalty,
+AMission::GetObjectiveStatus, AMission::SendWeather, AMission::SetAreaTriggerColour, AMission::SetCPHIL,
+AMission::SetCurrentMiniGameParamList, AMission::SetDefaultMiniGameParamList, AMission::SetHintFlag, AMission::SetMaximumPhotos,
+AMission::SetObjectiveStatus, AMission::TriggerConditionMet, AParam::GetInt32, AParkTime::Serialise, APhotoAlbum::AdjustPenalty,
+APrimCapsule::GetLengthDiv2, ASafariSteer::HasFuelLeft, AStaffController::GetMonthlyCost, AStaffController::GetWagesPerMonth,
+ASteer::GetSpeedFromModifier, ATacMapCamera::InputRotateDown, ATacMapCamera::InputRotateLeft, ATacMapCamera::InputRotateRight,
+ATacMapCamera::InputRotateUp, ATarget::OnUpdate, AUnitBuilding::GetHealthRatio, AUnitDinosaur::DecreaseRampageTime,
+AVisitorInterface::CanCheckForSteerInteraction, AWeatherManager::GetWeatherInterp, AWeatherManager::GetWindStrengthAsMag.
+### Deferred: original assembly and -Op
+TMath::ACos, ASin, ATan, Exp, Log, Pow, Gain075, Bias, CeilToInt, FloorToInt, TruncToInt and TRandom::GetInt (both overloads) look like original
+assembly. The user is taking advice on these and on `-Op`. Evidence, options and status: DEFERRED_DECISIONS.md. Do not work on them.
+
+## Session 2026-12-16/17 (rounds 837-851)
+Likely compiler differences; the same source shape never gave the original code in the test shapes:
+- Copy constructors of TResource, TShader, TMesh, TNullResource, TMaterial, TBone: `movzx` + store of a byte member against `mov` through al.
+- TCString::MakeLower / MakeUpper: register of the loop counter only.
+- Register choice only, same instructions: TVector2 / TVector3 / TVector4::Normalise, AUnitFactory::GetUnitType, AUserData::Serialise,
+  TGUIWidget::ValidatePropertyInfo, EnableScratchPad, the StaticGetOrders functions, TMatrix44::TransformVector.
+- Callee-saved registers pushed at the top against spilled late (shrink-wrap): DiscardSectionList, GetDecalWithMaterial, FlushShadersRecurse,
+  TGUIWidget::TransformWidgetToDevice / TransformDeviceToWidget.
+Open, not compiler differences: PGUIMenuBar / PGUIMenuDialog destructors (registers of the listener loop; 11 shapes in VarN16 Lb).
+Functions with `fnstcw` / `fistp` conversions (AMission::GetParkMode, HasTimerElapsed, StartTimer, GetVisitorSatisfaction) depend on -Op: deferred.
+
+## Session 2026-12-17 (cloud, rounds 862-863)
+- TTerrainInterface::IncreaseVertexCacheTStamp: ICC 5 folds the unsigned wrap test (`stamp < old` with stamp = old + 1) and drops the clearing
+  loop (16 bytes against 75). Tried: the main form, GetVertexCacheTStamp(), `old > stamp`, a named old value (VarTStamp1-3, round 862). The
+  original keeps `lea edx,[eax+1]; cmp eax,edx; ja`. Next idea: the stamp's declared type, or a non-static member the compiler cannot see.
+- AUnit::Imp_GetScreenName: 22 bytes, the original clears the result first. A named local and a direct `return TLString(...)` (VarScreenName1-2)
+  give the same code as ours.
+- ASimJPSingleTendril::GetNext: 27 bytes; the inverted early return and a `for (;;)` loop (VarGetNext1-2) give our code.
+- AGeomIntersectResult::~AGeomIntersectResult (implicit): only difference is the original's doubled `je` after `test eax,eax` from the inlined
+  ~TArray<Contact>. APrimComposite's matched dtor has the same doubled `je`; its array element (Child) has a declared constructor, Contact has none.

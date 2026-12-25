@@ -1,5 +1,5 @@
 // AFossilHuntWorldMap (SimJP.exe): loading.
-#include "ARegisteredClasses.h"
+#include "AFossilHuntWorldMap.h"
 
 bool AFossilHuntWorldMap::Deserialise(const PProperties* properties)
 {

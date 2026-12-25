@@ -5,11 +5,11 @@
 
 namespace Toshi {
 
-bool TProfiler::ms_bPaused = true;
-TProfiler* TProfiler::ms_pFirst;
-__int64 TProfiler::ms_i64Frequency;
+bool TProfiler::m_sProfilerStopped = true;
+TProfiler* TProfiler::m_sChainHead;
+__int64 TProfiler::m_sFrequency;
 
-TProfilerStarter* TProfilerStarter::ms_pCurrent;
+TProfilerStarter* TProfilerStarter::m_sLastActive;
 
 TProfiler::~TProfiler()
 {
@@ -21,12 +21,12 @@ void __stdcall TProfiler::RestartPC()
 
 bool TProfiler::IsRunning()
 {
-    return !ms_bPaused;
+    return !m_sProfilerStopped;
 }
 
 void TProfiler::Start()
 {
-    ms_bPaused = false;
+    m_sProfilerStopped = false;
     QueryPerformanceCounter((LARGE_INTEGER*)&m_oStart);
 }
 
@@ -53,17 +53,18 @@ void TProfiler::Stop()
 {
     COUNTER_STRUCT now;
 
-    ms_bPaused = true;
+    m_sProfilerStopped = true;
     m_i64CallCount++;
     QueryPerformanceCounter((LARGE_INTEGER*)&now);
-    m_i64Elapsed = m_i64Elapsed + now.m_i64Value[0] - m_oStart.m_i64Value[0];
+    __int64 total = now.m_i64Value[0] + m_i64Elapsed;
+    m_i64Elapsed = total - m_oStart.m_i64Value[0];
     m_i64DeltaB = now.m_i64Value[1] - m_oStart.m_i64Value[1];
     m_i64DeltaC = now.m_i64Value[2] - m_oStart.m_i64Value[2];
 }
 
 double TProfiler::ElapsedInMS()
 {
-    return (double)m_i64Elapsed / ((double)ms_i64Frequency * 0.001);
+    return (double)m_i64Elapsed / ((double)m_sFrequency * 0.001);
 }
 
 void TProfiler::AddCounterStructs(COUNTER_STRUCT& first, COUNTER_STRUCT& second)
@@ -83,7 +84,7 @@ void TProfiler::Add(__int64& elapsed, __int64& other)
 
 TProfiler* __stdcall TProfiler::GetProfilerWithParentID(int id)
 {
-    TProfiler* profiler = ms_pFirst;
+    TProfiler* profiler = m_sChainHead;
     while (profiler != 0) {
         if (profiler->m_pParent != 0 && profiler->m_pParent->m_iID == id) {
             return profiler;
@@ -95,7 +96,7 @@ TProfiler* __stdcall TProfiler::GetProfilerWithParentID(int id)
 
 TProfiler* __stdcall TProfiler::GetProfiler(int id)
 {
-    TProfiler* profiler = ms_pFirst;
+    TProfiler* profiler = m_sChainHead;
     while (profiler != 0) {
         if (profiler->m_iID == id) {
             return profiler;
@@ -108,12 +109,11 @@ TProfiler* __stdcall TProfiler::GetProfiler(int id)
 TProfilerStarter::TProfilerStarter(TProfiler* profiler)
 {
     m_pProfiler = profiler;
-    if (!TProfiler::ms_bPaused) {
+    if (!TProfiler::m_sProfilerStopped) {
         QueryPerformanceCounter((LARGE_INTEGER*)&m_i64Start);
-        m_pParent = ms_pCurrent;
-        ms_pCurrent = this;
+        m_pParent = m_sLastActive;
+        m_sLastActive = this;
         m_unk20 = 0;
-        m_unk24 = 0;
         m_pProfiler->m_unkD0++;
     }
 }

@@ -2,7 +2,7 @@
 #include "ADialogUpgradeField.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ADialogUpgradeField)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ADialogUpgradeField)
 
 void ADialogUpgradeField::Update(AUnit* unit)
 {

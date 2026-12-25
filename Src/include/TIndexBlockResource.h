@@ -17,7 +17,15 @@ class TRENDERD3D_API TIndexBlockResource : public TResource
     TOSHI_DECLARE_CLASS(TIndexBlockResource)
     TOSHI_FREELIST_DECLARE()
 public:
-    class HALBuffer;
+    // What the renderer needs to draw from a block: the Direct3D buffer and the first index of the pool in it.
+    class HALBuffer
+    {
+    public:
+        HALBuffer() : m_usIndexOffset(0), m_pD3DIndexBuffer(0) {}
+
+        /* 0x0 */ unsigned short         m_usIndexOffset;       // name: guess (set by TIndexPoolResource::GetHAL)
+        /* 0x4 */ IDirect3DIndexBuffer8* m_pD3DIndexBuffer;
+    };
 
     TIndexBlockResource();
     virtual ~TIndexBlockResource();
@@ -55,9 +63,7 @@ private:
     /* 0x40 */ unsigned int           m_uiIndicesUsed;
     /* 0x44 */ unsigned int           m_uiLockCount;
     /* 0x48 */ int                    m_unk48;
-    /* 0x4C */ unsigned short        m_usUnk4C;
-    /* 0x4E */ unsigned short        m_usUnk4E;
-    /* 0x50 */ IDirect3DIndexBuffer8* m_pD3DIndexBuffer;
+    /* 0x4C */ HALBuffer              m_oHAL;
 };
 
 } // namespace Toshi

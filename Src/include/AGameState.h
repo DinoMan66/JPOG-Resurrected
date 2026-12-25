@@ -16,7 +16,10 @@ class AGameState : public ARootState
 public:
     static AGameController* ms_pGameController;
 
-    static AGameController* GetGameController();
+    __declspec(dllexport) static AGameController* GetGameController()
+    {
+        return ms_pGameController;
+    }
 
 public:
     virtual void OnRemoval();
@@ -29,10 +32,22 @@ public:
 
 protected:
     virtual bool ParentAllowed(ARootState& parent);
+    virtual bool ProcessMoreInfo(Toshi::TInputInterface::EventType type);
 
 public:
     AGameState();
     virtual ~AGameState();
+
+protected:
+    static int sm_iGCRefCount;     // game states alive; the game controller loads with the first
+public:
+    virtual bool ProcessInput(Toshi::TInputInterface::InputEvent const *, AInputMap *);
+
+public:
+    virtual bool ProcessCommand(AGUICommands::eSimJPCommandEnum, Toshi::TGUIWidget *);
+
+public:
+    virtual void OnInsertion();
 };
 
 #endif

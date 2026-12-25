@@ -13,7 +13,14 @@ public:
     enum FormatARGB { FORMAT_ARGB };
     enum FormatABGR { FORMAT_ABGR };
 
-    TGUIColour();                                                           // opaque white
+    // Opaque white. Inline: nothing calls the exported copy, every user builds it in place.
+    TGUIColour()
+    {
+        m_ucAlpha = 255;
+        m_ucRed = 255;
+        m_ucGreen = 255;
+        m_ucBlue = 255;
+    }
     TGUIColour(unsigned char red, unsigned char green, unsigned char blue, unsigned char alpha)
     {
         m_ucAlpha = alpha;
@@ -53,6 +60,12 @@ public:
     unsigned int GetABGR() const;
     unsigned int GetPlatformColour() const;
     void Get(float& alpha, float& red, float& green, float& blue) const;    // components in 0..1
+
+    // names: guess (PGUITRDisplayContext::PushModulateColour has them inlined)
+    unsigned char GetAlpha() const { return m_ucAlpha; }
+    unsigned char GetRed() const { return m_ucRed; }
+    unsigned char GetGreen() const { return m_ucGreen; }
+    unsigned char GetBlue() const { return m_ucBlue; }
 
 private:
     unsigned char m_ucAlpha;    // +0x00

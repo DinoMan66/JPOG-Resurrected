@@ -1,8 +1,11 @@
 // AHeadOfficePerformanceData: how head office rates the park.
 #include "AHeadOfficePerformanceData.h"
 #include "TNewDelete.h"
+#include "TSystem.h"
+#include "TLString.h"
+#include "TCString.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AHeadOfficePerformanceData)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AHeadOfficePerformanceData)
 
 bool AHeadOfficePerformanceData::IsCurrentlyMoneyGameOver()
 {
@@ -55,4 +58,12 @@ void AHeadOfficePerformanceData::Clear()
     m_bHadTornado = false;
     m_iTornadoDeaths = 0;
     m_bHadHerbSlaughter = false;
+}
+
+Toshi::TLString AHeadOfficePerformanceData::GetCurrentMessage()
+{
+    Toshi::TLocale* locale = Toshi::TSystem::GetLocale();
+    Toshi::TLString message;
+    message = locale->Get(m_iMessageId);
+    return message;
 }

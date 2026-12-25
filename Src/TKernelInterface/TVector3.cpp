@@ -290,18 +290,17 @@ void TVector3::Divide(const TVector3& a, float s)
 void TVector3::Normalise()
 {
     float lengthSq = x * x + y * y + z * z;
-    if (lengthSq == 0.0f) {
-        x = 0.0f;
-        y = 0.0f;
-        z = 1.0f;
-    } else {
+    if (lengthSq != 0.0f) {
         float inv = 1.0f / (float)sqrt(lengthSq);
         x *= inv;
         y *= inv;
         z *= inv;
+    } else {
+        x = 0.0f;
+        y = 0.0f;
+        z = 1.0f;
     }
 }
-
 
 bool TVector3::IsNormalised(float tolerance) const
 {
@@ -327,12 +326,11 @@ float TVector3::GetScalarProjection(TVector3& onto)
     return (z * oz + y * oy + x * ox) / (oz * oz + oy * oy + ox * ox);
 }
 
-
 void TVector3::RotateX(float angle)
 {
     float s, c;
     TMath::SinCos(angle, s, c);
-    float rotatedY = c * y + -s * z;
+    float rotatedY = y * c + -s * z;
     float rotatedZ = y * s + z * c;
     y = rotatedY;
     z = rotatedZ;
@@ -342,24 +340,16 @@ void TVector3::RotateY(float angle)
 {
     float s, c;
     TMath::SinCos(angle, s, c);
-    float rotatedX = c * x + s * z;
+    float rotatedX = x * c + z * s;
     float rotatedZ = -s * x + z * c;
     x = rotatedX;
     z = rotatedZ;
 }
 
-
-void TVector3::SetVectorProjection(TVector3& onto)
-{
-    float scalar = GetScalarProjection(onto);
-    TVector3 projection(onto.x * scalar, onto.y * scalar, scalar * onto.z);
-    *this = projection;
-}
-
 bool TVector3::IsReasonable(float limit) const
 {
     float negative = -limit;
-    if (negative <= x && x <= limit && negative <= y && y <= limit && negative <= z && z <= limit) {
+    if (x >= negative && x <= limit && y >= negative && y <= limit && z >= negative && z <= limit) {
         return true;
     }
     return false;

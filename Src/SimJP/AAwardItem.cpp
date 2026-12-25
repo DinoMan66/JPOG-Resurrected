@@ -1,8 +1,9 @@
 // AAwardItem: one award the park can win.
 #include "AAwardItem.h"
 #include "TNewDelete.h"
+#include "AAwardTrophyEffect.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AAwardItem)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AAwardItem)
 
 const Toshi::TNodeList<AAwardEffect>& AAwardItem::GetEffects() const
 {
@@ -24,11 +25,6 @@ AAwardManager::Category AAwardItem::GetCategory() const
     return m_eCategory;
 }
 
-int AAwardItem::GetUID() const
-{
-    return m_iUID;
-}
-
 Toshi::TLString AAwardItem::GetDescription() const
 {
     return m_oDescription;
@@ -44,3 +40,19 @@ AAwardManager::AwardStatus AAwardItem::GetStatus() const
     return g_85007c->GetItemStatus(this);
 }
 
+void AAwardItem::OnReceive()
+{
+    for (Toshi::TNodeList<AAwardEffect>::Iterator it = m_oEffects.Begin(); it != m_oEffects.End(); ++it)
+    {
+        it->OnReceive(this);
+    }
+    m_iTimesReceived++;
+}
+
+void AAwardItem::OnRetract()
+{
+    for (Toshi::TNodeList<AAwardEffect>::Iterator it = m_oEffects.Begin(); it != m_oEffects.End(); ++it)
+    {
+        it->OnRetract(this);
+    }
+}

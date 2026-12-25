@@ -72,3 +72,16 @@ APerception::APerception()
 APerception::~APerception()
 {
 }
+
+APerception::AvailabilityType __stdcall APerception::GetAvailabilityTypeFromName(const Toshi::TCString& name)
+{
+    int type;
+    for (type = 0; type < 11; type++)
+    {
+        if (m_aAvailabilityNames[type] == name)
+        {
+            break;
+        }
+    }
+    return static_cast<AvailabilityType>(type);
+}

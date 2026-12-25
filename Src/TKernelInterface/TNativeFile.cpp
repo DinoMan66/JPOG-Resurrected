@@ -152,45 +152,6 @@ int TNativeFile::Read(void* buffer, int size)
     return total;
 }
 
-int TNativeFile::Write(const void* buffer, int size)
-{
-    if (m_iPosition != m_iFilePointer) {
-        DWORD pointer = SetFilePointer(m_hFile, m_iPosition, 0, FILE_BEGIN);
-        m_iFilePointer = pointer;
-        if (pointer == -1) {
-            if (GetLastError() != 0) {
-                return 0;
-            }
-            pointer = m_iFilePointer;
-        }
-        m_iPosition = pointer;
-    }
-    if (m_bBuffered) {
-        if (m_iWriteLength + size >= 0x800) {
-            FlushWriteBuffer();
-        }
-        if (size >= 0x800) {
-            DWORD bytesWritten;
-            if (!WriteFile(m_hFile, buffer, size, &bytesWritten, 0)) {
-                return 0;
-            }
-            m_iFilePointer += bytesWritten;
-            m_iPosition = m_iFilePointer;
-            return bytesWritten;
-        }
-        memcpy(m_pWriteBuffer + m_iWriteLength, buffer, size);
-        m_iWriteLength += size;
-        return size;
-    }
-    DWORD bytesWritten;
-    if (!WriteFile(m_hFile, buffer, size, &bytesWritten, 0)) {
-        return 0;
-    }
-    m_iFilePointer += bytesWritten;
-    m_iPosition = m_iFilePointer;
-    return bytesWritten;
-}
-
 bool TNativeFile::Seek(int offset, TSEEK origin)
 {
     switch (origin) {
@@ -226,16 +187,12 @@ bool TNativeFile::Seek(int offset, TSEEK origin)
 
 int TNativeFile::GetSize()
 {
-    DWORD size = SetFilePointer(m_hFile, 0, 0, FILE_END);
-    m_iFilePointer = size;
-    if (size == -1) {
-        // -1 is also a valid position: only a set last error means failure
-        if (GetLastError() == 0) {
-            return m_iFilePointer;
-        }
+    m_iFilePointer = SetFilePointer(m_hFile, 0, 0, FILE_END);
+    // 0xFFFFFFFF is also a valid position: only a set last error means failure
+    if (static_cast<DWORD>(m_iFilePointer) == 0xFFFFFFFF && GetLastError() != 0) {
         return 0;
     }
-    return size;
+    return m_iFilePointer;
 }
 
 unsigned __int64 TNativeFile::GetDate()

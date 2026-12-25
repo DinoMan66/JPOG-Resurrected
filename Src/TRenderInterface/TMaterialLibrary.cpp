@@ -11,7 +11,6 @@
 #include "TCString.h"
 #include "TSystem.h"
 
-
 namespace Toshi {
 
 // The platform shaders and materials (TRenderD3DInterface.dll) - only the virtual slots this file
@@ -221,19 +220,6 @@ TMaterialLibrary::TMaterialLibrary(TMaterialLibraryManager* manager)   // 0xcee0
     m_pNameData = 0;
 }
 
-bool TMaterialLibrary::Create(const char* fileName)                    // 0xcf10
-{
-    TFile* file = TFile::Create(fileName, TFile::FileMode_Read);
-    if (file && ReadHeader(file) && LoadTextures(file) && LoadMaterials(file))
-    {
-        TFile::Destroy(file);
-        return true;
-    }
-    TFile::Destroy(file);
-    Destroy();
-    return false;
-}
-
 void TMaterialLibrary::Destroy()                                        // 0xcfa0
 {
     if (m_ppMaterials)
@@ -273,13 +259,10 @@ TMaterial* TMaterialLibrary::GetMaterial(const char* name)              // 0xd06
 bool TMaterialLibrary::ReadHeader(TFile* file)                          // 0xd090
 {
     struct { unsigned int m_uiMagic; unsigned int m_uiVersion; } header;
-    if (file->Read(&header, sizeof(header)) != sizeof(header))
-        return false;
-    if (header.m_uiMagic != 0x314c4d54)     // "TML1"
-        return false;
-    if (header.m_uiVersion != 0)
-        return false;
-    return true;
+    // the magic is "TML1"
+    return file->Read(&header, sizeof(header)) != sizeof(header) ? false
+        : header.m_uiMagic != 0x314c4d54 ? false
+        : header.m_uiVersion != 0 ? false : true;
 }
 
 bool TMaterialLibrary::LoadTextures(TFile* file)                        // 0xd0e0
@@ -304,22 +287,13 @@ bool TMaterialLibrary::LoadTexture(int index, TFile* file)              // 0xd17
     TTextureFactory* factory =
         (TTextureFactory*)TRenderInterface::GetRenderer()->GetSystemResource((TRenderInterface::SYSRESOURCES)18);
     void* data = tmalloc(header.m_uiDataSize, 0, -1);
-    if (data)
+    if (data && (header.m_uiDataSize != file->Read(data, header.m_uiDataSize)
+        || gs_aRemapFormat[header.m_usFormat] == 0
+        || !(m_ppTextures[header.m_uiIndex] = factory->CreateEx(data, header.m_uiDataSize, header.m_usWidth,
+            header.m_usHeight, 0, gs_aRemapFormat[header.m_usFormat], (header.m_usFlags & 2) ? 0 : 1))))
     {
-        if (file->Read(data, header.m_uiDataSize) != header.m_uiDataSize ||
-            gs_aRemapFormat[header.m_usFormat] == 0)
-        {
-            tfree(data);
-            return false;
-        }
-        m_ppTextures[header.m_uiIndex] =
-            factory->CreateEx(data, header.m_uiDataSize, header.m_usWidth, header.m_usHeight, 0,
-                              gs_aRemapFormat[header.m_usFormat], (header.m_usFlags & 2) ? 0 : 1);
-        if (!m_ppTextures[header.m_uiIndex])
-        {
-            tfree(data);
-            return false;
-        }
+        tfree(data);
+        return false;
     }
     tfree(data);
     return true;
@@ -332,7 +306,7 @@ bool TMaterialLibrary::LoadMaterials(TFile* file)                       // 0xd25
     m_ppMaterialNames = (char**)tmalloc(m_uiNumMaterials * sizeof(char*), 0, -1);
     unsigned int nameSize = m_uiNumMaterials * 32;
     m_pNameData = (char*)tmalloc(nameSize, 0, -1);
-    if (file->Read(m_pNameData, nameSize) != nameSize)
+    if (nameSize != file->Read(m_pNameData, nameSize))
         return false;
     m_ppMaterials = (TMaterial**)tmalloc(m_uiNumMaterials * sizeof(TMaterial*), 0, -1);
     unsigned int i;
@@ -347,22 +321,6 @@ bool TMaterialLibrary::LoadMaterials(TFile* file)                       // 0xd25
             return false;
     }
     return true;
-}
-
-bool TMaterialLibrary::LoadMaterial(int index, TFile* file)             // 0xd340
-{
-    TMLDISKMATERIALHEADER header;
-    if (file->Read(&header, sizeof(header)) != sizeof(header))
-        return false;
-    switch (header.m_usFlags & 0xf000)
-    {
-    case 0x0000: return LoadSkinMaterial(index, file, header);
-    case 0x1000: return LoadTerrainMaterial(index, file, header);
-    case 0x2000: return LoadTerrainDecalMaterial(index, file, header);
-    case 0x3000: return LoadSystemMaterial(index, file, header);
-    case 0x4000: return LoadSpriteMaterial(index, file, header);
-    }
-    return false;
 }
 
 bool TMaterialLibrary::LoadSkinMaterial(int index, TFile* file, TMLDISKMATERIALHEADER& header) // 0xd410
@@ -489,8 +447,9 @@ bool TMaterialLibrary::LoadSpriteMaterial(int index, TFile* file, TMLDISKMATERIA
         unsigned int textureIndex;
         if (file->Read(&textureIndex, 4) != 4)
             return false;
-        material->m_apTextures[i] = m_ppTextures[textureIndex];
-        m_ppTextures[textureIndex]->SetAddressModeMode((TTextureResource::ADDRESSMODE)2);
+        TTextureResource* texture = m_ppTextures[textureIndex];
+        material->m_apTextures[i] = texture;
+        texture->SetAddressModeMode((TTextureResource::ADDRESSMODE)2);
     }
     if (header.m_usFlags & 0x4)
         material->SetBlendMode(1);

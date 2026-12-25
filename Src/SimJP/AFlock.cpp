@@ -3,7 +3,7 @@
 #include "AUnitManager.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AFlock)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AFlock)
 
 AUnit* AFlock::GetFlockTarget()
 {
@@ -47,24 +47,9 @@ Toshi::TNodeList<AFlockUnit>& AFlock::GetFlockUnits()
     return m_oFlockUnits;
 }
 
-int AFlock::GetNeedCount() const
-{
-    return m_iNeedCount;
-}
-
 const Toshi::TVector3& AFlock::GetAlignmentDir()
 {
     return m_oAlignmentDir;
-}
-
-bool AFlock::IsFlockFull() const
-{
-    return m_oFlockUnits.Count() >= m_iMaxFlockSize;
-}
-
-int AFlock::GetFlockSize() const
-{
-    return m_oFlockUnits.Count();
 }
 
 AFlock::FLOCK_MODES AFlock::GetFlockMode() const
@@ -110,4 +95,22 @@ void AFlock::ClearFlockTarget()
 void AFlock::SetFlockTarget(unsigned int uid)
 {
     AUnitManager::ms_pSingleton->m_oUIDMap.Retrieve(uid, m_pTargetProxy);
+}
+
+void AFlock::SetFlockNeed(unsigned char need, bool set)
+{
+    if (set == true)
+    {
+        m_ucNeeds |= need;
+        m_iNeedCount++;
+    }
+    else
+    {
+        m_ucNeeds &= ~need;
+        // the flock drops its target once no need is left
+        if (--m_iNeedCount == 0)
+        {
+            m_pTargetProxy = 0;
+        }
+    }
 }

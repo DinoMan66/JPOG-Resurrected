@@ -2,7 +2,7 @@
 #include "ADeployArtifactServiceTarget.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ADeployArtifactServiceTarget)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ADeployArtifactServiceTarget)
 
 bool ADeployArtifactServiceTarget::IsUnitTarget() const
 {
@@ -32,10 +32,6 @@ int ADeployArtifactServiceTarget::GetArtifactType()
 Toshi::TVector3& ADeployArtifactServiceTarget::GetTargetPos()
 {
     return m_oTargetPos;
-}
-
-ADeployArtifactServiceTarget::ADeployArtifactServiceTarget()
-{
 }
 
 ADeployArtifactServiceTarget::~ADeployArtifactServiceTarget()

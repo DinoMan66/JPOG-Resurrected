@@ -2,7 +2,7 @@
 #include "AParams.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AParams)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AParams)
 
 AParam& AParams::Param(int index)
 {

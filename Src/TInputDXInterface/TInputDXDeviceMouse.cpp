@@ -131,12 +131,27 @@ int TInputDXDeviceMouse::ProcessEvents(Emitter& emitter, float dt)         // 0x
     }
     for (DWORD i = 0; i < count; i++)
     {
-        int button = -1;
+        int button;
         switch (data[i].dwOfs)
         {
-        case DIMOFS_BUTTON0: button = m_bSwapButtons ? 1 : 0; break;
-        case DIMOFS_BUTTON1: button = m_bSwapButtons ? 0 : 1; break;
-        case DIMOFS_BUTTON2: button = 2; break;
+        case DIMOFS_BUTTON0:
+            if (m_bSwapButtons)
+                button = 1;
+            else
+                button = 0;
+            break;
+        case DIMOFS_BUTTON1:
+            if (m_bSwapButtons)
+                button = 0;
+            else
+                button = 1;
+            break;
+        case DIMOFS_BUTTON2:
+            button = 2;
+            break;
+        default:
+            button = -1;
+            break;
         }
         if (button >= 0)
         {

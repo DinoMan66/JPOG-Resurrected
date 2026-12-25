@@ -28,7 +28,8 @@ private:
     /* 0x34 */ int m_iArtifactType;
 
 public:
-    ADeployArtifactServiceTarget();
+    __declspec(dllexport) ADeployArtifactServiceTarget() {}
+    ADeployArtifactServiceTarget(const Toshi::TVector3& position, int artifactType);
     virtual ~ADeployArtifactServiceTarget();
 
 public:

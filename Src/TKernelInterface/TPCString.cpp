@@ -36,7 +36,7 @@ int TPCString::Compare(const TPCString& other) const
 TCString __stdcall operator+(const TCString& a, const TPCString& b)
 {
     TCString result(a);
-    result += b.GetCString();
+    result += *b;
     return result;
 }
 

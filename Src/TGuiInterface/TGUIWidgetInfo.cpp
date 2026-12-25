@@ -3,6 +3,8 @@
 #define TGUIINTERFACE_EXPORTS
 #include "TNewDelete.h"
 #include "TGUIWidgetInfo.h"
+#include "TGUIPropertySpecSimple.h"
+#include "TSystem.h"
 
 namespace Toshi {
 
@@ -25,7 +27,7 @@ TGUIWidgetInfo::~TGUIWidgetInfo()
 void TGUIWidgetInfo::SetWidgetName(const TPCString& name)
 {
     m_oWidgetName = name;
-    m_pClass = TClass::Find(m_oWidgetName.GetCString().GetString(0), 0);
+    m_pClass = TClass::Find(m_oWidgetName->GetString(0), 0);
 }
 
 // Index of the component name in this widget's component list, or -1
@@ -57,6 +59,62 @@ unsigned int TGUIWidgetInfo::GetStateVarMask(const TPCString& name) const
         }
     }
     return 0;
+}
+
+void TGUIWidgetInfo::SetConcrete(bool concrete)
+{
+    m_bConcrete = concrete;
+}
+
+void TGUIWidgetInfo::SetProperties(TSortedArray<TGUIPropertySpec*, TGUIPropertySpec::Comparator>* properties)
+{
+    m_pProperties = properties;
+}
+
+TPCString TGUIWidgetInfo::GetStateExpression(TGUIStateRule rule) const
+{
+    return GetStateExpression(rule.m_unk00, rule.m_unk04);
+}
+
+const TGUIPropertySpec* TGUIWidgetInfo::GetPropertyInfo(const TPCString& name) const
+{
+    TGUIPropertySpecSimple key(name);
+    TArray<TGUIPropertySpec*>::Iterator it = m_pProperties->Find(&key);
+    if (it != m_pProperties->End()) {
+        return *it;
+    }
+    return 0;
+}
+
+// The state variables that the mask selects, as text
+TPCString TGUIWidgetInfo::GetStateExpression(unsigned int mask, unsigned int value) const
+{
+    if (mask == 0) {
+        return TSystem::GetCStringPool()->Get("default");
+    }
+    TCString expression;
+    bool more = false;
+    for (int i = 0; i < m_oStateVars.Count(); i++) {
+        if (mask & m_oStateVars[i].m_uiStateBits) {
+            if (more == true) {
+                expression += " and ";
+            }
+            if (!(value & m_oStateVars[i].m_uiStateBits)) {
+                expression += "not ";
+            }
+            expression += m_oStateVars[i].m_oName->GetString(0);
+            more = true;
+        }
+    }
+    return TSystem::GetCStringPool()->Get(expression);
+}
+
+void TGUIWidgetInfo::AddStateVars(const TSortedArray<TGUIStateVarInfo, TGUIStateVarInfo::Comparator>& stateVars)
+{
+    typedef TSortedArray<TGUIStateVarInfo, TGUIStateVarInfo::Comparator> StateVarSet;
+    for (TArray<TGUIStateVarInfo>::Iterator it = const_cast<StateVarSet&>(stateVars).Begin(); it.IsValid(); ++it) {
+        m_oStateVars.Add(*it);
+    }
 }
 
 } // namespace Toshi

@@ -1,7 +1,7 @@
 // AManualInteraction (SimJP.exe): an interaction driven by hand.
 #ifndef AMANUALINTERACTION_H
 #define AMANUALINTERACTION_H
-#include "ARegisteredClasses.h"
+#include "ASteerInteractions.h"
 
 class ASteer;
 
@@ -13,8 +13,11 @@ class AManualInteraction : public ASteerInteraction
     TOSHI_DECLARE_CLASS(AManualInteraction)
 
 public:
+    AManualInteraction(ASteer* steer);
+    virtual ~AManualInteraction();
     void SetFinished();
     virtual void Update(float deltaTime, ASteer* steer);
+    virtual bool IsFinished(ASteer* steer);
 
 private:
     /* 0x0C */ bool m_bFinished;

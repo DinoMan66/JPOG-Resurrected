@@ -26,6 +26,8 @@ public:
 
 protected:
     virtual void UpdateFields();
+
+private:
 };
 
 #endif

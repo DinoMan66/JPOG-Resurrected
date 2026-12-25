@@ -2,6 +2,7 @@
 #ifndef AINTERIORNETWORKDATA_H
 #define AINTERIORNETWORKDATA_H
 #include "AInteriorNetworkNames.h"
+#include "AUnitStaticData.h"
 #include "TObject.h"
 
 class AInteriorPathData;
@@ -9,11 +10,16 @@ class AInteriorPathData;
 using Toshi::TClass;
 using Toshi::TObject;
 
-class AInteriorNetworkData : public Toshi::TObject
+class AInteriorNetworkData : public AUnitStaticData
 {
     TOSHI_DECLARE_CLASS(AInteriorNetworkData)
 
 public:
+    AInteriorNetworkData();
+    virtual ~AInteriorNetworkData();
+
+public:
+    void Create(class AUnitBuilding& building, int network, const class PProperties* properties);
     int GetNumPaths();
     AInteriorPathData* GetPathData(int path);
     int GetNetworkNumber() const;

@@ -2,6 +2,7 @@
 #ifndef AFOSSILHUNTDIGSITE_H
 #define AFOSSILHUNTDIGSITE_H
 #include "TObject.h"
+#include "AFossilHuntRegion.h"
 #include "TPString.h"
 #include "TVector.h"
 
@@ -15,30 +16,57 @@ class TGUITextureSection;
 using Toshi::TClass;
 using Toshi::TObject;
 
-class AFossilHuntDigSite : public Toshi::TObject
+class AFossilHuntDigSite : public AFossilHuntRegion
 {
     TOSHI_DECLARE_CLASS(AFossilHuntDigSite)
 
 public:
     enum LocationType { };
 
+    AFossilHuntDigSite(AFossilHuntGround* ground);
+    virtual ~AFossilHuntDigSite();
+
     static void StartDeserialisation();
     bool Serialise(ASaveData& data);
-    bool IsDiggingEnabled() const;
-    bool HaveDug() const;
-    LocationType GetLocationType() const;
-    float GetCompletionTime() const;
-    int GetAllocatedTeams() const;
-    int GetMaxTeams() const;
-    AFossilHuntGround* GetHuntGround() const;
-    int* GetContentRatings();
-    Toshi::TGUITextureSection* GetDigTexture() const;
+    __declspec(dllexport) bool IsDiggingEnabled() const
+    {
+        return m_bDiggingEnabled;
+    }
+    __declspec(dllexport) bool HaveDug() const
+    {
+        return m_bHaveDug;
+    }
+    __declspec(dllexport) LocationType GetLocationType() const
+    {
+        return m_eLocationType;
+    }
+    __declspec(dllexport) float GetCompletionTime() const
+    {
+        return m_fCompletionTime;
+    }
+    __declspec(dllexport) int GetAllocatedTeams() const
+    {
+        return m_iAllocatedTeams;
+    }
+    __declspec(dllexport) int GetMaxTeams() const
+    {
+        return m_iMaxTeams;
+    }
+    __declspec(dllexport) AFossilHuntGround* GetHuntGround() const
+    {
+        return m_pHuntGround;
+    }
+    __declspec(dllexport) int* GetContentRatings()
+    {
+        return m_aiContentRatings;
+    }
+    float GetQuality() const;
+    __declspec(dllexport) Toshi::TGUITextureSection* GetDigTexture() const
+    {
+        return m_pDigTexture;
+    }
 
 private:
-    /* 0x04 */ unsigned char m_unk04[0xC];
-    /* 0x10 */ Toshi::TPCString m_oName;
-    /* 0x14 */ unsigned char m_unk14[4];
-    /* 0x18 */ Toshi::TVector2 m_oPosition;
     /* 0x20 */ Toshi::TPCString m_oTextureName;
     /* 0x24 */ Toshi::TGUITextureSection* m_pDigTexture;
     /* 0x28 */ AFossilHuntGround* m_pHuntGround;
@@ -52,11 +80,14 @@ private:
     /* 0x48 */ float m_fCompletionTime;
     /* 0x4C */ float m_fDigProgress;
     /* 0x50 */ LocationType m_eLocationType;
-    /* 0x54 */ unsigned char m_unk54[4];
+    /* 0x54 */ int m_unk54;
     /* 0x58 */ bool m_bDiggingEnabled;
 
 public:
-    Toshi::TPCString GetName() const;
+    __declspec(dllexport) Toshi::TPCString GetName() const
+    {
+        return m_oName;
+    }
 
 public:
     void AssignGold(int amount);
@@ -64,6 +95,19 @@ public:
 
 public:
     bool IsExhausted() const;
+
+public:
+    void SetDiggingEnabled(bool);
+
+public:
+    float GetCurrentProgress() const;
+    void SetAllocatedTeams(int);
+
+public:
+    void EndAssignContent();
+
+public:
+    void StartAssignContent(int);
 };
 
 #endif

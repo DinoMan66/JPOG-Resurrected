@@ -2,7 +2,7 @@
 #include "ASteerKinematics2D.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ASteerKinematics2D)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ASteerKinematics2D)
 
 const Toshi::TVector3& ASteerKinematics2D::GetPosition()
 {
@@ -121,4 +121,19 @@ float ASteerKinematics2D::GetSpeed()
 
 ASteerKinematics2D::~ASteerKinematics2D()
 {
+}
+
+bool ASteerKinematics2D::Create(const Toshi::TVector3& position, const Toshi::TVector3& direction, const ASteerTraits& traits, float speed)
+{
+    ASteerKinematics::Create(position, direction, traits, speed);
+    m_oFacing = direction;
+    m_oDesiredMovementDir = direction;
+    m_oPosition = position;
+    m_fSpeed = speed;
+    m_fDesiredSpeed = speed;
+    m_fRemainingDelta = 0.0f;
+    m_ucFlags = 1;
+    m_fSeekOffset = 0.0f;
+    m_oSeekTarget = position;
+    return true;
 }

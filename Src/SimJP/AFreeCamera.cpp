@@ -2,7 +2,18 @@
 #include "AFreeCamera.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AFreeCamera)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AFreeCamera)
+
+AFreeCamera::AFreeCamera()
+{
+    SetDefaultValues();
+    SetFlag(static_cast<FLAGS>(6), false);
+    SetFlag(static_cast<FLAGS>(7), false);
+    SetFlag(static_cast<FLAGS>(0xc), false);
+    SetFlag(static_cast<FLAGS>(0xd), false);
+    SetFlag(static_cast<FLAGS>(0x15), false);
+    m_bLockHeight = false;
+}
 
 void AFreeCamera::SetLockHeight(bool lock)
 {
@@ -84,7 +95,7 @@ void AFreeCamera::InputPushUp(float amount)
 
 void AFreeCamera::SetFacing(const Toshi::TVector3& facing)
 {
-    f50b720(facing);
+    ACamera::SetFacing(facing);
 }
 
 void AFreeCamera::InputZoomOut(float amount)
@@ -99,27 +110,27 @@ void AFreeCamera::InputZoomIn(float amount)
 
 void AFreeCamera::InputRotateDown(float amount)
 {
-    f50c580(-amount * 2.0f);
+    RotateVPUp(-amount * 2.0f);
 }
 
 void AFreeCamera::InputRotateUp(float amount)
 {
-    f50c580(amount * 2.0f);
+    RotateVPUp(amount * 2.0f);
 }
 
 void AFreeCamera::InputRotateRight(float amount)
 {
-    f50c5b0(amount * 2.0f);
+    RotateVPRight(amount * 2.0f);
 }
 
 void AFreeCamera::InputRotateLeft(float amount)
 {
-    f50c5b0(-amount * 2.0f);
+    RotateVPRight(-amount * 2.0f);
 }
 
 void AFreeCamera::InputPushLeft(float amount)
 {
-    f50bf00(-amount * 100.0f);
+    MoveRightHorizontal(-amount * 100.0f);
 }
 
 float AFreeCamera::ConstMinAltitude() const
@@ -134,4 +145,39 @@ float AFreeCamera::ConstMaxAltitude() const
 
 AFreeCamera::~AFreeCamera()
 {
+}
+
+void AFreeCamera::InputPushRight(float amount)
+{
+    MoveRightHorizontal(amount * AWorldCamera::scm_fMaxPushSpeed);
+}
+
+const ACamera& AFreeCamera::operator=(const ACamera& other)
+{
+    const ACamera& copy = AWorldCamera::operator=(other);
+    SetFlag(static_cast<FLAGS>(2), false);
+    SetFlag(static_cast<FLAGS>(6), false);
+    SetFlag(static_cast<FLAGS>(1), false);
+    SetFlag(static_cast<FLAGS>(0), false);
+    SetFlag(static_cast<FLAGS>(7), false);
+    SetFlag(static_cast<FLAGS>(0xC), false);
+    SetFlag(static_cast<FLAGS>(0xD), false);
+    SetFlag(static_cast<FLAGS>(0x15), false);
+    return copy;
+}
+
+void AFreeCamera::InputPushForwards(float amount)
+{
+    if (m_bLockHeight == true)
+    {
+        MoveForwardsHorizontal(scm_fMaxPushSpeed * amount);
+    }
+    else
+    {
+        Toshi::TVector3 direction;
+        Toshi::TQuaternion::RotateVector(direction, GetDesiredOrientation(), Toshi::TQuaternion::VEC3_ZERO_ROTATION);
+        Toshi::TVector3 focalPoint = GetFocalPoint();
+        focalPoint.Add(direction * (scm_fMaxPushSpeed * amount));
+        SetFocalPoint(focalPoint, false);
+    }
 }

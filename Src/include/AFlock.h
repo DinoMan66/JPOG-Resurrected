@@ -4,45 +4,81 @@
 #include "AUnit.h"
 #include "TNodeList.h"
 
-class AFlockUnit;
+// A dinosaur of a flock (no vtable; the first one of the list is the alpha).
+class AFlockUnit : public Toshi::TNodeList<AFlockUnit>::TNode
+{
+public:
+    AFlockUnit(unsigned int uid);
+    ~AFlockUnit() {}
+
+    // name: guess; returned by value, the original counts the reference around each use
+    Toshi::TManagedPtr<AUnitProxy> GetProxy() const
+    {
+        return m_oProxy;
+    }
+
+private:
+    /* 0x0C */ Toshi::TManagedPtr<AUnitProxy> m_oProxy;
+};
+
+class ASaveData;
 
 using Toshi::TClass;
 using Toshi::TObject;
 
-class AFlock : public Toshi::TObject
+// A flock is a node of the flock manager's list.
+class AFlock : public Toshi::TNodeList<AFlock>::TNode, public Toshi::TObject
 {
     TOSHI_DECLARE_CLASS(AFlock)
 
 public:
+    AFlock();
+
+public:
     bool AddUnitInternal(unsigned int uid);
+    bool Serialise(ASaveData& data);
+    bool Deserialise(ASaveData& data);
     enum FLOCK_MODES { };
 
     ~AFlock();
     const AUnit* GetAlphaUnit();
     void ClearFlockTarget();
     void SetFlockTarget(unsigned int uid);
+    void SetFlockNeed(unsigned char need, bool set);
     AUnit* GetFlockTarget();
     bool GetFlockNeed(unsigned char need) const;
     void SetSeparationRange(float range);
     void SetCohesionRange(float range);
     void SetFlockMode(FLOCK_MODES mode);
     void RenderDebugData();
+    void CalcFlockGroupParams();
     Toshi::TNodeList<AFlockUnit>& GetFlockUnits();
-    int GetNeedCount() const;
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) int GetNeedCount() const
+    {
+        return m_iNeedCount;
+    }
     const Toshi::TVector3& GetAlignmentDir();
     __declspec(dllexport) const Toshi::TVector3& GetCentreMass()
     {
         return m_oCentreMass;
     }
-    bool IsFlockFull() const;
-    int GetFlockSize() const;
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) bool IsFlockFull() const
+    {
+        return m_oFlockUnits.Count() >= m_iMaxFlockSize;
+    }
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) int GetFlockSize() const
+    {
+        return m_oFlockUnits.Count();
+    }
     FLOCK_MODES GetFlockMode() const;
     int GetMaxFlockSize() const;
     float GetFlockRadius() const;
     float GetSeparationRange() const;
 
 private:
-    /* 0x04 */ unsigned char m_unk04[0xC];
     /* 0x10 */ float m_fCohesionRange;
     /* 0x14 */ float m_fSeparationRange;
     /* 0x18 */ float m_fFlockRadius;
@@ -59,6 +95,20 @@ public:
 
 public:
     float GetCohesionRange() const;
+
+public:
+    bool SetAlpha(unsigned int);
+
+protected:
+    AFlockUnit * FindUnit(unsigned int);
+
+public:
+    void SetMaxFlockSize(int);
+    bool RemoveUnitInternal(unsigned int);
+    bool AddFlock(AFlock *);
+
+protected:
+    bool SetAlphaColoring(AFlockUnit *, bool);
 };
 
 #endif

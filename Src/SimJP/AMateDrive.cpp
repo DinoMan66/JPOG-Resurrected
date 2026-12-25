@@ -1,8 +1,10 @@
 // AMateDrive: the drive of a unit to mate.
 #include "AMateDrive.h"
+#include "APerception.h"
+#include "AActiveUnit.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AMateDrive)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AMateDrive)
 
 float AMateDrive::Need(const AActiveUnit& unit)
 {
@@ -18,4 +20,13 @@ AMateDrive::AMateDrive()
 
 AMateDrive::~AMateDrive()
 {
+}
+
+float AMateDrive::Avail(const AActiveUnit& unit)
+{
+    if (unit.GetPerception())
+    {
+        return unit.GetPerception()->GetHighestAvailability(static_cast<APerception::AvailabilityType>(3), unit);
+    }
+    return 0.0f;
 }

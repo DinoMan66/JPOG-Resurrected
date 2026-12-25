@@ -13,11 +13,25 @@ class AAnimatableObjectType : public Toshi::TObject
     TOSHI_DECLARE_CLASS(AAnimatableObjectType)
 
 public:
+    enum { NUM_STATES = 50 };
+
+    AAnimatableObjectType();
+    virtual ~AAnimatableObjectType();
+    bool AddAnimation(const Toshi::TCString& name, unsigned int animationID);
+
+public:
     const AAnimationState* GetState(OBJECT_ANIM_STATES state) const;
     AAnimationState* GetState(OBJECT_ANIM_STATES state);
 
 private:
-    /* 0x04 */ const AAnimationState* m_apStates[1];
+    /* 0x04 */ AAnimationState* m_apStates[NUM_STATES];
+
+public:
+    static const char* ms_apStateNames[];       // name: guess (AddAnimation compares a file name with them)
+    static OBJECT_ANIM_STATES __stdcall FindState(Toshi::TCString &);
+
+public:
+    void DumpStates() const;
 };
 
 #endif

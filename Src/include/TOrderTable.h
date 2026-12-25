@@ -5,6 +5,7 @@
 #include "TRenderD3DAPI.h"
 #include "TNodeList.h"
 #include "TRegMaterial.h"
+#include "TRenderPacket.h"
 
 namespace Toshi {
 
@@ -24,7 +25,8 @@ public:
     void UseMaterial(TRegMaterial* regMaterial);
     void Render();
     TRenderPacket* AllocRenderPacket();
-    unsigned int GetNumRendPackets();
+    // inline: TTerrainShaderHAL::GetNumRendPackets reads +0x0c directly
+    unsigned int GetNumRendPackets() { return m_uiNumRenderPackets; }
     unsigned int GetMaxRendPackets();
     unsigned int GetNumMaterials();
     unsigned int GetMaxMaterials();
@@ -42,6 +44,14 @@ private:
     TRegMaterial*  m_pUsedMaterials;            // +0x38 (unsorted shaders)
     TRegMaterial*  m_pUsedMaterialsSorted;      // +0x3c (sorted shaders)
 };
+
+inline TRenderPacket* TOrderTable::AllocRenderPacket()                     // 0x62f0
+{
+    TRenderPacket* packet = &m_pRenderPacketPool[m_uiNumRenderPackets++];
+    if (m_uiNumRenderPackets == m_uiMaxRenderPackets)
+        return 0;
+    return packet;
+}
 
 } // namespace Toshi
 #endif

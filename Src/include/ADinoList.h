@@ -2,6 +2,7 @@
 #ifndef ADINOLIST_H
 #define ADINOLIST_H
 #include "TObject.h"
+#include "TVector.h"
 #include "ADinoInfo.h"
 
 #include "ADNAItem.h"
@@ -10,18 +11,43 @@ extern int g_8c5548;
 
 class ADinoInfo;
 
+class AUnit;
+
 class ADinoList : public Toshi::TObject
 {
     TOSHI_DECLARE_CLASS(ADinoList)
 
 public:
-    const ADinoInfo* GetDinoInfo(int index) const;
+    virtual ~ADinoList();
+
+public:
+    ADinoList();
+
+public:
+    // inline exports (the original's copies sit in the inline export block)
+    __declspec(dllexport) const ADinoInfo* GetDinoInfo(int index) const
+    {
+        return &m_aDinoInfo[index];
+    }
     int FindDinosaur(const Toshi::TPCString& name);
+    int FindDinosaur(const char* name);
+    void HaveDestroyedDinosaur(AUnit* unit);
     void SetDNA(const Toshi::TPCString& name, int dna);
     bool AtMaximumDinoCapacity() const;
+    class AUnit* SpawnNewDinosaur(int type, const Toshi::TVector3& position, const Toshi::TVector3& facing);
+    class AUnit* SpawnNewDinosaur(int type);
     int GetDinoPopForClass(ADinoConstants::DinoClass dinoClass) const;
-    int GetDinoPop() const;
-    int GetNumDinoTypes() const;
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) int GetDinoPop() const
+    {
+        return m_iDinoPop;
+    }
+    __declspec(dllexport) int GetNumDinoTypes() const
+    {
+        return m_iNumDinoTypes;
+    }
+    int GetNumIncompleteDinoTypes() const;
+    int GetNumCanCreateDinoTypes() const;
     void CheatGiveValidInitialDNA();
     void CheatGiveValidFullDNA();
     void CheatGiveAllFullDNA();
@@ -56,6 +82,25 @@ public:
 
 public:
     static int __stdcall DinoCompareWorth(ADinoInfo const*, ADinoInfo const*);
+
+public:
+    bool Serialise(ASaveData &);
+    bool Deserialise(ASaveData &);
+    __declspec(dllexport) int GetNumExistingPopulationDinoTypes() const;
+    int GetTotalDNALevelOfAllDinos() const;
+    void SortDinoArray(Toshi::TArray<int> &, int (*)(ADinoInfo const *, ADinoInfo const *), int (*)(ADinoInfo const *, ADinoInfo const *));
+    void RefreshDinoSpeciesCounts();
+    int GetTotalDinoStarRatingInPark();
+    void UnloadAllModels();
+
+public:
+    int GetDinoTypeForAcquisition(ADinoConstants::ItemType) const;
+
+public:
+    int GetRandomDinoType();
+
+public:
+    void HaveCreatedDinosaur(int);
 };
 
 #endif

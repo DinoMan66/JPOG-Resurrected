@@ -140,13 +140,13 @@ private:
     } m_uValue;
 };
 
-class PPROPERTYPARSER_API PPropertyValueArray
+class PPROPERTYPARSER_API PPropertyValueArray : public Toshi::TRefCountBase, public Toshi::TArray<PPropertyValue>
 {
 public:
     // inline; emitted in PProperties.cpp's range (reverse declaration order)
-    PPropertyValueArray() : m_iRefCount(0), m_oValues(0, 0) {}
-    PPropertyValueArray(int size) : m_iRefCount(0), m_oValues(size, size) {}
-    PPropertyValueArray(const PPropertyValueArray& o) : m_iRefCount(0), m_oValues(o.m_oValues) {}
+    PPropertyValueArray() : Toshi::TArray<PPropertyValue>(0, 0) {}
+    PPropertyValueArray(int size) : Toshi::TArray<PPropertyValue>(size, size) {}
+    PPropertyValueArray(const PPropertyValueArray& o) : Toshi::TArray<PPropertyValue>(o) {}
     void Delete() { delete this; }
     ~PPropertyValueArray() {}
 
@@ -155,9 +155,6 @@ public:
     bool GetTVector2(Toshi::TVector2& v) const;
     bool GetTVector3(Toshi::TVector3& v) const;
     bool GetTQuaternion(Toshi::TQuaternion& q) const;
-
-    int m_iRefCount;                                // +0
-    Toshi::TArray<PPropertyValue> m_oValues;        // +4
 };
 
 #endif

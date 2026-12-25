@@ -51,7 +51,7 @@ void TPile::Reset()
     if (m_pFirstBlock != 0)
     {
         m_pCursor = (char*)m_pFirstBlock + sizeof(Block);
-        m_pEnd = (char*)m_pFirstBlock + sizeof(Block) + m_iBlockSize;
+        m_pEnd = m_pCursor + m_iBlockSize;
         m_iBlockIndex = 1;
     }
     else
@@ -74,14 +74,7 @@ void* TPile::RawAlloc(int size, int alignment)
     {
         int index;
         Block* block;
-        if (m_iBlockIndex < m_iNumBlocks)
-        {
-            // reuse a block left over from before the last Reset
-            block = m_pCurrentBlock->m_pNext;
-            m_pCurrentBlock = block;
-            index = m_iBlockIndex;
-        }
-        else
+        if (m_iBlockIndex >= m_iNumBlocks)
         {
             if (m_iMaxBlocks != 0 && m_iNumBlocks >= m_iMaxBlocks)
             {
@@ -107,6 +100,13 @@ void* TPile::RawAlloc(int size, int alignment)
             m_pCurrentBlock = block;
             index = m_iBlockIndex;
             m_iNumBlocks++;
+        }
+        else
+        {
+            // reuse a block left over from before the last Reset
+            block = m_pCurrentBlock->m_pNext;
+            m_pCurrentBlock = block;
+            index = m_iBlockIndex;
         }
         m_pEnd = (char*)block + m_iBlockSize + sizeof(Block);
         aligned = (char*)(((int)block + alignment + 3) & ~(alignment - 1));

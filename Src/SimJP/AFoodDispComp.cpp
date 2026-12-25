@@ -1,9 +1,13 @@
 // AFoodDispComp: a feeder that spawns food on a timer.
+#include "AAccessorTable.h"
+#include "ABaseAccessor.h"
 #include "AFoodDispComp.h"
 #include "PPropertyValue.h"
 #include "TNewDelete.h"
+#include "TSystem.h"
+#include "TLString.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AFoodDispComp)
+TOSHI_DEFINE_CLASS_FACTORY_CONCRETE(AFoodDispComp)
 
 bool AFoodDispComp::GetFlag(Flags flag)
 {
@@ -29,13 +33,13 @@ const Toshi::TClass* AFoodDispComp::GetStaticDataClass()
 
 AAccessorTable* AFoodDispComp::GetAccessorTable()
 {
-    return reinterpret_cast<AAccessorTable*>(g_8b6bd0);
+    return &g_8b6bd0;
 }
 
 void AFoodDispComp::UnitExitedPath(AUnit& unit, int path)
 {
-    m_fDelayForNextRelease = m_unk54;
     m_fDelayForDoorClosed = m_unk58;
+    m_fDelayForNextRelease = m_unk54;
 }
 
 bool AFoodDispComp::IsPathAllowed(const AUnit& unit, int path)
@@ -102,19 +106,10 @@ void AFoodDispComp::CanModifyDispenseMode(bool& canIncrease, bool& canDecrease)
     canDecrease = m_iDispenseMode < 1;
 }
 
-const AVisFoodData* AFoodDispComp::GetFoodDispData() const
-{
-    return reinterpret_cast<const AVisFoodData*>(GetUnitStaticData());
-}
-
-AVisFoodData* AFoodDispComp::GetFoodDispData()
-{
-    return reinterpret_cast<AVisFoodData*>(GetUnitStaticData());
-}
-
 void AFoodDispComp::GetDispenseCost(PPropertyValue& value)
 {
-    value = GetFoodDispData()->GetFoodTypeCost(m_iFoodType);
+    const AVisFoodData* data = reinterpret_cast<const AVisFoodData*>(static_cast<const AFoodDispComp*>(this)->GetUnitStaticData());
+    value = data->GetFoodTypeCost(m_iFoodType);
 }
 
 void AFoodDispComp::GetFrequency(PPropertyValue& value)
@@ -124,7 +119,8 @@ void AFoodDispComp::GetFrequency(PPropertyValue& value)
 
 void AFoodDispComp::GetCurrentFoodTypeScreenName(PPropertyValue& value)
 {
-    value = GetFoodDispData()->GetFoodTypeScreenName(m_iFoodType);
+    AVisFoodData* data = reinterpret_cast<AVisFoodData*>(GetUnitStaticData());
+    value = data->GetFoodTypeScreenName(m_iFoodType);
 }
 
 void AFoodDispComp::ModifyDispenseMode(const PPropertyValue& value)
@@ -154,4 +150,45 @@ void AFoodDispComp::SetUpgradeEnableFeedingSystem(const PPropertyValue& value)
 
 AFoodDispComp::~AFoodDispComp()
 {
+}
+
+// The named properties that the dialogs read and change.
+void __stdcall AFoodDispComp::InitialiseStatic()
+{
+    g_8b6bd0.Initialise(0);
+    g_8b6bd0.AddAccessor("FoodName",
+        static_cast<AAccessor::GetFunction>(&AFoodDispComp::GetCurrentFoodTypeScreenName),
+        0,
+        static_cast<AAccessor::CanModifyFunction>(&AFoodDispComp::CanModifyFoodType),
+        static_cast<AAccessor::SetFunction>(&AFoodDispComp::ModifyFoodType));
+    g_8b6bd0.AddAccessor("Frequency",
+        static_cast<AAccessor::GetFunction>(static_cast<void (AFoodDispComp::*)(PPropertyValue&)>(&AFoodDispComp::GetFrequency)),
+        static_cast<AAccessor::SetFunction>(&AFoodDispComp::SetFrequency),
+        static_cast<AAccessor::CanModifyFunction>(&AFoodDispComp::CanModifyFrequency));
+    g_8b6bd0.AddAccessor("DispenseMode",
+        static_cast<AAccessor::GetFunction>(&AFoodDispComp::GetDispenseMode),
+        0,
+        static_cast<AAccessor::CanModifyFunction>(&AFoodDispComp::CanModifyDispenseMode),
+        static_cast<AAccessor::SetFunction>(&AFoodDispComp::ModifyDispenseMode));
+    g_8b6bd0.AddAccessor("DispenseNow",
+        0,
+        0,
+        static_cast<AAccessor::CanModifyFunction>(&AFoodDispComp::CanDispenseNow),
+        static_cast<AAccessor::SetFunction>(&AFoodDispComp::DispenseNow));
+    g_8b6bd0.AddAccessor("PerUseCost",
+        static_cast<AAccessor::GetFunction>(&AFoodDispComp::GetDispenseCost));
+    g_8b6bd0.AddAccessor(new AUpgradeAccessor("ViewDomeFeedingSystem",
+        static_cast<AAccessor::SetFunction>(&AFoodDispComp::SetUpgradeEnableFeedingSystem)));
+}
+
+void AFoodDispComp::UpdateReleaseTime()
+{
+    ResetReleaseTime();
+}
+
+void AFoodDispComp::GetDispenseMode(PPropertyValue& value)
+{
+    Toshi::TLocale* locale = Toshi::TSystem::GetLocale();
+    static Toshi::TLString modeNames[2] = { locale->Get(0x1039), locale->Get(0x103A) };
+    value = modeNames[m_iDispenseMode];
 }

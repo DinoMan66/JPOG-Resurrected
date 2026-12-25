@@ -2,15 +2,21 @@
 #ifndef AAPPLICATION_H
 #define AAPPLICATION_H
 
+#include "TApplication.h"
+
 class ARootTask;
 class ADummyTask;
 
-class AApplication
+class __declspec(dllexport) AApplication : public Toshi::TApplication
 {
 public:
     ARootTask* GetRootTask() const;
+
 public:
-    /* 0x00 */ unsigned char m_unk00[0x1C];
+    virtual bool OnCreate(int argc, char** const argv);
+    virtual bool OnDestroy();
+
+public:
     /* 0x1C */ ARootTask* m_pRootTask;
     /* 0x20 */ ADummyTask* m_pInputRootTask;
     /* 0x24 */ ADummyTask* m_pUpdate1RootTask;

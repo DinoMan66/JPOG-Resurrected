@@ -6,11 +6,13 @@
 extern float g_8b6548;
 extern float g_8b654c;
 
-class AFreeCamera : public AWorldCamera
+class __declspec(dllexport) AFreeCamera : public AWorldCamera
 {
     TOSHI_DECLARE_CLASS(AFreeCamera)
 
 public:
+    virtual const ACamera& operator=(const ACamera& other);
+    AFreeCamera();
     void SetLockHeight(bool lock);
     virtual bool OnCreate();
     virtual float ConstMaxPitch() const;
@@ -43,6 +45,14 @@ protected:
 
 public:
     virtual ~AFreeCamera();
+public:
+    virtual void InputPushForwards(float);
+
+public:
+    virtual void InputPushBackwards(float);
+
+public:
+    virtual void InputPushRight(float);
 };
 
 #endif

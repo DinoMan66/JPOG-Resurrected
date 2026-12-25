@@ -1,9 +1,13 @@
 // Z:\Toshi\Source\TGUI - TGUIFrameComponent. The original file name is not in the binary's strings.
 // GetPreferredSize, CalculateDimensions, Paint and InitialiseStatic are still to do.
 #define TGUIINTERFACE_EXPORTS
+#define TOSHI_STRING_DTOR_INLINED
+#include "TNewDelete.h"
 #include "TGUIFrameComponent.h"
 #include "TGUIComponentInfo.h"
 #include "TMemory.h"
+#include "TGUIInterface.h"
+#include "TSystem.h"
 
 namespace Toshi {
 
@@ -49,6 +53,23 @@ TClass& TGUIFrameComponent::GetClass() const
     return m_sClass;
 }
 
+// The names are in the order of the elements in m_aElements
+void __stdcall TGUIFrameComponent::InitialiseStatic()
+{
+    ms_component_info.AddElementName(TSystem::GetCStringPool()->Get("topleft"));
+    ms_component_info.AddElementName(TSystem::GetCStringPool()->Get("topright"));
+    ms_component_info.AddElementName(TSystem::GetCStringPool()->Get("bottomleft"));
+    ms_component_info.AddElementName(TSystem::GetCStringPool()->Get("bottomright"));
+    ms_component_info.AddElementName(TSystem::GetCStringPool()->Get("top"));
+    ms_component_info.AddElementName(TSystem::GetCStringPool()->Get("bottom"));
+    ms_component_info.AddElementName(TSystem::GetCStringPool()->Get("left"));
+    ms_component_info.AddElementName(TSystem::GetCStringPool()->Get("right"));
+    ms_component_info.AddElementName(TSystem::GetCStringPool()->Get("middle"));
+    ms_component_info.SetComponentName(TSystem::GetCStringPool()->Get("TGUIFrameComponent"));
+    ms_component_info.SetComponentLabel(TSystem::GetCStringPool()->Get("3x3 Frame"));
+    TGUIInterface::AddComponentClass(&ms_component_info);
+}
+
 void __stdcall TGUIFrameComponent::DeinitialiseStatic()
 {
 }
@@ -61,6 +82,22 @@ TObject* __stdcall TGUIFrameComponent::CreateObjectInPlace(void* memory)
 TObject* __stdcall TGUIFrameComponent::CreateObject()
 {
     return new TGUIFrameComponent;
+}
+
+// The frame's borders and margins, without anything inside
+bool TGUIFrameComponent::GetPreferredSize(PPropertyValue* value, int& width, int& height, short maxWidth, short maxHeight) const
+{
+    Cache cache;
+    CalculateDimensions(value, &cache);
+    int frameWidth = cache.m_usLeft + cache.m_usRight;
+    frameWidth += GetMarginLeft();
+    frameWidth += GetMarginRight();
+    width = frameWidth;
+    int frameHeight = cache.m_usTop + cache.m_usBottom;
+    frameHeight += GetMarginTop();
+    frameHeight += GetMarginBottom();
+    height = frameHeight;
+    return true;
 }
 
 } // namespace Toshi

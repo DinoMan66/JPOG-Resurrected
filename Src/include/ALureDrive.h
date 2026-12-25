@@ -12,6 +12,9 @@ class ALureDrive : public ADrive
 {
     TOSHI_DECLARE_CLASS(ALureDrive)
 
+public:
+    ALureDrive();
+
 protected:
     virtual float Avail(const AActiveUnit& unit);
 
@@ -20,6 +23,8 @@ private:
 
 public:
     virtual ~ALureDrive();
+protected:
+    virtual float Need(AActiveUnit const &);
 };
 
 #endif

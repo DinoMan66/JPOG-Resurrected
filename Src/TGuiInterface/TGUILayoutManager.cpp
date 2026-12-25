@@ -47,7 +47,7 @@ TClass& TGUILayoutManager::GetClass() const
 
 void __stdcall TGUILayoutManager::DeinitialiseStatic()
 {
-    for (TArray<TGUIPropertySpec*>::Iterator it(*ms_oPropertySet); it.IsValid(); ++it) {
+    for (TArray<TGUIPropertySpec*>::Iterator it = ms_oPropertySet->Begin(); it.IsValid(); ++it) {
         delete *it;
     }
     delete ms_oPropertySet;

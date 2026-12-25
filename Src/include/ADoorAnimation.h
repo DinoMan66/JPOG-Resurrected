@@ -19,10 +19,16 @@ public:
     TOSHI_DECLARE_CLASS(ADoorAnimation)
 
 public:
+    ADoorAnimation();
+    virtual ~ADoorAnimation();
+
+public:
     virtual bool CanPathUserExit(AUnit& unit, int exit);
 
 private:
-    /* 0x0C */ unsigned int m_uiState : 2;
+    /* 0x0C */ unsigned int m_uiState : 2;         // 0 lowered, 1 raised, 2 going up, 3 going down
+    unsigned int m_bBlocksUsers : 1;                // names: caller (CanPathUserEnter)
+    unsigned int m_bHoldOpen : 1;
     /* 0x10 */ unsigned char m_ucRequests;
     /* 0x14 */ Toshi::TPCString m_oRaiseAnimation;
     /* 0x18 */ Toshi::TPCString m_oLowerAnimation;
@@ -68,6 +74,18 @@ public:
 
 public:
     virtual bool DoesMatchAnimationName(const Toshi::TCString& name);
+
+private:
+    /* 0x1C */ int m_iRaiseSound;            // names: caller (RaiseDoor, LowerDoor)
+    /* 0x20 */ int m_iLowerSound;
+public:
+    virtual void Update(float);
+
+public:
+    virtual bool CanPathUserEnter(AUnit &, int);
+
+protected:
+    virtual void Create(AUnitBuilding &, int, PProperties const *);
 };
 
 #endif

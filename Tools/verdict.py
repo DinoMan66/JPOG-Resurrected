@@ -179,7 +179,11 @@ def already_listed(limited_text, name):
     """Is this function named in COMPILER_LIMITED.md already (manual entries)?"""
     p = T.pretty(name)
     if "::" not in p:
-        return re.search(r"\b" + re.escape(p) + r"\b", limited_text) is not None
+        if p[:1].isalnum() or p[:1] == "_":
+            return re.search(r"\b" + re.escape(p) + r"\b", limited_text) is not None
+        # A name pretty() leaves mangled (template members such as ?SetCapacity@?$TArray@...) starts with '?', so
+        # a leading \b can never match it; look for the whole mangled name between non-name characters instead.
+        return re.search(r"(?<![\w?@$])" + re.escape(p) + r"(?![\w?@$])", limited_text) is not None
     cls, meth = p.split("::", 1)
     if p in limited_text:
         return True

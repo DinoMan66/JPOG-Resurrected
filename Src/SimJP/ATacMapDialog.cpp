@@ -2,13 +2,6 @@
 #include "ATacMapDialog.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ATacMapDialog)
-
-bool ATacMapDialog::OnUpdate(float deltaTime)
-{
-    return true;
-}
-
 bool ATacMapDialog::OnDeactivate()
 {
     return AFullScreenDialog::OnDeactivate();

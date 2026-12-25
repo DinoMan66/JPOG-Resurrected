@@ -37,11 +37,6 @@ int AUnitComponent::GetPopulation() const
     return 0;
 }
 
-AUnit* AUnitComponent::GetOwner()
-{
-    return m_pOwner->m_pUnit;
-}
-
 const AUnit* AUnitComponent::GetOwner() const
 {
     return m_pOwner->m_pUnit;
@@ -138,23 +133,35 @@ void AUnitComponent::Imp_UpdateControl(float deltaTime)
 {
 }
 
-void AUnitComponent::UpdateControl(float deltaTime)
-{
-    if (!m_bDoUpdate)
-    {
-        return;
-    }
-    Imp_UpdateControl(deltaTime);
-}
-
 const AUnitStaticData* AUnitComponent::GetUnitStaticData() const
 {
     AUnitFactoryUnitType* type = m_pOwner->m_pUnit->m_pTypeInfo;
-    return type->m_apUnitStaticData[m_iStaticDataIndex];
+    return type->m_aUnitStaticData.m_data[m_iStaticDataIndex];
 }
 
 AUnitStaticData* AUnitComponent::GetUnitStaticData()
 {
     AUnitFactoryUnitType* type = m_pOwner->m_pUnit->m_pTypeInfo;
-    return type->m_apUnitStaticData[m_iStaticDataIndex];
+    return type->m_aUnitStaticData.m_data[m_iStaticDataIndex];
+}
+
+float AUnitComponent::GetPopulationRatio() const
+{
+    int capacity = GetCapacity();
+    int population = GetPopulation();
+    if (capacity == 0)
+    {
+        return 0.0f;
+    }
+    return (float)population / capacity;
+}
+
+void AUnitComponent::InitialiseAllToshiStatics()
+{
+    m_sClass.RecurseTree(0, 0, f4f3f80, 0);
+}
+
+void AUnitComponent::SetOwner(AUnit& unit)
+{
+    m_pOwner = unit.m_oProxy;
 }

@@ -2,6 +2,7 @@
 #ifndef ASTEERINTERACTIONNODE_H
 #define ASTEERINTERACTIONNODE_H
 #include "TObject.h"
+#include "TNodeList.h"
 
 class PProperties;
 
@@ -11,17 +12,22 @@ class ASteer;
 using Toshi::TClass;
 using Toshi::TObject;
 
-class ASteerInteractionNode : public Toshi::TObject
+class ASteerInteractionNode : public Toshi::TObject, public Toshi::TNodeList<ASteerInteractionNode>::TNode
 {
     TOSHI_DECLARE_CLASS(ASteerInteractionNode)
 
 public:
-    virtual void InteractionDestroyed(ASteerInteraction* interaction);
-    virtual ASteerInteraction* CheckForNewInteraction(ASteer* steer);
-    virtual bool Initialise(const PProperties* properties);
+    ASteerInteractionNode();
+
 
 public:
     virtual ~ASteerInteractionNode();
+
+    // virtual functions in the original vtable order
+public:
+    virtual bool Initialise(const PProperties* properties);
+    virtual ASteerInteraction* CheckForNewInteraction(ASteer* steer);
+    virtual void InteractionDestroyed(ASteerInteraction* interaction);
 };
 
 #endif

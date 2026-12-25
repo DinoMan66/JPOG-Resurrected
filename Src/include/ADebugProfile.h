@@ -19,7 +19,8 @@ public:
     ~ADebugProfile();
 
 public:
-    ADebugProfile();
+    // In-class inline: the original never calls it where a profile is a static local.
+    __declspec(dllexport) ADebugProfile() {}
 };
 
 #endif

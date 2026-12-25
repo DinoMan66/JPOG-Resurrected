@@ -20,54 +20,9 @@ TCameraViewportHandler::TCameraViewportHandler(TCameraObject& camera)   // 0xeaf
 {
 }
 
-TRenderInterface* TCameraViewportHandler::GetRenderer()                 // 0xeb30
+TCameraObject& TCameraViewportHandler::GetCamera()                      // 0xf3d0
 {
-    if (GetCamera().GetViewport())
-        return GetCamera().GetViewport()->GetRenderer();
-    return 0;
-}
-
-bool __stdcall TCameraViewportHandler::OnBeginRenderEvent(TCameraViewportHandler* handler, TViewport* viewport,
-                                                          TViewport::BeginRenderEvent* event) // 0xeb60
-{
-    TCameraObject& camera = *handler->m_pCamera;
-    TRenderContext* context = viewport->GetRenderContext();
-    if (!camera.m_bEnabled)
-        return true;
-
-    TRenderContext::PROJECTIONPARAMS params = context->GetProjectionParameters();
-    params.m_Centre.x = camera.GetProjectionCentreX() * context->GetViewportParameters().fWidth;
-    params.m_Centre.y = camera.GetProjectionCentreY() * context->GetViewportParameters().fHeight;
-    if (camera.GetFOVMode() == TCameraObject::FOVMODE_HORIZONTAL)
-    {
-        params.m_Proj.x = params.m_Proj.y =
-            0.5f * context->GetViewportParameters().fWidth / tan(camera.GetFOV() * 0.5f);
-        if (camera.m_eProjType == TCameraObject::PROJTYPE_PERSPECTIVE)
-            params.m_Proj.y *= TRenderInterface::GetRenderer()->GetPixelAspectRatio();
-    }
-    else
-    {
-        params.m_Proj.y = params.m_Proj.x =
-            0.5f * context->GetViewportParameters().fHeight / tan(camera.GetFOV() * 0.5f);
-        if (camera.m_eProjType == TCameraObject::PROJTYPE_PERSPECTIVE)
-            params.m_Proj.x /= TRenderInterface::GetRenderer()->GetPixelAspectRatio();
-    }
-    params.m_fNearClip = camera.GetNear();
-    params.m_fFarClip = camera.GetFar();
-    context->SetProjectionParameters(params);
-
-    if (camera.m_eProjType == TCameraObject::PROJTYPE_PERSPECTIVE)
-        context->SetProjType(TRenderContext::PROJTYPE_PERSPECTIVE);
-    else if (camera.m_eProjType == TCameraObject::PROJTYPE_ORTHOGRAPHIC)
-        context->SetProjType(TRenderContext::PROJTYPE_ORTHOGRAPHIC);
-
-    TMatrix44 matrix;
-    camera.GetTransformObject()->GetLocalMatrix(matrix);
-    matrix.InvertOrthogonal();
-    context->SetWorldViewMatrix(matrix);
-    context->SetModelViewMatrix(matrix);
-    context->Update();
-    return true;
+    return *m_pCamera;
 }
 
 bool __stdcall TCameraViewportHandler::OnRenderEvent(TCameraViewportHandler* handler, TViewport* viewport,

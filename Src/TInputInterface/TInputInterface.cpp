@@ -12,7 +12,7 @@ TOSHI_DEFINE_CLASS_FUNCTIONS(TInputInterface)
 // ---------------------------------------------------------------- device list cleanup
 // Runs as a MEMBER destructor, after the two emitters are destroyed (the binary does the
 // emitters first, then this loop). Unlinks every device and deletes it.
-inline bool TInputInterface::DeviceList::IsNodeEmpty() const { return m_node.m_next == &m_node; }
+inline bool TInputInterface::DeviceList::IsNodeEmpty() const { return m_node.m_next == &m_node ? true : false; }
 inline bool TInputInterface::DeviceList::IsNodeLinked(TNode<TInputDevice>* n) const { return n != &m_node; }
 
 #define UNLINK_AND_DELETE(dev)                    \
@@ -26,7 +26,7 @@ inline bool TInputInterface::DeviceList::IsNodeLinked(TNode<TInputDevice>* n) co
 
 inline TInputInterface::DeviceList::~DeviceList()
 {
-    while (m_node.m_next != &m_node)
+    while (!IsNodeEmpty())
     {
         TInputDevice* dev = m_node.m_next;
         UNLINK_AND_DELETE(dev)

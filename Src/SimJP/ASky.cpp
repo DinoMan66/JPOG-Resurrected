@@ -1,8 +1,19 @@
 // ASky: the sky dome and its clouds.
 #include "ASky.h"
 #include "TNewDelete.h"
+#include "AGameController.h"
+#include "AParticles.h"
+#include "AParticleSystem.h"
+#include "AApplication.h"
+#include "ARootTask.h"
+#include "TRenderInterface.h"
+#include "AParkManager.h"
+#include "ASimJPTerrain.h"
+#include "TTerrainShader.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ASky)
+extern AApplication g_oTheApp;
+
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ASky)
 
 void ASky::ReadValsFromFile()
 {
@@ -36,4 +47,42 @@ const Toshi::TVector3& ASky::GetFrontTopColour()
 const Toshi::TVector3& ASky::GetFrontBotColour()
 {
     return m_oFrontBotColour;
+}
+
+void ASky::Destroy()
+{
+    if (m_pClouds)
+    {
+        g_oTheApp.GetRootTask()->GetGameController()->GetParticleSystem()->StopParticles(m_pClouds);
+        m_pClouds = 0;
+    }
+}
+
+void ASky::DestroyAllMeshes()
+{
+    for (unsigned int i = 0; i < m_uiNumMeshes; i++)
+    {
+        if (m_ppMeshes[i])
+        {
+            m_ppMeshes[i]->DestroyResource();
+            m_ppMeshes[i] = 0;
+        }
+    }
+}
+
+void ASky::CreateStreamingMeshes()
+{
+    Toshi::TManagedPtr<Toshi::TRenderInterface> renderer = g_oTheApp.GetRootTask()->GetRenderInterface();
+    renderer->GetSystemResource(static_cast<Toshi::TRenderInterface::SYSRESOURCES>(8));
+}
+
+// The simple terrain shader needs the colours of the sky
+void ASky::RenderStreamingMeshes(const Toshi::TVector3& frontBottom, const Toshi::TVector3& frontTop, const Toshi::TVector3& backBottom,
+                                 const Toshi::TVector3& backTop, int count, float alpha)
+{
+    Toshi::TTerrainShader* shader = AParkManager::GetTerrain()->GetTerrainShader();
+    if (!shader->IsHighEndTerrain())
+    {
+        shader->SetLowEndSkyCols(frontBottom, frontTop, backTop, backBottom);
+    }
 }

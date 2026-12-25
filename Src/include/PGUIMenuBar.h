@@ -5,12 +5,27 @@
 #include "PGUIAPI.h"
 #include "PGUIPanel.h"
 #include "PGUIItemData.h"
+#include "TListenerList.h"
 
+class PGUIButton;
 class PGUIMenuTree;
+namespace Toshi { class TGUIActionEvent; }
 class PGUIMenuTreeItem;
 
 class PGUI_API PGUIMenuBar : public PGUIPanel
 {
+public:
+    PGUIMenuBar();
+    virtual ~PGUIMenuBar();
+    virtual Toshi::TClass& GetClass() const;      // slot 0
+    static Toshi::TClass m_sClass;
+
+private:
+    static Toshi::TObject* __stdcall CreateObject();
+    static Toshi::TObject* __stdcall CreateObjectInPlace(void* memory);
+    static void __stdcall InitialiseStatic();
+    static void __stdcall DeinitialiseStatic();
+
 public:
     virtual PGUIMenuBar* Clone() const;                                  // slot 13
     static const Toshi::TGUIWidgetInfo* GetStaticWidgetInfo();
@@ -21,6 +36,7 @@ public:
     PGUIMenuTree* GetMenuTree() const;
     void SetMenuTree(PGUIMenuTree* tree);
     void SetRootItem(PGUIMenuTreeItem* item);
+    void SetSelectedItem(PGUIMenuTreeItem* item);
     void UpdateMenu();
     virtual PGUIMenuTreeItem* FindItemData(Toshi::TGUIWidget* widget);
 
@@ -31,19 +47,25 @@ protected:
 
     void SetSelectedButton(Toshi::TGUIWidget* button);
     void UpdateSelection();
-    void DiscardButton(Toshi::TGUIWidget* button);
+
+protected:
+    static Toshi::TGUIWidgetInfo* ms_widget_info;
+    static Toshi::TSortedArray<Toshi::TGUIPropertySpec*, Toshi::TGUIPropertySpec::Comparator>* ms_oPropertySetOrdered;
+    static Toshi::TArray<Toshi::TGUIPropertySpec*>* ms_oPropertySet;
 
 private:
+    void DiscardButton(Toshi::TGUIWidget* button);
+    static bool __stdcall OnButtonAction(PGUIMenuBar* menuBar, PGUIButton* button, Toshi::TGUIActionEvent* event);   // 0xdc20, the button listeners' callback
     PGUIMenuTree* m_pMenuTree;                  // +0x8C
     PGUIMenuTreeItem* m_pRootItem;              // +0x90
     PGUIMenuTreeItem* m_pSelectedItem;          // +0x94
     Toshi::TGUIWidget* m_pSelectedButton;       // +0x98
     Toshi::TNodeList<Toshi::TGUIWidget> m_oDiscardedButtons;    // +0x9C buttons kept for reuse
-    unsigned char m_unkAC[0x10];                // +0xAC second list (owner pointer, callback, sentinel)
+    Toshi::TListenerList<PGUIMenuBar, PGUIButton, Toshi::TGUIActionEvent> m_oButtonListeners;       // +0xAC name: guess
 
-    static Toshi::TGUIWidgetInfo* ms_widget_info;
-    static Toshi::TSortedArray<Toshi::TGUIPropertySpec*, Toshi::TGUIPropertySpec::Comparator>* ms_oPropertySetOrdered;
-    static Toshi::TArray<Toshi::TGUIPropertySpec*>* ms_oPropertySet;
+
+private:
+    Toshi::TGUIWidget* RecycleButton(Toshi::TGUIStyle*);
 };
 
 #endif

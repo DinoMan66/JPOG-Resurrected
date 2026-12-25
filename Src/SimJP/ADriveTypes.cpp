@@ -1,6 +1,6 @@
 // ADriveTypes (SimJP.exe): destructors of the ADrive subclasses.
 #include "ALureDrive.h"
-#include "ARegisteredClasses.h"
+#include "ADriveClasses.h"
 
 ADefecateDrive::~ADefecateDrive()
 {

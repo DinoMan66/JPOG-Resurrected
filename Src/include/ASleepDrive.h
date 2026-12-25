@@ -18,6 +18,8 @@ protected:
 public:
     ASleepDrive();
     virtual ~ASleepDrive();
+protected:
+    virtual float Need(AActiveUnit const &);
 };
 
 #endif

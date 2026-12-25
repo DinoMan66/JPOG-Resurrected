@@ -16,6 +16,10 @@ class ADinopediaDialog : public AFullScreenDialog
     TOSHI_DECLARE_CLASS(ADinopediaDialog)
 
 public:
+    ADinopediaDialog();
+    ADinopediaDialog(const char* name);
+
+public:
     enum DINOPEDIA_TYPE
     {
         DINOPEDIA_TYPE_1 = 1,
@@ -25,37 +29,36 @@ public:
         DINOPEDIA_TYPE_5 = 5
     };
 
-    virtual void UpdatePage();
-    virtual void PrevPage();
-    virtual void NextPage();
+    // Virtual slots 17 to 27 in the original order
+    virtual DINOPEDIA_TYPE GetType() const;
+    virtual Toshi::TClass const& GetNextDialog() const;
     virtual void Reset();
-    virtual void HandleRight();
+    virtual void HandleUp();
+    virtual void HandleDown();
     virtual void HandleLeft();
+    virtual void HandleRight();
+    virtual void NextPage();
+    virtual void PrevPage();
+    virtual void UpdatePage();
 
 protected:
     virtual void SetCurDialog(int dialog);
     int GetNumDialogs() const;
 
-private:
-    /* 0x60 */ unsigned char m_unk60[0x8];
+protected:
     /* 0x68 */ int m_iCurDialog;
     /* 0x6C */ int m_iNumDialogs;
 
 public:
-    virtual void HandleDown();
-    virtual void HandleUp();
-
-public:
     virtual bool OnDeactivate();
-
-public:
-    virtual Toshi::TClass const& GetNextDialog() const;
-
-public:
-    virtual DINOPEDIA_TYPE GetType() const;
+    virtual bool OnActivate();
+    virtual bool OnUpdate(float deltaTime);
 
 public:
     virtual ~ADinopediaDialog();
+
+protected:
+    /* 0x70 */ const Toshi::TClass** m_apDialogClasses;    // the class of each page, m_iNumDialogs of them
 };
 
 #endif

@@ -1,8 +1,9 @@
 // ABuildingExit: a doorway of a building and its road connection.
 #include "ABuildingExit.h"
+#include "ARoadPoint.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ABuildingExit)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ABuildingExit)
 
 void ABuildingExit::GetRoadPosition(Toshi::TVector2& position)
 {
@@ -13,16 +14,6 @@ void ABuildingExit::GetRoadPosition(Toshi::TVector2& position)
 void ABuildingExit::SetFlags(int flags)
 {
     m_iFlags = flags;
-}
-
-bool ABuildingExit::DoesHaveAnyInteriorLinks() const
-{
-    return m_iNumInteriorLinks > 0;
-}
-
-const bool ABuildingExit::IsFlagSafariRest() const
-{
-    return (m_iFlags & 0x20) != 0;
 }
 
 const bool ABuildingExit::IsFlagSafariEnd() const
@@ -55,16 +46,6 @@ const int ABuildingExit::GetFlags() const
     return m_iFlags;
 }
 
-ASafariPoint* ABuildingExit::GetSafariPoint() const
-{
-    return m_pSafariPoint;
-}
-
-ARoadPoint* ABuildingExit::GetRoadPoint() const
-{
-    return m_pRoadPoint;
-}
-
 const Toshi::TVector3& ABuildingExit::GetDirection() const
 {
     return m_oDirection;
@@ -80,26 +61,39 @@ void ABuildingExit::SetSafariPoint(AUnitBuilding* building, ASafariPoint* point)
     m_pSafariPoint = point;
 }
 
-const bool ABuildingExit::IsNormalRoadPoint() const
+void ABuildingExit::SetRoadPoint(AUnitBuilding* building, ARoadPoint* roadPoint, bool flag)
 {
-    if ((m_iFlags & 1) != 0 || (m_iFlags & 4) != 0 || (m_iFlags & 8) != 0 || (m_iFlags & 0x10) != 0)
+    if (m_pRoadPoint != 0)
     {
-        return false;
+        m_pRoadPoint->RemoveBuilding(*building);
     }
-    return true;
+    m_pRoadPoint = roadPoint;
+    if (roadPoint != 0)
+    {
+        roadPoint->AddBuilding(building, flag);
+    }
 }
 
 const bool ABuildingExit::IsSafariRoadPoint() const
 {
-    if ((m_iFlags & 8) != 0 || (m_iFlags & 0x10) != 0 || (m_iFlags & 0x20) != 0)
-    {
-        return true;
-    }
-    return false;
+    return (m_iFlags & 8) != 0 ? true : (m_iFlags & 0x10) != 0 ? true : false;
+}
+
+const bool ABuildingExit::IsNormalRoadPoint() const
+{
+    return !IsFlagInteriorOnly() && !IsFlagMarker() && (m_iFlags & 8) == 0 && (m_iFlags & 0x10) == 0;
 }
 
 void ABuildingExit::SetPosition(const Toshi::TVector3& position, const Toshi::TVector3& direction)
 {
     m_oPosition = position;
     m_oDirection = direction;
+}
+
+void __stdcall ABuildingExit::AddOptionalFlags(Toshi::TPCString& name, int& flags)
+{
+    if (!name.IsEmpty() && name->CompareNoCase("Blocking", -1) == 0)
+    {
+        flags |= 0x400;
+    }
 }

@@ -1,5 +1,7 @@
 // AThirstDrive (SimJP.exe): one of a dinosaur's drives.
-#include "ARegisteredClasses.h"
+#include "ADriveClasses.h"
+#include "APerception.h"
+#include "AActiveUnit.h"
 
 AThirstDrive::AThirstDrive()
 {
@@ -10,4 +12,13 @@ AThirstDrive::AThirstDrive()
 
 AThirstDrive::~AThirstDrive()
 {
+}
+
+float AThirstDrive::Avail(const AActiveUnit& unit)
+{
+    if (unit.GetPerception())
+    {
+        return unit.GetPerception()->GetHighestAvailability(static_cast<APerception::AvailabilityType>(2), unit);
+    }
+    return 0.0f;
 }

@@ -1,8 +1,9 @@
 // AVisShelterComponent: the part of a shelter that protects visitors.
 #include "AVisShelterComponent.h"
 #include "TNewDelete.h"
+#include "AUnit.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AVisShelterComponent)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AVisShelterComponent)
 
 AVisitorInterface::VisitorDrive AVisShelterComponent::GetPrimaryVisitorDrive() const
 {
@@ -24,4 +25,13 @@ AVisShelterComponent::AVisShelterComponent()
 
 AVisShelterComponent::~AVisShelterComponent()
 {
+}
+
+// People who are not visitors calm down when they leave the shelter
+void AVisShelterComponent::UnitExitedPath(AUnit& unit, int pathIndex)
+{
+    if (unit.IsVisitor() && !unit.IsDying() && !unit.IsUnitDead())
+    {
+        unit.StopPanic();
+    }
 }

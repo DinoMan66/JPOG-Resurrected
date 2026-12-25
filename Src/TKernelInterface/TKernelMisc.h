@@ -121,7 +121,7 @@ struct __declspec(dllexport) TDateTime
     unsigned char day;
 };
 
-class __declspec(dllexport) TSystem
+struct __declspec(dllexport) TSystem
 {
 public:
     static bool __stdcall GetLocalTime(TDateTime& dateTime);

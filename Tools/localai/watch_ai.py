@@ -239,7 +239,7 @@ def auto_preread(state):
 RUN_TOOLS = {"next.py", "neighbours.py", "batch.py", "fields.py", "regress.py", "inlinecheck.py", "mapsuggest.py",
              "notes_index.py", "verdict.py", "scoreall.py", "show.py", "trivial.py", "classmap.py", "similar.py",
              "shapescan.py", "calleescan.py", "uiscan.py", "instances.py", "dis.py", "vtables.py", "switchgen.py",
-             "mismatch.py"}
+             "mismatch.py", "importnames.py"}
 
 
 MAX_RUN_LINES = 40

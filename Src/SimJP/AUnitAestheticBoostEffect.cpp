@@ -1,10 +1,8 @@
 // AUnitAestheticBoostEffect: a temporary boost to the looks of a unit.
 #include "AUnitAestheticBoostEffect.h"
-
-bool AUnitAestheticBoostEffect::IsActive()
-{
-    return (m_ucFlags & 1) != 0;
-}
+#include "AUnit.h"
+#include "AUnitFactoryUnitType.h"
+#include "TNewDelete.h"
 
 void AUnitAestheticBoostEffect::SetActive(bool active)
 {
@@ -15,4 +13,14 @@ void AUnitAestheticBoostEffect::SetActive(bool active)
         else
             m_ucFlags &= ~1;
     }
+}
+
+AUnitAestheticBoostEffect* AUnitAestheticBoostEffect::LoadEffect(AUnit* unit)
+{
+    const PProperties* properties = unit->GetTypeInfo()->GetSubSection("AestheticEffect");
+    if (properties)
+    {
+        return new AUnitAestheticBoostEffect(properties);
+    }
+    return 0;
 }

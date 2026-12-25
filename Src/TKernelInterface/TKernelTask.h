@@ -4,13 +4,15 @@
 #ifndef TKERNELTASK_H
 #define TKERNELTASK_H
 #include "TKernelObject.h"
+#include "TNodeTree.h"
 #include "TRef.h"
+#include "TRefCounted.h"
 
 namespace Toshi {
 
 class TScheduler;
 
-class __declspec(dllexport) TTask : public TObject
+class __declspec(dllexport) TTask : public TObject, public TRefCounted, public TNodeTree<TTask>::TNode
 {
 public:
     TTask();
@@ -47,12 +49,7 @@ private:
     static void __stdcall InitialiseStatic();
     static void __stdcall DeinitialiseStatic();
 
-    int m_unk04;                            // +0x04
-    int m_unk08;                            // +0x08
-    TTask* m_unk0C;                         // +0x0C (list links point at the task itself while it is alone)
-    TTask* m_unk10;                         // +0x10
-    int m_unk14;                            // +0x14
-    int m_unk18;                            // +0x18
+    // +0x04 the reference count, +0x08 the links of the scheduler's task tree
     unsigned int m_uFlags;                  // +0x1C (1 created, 2 active, 4 dying)
     TRef<TScheduler> m_pScheduler;          // +0x20 (counted reference: the scheduler's count is at +0x04)
 };

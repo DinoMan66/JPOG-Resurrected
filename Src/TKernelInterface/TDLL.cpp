@@ -9,22 +9,9 @@ TDLL::TDLL()
     m_hModule = 0;
 }
 
-TDLL::TDLL(const TDLL& other)
-    : m_oFilename(other.m_oFilename)
-{
-    m_hModule = other.m_hModule;
-}
-
 TDLL::~TDLL()
 {
     Unload();
-}
-
-TDLL& TDLL::operator=(TDLL& other)
-{
-    m_oFilename = other.m_oFilename;
-    m_hModule = other.m_hModule;
-    return *this;
 }
 
 bool TDLL::Load(const TCString& filename)

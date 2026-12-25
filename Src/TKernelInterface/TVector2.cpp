@@ -273,13 +273,13 @@ void TVector2::Divide(const TVector2& a, float s)
 void TVector2::Normalise()
 {
     float lengthSq = x * x + y * y;
-    if (lengthSq == 0.0f) {
-        x = 1.0f;
-        y = 0.0f;
-    } else {
+    if (lengthSq != 0.0f) {
         float inv = 1.0f / (float)sqrt(lengthSq);
         x *= inv;
         y *= inv;
+    } else {
+        x = 1.0f;
+        y = 0.0f;
     }
 }
 
@@ -296,8 +296,8 @@ void TVector2::Rotate(float angle)
 {
     float s, c;
     TMath::SinCos(angle, s, c);
-    float rotatedX = c * x + s * y;
-    float rotatedY = -s * x + c * y;
+    float rotatedX = x * c + y * s;
+    float rotatedY = -s * x + y * c;
     x = rotatedX;
     y = rotatedY;
 }

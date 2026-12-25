@@ -9,7 +9,8 @@ class AEnclosureAnalyser;
 class AHQualities;
 
 extern unsigned char g_8b6ea0[];
-extern unsigned char g_8b6f10[];
+class AAccessorTable;
+extern AAccessorTable g_8b6f10;
 
 #include "AVisData.h"
 
@@ -29,25 +30,42 @@ protected:
     virtual const Toshi::TClass* GetStaticDataClass();
 public:
     int GetAttractionNameIndex();
-    virtual AEnclosureAnalyser* GetEnclosureAnalyser();
-    const AVisData* GetVisData() const;
-    AVisData* GetVisData();
-    int GetVisitorFee() const;
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) const AVisData* GetVisData() const
+    {
+        return reinterpret_cast<const AVisData*>(GetUnitStaticData());
+    }
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) AVisData* GetVisData()
+    {
+        return reinterpret_cast<AVisData*>(GetUnitStaticData());
+    }
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) int GetVisitorFee() const
+    {
+        return m_iVisitorFee;
+    }
     virtual AAccessorTable* GetAccessorTable();
     void CanModifyAttractionName(bool& canIncrease, bool& canDecrease);
     ACommonBuildingComponent* GetCommonBuildingComponent();
     virtual int GetCapacity() const;
     virtual int GetPopulation() const;
-    virtual AVisitorInterface::VisitorAttractionTypes GetVisitorAttractionType(int index);
-    virtual int GetNumAttractionTypes() const;
-    virtual bool DoAcceptVisitor(AVisitorInterface& visitor);
-    virtual const AHQualities* GetDinoHabitatQualities() const;
-    virtual float GetServiceQuality() const;
-    virtual int GetBaseExpectedFee() const;
-    virtual bool DoesSatisfyPrimaryDrive() const;
 
+public:
+    // Virtual slots 32 to 41, in the original order.
+    virtual bool DoesSatisfyPrimaryDrive() const;
+    virtual float GetVisitorNeedManual() const;
 private:
-    virtual AVisitorInterface::VisitorAttractionTypes vf34();
+    virtual AVisitorInterface::VisitorDrive GetPrimaryVisitorDrive() const = 0;
+public:
+    virtual int GetBaseExpectedFee() const;
+    virtual float GetServiceQuality() const;
+    virtual const AHQualities* GetDinoHabitatQualities() const;
+    virtual bool DoAcceptVisitor(AVisitorInterface& visitor);
+    virtual int GetNumAttractionTypes() const;
+    virtual AVisitorInterface::VisitorAttractionTypes GetVisitorAttractionType(int index);
+    virtual AEnclosureAnalyser* GetEnclosureAnalyser();
+protected:
 
     /* 0x10 */ int m_iCapacity;
     /* 0x14 */ int m_iPopulation;
@@ -65,8 +83,6 @@ public:
 public:
     void ModifyPerUseFee(const PPropertyValue& value);
 
-public:
-    virtual float GetVisitorNeedManual() const;
 
 public:
     virtual bool Deserialise(ASaveData& data);
@@ -74,6 +90,22 @@ public:
 public:
     AVisComponent();
     virtual ~AVisComponent();
+
+public:
+    void CanModifyPerUseFee(bool&, bool&);
+    void ModifyAttractionName(const PPropertyValue&);
+    void EnterCamera(const PPropertyValue&);
+public:
+    virtual void Initialise(AUnit &, PProperties const *);
+
+protected:
+    virtual void Imp_UpdateControl(float);
+
+protected:
+    void ChargeFee(AVisitorInterface &);
+
+protected:
+    void AddVisitorDirtiness();
 };
 
 #endif

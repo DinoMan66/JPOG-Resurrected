@@ -23,15 +23,6 @@ TBitArray::~TBitArray()
     Destroy();
 }
 
-bool TBitArray::Create(int size, int initialValue)
-{
-    m_iSize = size;
-    m_uFill = (initialValue != 0) ? 0xffffffff : 0;
-    m_pBuffer = (unsigned int*)tmalloc(((size + 31) >> 5) * 4, 0, -1);
-    Reset();
-    return true;
-}
-
 void TBitArray::Reset()
 {
     int wordCount = (m_iSize + 31) >> 5;

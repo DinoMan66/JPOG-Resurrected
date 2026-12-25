@@ -112,7 +112,7 @@ def classify(ours, orig, index_in_func=0):
         return "regalloc", "same instruction, different registers"
     # shrink-wrap / prologue differences: a callee-saved push on one side only
     def is_cs_push(t):
-        return mnem(t) == "push" and regs_of(t) & CALLEE_SAVED and len(regs_of(t)) == 1
+        return mnem(t) == "push" and len(regs_of(t)) == 1 and regs_of(t) <= CALLEE_SAVED
     if (is_cs_push(o) != is_cs_push(g)) and index_in_func <= 4:
         return "shrink-wrap", "callee-saved register saved in a different place"
     # scheduling: same multiset of instruction shapes in the next few instructions

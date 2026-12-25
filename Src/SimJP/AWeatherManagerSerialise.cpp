@@ -1,0 +1,64 @@
+// AWeatherManager: saving and loading.
+#include "AWeatherManager.h"
+#include "ASaveData.h"
+#include "AUnitManager.h"
+
+bool AWeatherManager::Serialise(ASaveData& data)
+{
+    AUnitManager::GetUnitManager()->SerialiseUnitProxy(data, m_oTornado);
+    data.PutValue("Duration", m_fCurWeatherTime);
+    data.PutValue("LengthOfNextWeather", m_fWeatherDuration);
+    data.PutValue("EndOfFade", m_fEndOfFade);
+    data.PutValue("EndOfWeather", m_fNextWeatherTime);
+    data.PutValue("CurTemp", m_fCurrentTemperature);
+    data.PutValue("NextTemp", m_fNextTemperature);
+    data.PutValue("NextNextTemp", m_fNextNextTemperature);
+    data.PutValue("CurWeatherType", static_cast<int>(m_eCurrentWeather));
+    data.PutValue("OldWeatherType", static_cast<int>(m_ePreviousWeather));
+    data.PutValue("NextWeatherType", static_cast<int>(m_eNextWeather));
+    data.PutValue("NextNextWeatherType", static_cast<int>(m_eNextNextWeather));
+    data.PutValue("CurFadeIn", static_cast<int>(m_eFadeIn));
+    data.PutValue("CurFadeOut", static_cast<int>(m_eFadeOut));
+    data.PutValue("CurFadeType", static_cast<int>(m_eFadeType));
+    data.PutValue("OldFadeType", static_cast<int>(m_eOldFadeType));
+    data.PutValue("StartAmb", m_oStartAmb);
+    data.PutValue("EndAmb", m_oEndAmb);
+    data.PutValue("StartLight", m_oStartLight);
+    data.PutValue("EndLight", m_oEndLight);
+    data.PutValue("StartWaterHeight", m_fStartWaterHeight);
+    data.PutValue("EndWaterHeight", m_fEndWaterHeight);
+    data.PutValue("StartWaterSpec", m_fStartWaterSpec);
+    data.PutValue("EndWaterSpec", m_fEndWaterSpec);
+    data.PutValue("StartWaterRough", m_fStartWaterRough);
+    data.PutValue("EndWaterRough", m_fEndWaterRough);
+    data.PutValue("StartGrassMod", m_fStartGrassMod);
+    data.PutValue("EndGrassMod", m_fEndGrassMod);
+    data.PutValue("CurWindDir", m_oWindDir);
+    data.PutValue("NewWindDir", m_oNewWindDir);
+    data.PutValue("OldWindDirAngle", m_fOldWindDirAngle);
+    data.PutValue("NewWindDirAngle", m_fNewWindDirAngle);
+    data.PutValue("CurWindDirAngle", m_fCurWindDirAngle);
+    data.PutValue("CurWindStrength", m_fWindStrength);
+    data.PutValue("OldWindStrength", m_fOldWindStrength);
+    data.PutValue("NewWindStrength", m_fNewWindStrength);
+    data.PutValue("WindSpeed", m_fWindSpeed);
+    data.PutValue("NewWindPos", m_oNewWindPos);
+    data.PutValue("DinoThirst", m_fDinoThirstModifier);
+    data.PutValue("DinoFatigue", m_fDinoFatigueModifier);
+    data.PutValue("DinoRage", m_fDinoRageTimeModifier);
+    data.PutValue("CleanerSpeed", m_fCleanerSpeedModifier);
+    data.PutValue("HelicopterSpeed", m_fHelicopterSpeedModifier);
+    data.PutValue("VisitorSat", m_iVisitorSatOffset);
+    data.PutValue("VisitorThirst", m_fVisitorThirstModifier);
+    data.PutValue("VisitorFatigue", m_fVisitorFatigueModifier);
+    data.PutValue("TimeToNextThunder", m_fTimeToNextThunder);
+    data.PutValue("LightningTimeLeft", m_fLightningTime);
+    data.PutValue("ThunderTimeLeft", m_fThunderTime);
+    data.PutValue("LightningLength", m_fLightningLength);
+    data.PutValue("ThunderLength", m_fThunderLength);
+    data.PutValue("TimeToDecTreeDensity", m_fTimeToDecTreeDensity);
+    data.PutValue("IssuedStormWarning", m_bIssuedStormWarning);
+    data.PutValue("WindObjectFacing", m_oWindObjectFacing);
+    data.PutValue("WeatherLocked", m_bWeatherLocked);
+    return true;
+}

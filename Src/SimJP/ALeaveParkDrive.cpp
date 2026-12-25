@@ -2,7 +2,7 @@
 #include "ALeaveParkDrive.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ALeaveParkDrive)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ALeaveParkDrive)
 
 float ALeaveParkDrive::Avail(const AActiveUnit& unit)
 {

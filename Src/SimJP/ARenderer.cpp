@@ -2,7 +2,7 @@
 #include "ARenderer.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ARenderer)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ARenderer)
 
 float ARenderer::GetLastRenderTime()
 {
@@ -27,16 +27,6 @@ bool ARenderer::DidScreenCaptureFail()
 bool ARenderer::IsScreenCaptureReady()
 {
     return m_iScreenCaptureState == 3;
-}
-
-Toshi::TEmitter<ARenderer, ARenderer::PreRenderEvent>& ARenderer::GetPreRenderEmitter()
-{
-    return m_oPreRenderEmitter;
-}
-
-Toshi::TViewport* ARenderer::GetViewport()
-{
-    return m_pViewport;
 }
 
 float ARenderer::GetFarClip()
@@ -71,6 +61,18 @@ bool __stdcall ARenderer::OnOptionLoad(ARenderer* renderer, AOptions* options, A
     return true;
 }
 
+bool __stdcall ARenderer::RenderSkyHandler(ARenderer* renderer, Toshi::TViewport* viewport, Toshi::TViewport::RenderEvent* event)
+{
+    renderer->RenderSky(viewport, event);
+    return true;
+}
+
+bool __stdcall ARenderer::RenderHandler(ARenderer* renderer, Toshi::TViewport* viewport, Toshi::TViewport::RenderEvent* event)
+{
+    renderer->Render(viewport, event);
+    return true;
+}
+
 void ARenderer::FreeScreenCaptureBuffer()
 {
     if (m_pScreenCaptureBuffer)
@@ -79,4 +81,12 @@ void ARenderer::FreeScreenCaptureBuffer()
         m_pScreenCaptureBuffer = 0;
     }
     m_iScreenCaptureState = 0;
+}
+
+void ARenderer::OnDestroy()
+{
+    m_oOptionLoadListener.Disconnect();
+    m_oRenderListener.Disconnect();
+    m_oRenderSkyListener.Disconnect();
+    TTask::OnDestroy();
 }

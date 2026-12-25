@@ -16,6 +16,12 @@ public:
     {
     }
 
+    // name: guess (PGUIListBox::OnButtonPress has it inlined)
+    bool Contains(int x, int y) const
+    {
+        return x >= m_iX && y >= m_iY && x < m_iX + m_iWidth && y < m_iY + m_iHeight;
+    }
+
     TGUIRectangle(int x, int y, int width, int height)
         : m_iX(x)
         , m_iY(y)

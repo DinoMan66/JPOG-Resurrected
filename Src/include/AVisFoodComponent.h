@@ -25,6 +25,9 @@ public:
     TOSHI_DECLARE_CLASS(AVisFoodComponent)
 
 public:
+    AVisFoodComponent();
+
+public:
     int GetCurrentFoodType() const;
 
 private:
@@ -67,6 +70,27 @@ public:
 
 public:
     virtual AVisitorInterface::VisitorDrive GetPrimaryVisitorDrive() const;
+
+public:
+    void GetFoodTypeScreenName(PPropertyValue&);
+    void UpdateFoodType();
+    void CanModifyFoodType(bool&, bool&);
+    void ModifyFoodType(const PPropertyValue&);
+    void ModifyBonusType(const PPropertyValue&);
+public:
+    virtual void Initialise(AUnit &, PProperties const *);
+
+public:
+    virtual float GetPathExitDelay(AUnit const &, int);
+
+public:
+    virtual void UnitExitedPath(AUnit &, int);
+
+public:
+    virtual void AffectTemptation(AVisitorTemptation &);
+
+private:
+    static const ANamedAnimation sm_oVisitorServeAnim;
 };
 
 #endif

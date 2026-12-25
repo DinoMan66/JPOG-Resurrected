@@ -19,3 +19,8 @@ void AResearchSerumFoundEffect::OnAvailable(AResearchItem* item, bool immediate)
 AResearchSerumFoundEffect::~AResearchSerumFoundEffect()
 {
 }
+
+AResearchEffect* __stdcall AResearchSerumFoundEffect::Create(const PPropertyValue* value, AResearchItem* item, AResearchManager* manager)
+{
+    return new AResearchSerumFoundEffect(0);
+}

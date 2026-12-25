@@ -3,7 +3,7 @@
 #include "AModelRepos.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AToshiAnimationSystem)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AToshiAnimationSystem)
 
 AModelRepos* AToshiAnimationSystem::GetModelRepos()
 {
@@ -37,4 +37,13 @@ const Toshi::TVector3& AToshiAnimationSystem::GetRootNodeRotOffset(AModel* model
 const Toshi::TVector3& AToshiAnimationSystem::GetRootNodeOffset(AModel* model)
 {
     return m_pModelRepos->GetRootNodeOffset(model);
+}
+
+bool AToshiAnimationSystem::PreCacheModel(const Toshi::TCString& name)
+{
+    if (LoadModel(name) != 0)
+    {
+        return true;
+    }
+    return false;
 }

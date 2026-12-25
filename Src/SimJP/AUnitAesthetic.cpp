@@ -2,7 +2,7 @@
 #include "AUnitAesthetic.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AUnitAesthetic)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AUnitAesthetic)
 
 void AUnitAesthetic::UnitHasExitedBuilding(AUnit& unit, AUnit::LeaveBuildingReason reason)
 {

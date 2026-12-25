@@ -4,19 +4,6 @@
 namespace ACameraMove
 {
 
-AttachmentTransition::~AttachmentTransition()
-{
-}
-
-ReferenceTransition::~ReferenceTransition()
-{
-}
-
-} // namespace ACameraMove
-
-namespace ACameraMove
-{
-
 void Transition::GetStartFrame(Camera& camera)
 {
     GetFrameData(0.0f, camera);
@@ -68,12 +55,12 @@ float TimeScaleTransition::GetLength()
 
 float HermiteTransition::GetLength()
 {
-    if (m_unk14 == 0)
+    if (m_oKeys.Count() == 0)
     {
         return 0.0f;
     }
 
-    return m_pLastKey->m_unk38;
+    return m_oKeys.Tail()->m_fTime;
 }
 
 } // namespace ACameraMove

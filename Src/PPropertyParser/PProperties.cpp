@@ -78,12 +78,6 @@ void PProperties::PutProperty(const PPropertyName& name, const PPropertyValue& v
     m_iPropertyCount++;
 }
 
-void PProperties::PutProperty(const PPropertyName& name, const PPropertyValue& value)
-{
-    m_oPropertySet.InsertTail(new PProperty(name, value));
-    m_iPropertyCount++;
-}
-
 void PProperties::PutPropertyUnique(const TPCString& name, const TPCString& subName, const PPropertyValue& value, const TPCString& comment)
 {
     PutPropertyUnique(PPropertyName(name, subName), value, comment);
@@ -95,19 +89,6 @@ void PProperties::PutPropertyUnique(const PPropertyName& name, const PPropertyVa
 {
     m_oPropertySet.InsertTail(new PProperty(name, value, comment));
     m_iPropertyCount++;
-}
-
-void PProperties::PutPropertyUnique(const PPropertyName& name, const PPropertyValue& value)
-{
-    for (TQList<PProperty>::Iterator it = m_oPropertySet.Begin(); it != m_oPropertySet.End(); ++it)
-    {
-        if (it->GetName() == name)
-        {
-            it->SetValue(value);
-            return;
-        }
-    }
-    PutProperty(name, value);
 }
 
 const PPropertyValue* PProperties::GetProperty(const PPropertyName& name) const
@@ -126,30 +107,6 @@ const PPropertyValue* PProperties::GetProperty(const TPCString& name, int index)
     TCString str;
     str.Format("%i", index);
     return GetProperty(PPropertyName(name, TSystem::GetCStringPool()->Get(str)));
-}
-
-const PPropertyValue* PProperties::GetRequiredProperty(const TPCString& name, const TClass* type) const
-{
-    const PPropertyValue* value = GetProperty(PPropertyName(name));
-    if (!value) return 0;
-    if (value->GetType() != type) return 0;
-    return value;
-}
-
-const PPropertyValue* PProperties::GetRequiredProperty(const TPCString& name, const TPCString& subName, const TClass* type) const
-{
-    const PPropertyValue* value = GetProperty(PPropertyName(name, subName));
-    if (!value) return 0;
-    if (value->GetType() != type) return 0;
-    return value;
-}
-
-const PPropertyValue* PProperties::GetRequiredProperty(const TPCString& name, int index, const TClass* type) const
-{
-    const PPropertyValue* value = GetProperty(name, index);
-    if (!value) return 0;
-    if (value->GetType() != type) return 0;
-    return value;
 }
 
 const PPropertyValue* PProperties::GetOptionalProperty(const TPCString& name, const TClass* type) const
@@ -177,14 +134,15 @@ const PProperties::PProperty* PProperties::FindProperty(const TPCString& name, T
 {
     while (it != m_oPropertySet.End())
     {
-        if (it->GetName().GetName() == name)
+        PProperty* p = it;
+        if (p->GetName().GetName() == name)
         {
-            PProperty* p = it;
             ++it;
             return p;
         }
         ++it;
     }
+    it = m_oPropertySet.End();
     return 0;
 }
 
@@ -200,7 +158,7 @@ void PProperties::Sort()
         sorted.InsertAt(it.m_index, 1);
         sorted[it] = entry;
     }
-    for (TArray<PPropertySortEntry>::Iterator i = sorted.Begin(); i != sorted.End(); ++i)
+    for (TArray<PPropertySortEntry>::Iterator i = sorted.Begin(); i.IsValid(); ++i)
         m_oPropertySet.InsertTail(i->m_pProperty);
 }
 

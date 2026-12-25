@@ -1,15 +1,13 @@
 // AMiniGameController
 #include "AMission.h"
-#include "TNewDelete.h"
+#include "ARegisteredClasses.h"
+#include "ASaveData.h"
+#include "AParkManager.h"
 
 extern unsigned char g_852d40;
 
 
 
-Toshi::TEmitter<AMiniGameController, AMiniGameController::MiniGameControllerEvent>& AMiniGameController::GetEventEmitter()
-{
-    return m_oEventEmitter;
-}
 
 void __stdcall AMiniGameController::DeinitialiseStatic()
 {
@@ -45,4 +43,24 @@ void AMiniGameController::ToggleCheatVehicleShootMode()
         g_852d40 &= ~1;
     else
         g_852d40 |= 1;
+}
+
+bool AMiniGameController::Serialise(ASaveData& data)
+{
+    if (AParkManager::GetParkManager()->SaveAsMission() == true)
+    {
+        m_oParamLists.DeleteAll();
+    }
+    data.f692220(m_oParamLists);
+    return true;
+}
+
+bool AMiniGameController::Deserialise(ASaveData& data)
+{
+    m_oParamLists.DeleteAll();
+    if (data.GetClassVersionMajor(m_sClass) >= 4)
+    {
+        data.f691f40(m_oParamLists);
+    }
+    return true;
 }

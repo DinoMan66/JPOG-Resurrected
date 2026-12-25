@@ -18,6 +18,14 @@ class ABuildPreviewPopup : public AGameDialog
     TOSHI_DECLARE_CLASS(ABuildPreviewPopup)
 
 public:
+    virtual ~ABuildPreviewPopup();
+
+public:
+    ABuildPreviewPopup();
+    ABuildPreviewPopup(const char* name);
+    void Initialise();
+
+public:
     Toshi::TGUIWidget* GetFootprint();
     Toshi::TGUIWidget* GetHelpLabel();
     Toshi::TGUIWidget* GetCountLabel();
@@ -25,7 +33,7 @@ public:
     Toshi::TGUIWidget* GetNameLabel();
 
 private:
-    /* 0x60 */ unsigned char m_unk60[0x8];
+    /* 0x64 */ unsigned char m_unk64[0x4];
     /* 0x68 */ Toshi::TGUIWidget* m_pNameLabel;
     /* 0x6C */ Toshi::TGUIWidget* m_pCostLabel;
     /* 0x70 */ Toshi::TGUIWidget* m_pCountLabel;

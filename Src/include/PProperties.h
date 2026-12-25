@@ -74,7 +74,7 @@ public:
     Toshi::TQList<PProperty>::Iterator End() const { return m_oPropertySet.End(); }
     PProperties* GetParentProperties() const { return m_pParent; }
     int GetPropertyCount() const { return m_iPropertyCount; }
-    bool IsEmpty() const { return m_oPropertySet.IsEmpty(); }
+    bool IsEmpty() const { return m_oPropertySet.Begin() == m_oPropertySet.End(); }
     const Toshi::TQList<PProperty>& GetPropertySet() const { return m_oPropertySet; }
     Toshi::TQList<PProperty>& GetPropertySet() { return m_oPropertySet; }
 

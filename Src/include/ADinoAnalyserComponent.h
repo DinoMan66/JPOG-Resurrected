@@ -3,19 +3,36 @@
 #define ADINOANALYSERCOMPONENT_H
 #include "TObject.h"
 #include "TArray.h"
+#include "TLString.h"
+#include "APhotoAnalyserComponent.h"
 
 using Toshi::TClass;
 using Toshi::TObject;
 
-class ADinoAnalyserComponent : public Toshi::TObject
+class ADinoAnalyserComponent : public APhotoAnalyserComponent
 {
     TOSHI_DECLARE_CLASS(ADinoAnalyserComponent)
+
+public:
+    ADinoAnalyserComponent();
+    ADinoAnalyserComponent(float range, APhotoAnalyser* analyser);
+    virtual ~ADinoAnalyserComponent();
 
 public:
     class DinoInfo
     {
     public:
-        /* 0x00 */ unsigned char m_unk00[4];
+        DinoInfo(const Toshi::TLString& name, int score)
+        {
+            m_strName = name;
+            m_iCount = 1;
+            m_iScore = score;
+        }
+        DinoInfo() {}
+
+        /* 0x00 */ Toshi::TLString m_strName;         // name: caller (AddDinoScoreInfo)
+        /* 0x04 */ int m_iScore;                      // name: caller (AddDinoScoreInfo)
+        /* 0x08 */ int m_iCount;                      // name: caller (AddDinoScoreInfo)
     };
 
     const Toshi::TArray<DinoInfo>& GetDinoScoreArray() const;
@@ -23,8 +40,17 @@ public:
 private:
     bool IsDinoSleeping(class AUnitDinosaur* dinosaur);
 
-    /* 0x04 */ unsigned char m_unk04[0x14];
+    /* 0x10 */ int m_unk10;
+    /* 0x14 */ float m_unk14;
     /* 0x18 */ Toshi::TArray<DinoInfo> m_oDinoScores;
+
+private:
+    bool IsDinoDrinking(AUnitDinosaur *);
+    bool IsDinoEating(AUnitDinosaur *);
+    bool IsDinoViolent(AUnitDinosaur *);
+    bool IsDinoPlaying(AUnitDinosaur *);
+    bool IsDinoHunting(AUnitDinosaur *);
+    void AddDinoScoreInfo(Toshi::TLString &, int);
 };
 
 #endif

@@ -47,8 +47,8 @@ public:
 
     PPropertyReader();
     virtual ~PPropertyReader();
-    virtual bool Open(const Toshi::TCString& fileName, Toshi::TFile* file);    // slot 3
     virtual bool Open(const Toshi::TCString& fileName);                        // slot 4
+    virtual bool Open(const Toshi::TCString& fileName, Toshi::TFile* file);    // slot 3
     void Close();
     void AddDefinitionBlock(Toshi::TManagedPtr<PPropertyBlock> block);
 

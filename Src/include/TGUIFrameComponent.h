@@ -26,6 +26,16 @@ public:
     static TClass m_sClass;
 
 protected:
+    // The sizes CalculateDimensions finds. Only the four borders are known.
+    struct Cache
+    {
+        /* 0x00 */ unsigned short m_usTop;      // name: guess
+        /* 0x02 */ unsigned short m_usBottom;   // name: guess
+        /* 0x04 */ unsigned short m_usLeft;     // name: guess
+        /* 0x06 */ unsigned short m_usRight;    // name: guess
+        /* 0x08 */ int m_unk08[2];
+    };
+    void CalculateDimensions(PPropertyValue* value, Cache* cache) const;
     TGUIFrameComponent(const TGUIFrameComponent& other);
 
     virtual const TGUIComponentInfo* GetComponentInfo() const;

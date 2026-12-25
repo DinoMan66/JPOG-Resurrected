@@ -13,6 +13,10 @@ class ASteerKinematicsSimple2D : public ASteerKinematics
     TOSHI_DECLARE_CLASS(ASteerKinematicsSimple2D)
 
 public:
+    ASteerKinematicsSimple2D();
+
+public:
+    virtual ~ASteerKinematicsSimple2D();
     virtual const Toshi::TVector3& GetPosition();
     virtual Toshi::TVector3 GetVelocity();
     virtual float GetSpeed();
@@ -43,7 +47,27 @@ public:
     virtual const Toshi::TVector3& GetFacingDir();
 
 public:
-    virtual const Toshi::TVector3& GetMovementDir();
+    virtual const Toshi::TVector3& GetMovementDir();
+public:
+    virtual bool Create(Toshi::TVector3 const &, Toshi::TVector3 const &, ASteerTraits const &, float);
+
+public:
+    virtual bool Create(ASteer &);
+
+public:
+    virtual void ReconstructExactPosition(Toshi::TVector3 &);
+
+public:
+    virtual void ReconstructExactFacing(Toshi::TVector3 &);
+
+public:
+    virtual void Update(float, AKinematicsObstructionArray *);
+
+public:
+    virtual bool SetPosition(const Toshi::TVector3& position);
+
+public:
+    virtual void SetSeekConstant(Toshi::TVector3 const &);
 };
 
 #endif

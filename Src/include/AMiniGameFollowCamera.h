@@ -6,11 +6,13 @@
 using Toshi::TClass;
 using Toshi::TObject;
 
-class AMiniGameFollowCamera : public AFollowCamera
+class __declspec(dllexport) AMiniGameFollowCamera : public AFollowCamera
 {
     TOSHI_DECLARE_CLASS(AMiniGameFollowCamera)
 
 public:
+    virtual const ACamera& operator=(const ACamera& other);
+    AMiniGameFollowCamera();
     virtual float ConstDefaultPitch() const;
     virtual float ConstMinDistance() const;
 
@@ -35,6 +37,14 @@ public:
 
 private:
     /* 0x3F0 */ float m_fExtraDist;
+public:
+    virtual bool OnUpdate(float);
+
+public:
+    virtual float GetDesiredDist() const;
+
+public:
+    void ClearInterpolateFlag();
 };
 
 #endif

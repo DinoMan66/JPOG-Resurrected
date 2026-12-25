@@ -7,6 +7,11 @@
 #include "TKernelObject.h"
 #include "TKernelFiles.h"
 #include "TKernelThreads.h"
+#include "TNodeTree.h"
+#include "TRef.h"
+#include "TRefCounted.h"
+#include "TKernelDLL.h"
+#include "TNodeList.h"
 
 struct HINSTANCE__;
 
@@ -44,6 +49,11 @@ public:
         char m_aPadDE[6];                   // +0xDE
     };
 
+    // Nothing of its contents is known: the binary only exports its implicit assignment.
+    class __declspec(dllexport) ISO9660TimeStamp
+    {
+    };
+
     class __declspec(dllexport) ISO9660File
     {
     public:
@@ -65,6 +75,7 @@ public:
         ISO9660Directory();
         ~ISO9660Directory();
         const char* GetName() const;
+        ISO9660Directory* GetSubDir(const TCString& name);
         void SetSubDirs(ISO9660Directory* subDirs, unsigned char count);
 
     private:
@@ -97,18 +108,28 @@ inline TISOFileSystem* TISOFile::GetFileSystem() const
     return (TISOFileSystem*)m_pFileSystem;
 }
 
+// A loaded interface DLL, kept in the kernel interface's list
+class __declspec(dllexport) TKernelInterfaceDLL : public TDLL, public TNodeList<TKernelInterfaceDLL>::TNode
+{
+public:
+    TKernelInterfaceDLL();
+};
+
 class __declspec(dllexport) TKernelInterface
 {
 public:
     bool Update();
     bool Pause(bool pause);
-    bool IsPaused();
+    bool IsPaused() { return m_bPaused; }
     TScheduler* GetScheduler() const;
     HINSTANCE__* GetInstance();
     void SetInstance(HINSTANCE__* instance);
     float GetAverageFPS();
     float GetFPS();
     THPTimer* GetSystemTimer();
+    TKernelInterfaceDLL* FindInterface(const TCString& name);
+    void UnloadInterface(TKernelInterfaceDLL& dll);
+    void UnloadInterface(const TCString& name);
 
 private:
     static void __stdcall InitialiseStatic();
@@ -120,7 +141,7 @@ private:
     char m_aPad04[4];                       // +0x04
     THPTimer m_oSystemTimer;                // +0x08
     TScheduler* m_pScheduler;               // +0x30
-    char m_aPad34[0x10];                    // +0x34
+    TNodeList<TKernelInterfaceDLL> m_oInterfaces;   // +0x34
     float m_fFPSTimer;                      // +0x44 (seconds since the average was last updated)
     float m_fAverageFPS;                    // +0x48
     char m_aPad4C[4];                       // +0x4C
@@ -128,13 +149,15 @@ private:
     bool m_bPaused;                         // +0x54
 };
 
-class __declspec(dllexport) TScheduler : public TObject
+class __declspec(dllexport) TScheduler : public TObject, public TRefCounted
 {
 public:
     TScheduler(TKernelInterface* kernelInterface);
+    virtual ~TScheduler();
     virtual TClass& GetClass() const;
 
     void Update();
+    TTask* CreateTask(const TClass& taskClass, TTask* parent);
     void DestroyTask(TTask& task);
     void DestroyAllTasks();
     void DestroyDyingTasks(TTask* task);
@@ -145,11 +168,15 @@ public:
     float GetTotalTime();
     float GetCurrentTimeDelta();
     TKernelInterface* GetKernelInterface();
+    TNodeTree<TTask>* GetTree();
 
     static TClass m_sClass;
 
 private:
     template <class T> friend class TRef;
+
+    // the topmost tasks have the tree's root node as their parent; name: guess
+    bool IsTask(TTask* node) { return node != 0 && node != m_oTree.GetRoot(); }
 
     void UpdateActiveTasks(TTask* task);
     void UpdateActiveTasksKernelPaused(TTask* task);
@@ -163,14 +190,8 @@ private:
     static void __stdcall InitialiseStatic();
     static void __stdcall DeinitialiseStatic();
 
-    int m_refCount;                         // +0x04 (the two list pointers below point here while the list is empty)
     TKernelInterface* m_pKernelInterface;   // +0x08
-    int m_unk0C;                            // +0x0C
-    int* m_unk10;                           // +0x10
-    int* m_unk14;                           // +0x14
-    int m_unk18;                            // +0x18
-    TTask* m_pRootTask;                     // +0x1C
-    int m_unk20;                            // +0x20
+    TNodeTree<TTask> m_oTree;               // +0x0C
     float m_fTimeDelta;                     // +0x24
     float m_fTotalTime;                     // +0x28
     float m_fDebugSlowTime;                 // +0x2C (1.0, or 0.01 while the slow-time debug mode is on)

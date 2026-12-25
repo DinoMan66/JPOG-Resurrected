@@ -3,6 +3,8 @@
 #define APARKENTRANCECOMPONENT_H
 #include "AParkManager.h"
 #include "AUnitComponent.h"
+#include "AVisComponent.h"
+#include "TNodeList.h"
 #include "AVisitorInterface.h"
 
 class AAccessorTable;
@@ -14,35 +16,39 @@ class PPropertyValue;
 
 class ASaveData;
 
-class AParkEntranceComponent : public Toshi::TObject
+class AParkEntranceComponent : public AVisComponent, public Toshi::TNodeList<AParkEntranceComponent>::TNode
 {
     TOSHI_DECLARE_CLASS(AParkEntranceComponent)
 
 public:
     virtual int GetBaseExpectedFee() const;
     virtual AVisitorInterface::VisitorDrive GetPrimaryVisitorDrive() const;
-    virtual void UpdateParkState(AParkManager::ParkState state);
     virtual bool Serialise(ASaveData& data);
     virtual bool Deserialise(ASaveData& data);
 
-protected:
-    virtual void SetVisitorInPark(AVisitorInterface* visitor);
 
 public:
     void HaveDeparted();
     bool IsArrivalInProgress() const;
 
-private:
-    /* 0x04 */ unsigned char m_unk04[0x4];
-    /* 0x08 */ AUnitComponentOwner* m_pOwner;
-    /* 0x0C */ unsigned char m_unk0C[0x24];
+protected:
     /* 0x30 */ float m_fArrivalDelay;
-    /* 0x34 */ unsigned char m_unk34[0x4];
+    /* 0x34 */ float m_fRepeatedDelay;          // name: string "SpawnRepeatedDelay"
     /* 0x38 */ float m_fArrivalTime;
     /* 0x3C */ bool m_bUpgradeUmbrellas;
     /* 0x3D */ bool m_bUpgradeATM;
     /* 0x3E */ unsigned char m_unk3E[2];
     /* 0x40 */ int m_iArrival;
+    /* 0x44 */ unsigned int m_uiEntryFee;       // name: string "CurrentEFEE"
+
+public:
+    AParkEntranceComponent();
+    virtual ~AParkEntranceComponent();
+    void InitiateArrival(unsigned int visitors, unsigned int entryFee);
+    bool IsArrivalBlocked() const;
+
+private:
+    void ArrivalEvent();
 
 public:
     void SetUpgradeATM(const PPropertyValue& value);
@@ -65,6 +71,29 @@ protected:
 
 public:
     void HaveArrival();
+
+public:
+    void GetParkNextArrival(PPropertyValue&);
+public:
+    virtual void Initialise(AUnit &, PProperties const *);
+
+public:
+    virtual void AffectTemptation(AVisitorTemptation &);
+
+protected:
+    virtual void Imp_UpdateControl(float);
+
+    // virtual functions in the original vtable order
+public:
+    virtual void UpdateParkState(AParkManager::ParkState state);
+protected:
+    virtual void StartArrival() = 0;
+    virtual void SetVisitorInPark(AVisitorInterface* visitor);
+    virtual void StartDeparture() = 0;
+
+public:
+    bool FreeForArrival() const;
+
 };
 
 #endif

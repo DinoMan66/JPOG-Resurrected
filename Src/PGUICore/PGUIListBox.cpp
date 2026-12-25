@@ -1,12 +1,24 @@
 // PGUIListBox accessors. The original file name is not in the binary's strings.
 #define PGUICORE_EXPORTS
+#include "TGUIPropertySpecSimple.h"
 #include "PGUIListBox.h"
 #include "PPropertyValue.h"
 #include "PGUISliderBar.h"
 #include "PGUIListItem.h"
+#include "TNewDelete.h"
+#include "TGUIWidgetInfo.h"
+#include "TGUIPropertySpec.h"
+#include "TSystem.h"
+#include "TGUIInterface.h"
+#include "TGUIStateVarInfo.h"
 
 Toshi::TSortedArray<Toshi::TGUIPropertySpec*, Toshi::TGUIPropertySpec::Comparator>* PGUIListBox::ms_oPropertySetOrdered;
 Toshi::TArray<Toshi::TGUIPropertySpec*>* PGUIListBox::ms_oPropertySet;
+
+PGUIListBox::~PGUIListBox()
+{
+    m_oItemData.RemoveAll();
+}
 
 bool PGUIListBox::ManagesChildren() const
 {
@@ -72,11 +84,6 @@ void PGUIListBox::SetSelectionMode(SelectionMode mode)
 void PGUIListBox::SetHoverSelectMode(bool hover)
 {
     m_bHoverSelect = hover;
-}
-
-void PGUIListBox::Set_scrollbarpos_property(const PPropertyValue& value)
-{
-    SetScrollBarPosition(value.GetInteger());
 }
 
 void PGUIListBox::SetScrollBarPosition(int position)
@@ -239,46 +246,21 @@ bool PGUIListBox::OnPointerMove(int x, int y)
     return false;
 }
 
-void PGUIListBox::SelectItemAtPoint(int x, int y)
-{
-    Toshi::TGUIWidget* widget = GetChildAtPoint(x, y, 4, 4);
-    PGUIItemData* item = widget ? FindWidgetItem(static_cast<PGUIListItem*>(widget)) : 0;
-    SelectItemImpl(item);
-    RefreshItemList();
-}
-
 bool PGUIListBox::Val_orientation_property(const PPropertyValue& value)
 {
-    if (!value.CanBeType(PPropertyValue::TYPE_INT)) {
-        return false;
-    }
-    if (value.GetInteger() == 0 || value.GetInteger() == 1) {
-        return true;
-    }
-    if (value.GetInteger() == 2) {
-        return true;
-    }
-    return false;
+    return value.CanBeType(PPropertyValue::TYPE_INT) && (value.GetInteger() == 0 || value.GetInteger() == 1
+        || value.GetInteger() == 2);
 }
 
 bool PGUIListBox::Val_scrollbarpos_property(const PPropertyValue& value)
 {
-    if (!value.CanBeType(PPropertyValue::TYPE_INT)) {
-        return false;
-    }
-    if (value.GetInteger() == 0) {
-        return true;
-    }
-    if (value.GetInteger() == 1) {
-        return true;
-    }
-    return false;
+    return value.CanBeType(PPropertyValue::TYPE_INT) && (value.GetInteger() == 0 || value.GetInteger() == 1);
 }
 
 void PGUIListBox::NotifyFocusLost(Toshi::TGUIWidget* from, Toshi::TGUIWidget* to)
 {
-    if (m_unkC0) {
-        m_unkC0->SetState(2, false);
+    if (m_pSelectedWidget) {
+        m_pSelectedWidget->SetState(2, false);
     }
     TGUIWidget::NotifyFocusLost(from, to);
 }
@@ -300,7 +282,7 @@ PGUIListItem* PGUIListBox::GetFirstItemWidget()
     Toshi::TNodeList<Toshi::TGUIWidget>::Iterator widget(GetChildren().Begin());
     Toshi::TNodeList<Toshi::TGUIWidget>::Iterator widgetEnd(GetChildren().End());
     int i = 0;
-    while (i < m_unkE4) {
+    while (i < m_iFirstItemWidget) {
         if (widget == widgetEnd) {
             return 0;
         }
@@ -386,7 +368,9 @@ void PGUIListBox::SizeToFit(int rows, int columns)
     int right;
     int bottom;
     GetComponentInteriorBBox(1, left, top, right, bottom);
-    SetFixedSize(columns * m_unkF0 - right + GetWidth(), rows * m_unkF4 - bottom + GetHeight());
+    int width = columns * m_iItemWidth - right + GetWidth();
+    int height = rows * m_iItemHeight - bottom + GetHeight();
+    SetFixedSize(width, height);
 }
 
 bool PGUIListBox::Deserialise(const PProperties* properties)
@@ -401,28 +385,138 @@ bool PGUIListBox::Deserialise(const PProperties* properties)
     return true;
 }
 
-// Scrolls the list so that the item is visible: an item above the first one becomes the first item, an item
-// below the visible ones becomes the last visible item
-void PGUIListBox::EnsureVisibleImpl(PGUIItemData* item)
-{
-    if (FindItemWidget(item)) {
-        return;
-    }
-    Toshi::TNodeList<PGUIItemData>::Iterator it(item);
-    Toshi::TNodeList<PGUIItemData>::Iterator end(m_oItemData.End());
-    for (; it != end; ++it) {
-        if (it.Get() == m_pFirstItem) {
-            m_pFirstItem = item;
-            return;
-        }
-    }
-    m_pFirstItem = item;
-    for (int i = 0; i < m_unkD4 - 1; i++) {
-        m_pFirstItem = m_pFirstItem->Prev();
-    }
-}
-
 PGUIListBox* PGUIListBox::Clone() const
 {
     return new PGUIListBox(*this);
+}
+
+Toshi::TClass PGUIListBox::m_sClass("PGUIListBox", &Toshi::TGUIWidget::m_sClass, PGUIListBox::CreateObject, PGUIListBox::CreateObjectInPlace,
+                                    PGUIListBox::InitialiseStatic, PGUIListBox::DeinitialiseStatic, 0x10000);
+
+Toshi::TObject* __stdcall PGUIListBox::CreateObjectInPlace(void* memory)
+{
+    return new (memory) PGUIListBox;
+}
+
+Toshi::TObject* __stdcall PGUIListBox::CreateObject()
+{
+    return new PGUIListBox;
+}
+
+Toshi::TClass& PGUIListBox::GetClass() const
+{
+    return m_sClass;
+}
+
+// The list box makes its children from its items, so it neither loads nor saves them
+bool PGUIListBox::DeserialiseChildren(const PProperties* properties)
+{
+    return true;
+}
+
+bool PGUIListBox::SerialiseChildren(PProperties* properties)
+{
+    return true;
+}
+
+// The names of the property values
+static const char* const s_apszArrangeModeNames[] = { "horizontal", "vertical", "grid" };
+static const char* const s_apszSelectionModeNames[] = { "None", "Enabled", "Disabled", "Any" };
+
+// Copies the base class's properties and adds its own, then registers the class with the GUI
+void __stdcall PGUIListBox::InitialiseStatic()
+{
+    int sortHint = 0;
+    ms_oPropertySet = new Toshi::TArray<Toshi::TGUIPropertySpec*>;
+    ms_oPropertySetOrdered = new Toshi::TSortedArray<Toshi::TGUIPropertySpec*, Toshi::TGUIPropertySpec::Comparator>;
+    for (Toshi::TArray<Toshi::TGUIPropertySpec*>::Iterator it = Toshi::TGUIWidget::ms_oPropertySet->Begin(); it.IsValid(); ++it) {
+        Toshi::TGUIPropertySpec* property = (*it)->Clone();
+        ms_oPropertySet->Add(property);
+        ms_oPropertySetOrdered->Add(property);
+    }
+
+    Toshi::TGUIPropertySpec* spec;
+    spec = new Toshi::TGUIPropertySpecSimple(Toshi::TSystem::GetCStringPool()->Get("orientation"),
+        static_cast<Toshi::TGUIPropertySpecSimple::Setter>(&PGUIListBox::Set_orientation_property),
+        static_cast<Toshi::TGUIPropertySpecSimple::Getter>(&PGUIListBox::Get_orientation_property),
+        PPropertyValue::TYPE_INT, true, &m_sClass, sortHint++, 3, s_apszArrangeModeNames);
+    ms_oPropertySet->Add(spec);
+    ms_oPropertySetOrdered->Add(spec);
+
+    spec = new Toshi::TGUIPropertySpecSimple(Toshi::TSystem::GetCStringPool()->Get("scrollbarpos"),
+        static_cast<Toshi::TGUIPropertySpecSimple::Setter>(&PGUIListBox::Set_scrollbarpos_property),
+        static_cast<Toshi::TGUIPropertySpecSimple::Getter>(&PGUIListBox::Get_scrollbarpos_property),
+        PPropertyValue::TYPE_INT, true, &m_sClass, sortHint++, 2, ms_paPlacementNames);
+    ms_oPropertySet->Add(spec);
+    ms_oPropertySetOrdered->Add(spec);
+
+    spec = new Toshi::TGUIPropertySpecSimple(Toshi::TSystem::GetCStringPool()->Get("selectionmode"),
+        static_cast<Toshi::TGUIPropertySpecSimple::Setter>(&PGUIListBox::Set_selectionmode_property),
+        static_cast<Toshi::TGUIPropertySpecSimple::Getter>(&PGUIListBox::Get_selectionmode_property),
+        PPropertyValue::TYPE_INT, true, &m_sClass, sortHint++, 4, s_apszSelectionModeNames);
+    ms_oPropertySet->Add(spec);
+    ms_oPropertySetOrdered->Add(spec);
+
+    spec = new Toshi::TGUIPropertySpecSimple(Toshi::TSystem::GetCStringPool()->Get("scrollbarstyle"),
+        static_cast<Toshi::TGUIPropertySpecSimple::Setter>(&PGUIListBox::Set_scrollbarstyle_property),
+        static_cast<Toshi::TGUIPropertySpecSimple::Getter>(&PGUIListBox::Get_scrollbarstyle_property),
+        PPropertyValue::TYPE_TPCSTRING, true, &m_sClass, sortHint++, &PGUISliderBar::m_sClass);
+    ms_oPropertySet->Add(spec);
+    ms_oPropertySetOrdered->Add(spec);
+
+    spec = new Toshi::TGUIPropertySpecSimple(Toshi::TSystem::GetCStringPool()->Get("listitemstyle"),
+        static_cast<Toshi::TGUIPropertySpecSimple::Setter>(&PGUIListBox::Set_listitemstyle_property),
+        static_cast<Toshi::TGUIPropertySpecSimple::Getter>(&PGUIListBox::Get_listitemstyle_property),
+        PPropertyValue::TYPE_TPCSTRING, true, &m_sClass, sortHint++, &PGUIListItem::m_sClass);
+    ms_oPropertySet->Add(spec);
+    ms_oPropertySetOrdered->Add(spec);
+
+    ms_widget_info->GetComponentNameSet().Add(Toshi::TSystem::GetCStringPool()->Get("background"));
+    ms_widget_info->GetComponentNameSet().Add(Toshi::TSystem::GetCStringPool()->Get("bucket"));
+    ms_widget_info->GetComponentNameSet().Add(Toshi::TSystem::GetCStringPool()->Get("scrollback"));
+    ms_widget_info->GetComponentNameSet().Add(Toshi::TSystem::GetCStringPool()->Get("scrollforward"));
+    ms_widget_info->GetComponentNameSet().Add(Toshi::TSystem::GetCStringPool()->Get("effect"));
+    ms_widget_info->GetStateVarSet().Add(Toshi::TGUIStateVarInfo(Toshi::TSystem::GetCStringPool()->Get("scrollableback"), STATE_SCROLLABLE_BACKWARD));
+    ms_widget_info->GetStateVarSet().Add(Toshi::TGUIStateVarInfo(Toshi::TSystem::GetCStringPool()->Get("scrollableforward"), STATE_SCROLLABLE_FORWARD));
+    ms_widget_info->SetWidgetName(Toshi::TSystem::GetCStringPool()->Get("PGUIListBox"));
+    ms_widget_info->SetWidgetLabel(Toshi::TSystem::GetCStringPool()->Get("List Box"));
+    ms_widget_info->SetProperties(ms_oPropertySetOrdered);
+    ms_widget_info->AddStateVars(Toshi::TGUIWidget::ms_widget_info->GetStateVarSet());
+    ms_widget_info->SetConcrete(true);
+    ms_widget_info->GetComponentNameSet().SetCapacity(ms_widget_info->GetComponentCount());
+    Toshi::TGUIInterface::AddWidgetClass(*ms_widget_info);
+}
+
+// Frees the widget info and the property specs that InitialiseStatic made
+void __stdcall PGUIListBox::DeinitialiseStatic()
+{
+    delete ms_widget_info;
+    for (Toshi::TArray<Toshi::TGUIPropertySpec*>::Iterator it = ms_oPropertySet->Begin(); it.IsValid(); ++it) {
+        delete *it;
+    }
+    delete ms_oPropertySet;
+    delete ms_oPropertySetOrdered;
+    ms_oPropertySet = 0;
+    ms_oPropertySetOrdered = 0;
+}
+
+// The copy has copies of the items
+PGUIListBox::PGUIListBox(const PGUIListBox& other)
+    : TGUIWidget(other), m_oItemChangeEmitter(this), m_oSelectEmitter(this), m_eArrangeMode(other.m_eArrangeMode),
+      m_eScrollBarPosition(other.m_eScrollBarPosition), m_pScrollBarStyle(0), m_pListItemStyle(other.m_pListItemStyle),
+      m_pBlankItem(other.m_pBlankItem != 0 ? other.m_pBlankItem->Clone() : 0), m_pFirstItem(0), m_pSelectedItem(0), m_unkD4(0),
+      m_iNumVisibleItems(0), m_unkDC(0), m_iColumnCount(0), m_iFirstItemWidget(0),
+      m_bHasScrollBar(false), m_bHoverSelect(other.m_bHoverSelect), m_eSelectionMode(other.m_eSelectionMode), m_iItemWidth(0), m_iItemHeight(0)
+{
+    SetScrollBarStyle(other.m_pScrollBarStyle);
+    for (Toshi::TNodeList<PGUIItemData>::Iterator it = other.m_oItemData.Begin(); it != other.m_oItemData.End(); ++it) {
+        m_oItemData.InsertTail(it->Clone());
+    }
+    if (m_oItemData.IsEmpty()) {
+        m_pFirstItem = 0;
+        m_pSelectedItem = 0;
+    } else {
+        m_pFirstItem = m_oItemData.Head();
+        m_pSelectedItem = m_oItemData.Head();
+    }
 }

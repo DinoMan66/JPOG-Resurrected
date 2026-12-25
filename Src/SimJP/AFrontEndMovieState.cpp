@@ -1,12 +1,8 @@
 // AFrontEndMovieState: the front end movie.
 #include "AFrontEndMovieState.h"
 #include "TNewDelete.h"
-
-TOSHI_DEFINE_CLASS_FUNCTIONS(AFrontEndMovieState)
-
-void AFrontEndMovieState::Render()
-{
-}
+#include "ASoundManager.h"
+#include "AMusicManager.h"
 
 void AFrontEndMovieState::OnRemoval()
 {
@@ -20,4 +16,17 @@ AFrontEndMovieState::AFrontEndMovieState()
 
 AFrontEndMovieState::~AFrontEndMovieState()
 {
+}
+
+void AFrontEndMovieState::OnActivate()
+{
+    m_fUnk50 = 10.0f;
+    AFrontEndDialogState::OnActivate();
+}
+
+void AFrontEndMovieState::OnDeactivate()
+{
+    ASoundManager::GetInstance()->StopAllSounds();
+    AMusicManager::GetInstance()->StopAllMusic();
+    AFrontEndDialogState::OnDeactivate();
 }

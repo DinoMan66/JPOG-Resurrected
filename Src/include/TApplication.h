@@ -14,7 +14,7 @@
 #ifdef TAPPLICATION_EXPORTS
 #define TAPPLICATION_API __declspec(dllexport)
 #else
-#define TAPPLICATION_API
+#define TAPPLICATION_API __declspec(dllimport)
 #endif
 
 namespace Toshi {
@@ -23,10 +23,14 @@ class TAPPLICATION_API TApplication
 {
 public:
     TApplication();                                   // ??0TApplication@Toshi@@QAE@XZ
+#ifdef TAPPLICATION_EXPORTS
     TApplication(const TApplication& rhs);            // ??0...@ABV01@@Z
+#endif
     virtual ~TApplication();                          // vtable slot 0
 
+#ifdef TAPPLICATION_EXPORTS
     TApplication& operator=(TApplication& rhs);       // ??4...@AAV01@@Z
+#endif
 
     bool  Create(const char* name, int argc, char** const argv);
     bool  Execute();
@@ -36,7 +40,12 @@ public:
     bool  IsCreated();
     void  Destroy();
     void  SetVerbose(bool verbose);
+#ifdef TAPPLICATION_EXPORTS
     TKernelInterface* GetKernel();
+#else
+    // SimJP.exe reads the member and never imports the function
+    TKernelInterface* GetKernel() { return m_pKernel; }
+#endif
 
     virtual bool OnCreate(int argc, char** const argv);   // slot 1
     virtual bool OnUpdate(float deltaTime);               // slot 2

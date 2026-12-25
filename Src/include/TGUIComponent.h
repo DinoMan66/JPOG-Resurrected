@@ -20,12 +20,16 @@ class TGUIComponentCache;
 class TGUIComponentInfo;
 class TGUIDisplayContext;
 class TGUIElement;
+class TGUIFont;
 class TGUIRectangle;
 class TGUIStyle;
+class TGUITextureSection;
 
 class TGUI_API TGUIComponent : public TObject, public TNodeList<TGUIComponent>::TNode
 {
 public:
+    friend class TGUIStyle;     // TGUIStyle::Paint paints the components
+
     TGUIComponent();
     virtual ~TGUIComponent();
 
@@ -56,10 +60,14 @@ public:
 
     void GetMargins(int& left, int& right, int& top, int& bottom);
     void SetMargins(int left, int right, int top, int bottom);
+    bool IsReferencingTextureSection(const TGUITextureSection* section) const;
+    bool IsReferencingFont(const TGUIFont* font) const;
     int GetMarginLeft() const { return m_cMarginLeft; }
     int GetMarginRight() const { return m_cMarginRight; }
     int GetMarginTop() const { return m_cMarginTop; }
     int GetMarginBottom() const { return m_cMarginBottom; }
+    int GetMarginWidth() const { return GetMarginLeft() + GetMarginRight(); }      // name: guess
+    int GetMarginHeight() const { return GetMarginTop() + GetMarginBottom(); }     // name: guess
     void SetMarginLeft(int margin);
     void SetMarginRight(int margin);
     void SetMarginTop(int margin);
@@ -70,7 +78,9 @@ public:
     // Components live in the GUI's own memory pile (see TGUIMemory.h)
     static void* operator new(size_t size) { return TGUINew(size); }
     static void* operator new(size_t size, void* memory) { return memory; }
+    static void* operator new[](size_t size) { return TGUINew(size); }
     static void operator delete(void* memory) { TGUIDelete(memory); }
+    static void operator delete[](void* memory) { TGUIDelete(memory); }
 
 protected:
     TGUIComponent(const TGUIComponent& other);

@@ -36,12 +36,14 @@ float AQualities::GetOONumTypes()
     return 1.0f / NUM_QUALITIES;
 }
 
-float AQualities::GetValueCapped(int type) const
+int __stdcall AActionValues::GetID(const char* name)
 {
-    return Toshi::TMath::Min(GetValue(static_cast<QualityTypes>(type)), 1.0f);
-}
-
-float AQualities::GetValueCapped(QualityTypes type) const
-{
-    return Toshi::TMath::Min(GetValue(type), 1.0f);
+    for (int i = 0; i < NUM_ACTIONS; i++)
+    {
+        if (scm_aActions[i] == name)
+        {
+            return i;
+        }
+    }
+    return -1;
 }

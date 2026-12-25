@@ -2,10 +2,6 @@
 #include "AUnitManager.h"
 #include "TNewDelete.h"
 
-Toshi::TNodeList<AUnitFactoryUnitType>& AUnitFactory::GetUnitList()
-{
-    return m_oUnitList;
-}
 
 bool AUnitFactory::Create(const char* file)
 {

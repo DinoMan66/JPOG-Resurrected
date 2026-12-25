@@ -13,6 +13,7 @@ public:
     PPropertyName(const Toshi::TPCString& name);
     PPropertyName(const Toshi::TPCString& name, const Toshi::TPCString& subName);
     PPropertyName(const PPropertyName& o);
+    ~PPropertyName() {}
     PPropertyName& operator=(const PPropertyName& o);
 
     bool operator==(const PPropertyName& o) const;

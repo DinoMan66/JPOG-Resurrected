@@ -1,64 +1,20 @@
 // AFossilHuntDigSite: one dig at a fossil site.
 #include "AFossilHuntDigSite.h"
+#include "AFossilHuntGround.h"
 #include "TNewDelete.h"
+#include "AParkManager.h"
+#include "AFossilHuntManager.h"
+#include "TMath.h"
+
+extern int g_8c5564;     // the total rating of a perfect dig site (GetQuality divides by it)
 
 extern int g_84f8e4;
 
 TOSHI_DEFINE_CLASS_FUNCTIONS(AFossilHuntDigSite)
 
-bool AFossilHuntDigSite::IsDiggingEnabled() const
-{
-    return m_bDiggingEnabled;
-}
-
-bool AFossilHuntDigSite::HaveDug() const
-{
-    return m_bHaveDug;
-}
-
-AFossilHuntDigSite::LocationType AFossilHuntDigSite::GetLocationType() const
-{
-    return m_eLocationType;
-}
-
-float AFossilHuntDigSite::GetCompletionTime() const
-{
-    return m_fCompletionTime;
-}
-
-int AFossilHuntDigSite::GetAllocatedTeams() const
-{
-    return m_iAllocatedTeams;
-}
-
-int AFossilHuntDigSite::GetMaxTeams() const
-{
-    return m_iMaxTeams;
-}
-
-AFossilHuntGround* AFossilHuntDigSite::GetHuntGround() const
-{
-    return m_pHuntGround;
-}
-
-int* AFossilHuntDigSite::GetContentRatings()
-{
-    return m_aiContentRatings;
-}
-
-Toshi::TGUITextureSection* AFossilHuntDigSite::GetDigTexture() const
-{
-    return m_pDigTexture;
-}
-
 void AFossilHuntDigSite::StartDeserialisation()
 {
     g_84f8e4 = 0;
-}
-
-Toshi::TPCString AFossilHuntDigSite::GetName() const
-{
-    return m_oName;
 }
 
 void AFossilHuntDigSite::AssignGold(int amount)
@@ -81,4 +37,38 @@ bool AFossilHuntDigSite::IsExhausted() const
         }
     }
     return true;
+}
+
+void AFossilHuntDigSite::EndAssignContent()
+{
+    int baseLevel = AParkManager::GetFossilHuntManager()->GetBaseCRPLevel();
+    for (int i = 0; i < m_iNumContents - 1; i++)
+    {
+        m_aiContentRatings[i] = Toshi::TMath::Max(m_aiContentRatings[i], baseLevel);
+    }
+}
+
+void AFossilHuntDigSite::StartAssignContent(int count)
+{
+    m_iNumContents = count + 1;
+    m_aiContentRatings = new int[count + 1];
+    for (int i = 0; i < count; i++)
+    {
+        m_aiContentRatings[i] = 0;
+    }
+    m_aiContentRatings[count] = m_unk54;
+}
+
+// How the contents compare with the best possible ones; only ratings above 1 count
+float AFossilHuntDigSite::GetQuality() const
+{
+    int total = 0;
+    for (int i = 0; i < m_pHuntGround->GetChosenDinos().m_count; i++)
+    {
+        if (m_aiContentRatings[i] > 1)
+        {
+            total += m_aiContentRatings[i];
+        }
+    }
+    return static_cast<float>(total) / static_cast<float>(g_8c5564);
 }

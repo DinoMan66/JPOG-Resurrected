@@ -59,8 +59,8 @@ bool PPropertyWriter::Open(const TWString& fileName, TFile* file)         // 0x8
 // Every definition block writes itself, in priority order.
 bool PPropertyWriter::Save()                                              // 0x81a0
 {
-    for (TArray<TManagedPtr<PPropertyBlock> >::Iterator it = m_oDefinitionBlocks.Begin();
-         it != m_oDefinitionBlocks.End(); ++it)
+    for (TArray<TManagedPtr<PPropertyBlock> >::Iterator it(m_oDefinitionBlocks);
+         it.IsValid(); ++it)
     {
         if (!(*it)->Save(this))
             return false;
@@ -68,68 +68,35 @@ bool PPropertyWriter::Save()                                              // 0x8
     return true;
 }
 
-bool PPropertyWriter::PutPropertyName(const TPCString& name, const TPCString& subName)   // 0x8220
-{
-    if (!Put(name))
-        return false;
-    if (subName.IsEmpty())
-        return true;
-    if (BufferCPrintf("[") < 0)
-        return false;
-    if (Put(subName) != true)
-        return false;
-    if (BufferCPrintf("]") < 0)
-        return false;
-    return true;
-}
-
 bool PPropertyWriter::PutBlockHeader(const TPCString& name)                // 0x82d0
 {
-    TCString header(name.GetCString().GetString(0));
+    TCString header(name->GetString(0));
     return BufferCPrintf("\n[%s]\n", header.GetString(0)) > 0;
 }
 
 // One line per property, indented with a tab per level; sub-blocks are written recursively.
 bool PPropertyWriter::PutPropertyBlock(int depth, const PProperties* properties)   // 0x8340
 {
-    for (TQList<PProperties::PProperty>::Iterator it = properties->Begin(); it != properties->End(); ++it)
+    TQList<PProperties::PProperty>::Iterator end = properties->End();
+    for (TQList<PProperties::PProperty>::Iterator it = properties->Begin(); it != end; ++it)
     {
         const PPropertyValue* value = it->GetValue();
         if (value->IsType(PPropertyValue::TYPE_PROPS))
         {
-            if (!Put('\t', depth))
-                return false;
-            if (!Put(it->GetName()))
-                return false;
-            if (BufferCPrintf(" {\n") < 0)
-                return false;
-            if (!PutPropertyBlock(depth + 1, value->GetProperties()))
-                return false;
-            if (!Put('\t', depth))
-                return false;
-            if (BufferCPrintf("}\n") < 0)
+            // the name, then the sub-block between braces one level deeper
+            if (!Put('\t', depth) || !Put(it->GetName()) || BufferCPrintf(" {\n") < 0 ||
+                !PutPropertyBlock(depth + 1, value->GetProperties()) || !Put('\t', depth) || BufferCPrintf("}\n") < 0)
                 return false;
         }
         else if (value->IsType(PPropertyValue::TYPE_UNDEF))
         {
-            if (!Put('\t', depth))
-                return false;
-            if (!Put(it->GetName()))
-                return false;
-            if (BufferCPrintf(";\n") < 0)
+            if (!Put('\t', depth) || !Put(it->GetName()) || BufferCPrintf(";\n") < 0)
                 return false;
         }
         else
         {
-            if (!Put('\t', depth))
-                return false;
-            if (!Put(it->GetName()))
-                return false;
-            if (BufferCPrintf(" = ") < 0)
-                return false;
-            if (!Put(*value))
-                return false;
-            if (BufferCPrintf(";\n") < 0)
+            if (!Put('\t', depth) || !Put(it->GetName()) || BufferCPrintf(" = ") < 0 || !Put(*value) ||
+                BufferCPrintf(";\n") < 0)
                 return false;
         }
     }
@@ -159,8 +126,8 @@ bool PPropertyWriter::Put(const PPropertyValue& value)                    // 0x8
     {
         if (!PutToken(TFileLexer::TOKEN_OPENBRACE))
             return false;
-        TArray<PPropertyValue>::Iterator it = value.GetArray()->m_oValues.Begin();
-        TArray<PPropertyValue>::Iterator end = value.GetArray()->m_oValues.End();
+        TArray<PPropertyValue>::Iterator it = value.GetArray()->Begin();
+        TArray<PPropertyValue>::Iterator end = value.GetArray()->End();
         if (it != end)
         {
             if (!Put(*it))
@@ -186,20 +153,16 @@ bool PPropertyWriter::Put(const PPropertyName& name)                      // 0x8
 {
     if (!Put(name.GetName()))
         return false;
-    if (name.GetSubName().IsEmpty())
+    if (name.GetSubName()->IsEmpty())
         return true;
-    if (BufferCPrintf("[") < 0)
+    if (BufferCPrintf("[") < 0 || Put(name.GetSubName()) != true)
         return false;
-    if (Put(name.GetSubName()) != true)
-        return false;
-    if (BufferCPrintf("]") < 0)
-        return false;
-    return true;
+    return BufferCPrintf("]") >= 0 ? true : false;
 }
 
 bool PPropertyWriter::Put(const TPWString& string)                        // 0x8840
 {
-    return Put(TCString(string.GetWString().GetString(0)));
+    return Put(TCString(string->GetString(0)));
 }
 
 // Temporary strings are written as their text; others as $identifier or $index.
@@ -211,9 +174,9 @@ bool PPropertyWriter::Put(const TLString& string)                         // 0x8
     {
         if (!PutToken(TFileLexer::TOKEN_DOLLAR))
             return false;
-        if (!Put(string.GetIndex()))
-            return false;
-        return true;
+        if (Put(string.GetIndex()))
+            return true;
+        return false;
     }
     if (!PutToken(TFileLexer::TOKEN_DOLLAR))
         return false;
@@ -257,8 +220,7 @@ bool PPropertyWriter::Put(const char* string)                             // 0x8
     bool quotes = string_needs_quotes(string, -1);
     if (quotes)
         BufferCChar('"');
-    char c;
-    while ((c = *string++) != 0)
+    for (char c = *string++; c != 0; c = *string++)
     {
         if (c == '"' || c == '\\')
             BufferCChar('\\');
@@ -274,37 +236,6 @@ bool PPropertyWriter::Put(unsigned int value)                             // 0x8
     if (m_bPrintUnsignedAsHex)
         return BufferCPrintf("0x%08Xu", value) >= 0;
     return BufferCPrintf("%du", value) >= 0;
-}
-
-bool PPropertyWriter::PutToken(TFileLexer::TokenType token)               // 0x8bf0
-{
-    switch (token)
-    {
-    case TFileLexer::TOKEN_SEMICOLON:   if (BufferCChar(';') == -1) return false; return true;
-    case TFileLexer::TOKEN_COLON:       if (BufferCChar(':') == -1) return false; return true;
-    case TFileLexer::TOKEN_DOT:         if (BufferCChar('.') == -1) return false; return true;
-    case TFileLexer::TOKEN_ASTERISK:    if (BufferCChar('*') == -1) return false; return true;
-    case TFileLexer::TOKEN_COMMA:       if (BufferCChar(',') == -1) return false; return true;
-    case TFileLexer::TOKEN_DOLLAR:      if (BufferCChar('$') == -1) return false; return true;
-    case TFileLexer::TOKEN_OPENSQR:     if (BufferCChar('[') == -1) return false; return true;
-    case TFileLexer::TOKEN_CLOSESQR:    if (BufferCChar(']') == -1) return false; return true;
-    case TFileLexer::TOKEN_OPENBRACE:   if (BufferCChar('{') == -1) return false; return true;
-    case TFileLexer::TOKEN_CLOSEBRACE:  if (BufferCChar('}') == -1) return false; return true;
-    case TFileLexer::TOKEN_OPENPAREN:   if (BufferCChar('(') == -1) return false; return true;
-    case TFileLexer::TOKEN_CLOSEPAREN:  if (BufferCChar(')') == -1) return false; return true;
-    case TFileLexer::TOKEN_LESSTHAN:    if (BufferCChar('<') == -1) return false; return true;
-    case TFileLexer::TOKEN_GREATERTHAN: if (BufferCChar('>') == -1) return false; return true;
-    case TFileLexer::TOKEN_EQUAL:       if (BufferCChar('=') == -1) return false; return true;
-    case TFileLexer::TOKEN_EOF:
-    case TFileLexer::TOKEN_IDENT:
-    case TFileLexer::TOKEN_STRING:
-    case TFileLexer::TOKEN_INTEGER:
-    case TFileLexer::TOKEN_UINTEGER:
-    case TFileLexer::TOKEN_FLOAT:
-    case TFileLexer::TOKEN_COMMENT:
-        return false;
-    }
-    return false;
 }
 
 bool PPropertyWriter::PutLiteral(const char* literal)                     // 0x8ea0
@@ -325,7 +256,7 @@ bool PPropertyWriter::string_needs_quotes(const char* string, int length) const 
         return true;
     if (length == -1)
     {
-        while (*string != '\0')
+        while (*string)
         {
             if (!__isascii(*string) || (!isalnum(*string) && *string != '_'))
                 return true;

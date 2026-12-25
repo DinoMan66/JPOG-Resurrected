@@ -2,7 +2,7 @@
 #include "AGeomIntersectResult.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AGeomIntersectResult)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AGeomIntersectResult)
 
 const AGeom* AGeomIntersectResult::GetGeomB() const
 {

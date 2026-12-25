@@ -28,24 +28,9 @@ float ASteer::GetSpeedModifier() const
     return m_fSpeedModifier;
 }
 
-bool ASteer::SetSpeedModifier(float modifier)
-{
-    if (modifier < 0.0f)
-    {
-        return false;
-    }
-    m_fSpeedModifier = modifier;
-    return true;
-}
-
 Toshi::TEmitter<ASteer, ASteer::SteerEvent>& ASteer::GetSteerEvent()
 {
     return m_oSteerEvent;
-}
-
-AUnit& ASteer::GetParentUnit() const
-{
-    return *m_pUnitProxy->m_pUnit;
 }
 
 const ARoadPoint* ASteer::GetNextRoadPoint() const
@@ -53,54 +38,14 @@ const ARoadPoint* ASteer::GetNextRoadPoint() const
     return Imp_GetNextRoadPoint();
 }
 
-const ARoadSegment* ASteer::GetCurrentRoadSegment() const
-{
-    return Imp_GetCurrentRoadSegment();
-}
-
-const ARoadPoint* ASteer::GetCurrentRoadPoint() const
-{
-    return Imp_GetCurrentRoadPoint();
-}
-
-void ASteer::RoadPointInvalidated(const ARoadPoint* roadPoint)
-{
-    Imp_RoadPointInvalidated(roadPoint);
-}
-
 void ASteer::RoadSegmentInvalidated(const ARoadSegment* roadSegment)
 {
     Imp_RoadSegmentInvalidated(roadSegment);
 }
 
-bool ASteer::IsOnRoadSegment(const ARoadSegment& roadSegment) const
-{
-    return Imp_IsOnRoadSegment(roadSegment);
-}
-
-AUnitBuilding* ASteer::GetCurrentlyInsideBuilding() const
-{
-    return Imp_GetCurrentlyInsideBuilding();
-}
-
-bool ASteer::IsInBuilding(const AUnit& building) const
-{
-    return Imp_IsInBuilding(building);
-}
-
 void ASteer::SetLockToGround(bool lock)
 {
     Imp_SetLockToGround(lock);
-}
-
-void ASteer::SetFacing(const Toshi::TVector3& facing)
-{
-    Imp_SetFacing(facing);
-}
-
-bool ASteer::SetPosition(const Toshi::TVector3& position)
-{
-    return Imp_SetPosition(position);
 }
 
 float ASteer::GetCollisionRadius()
@@ -111,26 +56,6 @@ float ASteer::GetCollisionRadius()
 void ASteer::Draw()
 {
     Imp_Draw();
-}
-
-bool ASteer::Command_SetTargetBuilding(AUnitBuilding& building, AInteriorNetworkNames::NetworkTypes type)
-{
-    return Imp_Command_SetTargetBuilding(building, type);
-}
-
-bool ASteer::Command_SetTargetRoadSegment(ARoadSegment& roadSegment)
-{
-    return Imp_Command_SetTargetRoadSegment(roadSegment);
-}
-
-bool ASteer::Command_DisconnectFromRoadNetwork()
-{
-    return Imp_Command_DisconnectFromRoadNetwork();
-}
-
-bool ASteer::Command_ConnectToRoadNetwork(ARoadPoint& roadPoint)
-{
-    return Imp_Command_ConnectToRoadNetwork(roadPoint);
 }
 
 bool ASteer::Command_SetPushed(const Toshi::TVector3& direction, float force)
@@ -176,11 +101,6 @@ bool ASteer::Command_SeekRandomly()
 bool ASteer::Command_WanderLines()
 {
     return Imp_Command_WanderLines();
-}
-
-bool ASteer::Update(float deltaTime)
-{
-    return Imp_Update(deltaTime);
 }
 
 void ASteer::Command_Translate(const Toshi::TVector2&)
@@ -270,12 +190,14 @@ Toshi::TVector3 ASteer::GetMovementDir()
 
 void ASteer::GetPosition(Toshi::TVector3& position)
 {
-    position = GetSteerKinematics()->GetPosition();
+    Toshi::TVector3 current = GetSteerKinematics()->GetPosition();
+    position = current;
 }
 
 void ASteer::GetFacingDir(Toshi::TVector3& direction)
 {
-    direction = GetSteerKinematics()->GetFacingDir();
+    Toshi::TVector3 facing = GetSteerKinematics()->GetFacingDir();
+    direction = facing;
 }
 
 void ASteer::GetVelocity(Toshi::TVector3& velocity)
@@ -476,7 +398,7 @@ float ASteer::GetSpeed()
 
 const ASteerTraits& ASteer::GetTraits()
 {
-    return *m_pUnitProxy->m_pUnit->GetUnitSteerTraits();
+    return *m_pUnitProxy.Get()->m_pUnit->GetUnitSteerTraits();
 }
 
 float ASteer::GetSpeedRatio()
@@ -496,7 +418,8 @@ bool ASteer::SetSeekOffset(float offset)
 
 float ASteer::GetSpeedFromModifier(float modifier)
 {
-    return GetSteerKinematics()->m_pTraits->m_unk20 * modifier;
+    float speed = GetSteerKinematics()->m_pTraits->m_unk20 * modifier;
+    return speed;
 }
 
 bool ASteer::HasQuaternionOrientation()
@@ -515,6 +438,9 @@ void ASteer::SetSpeed(float speed)
 
 void ASteer::SetDesiredSpeed(float speed)
 {
+    // the interaction is fetched but not used
+    if (DoesSupportSteerInteraction())
+        GetCurrentSteerInteraction();
     GetSteerKinematics()->SetDesiredSpeed(speed);
 }
 
@@ -577,4 +503,38 @@ bool ASteer::Serialise(ASaveData& data, AUnit& unit, int version)
 {
     data.PutValue("SpeedModifier", m_fSpeedModifier);
     return true;
+}
+
+void ASteer::SerialiseKinematics(ASaveData& data)
+{
+    data.StartSubSection("SteerKinematics");
+    GetSteerKinematics()->Serialise(data);
+    data.EndSubSection("SteerKinematics");
+}
+
+void ASteer::SetOwner(AUnit& unit)
+{
+    m_pUnitProxy = unit.m_oProxy;
+}
+
+ASteerKinematics* ASteer::DeserialiseKinematics(ASaveData& data, const Toshi::TClass* kinematicsClass)
+{
+    data.StartSubSection("SteerKinematics");
+    ASteerKinematics* kinematics = static_cast<ASteerKinematics*>(kinematicsClass->CreateObject());
+    kinematics->Deserialise(data, GetTraits());
+    data.EndSubSection("SteerKinematics");
+    return kinematics;
+}
+
+Toshi::TVector2 ASteer::GetRelativeToVehicle2D(const Toshi::TVector2& offset)
+{
+    Toshi::TVector3 facing = GetFacingDir();
+    Toshi::TVector2 forward(facing.x, facing.z);
+    forward.Normalise();
+    Toshi::TVector2 right = forward;
+    right.SetPerpendicular();
+    Toshi::TVector2 relative = offset;
+    relative.y = Toshi::TVector2::DotProduct(forward, offset);
+    relative.x = Toshi::TVector2::DotProduct(right, offset);
+    return relative;
 }

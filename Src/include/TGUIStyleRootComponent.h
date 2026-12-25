@@ -12,19 +12,21 @@ namespace Toshi {
 class TGUI_API TGUIStyleRootComponent : public TNodeList<TGUIStyleState>
 {
 public:
-    TGUIStyleRootComponent();
+    TGUIStyleRootComponent() : m_iMarginLeft(0), m_iMarginRight(0), m_iMarginTop(0), m_iMarginBottom(0) {}
+
+    TGUIStyleRootComponent& operator=(const TGUIStyleRootComponent& other);
 
     void AddState(TGUIStyleState* state);
-    TNodeList<TGUIStyleState>& GetStates();
+    TNodeList<TGUIStyleState>& GetStates() { return *this; }      // inline: TGUIStyle::GetComponentPreferredSize
     TGUIStyleState* FindState(const TGUIStateRule& rule);
     TGUIStyleState* CreateState(const TGUIStateRule& rule);
 
     void GetMargins(int& left, int& right, int& top, int& bottom);
     void SetMargins(int left, int right, int top, int bottom);
-    int GetMarginLeft() const;
-    int GetMarginRight() const;
-    int GetMarginTop() const;
-    int GetMarginBottom() const;
+    int GetMarginLeft() const { return m_iMarginLeft; }
+    int GetMarginRight() const { return m_iMarginRight; }
+    int GetMarginTop() const { return m_iMarginTop; }
+    int GetMarginBottom() const { return m_iMarginBottom; }
     void SetMarginLeft(int margin);
     void SetMarginRight(int margin);
     void SetMarginTop(int margin);

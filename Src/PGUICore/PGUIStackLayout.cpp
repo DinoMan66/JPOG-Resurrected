@@ -1,8 +1,13 @@
 // PGUIStackLayout accessors. The original file name is not in the binary's strings.
 #define PGUICORE_EXPORTS
+#include "TGUIPropertySpecSimple.h"
 #include "PGUIStackLayout.h"
 #include "PPropertyValue.h"
 #include "TNewDelete.h"
+#include "TGUILayoutInfo.h"
+#include "TGUIPropertySpec.h"
+#include "TSystem.h"
+#include "TGUIInterface.h"
 
 PGUIStackLayout::FlowDirection PGUIStackLayout::GetFlowDirection() const
 {
@@ -118,42 +123,90 @@ bool PGUIStackLayout::Deserialise(const PProperties* properties)
 
 bool PGUIStackLayout::Val_justifyhoriz_property(const PPropertyValue& value)
 {
-    if (!value.CanBeType(PPropertyValue::TYPE_INT)) {
-        return false;
-    }
-    if (value.GetInteger() == 0 || value.GetInteger() == 1) {
-        return true;
-    }
-    if (value.GetInteger() == 2) {
-        return true;
-    }
-    return false;
+    return value.CanBeType(PPropertyValue::TYPE_INT) && (value.GetInteger() == 0 || value.GetInteger() == 1
+        || value.GetInteger() == 2);
 }
 
 bool PGUIStackLayout::Val_justifyvert_property(const PPropertyValue& value)
 {
-    if (!value.CanBeType(PPropertyValue::TYPE_INT)) {
-        return false;
-    }
-    if (value.GetInteger() == 0 || value.GetInteger() == 1) {
-        return true;
-    }
-    if (value.GetInteger() == 2) {
-        return true;
-    }
-    return false;
+    return value.CanBeType(PPropertyValue::TYPE_INT) && (value.GetInteger() == 0 || value.GetInteger() == 1
+        || value.GetInteger() == 2);
 }
 
 bool PGUIStackLayout::Val_flow_property(const PPropertyValue& value)
 {
-    if (!value.CanBeType(PPropertyValue::TYPE_INT)) {
-        return false;
+    return value.CanBeType(PPropertyValue::TYPE_INT) && (value.GetInteger() == 0 || value.GetInteger() == 1);
+}
+
+Toshi::TClass PGUIStackLayout::m_sClass("PGUIStackLayout", &PGUILayoutManager::m_sClass, PGUIStackLayout::CreateObject, PGUIStackLayout::CreateObjectInPlace,
+                                        PGUIStackLayout::InitialiseStatic, PGUIStackLayout::DeinitialiseStatic, 0x10000);
+
+Toshi::TObject* __stdcall PGUIStackLayout::CreateObjectInPlace(void* memory)
+{
+    return new (memory) PGUIStackLayout;
+}
+
+Toshi::TObject* __stdcall PGUIStackLayout::CreateObject()
+{
+    return new PGUIStackLayout;
+}
+
+Toshi::TClass& PGUIStackLayout::GetClass() const
+{
+    return m_sClass;
+}
+
+// The names of the property values
+static const char* const s_apszJustifyHorizNames[] = { "left", "center", "right" };
+static const char* const s_apszJustifyVertNames[] = { "top", "center", "bottom" };
+static const char* const s_apszFlowNames[] = { "horizontal", "vertical" };
+
+// Copies the base class's properties and adds its own, then registers the class with the GUI
+void __stdcall PGUIStackLayout::InitialiseStatic()
+{
+    int sortHint = 0;
+    ms_oPropertySet = new Toshi::TArray<Toshi::TGUIPropertySpec*>;
+    ms_oPropertySetOrdered = new Toshi::TSortedArray<Toshi::TGUIPropertySpec*, Toshi::TGUIPropertySpec::Comparator>;
+    for (Toshi::TArray<Toshi::TGUIPropertySpec*>::Iterator it = Toshi::PGUILayoutManager::ms_oPropertySet->Begin(); it.IsValid(); ++it) {
+        Toshi::TGUIPropertySpec* property = (*it)->Clone();
+        ms_oPropertySet->Add(property);
+        ms_oPropertySetOrdered->Add(property);
     }
-    if (value.GetInteger() == 0) {
-        return true;
+
+    Toshi::TGUIPropertySpec* spec;
+    spec = new Toshi::TGUIPropertySpecSimple(Toshi::TSystem::GetCStringPool()->Get("justifyhoriz"),
+        static_cast<Toshi::TGUIPropertySpecSimple::Setter>(&PGUIStackLayout::Set_justifyhoriz_property),
+        static_cast<Toshi::TGUIPropertySpecSimple::Getter>(&PGUIStackLayout::Get_justifyhoriz_property),
+        PPropertyValue::TYPE_INT, true, &m_sClass, sortHint++, 3, s_apszJustifyHorizNames);
+    ms_oPropertySet->Add(spec);
+    ms_oPropertySetOrdered->Add(spec);
+
+    spec = new Toshi::TGUIPropertySpecSimple(Toshi::TSystem::GetCStringPool()->Get("justifyvert"),
+        static_cast<Toshi::TGUIPropertySpecSimple::Setter>(&PGUIStackLayout::Set_justifyvert_property),
+        static_cast<Toshi::TGUIPropertySpecSimple::Getter>(&PGUIStackLayout::Get_justifyvert_property),
+        PPropertyValue::TYPE_INT, true, &m_sClass, sortHint++, 3, s_apszJustifyVertNames);
+    ms_oPropertySet->Add(spec);
+    ms_oPropertySetOrdered->Add(spec);
+
+    spec = new Toshi::TGUIPropertySpecSimple(Toshi::TSystem::GetCStringPool()->Get("flow"),
+        static_cast<Toshi::TGUIPropertySpecSimple::Setter>(&PGUIStackLayout::Set_flow_property),
+        static_cast<Toshi::TGUIPropertySpecSimple::Getter>(&PGUIStackLayout::Get_flow_property),
+        PPropertyValue::TYPE_INT, true, &m_sClass, sortHint++, 2, s_apszFlowNames);
+    ms_oPropertySet->Add(spec);
+    ms_oPropertySetOrdered->Add(spec);
+
+    Toshi::TGUIInterface::AddLayoutClass(new Toshi::TGUILayoutInfo(Toshi::TSystem::GetCStringPool()->Get("PGUIStackLayout"), Toshi::TSystem::GetCStringPool()->Get("Stack Layout"), ms_oPropertySet));
+}
+
+// Frees the layout info and the property specs that InitialiseStatic made
+void __stdcall PGUIStackLayout::DeinitialiseStatic()
+{
+    delete ms_layout_info;
+    for (Toshi::TArray<Toshi::TGUIPropertySpec*>::Iterator it = ms_oPropertySet->Begin(); it.IsValid(); ++it) {
+        delete *it;
     }
-    if (value.GetInteger() == 1) {
-        return true;
-    }
-    return false;
+    delete ms_oPropertySet;
+    delete ms_oPropertySetOrdered;
+    ms_oPropertySet = 0;
+    ms_oPropertySetOrdered = 0;
 }

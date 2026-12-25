@@ -15,16 +15,30 @@ class AFossilHuntRegion : public Toshi::TObject, public Toshi::TNodeList<AFossil
     TOSHI_DECLARE_CLASS(AFossilHuntRegion)
 
 public:
-    const Toshi::TVector2& GetPosition() const;
+    AFossilHuntRegion();
+    virtual ~AFossilHuntRegion();
+    __declspec(dllexport) const Toshi::TVector2& GetPosition() const
+    {
+        return m_oPosition;
+    }
 
-private:
+protected:
     /* 0x10 */ Toshi::TPCString m_oName;
     /* 0x14 */ Toshi::TLString m_oTitle;
     /* 0x18 */ Toshi::TVector2 m_oPosition;
 
 public:
-    Toshi::TLString GetTitle() const;
-    Toshi::TPCString GetName() const;
+    __declspec(dllexport) Toshi::TLString GetTitle() const
+    {
+        return m_oTitle;
+    }
+    __declspec(dllexport) Toshi::TPCString GetName() const
+    {
+        return m_oName;
+    }
+
+public:
+    static void __stdcall ConvertTextureName(Toshi::TCString& name);
 };
 
 #endif

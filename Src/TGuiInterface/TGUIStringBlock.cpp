@@ -1,7 +1,10 @@
 // Z:\Toshi\Source\TGUI - TGUIStringBlock. The original file name is not in the binary's strings.
 // The constructor, Load and Save are still to do.
 #define TGUIINTERFACE_EXPORTS
+#define TOSHI_STRING_DTOR_INLINED
+#include "TNewDelete.h"
 #include "TGUIStringBlock.h"
+#include "TSystem.h"
 
 namespace Toshi {
 
@@ -35,6 +38,11 @@ TObject* __stdcall TGUIStringBlock::CreateObjectInPlace(void* memory)
 TObject* __stdcall TGUIStringBlock::CreateObject()
 {
     return 0;
+}
+
+TGUIStringBlock::TGUIStringBlock(TGUIInterface* gui)
+    : PPropertyBlock(TSystem::GetCStringPool()->Get("strings"), PRIORITY_1), m_pInterface(gui)
+{
 }
 
 } // namespace Toshi

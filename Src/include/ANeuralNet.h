@@ -6,11 +6,14 @@
 using Toshi::TClass;
 using Toshi::TObject;
 
+class ANeuralNetFile;
+
 class ANeuralNet : public Toshi::TObject
 {
     TOSHI_DECLARE_CLASS(ANeuralNet)
 
 public:
+    ANeuralNet();
     float GetLearningRate(int layer);
     int GetLearningIterations();
     void Compute(float* inputs, float* outputs);
@@ -23,10 +26,23 @@ private:
     float SetLearningRate(float rate);
 
 private:
-    /* 0x04 */ unsigned char m_unk04[0x10];
+    /* 0x04 */ int m_unk04;
+    /* 0x08 */ int* m_unk08;
+    /* 0x0C */ int* m_unk0C;
+    /* 0x10 */ int m_unk10;
     /* 0x14 */ float m_fLearningRate;
     /* 0x18 */ float m_fMomentum;
     /* 0x1C */ int m_iLearningIterations;
+
+private:
+    float Sigmoid(float);
+
+public:
+    virtual ~ANeuralNet();
+    void Create(ANeuralNetFile* file);
+
+private:
+    float SWAF(float value);
 };
 
 #endif

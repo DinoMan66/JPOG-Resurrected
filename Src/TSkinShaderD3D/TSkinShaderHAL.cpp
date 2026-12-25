@@ -1,12 +1,47 @@
 // Skin shader, Direct3D version: class functions and accessors.
 #include "TSkinShaderD3D.h"
 #include "TNewDelete.h"
+#include "TRegMaterial.h"
+#include "TRenderInterface.h"
 
 namespace Toshi {
 
 TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(TSkinMaterialHAL)
 TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(TSkinMeshHAL)
 TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(TSkinShaderHAL)
+
+TSkinMaterialHAL::TSkinMaterialHAL()
+{
+    m_pAlphaMaterial = 0;
+}
+
+TSkinMaterialHAL::~TSkinMaterialHAL()
+{
+    if (m_pRegMaterial != 0)
+    {
+        m_pRegMaterial->GetOrderTable()->DeregisterMaterial(m_pRegMaterial);
+    }
+    if (m_pAlphaMaterial != 0)
+    {
+        m_pAlphaMaterial->DestroyResource();
+    }
+}
+
+TSkinMeshHAL::TSkinMeshHAL()
+{
+}
+
+TSkinMesh* TSkinShaderHAL::CreateMesh(const char* name)
+{
+    Validate();
+    TSkinMeshHAL* mesh = (TSkinMeshHAL*)m_pRenderer->CreateResource(&TSkinMeshHAL::m_sClass, name, this);
+    mesh->SetShader(this);
+    return mesh;
+}
+
+TSkinMeshHAL::~TSkinMeshHAL()
+{
+}
 
 TSkinShaderHAL* TSkinMaterialHAL::GetShader()
 {
@@ -53,7 +88,8 @@ void TSkinShaderHAL::SetTextureAlphasDirect(unsigned int textureAlphas)
 
 unsigned int TSkinShaderHAL::SetTextureStages(int stage0, int stage1, int stage2, int stage3)
 {
-    return stage0 | (stage1 << 8) | (stage2 << 16) | (stage3 << 24);
+    m_uiTextureStages = stage0 | (stage1 << 8) | (stage2 << 16) | (stage3 << 24);
+    return m_uiTextureStages;
 }
 
 void TSkinShaderHAL::EnableRenderEnvMap(bool enable)
@@ -153,17 +189,12 @@ bool TSkinShaderHAL::Create()
 
 float TSkinShaderHAL::QuickExp(float x)
 {
-    return 1.0f / (1.0f + x + 0.5f * x * x);
+    return 1.0f / (1.0f + x * x * 0.5f + x);
 }
 
 unsigned long TSkinShaderHAL::GetPixelShaderHandle()
 {
     return m_dwPixelShader;
-}
-
-void TSkinShaderHAL::SetCurAlphaRef(unsigned long alphaRef)
-{
-    m_dwCurAlphaRef = alphaRef;
 }
 
 bool TSkinShaderHAL::IsEnableRenderEnvMap()

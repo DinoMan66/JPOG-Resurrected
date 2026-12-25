@@ -1,6 +1,7 @@
 // Z:\Toshi\Source\TKernel\TLocale.cpp - TLocaleInfo.
 #define TOSHI_API __declspec(dllexport)
 #include "TKernelLocale.h"
+#include "TKernelLString.h"
 
 namespace Toshi {
 
@@ -55,6 +56,31 @@ TLocaleInfo::WordBreakStyle TLocaleInfo::GetWordBreakStyle() const
 TLocaleInfo* TLocale::GetCurrentLocaleInfo()
 {
     return m_pCurrentLocaleInfo;
+}
+
+const TMap<int, TLocalisedString*, TComparator<int> >& TLocale::GetNumberedStrings()
+{
+    return m_oNumberedStrings;
+}
+
+const TMap<TPCString, TLocalisedString*, TPCString::Comparator>& TLocale::GetNamedStrings()
+{
+    return m_oNamedStrings;
+}
+
+const TMap<TPCString, TLocaleInfo*, TPCString::Comparator>& TLocale::GetAvailLocaleInfo()
+{
+    return m_oAvailLocaleInfo;
+}
+
+TLString TLocale::GetVolatile(const TWString& name)
+{
+    return GetVolatile(name.GetString(0));
+}
+
+TLString TLocale::GetTemporary(const TWString& name)
+{
+    return GetTemporary(name.GetString(0));
 }
 
 } // namespace Toshi

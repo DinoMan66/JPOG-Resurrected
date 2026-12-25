@@ -7,13 +7,7 @@
 
 bool PGUIListBox::Val_scrollbarstyle_property(const PPropertyValue& value)
 {
-    if (value.CanBeType(&Toshi::TGUIStyle::m_sClass)) {
-        return true;
-    }
-    if (value.CanBeType(PPropertyValue::TYPE_TPCSTRING)) {
-        return true;
-    }
-    return false;
+    return value.CanBeType(&Toshi::TGUIStyle::m_sClass) || value.CanBeType(PPropertyValue::TYPE_TPCSTRING);
 }
 
 PPropertyValue PGUIListBox::Get_scrollbarstyle_property() const
@@ -32,13 +26,7 @@ void PGUIListBox::Set_scrollbarstyle_property(const PPropertyValue& value)
 
 bool PGUIListBox::Val_listitemstyle_property(const PPropertyValue& value)
 {
-    if (value.CanBeType(&Toshi::TGUIStyle::m_sClass)) {
-        return true;
-    }
-    if (value.CanBeType(PPropertyValue::TYPE_TPCSTRING)) {
-        return true;
-    }
-    return false;
+    return value.CanBeType(&Toshi::TGUIStyle::m_sClass) || value.CanBeType(PPropertyValue::TYPE_TPCSTRING);
 }
 
 PPropertyValue PGUIListBox::Get_listitemstyle_property() const

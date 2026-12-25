@@ -1,6 +1,7 @@
 // Z:\Toshi\Source\TGUI - TGUIComponent. The original file name is not in the binary's strings.
 // Deserialise, Serialise, InitialiseStatic and the cache are still to do.
 #define TGUIINTERFACE_EXPORTS
+#include "TNewDelete.h"
 #include "TGUIComponent.h"
 #include "TGUIElement.h"
 #include "TGUIComponentInfo.h"
@@ -54,11 +55,6 @@ void TGUIComponent::CopyElements(TGUIElement* destination, const TGUIElement* so
     for (int i = 0; i < count; i++) {
         destination[i] = source[i];
     }
-}
-
-TGUIElement& TGUIComponent::GetElement(const TPCString& name)
-{
-    return GetElement(FindElementName(name));
 }
 
 TGUIElement& TGUIComponent::GetElement(int index)
@@ -135,6 +131,36 @@ TObject* __stdcall TGUIComponent::CreateObjectInPlace(void* memory)
 TObject* __stdcall TGUIComponent::CreateObject()
 {
     return 0;
+}
+
+bool TGUIComponent::IsReferencingTextureSection(const TGUITextureSection* section) const
+{
+    const TGUIElement* elements = const_cast<TGUIComponent*>(this)->GetElements();
+    for (int i = 0; i < GetComponentInfo()->GetElementCount(); i++) {
+        switch (elements[i].m_eType) {
+        case TGUIElement::ELEMENT_TEXTURE:
+            if (elements[i].m_pTextureSection == section) {
+                return true;
+            }
+            break;
+        }
+    }
+    return false;
+}
+
+bool TGUIComponent::IsReferencingFont(const TGUIFont* font) const
+{
+    const TGUIElement* elements = const_cast<TGUIComponent*>(this)->GetElements();
+    for (int i = 0; i < GetComponentInfo()->GetElementCount(); i++) {
+        switch (elements[i].m_eType) {
+        case TGUIElement::ELEMENT_TEXT:
+            if (elements[i].m_pFont == font) {
+                return true;
+            }
+            break;
+        }
+    }
+    return false;
 }
 
 } // namespace Toshi

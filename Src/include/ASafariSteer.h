@@ -3,6 +3,9 @@
 #define ASAFARISTEER_H
 #include "ASteer.h"
 
+class ASafariNetwork;
+class ASafariPoint;
+
 class ASafariSteer : public ASteer
 {
     TOSHI_DECLARE_CLASS(ASafariSteer)
@@ -11,21 +14,82 @@ public:
     enum JeepFlags { };
 
     ASafariSteer();
+    void AssignSafariNetwork(ASafariNetwork* network);
 
-    const float& GetRPMs();
-    const float& GetCurrentTraction();
-    bool IsAvoidState(const int& state);
-    bool IsSteerState(const int& state);
-    void ResetFuel();
-    bool HasFuelLeft();
-    void WantsUserControl(bool wants);
-    void SetFleeState();
-    bool IsFlagSet(JeepFlags flag);
-    void RemoveFlag(JeepFlags flag);
-    void SetFlag(JeepFlags flag);
-    bool IsAtRestPoint();
-    void StopSteeringEffect();
-    bool IsRideComplete();
+    __declspec(dllexport) const float& GetRPMs()
+    {
+        return m_fRPMs;
+    }
+    __declspec(dllexport) const float& GetCurrentTraction()
+    {
+        return m_fTraction;
+    }
+    __declspec(dllexport) bool IsAvoidState(const int& state)
+    {
+        return m_iAvoidState == state;
+    }
+    // Defined ahead of IsSteerState: the original calls IsSteerState out of line from here (EDG inlines
+    // only in-class functions defined earlier in the class, as far as we can tell) but inlines it elsewhere.
+    __declspec(dllexport) bool IsAtRestPoint()
+    {
+        return IsSteerState(3);
+    }
+    __declspec(dllexport) bool IsSteerState(const int& state) { return m_iSteerState == state; }
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) void ResetFuel()
+    {
+        m_fFuel = m_fMaxFuel;
+        m_uiFlags &= ~0x200;
+    }
+    __declspec(dllexport) float GetNormalisedFuelLeft()
+    {
+        if (m_fFuel > 0.0f)
+        {
+            return m_fFuel / m_fMaxFuel;
+        }
+        return 0.0f;
+    }
+    __declspec(dllexport) bool HasFuelLeft()
+    {
+        if (m_fFuel > 0.0f)
+        {
+            return true;
+        }
+        return false;
+    }
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) void WantsUserControl(bool wants)
+    {
+        if (wants == true)
+        {
+            m_uiFlags |= 0x8;
+        }
+        else
+        {
+            m_uiFlags &= ~0x8;
+        }
+    }
+    __declspec(dllexport) void SetFleeState()
+    {
+        m_uiFlags |= 0x4;
+    }
+    __declspec(dllexport) bool IsFlagSet(JeepFlags flag)
+    {
+        return (m_uiFlags & flag) != 0;
+    }
+    __declspec(dllexport) void RemoveFlag(JeepFlags flag)
+    {
+        m_uiFlags &= ~flag;
+    }
+    __declspec(dllexport) void SetFlag(JeepFlags flag)
+    {
+        m_uiFlags |= flag;
+    }
+    __declspec(dllexport) void StopSteeringEffect()
+    {
+        StopSteer();
+    }
+    __declspec(dllexport) bool IsRideComplete() { return m_bRideComplete; }
     void SetUserControlled(bool controlled);
     float GetNormalisedRPMs();
     void SetRestPoint(Toshi::TVector3& position);
@@ -40,23 +104,18 @@ public:
     virtual bool SetSeekOffset(float);
     virtual float GetAngularVelocity();
     virtual float GetSpeedRatio();
-    virtual bool SeekConstant();
     virtual void SetSpeed(float);
     virtual float GetSpeed();
     virtual void SetPosition(Toshi::TVector3& position);
     virtual void GetFacingDir(Toshi::TVector3& direction);
     virtual Toshi::TVector3 GetMovementDir();
     virtual void GetMovementDir(Toshi::TVector3& direction);
-    float GetNormalisedFuelLeft();
-    virtual Toshi::TVector3 GetDesiredPosition();
     virtual Toshi::TVector3 GetFacingDir();
     virtual const ASteerTraits& GetTraits();
-    virtual bool Command_SetUserControl(bool userControl);
-    virtual bool Command_SetTargetPoint(const Toshi::TVector3& point, const Toshi::TVector3* facing);
-    virtual void SetDesiredPosition(Toshi::TVector3& position);
     virtual void SetFacingDir(Toshi::TVector3& direction);
     virtual void GetPosition(Toshi::TVector3& position);
-    virtual Toshi::TVector3 GetVelocity();
+    virtual Toshi::TVector3 GetVelocity();                          // slot 18
+    virtual void GetVelocity(Toshi::TVector3& velocity);            // slot 17
     virtual Toshi::TVector3 GetPosition();
 
     static const float __stdcall ImpassableWaterDepth();
@@ -85,7 +144,8 @@ protected:
     virtual void Imp_StartSteeringEffect();
     virtual bool Imp_IsInBuilding(const AUnit&) const;
     virtual void Imp_SetFacing(const Toshi::TVector3& facing);
-    virtual bool Imp_Create(ASteer&, int);
+    virtual bool Imp_Create(ASteer& other, int lod);
+    virtual bool Imp_Create(const ASteerTraits& traits, const Toshi::TVector3& position, int lod);
     virtual float Imp_GetCollisionRadius();
     virtual void Imp_Draw();
     virtual bool Imp_Command_SetAvoidUnit(AUnit&, float, bool);
@@ -93,11 +153,19 @@ protected:
     virtual bool Imp_Command_SetTargetPoint(const Toshi::TVector3& point, const Toshi::TVector3*);
 
 private:
-    void f643240();
 
-    const Toshi::TVector3& GetRestPoint();
-    void SetAvoidState(const int& state);
-    void SetSteerState(const int& state);
+    __declspec(dllexport) const Toshi::TVector3& GetRestPoint()
+    {
+        return m_oRestPoint;
+    }
+    __declspec(dllexport) void SetAvoidState(const int& state)
+    {
+        m_iAvoidState = state;
+    }
+    __declspec(dllexport) void SetSteerState(const int& state)
+    {
+        m_iSteerState = state;
+    }
     Toshi::TVector3 CalculateVehicleMomentum(const float&);
     void DetermineGearSpeeds(const float&);
     void UpdateRPM();
@@ -106,36 +174,121 @@ private:
     void StopAndWait();
     void CreateGarageColliders();
 
+    static float sm_fStopAndWaitTime;
+    static float sm_fMinimumHornWaitTime;
+    static float sm_fMinimumHornWaitTimeTolerance;
+
     /* 0x18 */ Toshi::TVector3 m_oPosition;
     /* 0x24 */ Toshi::TVector3 m_oFacing;
-    /* 0x30 */ unsigned char m_unk30[4];
+    /* 0x30 */ float m_fCGrad;                   // name: string "C_Grad"
     /* 0x34 */ float m_fTraction;
     /* 0x38 */ float m_fRPMs;
-    /* 0x3C */ unsigned char m_unk3C[0x18];
+    /* 0x3C */ unsigned char m_unk3C[20];
+    /* 0x50 */ float m_fGarageDoorWaitTime;      // name: string "m_fGarageDoorWaitTime"
     /* 0x54 */ float m_fUnk54;
-    /* 0x58 */ unsigned char m_unk58[0x34];
+    /* 0x58 */ Toshi::TVector2 m_vSourceWaypoint; // name: string "m_vSourceWaypoint"
+    /* 0x60 */ Toshi::TVector2 m_vDestWaypoint;  // name: string "m_vDestWaypoint"
+    /* 0x68 */ Toshi::TVector3 m_vSteeringFacing; // name: string "m_vSteeringFacing"
+    /* 0x74 */ unsigned char m_unk74[12];
+    /* 0x80 */ Toshi::TVector3 m_oDFacing;       // name: string "D_Facing"
     /* 0x8C */ Toshi::TVector3 m_oDesiredPosition;
     /* 0x98 */ float m_fAngularVelocity;
-    /* 0x9C */ unsigned char m_unk9C[4];
+    /* 0x9C */ float m_fLastAngSpeed;            // name: string "LastAngSpeed"
     /* 0xA0 */ float m_fSpeed;
     /* 0xA4 */ float m_fMaxTurnRate;
     /* 0xA8 */ ASteerTraits* m_pTraits;
     /* 0xAC */ bool m_bSteeringEffect;
     /* 0xAD */ bool m_bAtDesiredPosition;
-    /* 0xAE */ unsigned char m_unkAE[0xE];
+    /* 0xAE */ unsigned char m_unkAE[0x2];
+    /* 0xB0 */ ASafariNetwork* m_pNetwork;
+    /* 0xB4 */ ASafariPoint* m_pCurrentPoint; // name: guess (the network's point at m_iPointIndex)
+    /* 0xB8 */ ASafariPoint* m_pPreviousPoint; // name: guess (the point before it)
     /* 0xBC */ bool m_bRideComplete;
     /* 0xC0 */ Toshi::TVector3 m_oRestPoint;
     /* 0xCC */ int m_iSteerState;
     /* 0xD0 */ int m_iAvoidState;
     /* 0xD4 */ int m_iPreviousSteerState;
     /* 0xD8 */ unsigned int m_uiFlags;
-    /* 0xDC */ unsigned char m_unkDC[4];
+    /* 0xDC */ int m_iPointIndex; // name: guess
     /* 0xE0 */ float m_fFuel;
     /* 0xE4 */ float m_fMaxFuel;
-    /* 0xE8 */ unsigned char m_unkE8[0x270];
+    /* 0xE8 */ unsigned char m_unkE8;
+    /* 0xE9 */ unsigned char m_unkE9;
+    /* 0xEA */ unsigned char m_unkEA[0x2];
+    /* 0xEC */ float m_unkEC;
+    /* 0xF0 */ int m_unkF0;
+    /* 0xF4 */ int m_unkF4;
+    /* 0xF8 */ int m_unkF8;
+    /* 0xFC */ int m_unkFC;
+    /* 0x100 */ unsigned char m_unk100;
+    /* 0x101 */ bool m_bDepotDoorOpen;           // name: string "m_bDepotDoorOpen"
+    /* 0x102 */ unsigned char m_unk102[0x222];
+    /* 0x324 */ int m_unk324;
+    /* 0x328 */ float m_unk328;
+    /* 0x32C */ float m_unk32C;
+    /* 0x330 */ unsigned char m_unk330;
+    /* 0x331 */ unsigned char m_unk331;
+    /* 0x332 */ unsigned char m_unk332[0x2];
+    /* 0x334 */ float m_unk334;
+    /* 0x338 */ int m_unk338;
+    /* 0x33C */ ASafariSteer* m_unk33C;
+    /* 0x340 */ ASafariSteer* m_unk340;
+    /* 0x344 */ int m_unk344;
+    /* 0x348 */ int m_unk348;
+    /* 0x34C */ ASafariSteer* m_unk34C;
+    /* 0x350 */ int m_unk350;
+    /* 0x354 */ int m_unk354;
 
     static float ms_fImpassableWaterDepth;
     static float ms_fImpassableMountainHeight;
+public:
+    virtual bool Serialise(ASaveData &, AUnit &, int);
+
+public:
+    virtual bool Deserialise(ASaveData &, AUnit &, int);
+
+public:
+    virtual void Command_Rotate(float);
+
+public:
+    virtual void Command_Translate(Toshi::TVector2 const &);
+
+protected:
+    virtual bool Imp_Update(float);
+
+protected:
+    virtual bool Imp_SetPosition(Toshi::TVector3 const &);
+
+    // virtual functions in the original vtable order
+public:
+    virtual Toshi::TVector3 GetDesiredPosition();
+    virtual bool SeekConstant();
+    virtual void SetDesiredPosition(Toshi::TVector3& position);
+    virtual bool Command_SetTargetPoint(const Toshi::TVector3& point, const Toshi::TVector3* facing);
+    virtual bool Command_SetUserControl(bool userControl);
+
+private:
+    void AvoidUnits();
+    void ApplyVelocity(float);
+    void ApplyDirection(float);
+    void AdjustDirection(float, float);
+    void LoadUnitSpecificData();
+
+private:
+    void OnReturnToDepot();
+    void DoBuildingCollisionVoiceOver();
+    void DoDinoCollisionVoiceOver();
+    void DoVisitorCollisionVoiceOver();
+    float DistanceToTarget(Toshi::TVector3 &);
+
+public:
+    void ReloadUnitSpecificData();
+
+private:
+    void ManualSteer(float deltaTime);
+
+public:
+    void PrepareRide();
 };
 
 #endif

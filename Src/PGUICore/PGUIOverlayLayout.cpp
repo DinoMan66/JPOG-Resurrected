@@ -1,8 +1,13 @@
 // PGUIOverlayLayout accessors. The original file name is not in the binary's strings.
 #define PGUICORE_EXPORTS
+#include "TGUIPropertySpecSimple.h"
 #include "PGUIOverlayLayout.h"
 #include "PPropertyValue.h"
 #include "TNewDelete.h"
+#include "TGUILayoutInfo.h"
+#include "TGUIPropertySpec.h"
+#include "TSystem.h"
+#include "TGUIInterface.h"
 
 Toshi::TGUILayoutInfo* PGUIOverlayLayout::ms_layout_info;
 
@@ -16,6 +21,10 @@ PGUIOverlayLayout::PGUIOverlayLayout(const PGUIOverlayLayout& other)
     m_eJustifyHoriz = other.m_eJustifyHoriz;
     m_eJustifyVert = other.m_eJustifyVert;
     m_pLayoutInfo = ms_layout_info;
+}
+
+PGUIOverlayLayout::~PGUIOverlayLayout()
+{
 }
 
 PGUIOverlayLayout* PGUIOverlayLayout::Clone() const
@@ -174,28 +183,105 @@ bool PGUIOverlayLayout::Deserialise(const PProperties* properties)
 
 bool PGUIOverlayLayout::Val_justifyhoriz_property(const PPropertyValue& value)
 {
-    if (!value.CanBeType(PPropertyValue::TYPE_INT)) {
-        return false;
-    }
-    if (value.GetInteger() == 0 || value.GetInteger() == 1) {
-        return true;
-    }
-    if (value.GetInteger() == 2) {
-        return true;
-    }
-    return false;
+    return value.CanBeType(PPropertyValue::TYPE_INT) && (value.GetInteger() == 0 || value.GetInteger() == 1
+        || value.GetInteger() == 2);
 }
 
 bool PGUIOverlayLayout::Val_justifyvert_property(const PPropertyValue& value)
 {
-    if (!value.CanBeType(PPropertyValue::TYPE_INT)) {
-        return false;
+    return value.CanBeType(PPropertyValue::TYPE_INT) && (value.GetInteger() == 0 || value.GetInteger() == 1
+        || value.GetInteger() == 2);
+}
+
+Toshi::TClass PGUIOverlayLayout::m_sClass("PGUIOverlayLayout", &Toshi::TGUILayoutManager::m_sClass, PGUIOverlayLayout::CreateObject, PGUIOverlayLayout::CreateObjectInPlace,
+                                          PGUIOverlayLayout::InitialiseStatic, PGUIOverlayLayout::DeinitialiseStatic, 0x10000);
+
+Toshi::TObject* __stdcall PGUIOverlayLayout::CreateObjectInPlace(void* memory)
+{
+    return new (memory) PGUIOverlayLayout;
+}
+
+Toshi::TObject* __stdcall PGUIOverlayLayout::CreateObject()
+{
+    return new PGUIOverlayLayout;
+}
+
+Toshi::TClass& PGUIOverlayLayout::GetClass() const
+{
+    return m_sClass;
+}
+
+// The names of the property values
+static const char* const s_apszJustifyHorizNames[] = { "left", "center", "right" };
+static const char* const s_apszJustifyVertNames[] = { "top", "center", "bottom" };
+
+// Copies the base class's properties and adds its own, then registers the class with the GUI
+void __stdcall PGUIOverlayLayout::InitialiseStatic()
+{
+    int sortHint = 0;
+    ms_oPropertySet = new Toshi::TArray<Toshi::TGUIPropertySpec*>;
+    ms_oPropertySetOrdered = new Toshi::TSortedArray<Toshi::TGUIPropertySpec*, Toshi::TGUIPropertySpec::Comparator>;
+    for (Toshi::TArray<Toshi::TGUIPropertySpec*>::Iterator it = Toshi::TGUILayoutManager::ms_oPropertySet->Begin(); it.IsValid(); ++it) {
+        Toshi::TGUIPropertySpec* property = (*it)->Clone();
+        ms_oPropertySet->Add(property);
+        ms_oPropertySetOrdered->Add(property);
     }
-    if (value.GetInteger() == 0 || value.GetInteger() == 1) {
-        return true;
+
+    Toshi::TGUIPropertySpec* spec;
+    spec = new Toshi::TGUIPropertySpecSimple(Toshi::TSystem::GetCStringPool()->Get("samewidth"),
+        static_cast<Toshi::TGUIPropertySpecSimple::Setter>(&PGUIOverlayLayout::Set_samewidth_property),
+        static_cast<Toshi::TGUIPropertySpecSimple::Getter>(&PGUIOverlayLayout::Get_samewidth_property),
+        PPropertyValue::TYPE_BOOL, true, &m_sClass, sortHint++);
+    ms_oPropertySet->Add(spec);
+    ms_oPropertySetOrdered->Add(spec);
+
+    spec = new Toshi::TGUIPropertySpecSimple(Toshi::TSystem::GetCStringPool()->Get("sameheight"),
+        static_cast<Toshi::TGUIPropertySpecSimple::Setter>(&PGUIOverlayLayout::Set_sameheight_property),
+        static_cast<Toshi::TGUIPropertySpecSimple::Getter>(&PGUIOverlayLayout::Get_sameheight_property),
+        PPropertyValue::TYPE_BOOL, true, &m_sClass, sortHint++);
+    ms_oPropertySet->Add(spec);
+    ms_oPropertySetOrdered->Add(spec);
+
+    spec = new Toshi::TGUIPropertySpecSimple(Toshi::TSystem::GetCStringPool()->Get("fillhorizontal"),
+        static_cast<Toshi::TGUIPropertySpecSimple::Setter>(&PGUIOverlayLayout::Set_fillhorizontal_property),
+        static_cast<Toshi::TGUIPropertySpecSimple::Getter>(&PGUIOverlayLayout::Get_fillhorizontal_property),
+        PPropertyValue::TYPE_BOOL, true, &m_sClass, sortHint++);
+    ms_oPropertySet->Add(spec);
+    ms_oPropertySetOrdered->Add(spec);
+
+    spec = new Toshi::TGUIPropertySpecSimple(Toshi::TSystem::GetCStringPool()->Get("fillvertical"),
+        static_cast<Toshi::TGUIPropertySpecSimple::Setter>(&PGUIOverlayLayout::Set_fillvertical_property),
+        static_cast<Toshi::TGUIPropertySpecSimple::Getter>(&PGUIOverlayLayout::Get_fillvertical_property),
+        PPropertyValue::TYPE_BOOL, true, &m_sClass, sortHint++);
+    ms_oPropertySet->Add(spec);
+    ms_oPropertySetOrdered->Add(spec);
+
+    spec = new Toshi::TGUIPropertySpecSimple(Toshi::TSystem::GetCStringPool()->Get("justifyhoriz"),
+        static_cast<Toshi::TGUIPropertySpecSimple::Setter>(&PGUIOverlayLayout::Set_justifyhoriz_property),
+        static_cast<Toshi::TGUIPropertySpecSimple::Getter>(&PGUIOverlayLayout::Get_justifyhoriz_property),
+        PPropertyValue::TYPE_INT, true, &m_sClass, sortHint++, 3, s_apszJustifyHorizNames);
+    ms_oPropertySet->Add(spec);
+    ms_oPropertySetOrdered->Add(spec);
+
+    spec = new Toshi::TGUIPropertySpecSimple(Toshi::TSystem::GetCStringPool()->Get("justifyvert"),
+        static_cast<Toshi::TGUIPropertySpecSimple::Setter>(&PGUIOverlayLayout::Set_justifyvert_property),
+        static_cast<Toshi::TGUIPropertySpecSimple::Getter>(&PGUIOverlayLayout::Get_justifyvert_property),
+        PPropertyValue::TYPE_INT, true, &m_sClass, sortHint++, 3, s_apszJustifyVertNames);
+    ms_oPropertySet->Add(spec);
+    ms_oPropertySetOrdered->Add(spec);
+
+    Toshi::TGUIInterface::AddLayoutClass(new Toshi::TGUILayoutInfo(Toshi::TSystem::GetCStringPool()->Get("PGUIOverlayLayout"), Toshi::TSystem::GetCStringPool()->Get("Overlay Layout"), ms_oPropertySet));
+}
+
+// Frees the layout info and the property specs that InitialiseStatic made
+void __stdcall PGUIOverlayLayout::DeinitialiseStatic()
+{
+    delete ms_layout_info;
+    for (Toshi::TArray<Toshi::TGUIPropertySpec*>::Iterator it = ms_oPropertySet->Begin(); it.IsValid(); ++it) {
+        delete *it;
     }
-    if (value.GetInteger() == 2) {
-        return true;
-    }
-    return false;
+    delete ms_oPropertySet;
+    delete ms_oPropertySetOrdered;
+    ms_oPropertySet = 0;
+    ms_oPropertySetOrdered = 0;
 }

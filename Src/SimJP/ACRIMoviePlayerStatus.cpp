@@ -10,7 +10,7 @@ void __cdecl ACRIMoviePlayer::CRI_err_func(void* object, char* message)
 
 bool ACRIMoviePlayer::IsMoviePlaying()
 {
-    if (m_unk04 == 1)
+    if (m_unk04 == true)
     {
         return false;
     }

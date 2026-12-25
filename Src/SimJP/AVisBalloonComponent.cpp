@@ -1,13 +1,25 @@
 // AVisBalloonComponent: the balloon ride attraction.
+#include "AAccessorTable.h"
+#include "ABaseAccessor.h"
 #include "AVisBalloonComponent.h"
 #include "TNewDelete.h"
 #include "AUnit.h"
+#include "ASoundManager.h"
+#include "ARootStateController.h"
+#include "AStateClasses.h"
+#include "AMessagePopupState.h"
+#include "TSystem.h"
+#include "PPropertyValue.h"
+#include "AApplication.h"
+#include "ARootTask.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AVisBalloonComponent)
+extern AApplication g_oTheApp;
+
+TOSHI_DEFINE_CLASS_FACTORY_CONCRETE(AVisBalloonComponent)
 
 AEnclosureAnalyser* AVisBalloonComponent::GetEnclosureAnalyser()
 {
-    return reinterpret_cast<AEnclosureAnalyser*>(m_aEnclosureAnalyser);
+    return &m_oEnclosureAnalyser;
 }
 
 void AVisBalloonComponent::AttachRescuedVisitorToRide(AVisibleUnit* visitor)
@@ -26,7 +38,7 @@ bool AVisBalloonComponent::HasPostCreatedGameState()
 
 AAccessorTable* AVisBalloonComponent::GetAccessorTable()
 {
-    return reinterpret_cast<AAccessorTable*>(g_8b6f70);
+    return &g_8b6f70;
 }
 
 bool AVisBalloonComponent::IsCloseRideWeather() const
@@ -45,7 +57,7 @@ void AVisBalloonComponent::CanPurchaseBalloon(bool& visible, bool& enabled)
 
 void AVisBalloonComponent::CanJumpToUnit(bool& visible, bool& enabled)
 {
-    visible = m_oBalloon != 0;
+    visible = m_oBalloon != 0 ? true : false;
 }
 
 void AVisBalloonComponent::CanCreatePath(bool& visible, bool& enabled)
@@ -88,7 +100,69 @@ bool AVisBalloonComponent::PreRideComplete()
     return complete;
 }
 
+AUnitStaff* AVisBalloonComponent::GetBalloonUnit() const
+{
+    return GetBalloon();
+}
+
 bool AVisBalloonComponent::BalloonExists() const
 {
-    return (m_oBalloon ? m_oBalloon->m_pUnit : 0) != 0;
+    return (m_oBalloon == 0 ? 0 : m_oBalloon->m_pUnit) != 0;
+}
+
+// The named properties that the dialogs read and change.
+void __stdcall AVisBalloonComponent::InitialiseStatic()
+{
+    g_8b6f70.Initialise(&g_8b6db0);
+    g_8b6f70.AddAccessor("SetWaypoint",
+        0,
+        0,
+        static_cast<AAccessor::CanModifyFunction>(&AVisBalloonComponent::CanCreatePath),
+        static_cast<AAccessor::SetFunction>(&AVisBalloonComponent::CreatePath));
+    g_8b6f70.AddAccessor("PurchaseBalloon",
+        0,
+        0,
+        static_cast<AAccessor::CanModifyFunction>(&AVisBalloonComponent::CanPurchaseBalloon),
+        static_cast<AAccessor::SetFunction>(&AVisBalloonComponent::PurchaseBalloon));
+    g_8b6f70.AddAccessor("ViewPhotos",
+        0,
+        0,
+        static_cast<AAccessor::CanModifyFunction>(&AVisBalloonComponent::CanViewPhotos),
+        static_cast<AAccessor::SetFunction>(&AVisBalloonComponent::ViewPhotos));
+    g_8b6f70.AddAccessor("ViolentExperience",
+        static_cast<AAccessor::GetFunction>(&AVisBalloonComponent::GetViolentExperience));
+    g_8b6f70.AddAccessor("NonviolentExperience",
+        static_cast<AAccessor::GetFunction>(&AVisBalloonComponent::GetNonviolentExperience));
+    g_8b6f70.AddAccessor("EnvironmentExperience",
+        static_cast<AAccessor::GetFunction>(&AVisBalloonComponent::GetEnvironmentExperience));
+    g_8b6f70.AddAccessor("ExperienceScore",
+        static_cast<AAccessor::GetFunction>(&AVisBalloonComponent::GetExperienceScore));
+}
+
+// Counts down to the next crash; true once it is due.
+bool AVisBalloonComponent::UpdateCrashProbability(float deltaTime)
+{
+    m_fTimeUntilCrash -= deltaTime;
+    return m_fTimeUntilCrash < 0.0f;
+}
+
+void AVisBalloonComponent::JumpToUnit(const PPropertyValue& value)
+{
+    ASoundManager::GetInstance()->PlaySound(0x2AD);
+    JumpTo(GetBalloon());
+}
+
+// The door anim state is 40; the door is raised to open it (name: string)
+void AVisBalloonComponent::SetBalloonDoorOpen(bool open)
+{
+    if (open != m_bBalloonDoorOpen)
+    {
+        m_bBalloonDoorOpen = open;
+        GetBalloon()->GetAnimatableObject()->PlayAnim(static_cast<OBJECT_ANIM_STATES>(40), open ? m_scoDoorUpAnimName : m_scoDoorDownAnimName, false, false);
+    }
+}
+
+bool AVisBalloonComponent::IsBalloonDoorAnimPlaying() const
+{
+    return GetBalloon()->GetAnimatableObject()->IsAnimExplicitPlaying(static_cast<OBJECT_ANIM_STATES>(40), m_bBalloonDoorOpen ? m_scoDoorUpAnimName : m_scoDoorDownAnimName, false);
 }

@@ -1,6 +1,27 @@
 // PGUIRowData accessors. The original file name is not in the binary's strings.
 #define PGUICORE_EXPORTS
 #include "PGUIRowData.h"
+#include "PGUIPropertyValueFactory.h"
+
+PGUIRowData::PGUIRowData(int columnCount, const int parameterCounts[], unsigned int state)
+{
+    m_iColumnCount = columnCount;
+    PGUIPropertyValueFactory::GetSingleton()->AllocateRowData(parameterCounts, columnCount, m_ppParameterValues, m_puStates);
+    SetState(state);
+}
+
+// The copy shares the values and states of the original; the original does not copy the column count
+PGUIRowData* PGUIRowData::Clone() const
+{
+    return new (tmalloc(sizeof(PGUIRowData), 0, -1)) PGUIRowData(*this);
+}
+
+PGUIRowData::~PGUIRowData()
+{
+    if (m_ppParameterValues != 0) {
+        PGUIPropertyValueFactory::GetSingleton()->DeallocateRowData(m_iColumnCount, m_ppParameterValues, m_puStates);
+    }
+}
 
 // The row's own state is the state of its first column
 unsigned int PGUIRowData::GetState() const

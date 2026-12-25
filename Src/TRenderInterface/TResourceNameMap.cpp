@@ -57,7 +57,7 @@ TArray<TResourceNameMap::Item>& TResourceNameMap::GetItemList()        // 0x1311
 
 TResourceNameMap::Item* TResourceNameMap::AddItem()                    // 0x13120
 {
-    return &m_aItems.AddEmpty();
+    return m_aItems.AppendSlot();
 }
 
 bool TResourceNameMap::SetNum(int num)                                  // 0x13170

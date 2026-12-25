@@ -55,6 +55,19 @@ TClass& TLineMesh::GetClass() const
     return m_sClass;
 }
 
+TLineShader::TLineShader()
+{
+}
+
+bool TLineShader::Create()
+{
+    return TShader::Create();
+}
+
+TLineShader::~TLineShader()
+{
+}
+
 TObject* __stdcall TLineMesh::CreateObjectInPlace(void*)
 {
     return 0;

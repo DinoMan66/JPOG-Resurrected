@@ -1,8 +1,12 @@
 // Z:\Toshi\Source\TGUI - TGUIIconComponent. The original file name is not in the binary's strings.
 // Paint and InitialiseStatic (which fills in ms_component_info) are still to do.
 #define TGUIINTERFACE_EXPORTS
+#define TOSHI_STRING_DTOR_INLINED
+#include "TNewDelete.h"
 #include "TGUIIconComponent.h"
 #include "TGUIComponentInfo.h"
+#include "TSystem.h"
+#include "TGUIInterface.h"
 
 namespace Toshi {
 
@@ -27,8 +31,8 @@ bool TGUIIconComponent::GetPreferredSize(PPropertyValue* value, int& width, int&
                                          short maxWidth, short maxHeight) const
 {
     m_oIcon.GetPreferredSize(value, width, height);
-    width += GetMarginLeft() + GetMarginRight();
-    height += GetMarginTop() + GetMarginBottom();
+    width += GetMarginWidth();
+    height += GetMarginHeight();
     return true;
 }
 
@@ -63,6 +67,14 @@ TObject* __stdcall TGUIIconComponent::CreateObjectInPlace(void* memory)
 TObject* __stdcall TGUIIconComponent::CreateObject()
 {
     return new TGUIIconComponent;
+}
+
+void __stdcall TGUIIconComponent::InitialiseStatic()
+{
+    ms_component_info.AddElementName(TSystem::GetCStringPool()->Get("icon"));
+    ms_component_info.SetComponentName(TSystem::GetCStringPool()->Get("TGUIIconComponent"));
+    ms_component_info.SetComponentLabel(TSystem::GetCStringPool()->Get("1x1 Icon"));
+    TGUIInterface::AddComponentClass(&ms_component_info);
 }
 
 } // namespace Toshi

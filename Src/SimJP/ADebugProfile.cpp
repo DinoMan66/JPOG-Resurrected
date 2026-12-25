@@ -25,7 +25,3 @@ void ADebugProfile::Start()
 ADebugProfile::~ADebugProfile()
 {
 }
-
-ADebugProfile::ADebugProfile()
-{
-}

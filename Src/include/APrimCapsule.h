@@ -12,6 +12,9 @@ class APrimCapsule : public APrim
     TOSHI_DECLARE_CLASS(APrimCapsule)
 
 public:
+    APrimCapsule();
+    APrimCapsule(float length, float radius);
+    APrimCapsule(const APrimCapsule& other);
     float GetLengthDiv2() const;
     float GetLength() const;
     float GetRadius() const;
@@ -27,6 +30,8 @@ public:
 
 public:
     virtual ~APrimCapsule();
+public:
+    virtual void GetBoundingSphere(Toshi::TSphere &) const;
 };
 
 #endif

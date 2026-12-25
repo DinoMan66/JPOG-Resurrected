@@ -1,33 +1,20 @@
 // AEnclosureAnalyser: how a dinosaur judges its enclosure.
+#define TOSHI_STRING_ASSIGN_NOT_INLINED
+#define TOSHI_LSTRING_DTOR_NOT_INLINED
 #include "AEnclosureAnalyser.h"
+#include "PPropertyValue.h"
+#include "ALocale.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AEnclosureAnalyser)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AEnclosureAnalyser)
 
 bool AEnclosureAnalyser::Create()
 {
     return false;
 }
 
-const unsigned int AEnclosureAnalyser::GetPerceivedDinosaurs() const
-{
-    return m_oQualities.GetDinoSeenMask();
-}
 
-const AHQualities& AEnclosureAnalyser::GetCurrentQualities() const
-{
-    return m_oQualities;
-}
 
-float AEnclosureAnalyser::GetPerceptionRadius()
-{
-    return m_fPerceptionRadius;
-}
-
-void AEnclosureAnalyser::SetPerceptionRadius(float radius)
-{
-    m_fPerceptionRadius = radius;
-}
 
 int AEnclosureAnalyser::GetClassIndividualCountSingle(int dinoClass)
 {
@@ -36,7 +23,7 @@ int AEnclosureAnalyser::GetClassIndividualCountSingle(int dinoClass)
 
 AUnit& AEnclosureAnalyser::GetOwner() const
 {
-    return *m_pOwnerProxy->m_pUnit;
+    return *m_oOwnerProxy.Get()->m_pUnit;
 }
 
 void AEnclosureAnalyser::SetFlag(AEnclosureAnalyser::Flags flag, bool enable)
@@ -51,20 +38,12 @@ void AEnclosureAnalyser::SetFlag(AEnclosureAnalyser::Flags flag, bool enable)
     }
 }
 
-bool AEnclosureAnalyser::GetFlag(AEnclosureAnalyser::Flags flag) const
-{
-    return (m_ucFlags & flag) != 0;
-}
 
 float AEnclosureAnalyser::GetVisibility(const AUnitManager::AUnitActionEvent& event) const
 {
     return 1.0f;
 }
 
-void AEnclosureAnalyser::SetOnlyDetectActiveDinos(bool enable)
-{
-    SetFlag(FLAG_ONLY_DETECT_ACTIVE_DINOS, enable);
-}
 
 void AEnclosureAnalyser::GetClassIndividualCount(int* const counts)
 {
@@ -96,4 +75,35 @@ void AEnclosureAnalyser::SetPerceptionDirection(const Toshi::TVector3& direction
 bool AEnclosureAnalyser::DetectedAnyDinosaurs()
 {
     return m_oQualities.GetDinoSeenMask() != 0;
+}
+
+Toshi::TLString AEnclosureAnalyser::GetLastDinosaurEvent()
+{
+    if (m_iNumEventTexts > 0)
+    {
+        PPropertyValue parameters[3];
+        int count = m_iNumEventTexts - 1;
+        for (int i = 0; i < count; i++)
+        {
+            parameters[i].SetTLString(m_aEventTags[i + 1]);
+        }
+        m_oLastEventText = ALocale::FormatTags(m_aEventTags[0], count, parameters);
+        m_iNumEventTexts = 0;
+    }
+    return m_oLastEventText;
+}
+
+void AEnclosureAnalyser::SetOwner(AUnit* owner)
+{
+    m_oOwnerProxy = owner->m_oProxy;
+}
+
+// Only when the enclosure looks in one direction: the point has to be in front
+bool AEnclosureAnalyser::IsValidDirection(const Toshi::TVector3& direction) const
+{
+    if (m_ucFlags & 4)
+    {
+        return Toshi::TVector3::DotProduct(direction, m_oPerceptionDirection) > 0.0f;
+    }
+    return true;
 }

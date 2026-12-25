@@ -1,7 +1,12 @@
 // ABuildingSteer: steering of a unit while it is inside a building.
 #include "ABuildingSteer.h"
+#include "AUnitBuilding.h"
 #include "AInteriorPath.h"
+#include "AUnitManager.h"
+#include "ARoadNetwork.h"
+#include "ASaveData.h"
 #include "TNewDelete.h"
+#include "ARegisteredClasses.h"
 
 TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ABuildingSteer)
 
@@ -163,9 +168,9 @@ const Toshi::TClass* ABuildingSteer::GetKinematicsClassForLod(int lod)
 {
     if (lod == 0)
     {
-        return ms_pNearKinematicsClass;
+        return &scm_rKinematicsLOD_0;
     }
-    return ms_pFarKinematicsClass;
+    return &scm_rKinematicsLOD_1;
 }
 
 void ABuildingSteer::ProcessWander(float)
@@ -179,7 +184,51 @@ bool ABuildingSteer::Imp_Create(const ASteerTraits&, const Toshi::TVector3&, int
 
 AInteriorNetworkNames::NetworkTypes ABuildingSteer::GetNetworkType()
 {
-    if (m_pInteriorPath)
-        return m_pInteriorPath->GetNetworkType(*m_pBuilding);
+    if (m_oUserData.m_pCurrentPath)
+        return m_oUserData.m_pCurrentPath->GetNetworkType(*m_pBuilding);
     return static_cast<AInteriorNetworkNames::NetworkTypes>(0);
+}
+
+bool ABuildingSteer::Serialise(ASaveData& data, AUnit& unit, int lod)
+{
+    AUnitManager* unitManager = AUnitManager::ms_pSingleton;
+    ASteer::Serialise(data, unit, lod);
+    SerialiseKinematics(data);
+    unitManager->SerialiseUnitPtr(data, m_pBuilding);
+    g_850058->SerialiseRoadPointPtr(data, m_pExitRoadPoint);
+    data.PutValue("InteriorState", static_cast<unsigned char>(m_iState));
+    data.StartSubSection("UserData");
+    m_oUserData.Serialise(data, *m_pBuilding);
+    data.EndSubSection("UserData");
+    return true;
+}
+
+bool ABuildingSteer::AssignSteerInteraction(ASteerInteraction* interaction)
+{
+    // only one interaction at a time
+    if (!m_pSteerInteraction)
+    {
+        m_pSteerInteraction = interaction;
+        return true;
+    }
+    return false;
+}
+
+void ABuildingSteer::PostDeserialiseLink()
+{
+    AUnit* unit = m_pBuilding;
+    AUnitManager::ms_pSingleton->PostDeserialiseLinkUnitPtr(unit);
+    if (unit)
+    {
+        m_pBuilding = static_cast<AUnitBuilding*>(unit);
+    }
+    else
+    {
+        m_pBuilding = 0;
+    }
+    m_oUserData.PostDeserialiseLink(*m_pBuilding);
+    if (m_iState == 3 || m_iState == 4)
+    {
+        m_oUserData.m_pCurrentPath->GetPathStartPosition(*m_pBuilding, m_oStartPosition, m_oStartDirection);
+    }
 }

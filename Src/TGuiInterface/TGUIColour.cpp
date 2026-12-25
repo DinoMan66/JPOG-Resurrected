@@ -4,13 +4,6 @@
 
 namespace Toshi {
 
-TGUIColour::TGUIColour()
-{
-    m_ucAlpha = 255;
-    m_ucRed = 255;
-    m_ucGreen = 255;
-    m_ucBlue = 255;
-}
 
 TGUIColour::TGUIColour(const TGUIColour& other)
 {

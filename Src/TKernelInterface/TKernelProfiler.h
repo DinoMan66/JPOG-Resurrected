@@ -4,6 +4,8 @@
 
 namespace Toshi {
 
+class TFile;
+
 struct COUNTER_STRUCT
 {
     __int64 m_i64Value[3];
@@ -22,9 +24,19 @@ public:
     static TProfiler* __stdcall GetProfiler(int id);
     static TProfiler* __stdcall GetProfilerWithParentID(int id);
     static void __stdcall GetHardwareCounterValues(COUNTER_STRUCT& counter);
+    static void __stdcall PrintHeader();
+    static bool __stdcall Out(char* text, char* format);
+    static void __stdcall RecursiveReport(int id);
+
+    // names: exports
+    static int m_sOutput;           // bit 0: write to the file
+    static int m_sOutputFilter;     // the columns to leave out
+    static int m_sCurrentID;
+    static TFile* m_pFile;
 
 protected:
     void Reset();
+    void Report(int depth);
 
 private:
     friend class TProfilerStarter;
@@ -54,11 +66,12 @@ private:
     /* 0xD0 */ int m_unkD0;
     /* 0xD4 */ TProfiler* m_pParent;
     /* 0xD8 */ char m_unkD8;
-    /* 0xD9 */ char m_unkD9[0xF];
+    /* 0xDC */ char* m_szParentName;
+    /* 0xE0 */ int m_unkE0;
 
-    static bool ms_bPaused;
-    static TProfiler* ms_pFirst;
-    static __int64 ms_i64Frequency;
+    static bool m_sProfilerStopped;
+    static TProfiler* m_sChainHead;
+    static __int64 m_sFrequency;
 };
 
 // Times one scope: the starters of nested scopes form a chain through m_pParent while they run.
@@ -74,12 +87,14 @@ private:
     /* 0x00 */ TProfiler* m_pProfiler;
     /* 0x04 */ TProfilerStarter* m_pParent;
     /* 0x08 */ __int64 m_i64Start;
-    /* 0x10 */ char m_unk10[0x10];
-    /* 0x20 */ int m_unk20;
-    /* 0x24 */ int m_unk24;
-    /* 0x28 */ char m_unk28[0x18];
+    /* 0x10 */ __int64 m_unk10;
+    /* 0x18 */ __int64 m_unk18;
+    /* 0x20 */ __int64 m_unk20;
+    /* 0x28 */ __int64 m_unk28;
+    /* 0x30 */ __int64 m_unk30;
+    /* 0x38 */ __int64 m_unk38;
 
-    static TProfilerStarter* ms_pCurrent;
+    static TProfilerStarter* m_sLastActive;
 };
 
 } // namespace Toshi

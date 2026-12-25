@@ -4,24 +4,31 @@
 
 namespace Toshi {
 
-bool TGUIWidgetAction::IsEnabled() const
-{
-    return m_bEnabled;
-}
-
 void TGUIWidgetAction::SetEnabled(bool enabled)
 {
     m_bEnabled = enabled;
 }
 
-int TGUIWidgetAction::GetCommandID() const
+TFreeList& TGUIWidgetAction::GetFreeList()
 {
-    return m_iCommandID;
+    return ms_oFreelist;
 }
 
-int TGUIWidgetAction::GetDoodadID() const
+void TGUIWidgetAction::operator delete(void* p)
 {
-    return m_iDoodadID;
+    ms_oFreelist.Delete(p);
+}
+
+void* TGUIWidgetAction::operator new(size_t size, void* p)
+{
+    return p;
+}
+
+// the file and line of the debug allocation form are not used
+void* TGUIWidgetAction::operator new(size_t size, char* file, int line)
+{
+    return ms_oFreelist.New(size);
 }
 
 } // namespace Toshi
+

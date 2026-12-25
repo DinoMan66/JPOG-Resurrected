@@ -14,19 +14,12 @@ void TTextureFactory::Dump()                                            // 0xdf1
     int count = 0;
     for (int i = 0; i < NUM_LISTS; i++)
     {
-#if !defined(TTF_FT) || TTF_FT == 2
         for (NameEntry* entry = m_aLists[i].Begin(); entry != m_aLists[i].End(); entry = entry->Next())
         {
-            TCString().Format("[%d] Texture [%s]: W=%d , H=%d\n", count++, entry->GetName(),
+            TCString().Format("[%d] Texture [%s]: W=%d , H=%d\n", count, entry->GetName(),
                               entry->GetTexture()->GetWidth(), entry->GetTexture()->GetHeight()).Print();
+            count++;
         }
-#else
-        for (TNodeList<NameEntry>::Iterator it = m_aLists[i].Begin(); it != m_aLists[i].End(); ++it)
-        {
-            TCString().Format("[%d] Texture [%s]: W=%d , H=%d\n", count++, it->GetName(),
-                              it->GetTexture()->GetWidth(), it->GetTexture()->GetHeight()).Print();
-        }
-#endif
     }
     TCString().Format("There are %d registered textures\n", count).Print();
     TCString().Format("<\n").Print();
@@ -35,25 +28,11 @@ void TTextureFactory::Dump()                                            // 0xdf1
 TTextureResource* TTextureFactory::FindTexture(const char* name)        // 0xe0a0
 {
     TNodeList<NameEntry>& list = m_aLists[HashName(name)];
-#if defined(TTF_FT) && TTF_FT == 1
-    for (NameEntry* entry = list.Begin(); entry != list.End(); entry = entry ? entry->Next() : 0)
-    {
-        if (TSystem::StringCompareNoCase(entry->GetName(), name, -1) == 0)
-            return entry->GetTexture();
-    }
-#elif defined(TTF_FT) && TTF_FT == 2
-    for (NameEntry* entry = list.Begin(); entry != list.End(); entry = entry->Next())
-    {
-        if (TSystem::StringCompareNoCase(entry->GetName(), name, -1) == 0)
-            return entry->GetTexture();
-    }
-#else
-    for (TNodeList<NameEntry>::Iterator it = list.Begin(); it != list.End(); ++it)
+    for (TNodeList<NameEntry>::Iterator it = list.Begin(); it != TNodeList<NameEntry>::Iterator(list.End()); ++it)
     {
         if (TSystem::StringCompareNoCase(it->GetName(), name, -1) == 0)
             return it->GetTexture();
     }
-#endif
     return 0;
 }
 

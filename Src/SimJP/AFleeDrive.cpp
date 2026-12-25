@@ -2,7 +2,7 @@
 #include "AFleeDrive.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AFleeDrive)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AFleeDrive)
 
 float AFleeDrive::Need(const AActiveUnit& unit)
 {

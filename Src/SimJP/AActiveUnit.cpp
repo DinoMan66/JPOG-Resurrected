@@ -1,5 +1,6 @@
 // AActiveUnit: state flags, script functions and simple accessors.
 #include "AFlock.h"
+#include "APerception.h"
 #include "TCString.h"
 #include "AParams.h"
 #include "AUnitBehaviour.h"
@@ -10,18 +11,24 @@
 
 extern AWallManager* g_8500a8;
 #include "AUnitDinosaur.h"
+#include "AUnitTerritory.h"
+#include "AUnitTraits.h"
+
+// Per unit type (by unit flag ID), a 40-bit mask of the unit types it plays with / prefers as prey,
+// and the names of the seven drives; file statics of the original, not exported.
+extern unsigned int g_cf6a40[][2];
+extern unsigned int g_cf6b80[][2];
+extern const char* g_83db88[];
+#include "AUnitManager.h"
 #include "ASteer.h"
 #include "AAnimatableObject.h"
 #include "ACreatureSteer.h"
 #include "AUnitHelicopter.h"
 #include "ABuildingSteer.h"
+#include "AParam.h"
 
 TOSHI_DEFINE_CLASS_FUNCTIONS(AActiveUnit)
 
-AAccessorTable* __stdcall AActiveUnit::StaticGetAccessorTable()
-{
-    return &ms_oAccessorTable;
-}
 
 bool AActiveUnit::CanRampage() const
 {
@@ -50,15 +57,7 @@ bool AActiveUnit::WantThreatScale() const
     return false;
 }
 
-bool AActiveUnit::IsNearLure()
-{
-    return (m_uiActiveFlags & 0x100000) != 0;
-}
 
-void AActiveUnit::SetNoLongerNearLure()
-{
-    m_uiActiveFlags &= ~0x100000;
-}
 
 void AActiveUnit::SetNoAttackEnable(bool enable)
 {
@@ -170,7 +169,7 @@ void AActiveUnit::SetFlock(AFlock* flock)
 
 AUnit* AActiveUnit::GetTargetedUnit()
 {
-    return m_oTargetedUnit.Get() != 0 ? m_oTargetedUnit.Get()->m_pUnit : 0;
+    return m_oTargetedUnit.Get() == 0 ? 0 : m_oTargetedUnit.Get()->GetUnit();
 }
 
 bool AActiveUnit::IsEdible() const
@@ -184,24 +183,16 @@ bool AActiveUnit::IsEdible() const
 
 bool AActiveUnit::IsFlockAlpha() const
 {
-    if (m_pFlock != 0)
+    if (m_pFlock == 0)
     {
-        if (m_pFlock->GetAlphaUnit() == this)
-        {
-            return true;
-        }
         return false;
     }
-    return false;
+    return m_pFlock->GetAlphaUnit() == this ? true : false;
 }
 
 bool AActiveUnit::EatUnit(float amount)
 {
-    if ((m_uiActiveFlags & 0x40000) == 0)
-    {
-        return false;
-    }
-    return f4a8b60(amount);
+    return (m_uiActiveFlags & 0x40000) != 0 && UpdateDecay(amount);
 }
 
 void AActiveUnit::ForceDriveRefresh()
@@ -212,25 +203,13 @@ void AActiveUnit::ForceDriveRefresh()
     }
 }
 
-const Toshi::TManagedPtr<AUnitProxy>& AActiveUnit::GetNearbyLure()
-{
-    return m_oNearbyLure;
-}
 
 const bool AActiveUnit::IsCommandListEmpty() const
 {
     return m_oDirectives.IsEmpty();
 }
 
-const float AActiveUnit::GetDriveRate(unsigned int drive) const
-{
-    return m_afDriveRate[drive];
-}
 
-void AActiveUnit::AddCommandInstruction(ADirectivesList::eDirectiveTypesEnum type)
-{
-    m_oDirectives.Add(type);
-}
 
 bool AActiveUnit::IsEnraged() const
 {
@@ -259,25 +238,13 @@ AFlock* AActiveUnit::GetFlock() const
     return m_pFlock;
 }
 
-AUnitTerritory* AActiveUnit::GetTerritory() const
-{
-    return m_pTerritory;
-}
 
-AUnitBehaviour* AActiveUnit::GetBehaviour()
-{
-    return m_pBehaviour;
-}
 
 APerception* AActiveUnit::GetPerception() const
 {
     return m_pPerception;
 }
 
-const Toshi::TVector3& AActiveUnit::GetTargetPosition()
-{
-    return m_oTargetPosition;
-}
 
 void AActiveUnit::SetTargetPosition(const Toshi::TVector3& position)
 {
@@ -286,7 +253,7 @@ void AActiveUnit::SetTargetPosition(const Toshi::TVector3& position)
 
 const char* AActiveUnit::GetVarName(unsigned int var) const
 {
-    return ms_apszVarNames[var];
+    return m_szVarNames[var];
 }
 
 void AActiveUnit::SetVar(unsigned int var, float value)
@@ -352,12 +319,12 @@ void AActiveUnit::GetSceneGraphType(bool& isAnimated, int& type)
 
 void AActiveUnit::Imp_UpdateAesthetics(float deltaTime)
 {
-    f4df930(deltaTime);
+    AVisibleUnit::Imp_UpdateAesthetics(deltaTime);
 }
 
 bool AActiveUnit::Imp_UpdateMovement(float)
 {
-    return f4df8f0(m_unkB4);
+    return AVisibleUnit::Imp_UpdateMovement(m_unkB4);
 }
 
 void AActiveUnit::OnLoadBehaviour()
@@ -385,10 +352,6 @@ AParam AActiveUnit::IsCommandListEmpty(const AParams& params)
     return IsListEmpty(m_oDirectives, params);
 }
 
-AParam AActiveUnit::DeleteCurrentCommand(const AParams& params)
-{
-    return DeleteCurrent(m_oDirectives, params);
-}
 
 AParam AActiveUnit::SetIconType(const AParams&)
 {
@@ -470,11 +433,6 @@ AParam AActiveUnit::GetRand(const AParams&)
     return AParam(m_iRand);
 }
 
-AParam AActiveUnit::HasMusterTarget(const AParams&)
-{
-    return AParam(HasMusterTarget());
-}
-
 AParam AActiveUnit::IsDead(const AParams&)
 {
     return AParam(IsUnitDead());
@@ -522,22 +480,12 @@ AParam AActiveUnit::IsInFlock(const AParams&)
 
 AParam AActiveUnit::IsDeadPoseLocked(const AParams&)
 {
-    bool locked = false;
-    if ((m_uiActiveFlags & 0x1) != 0)
-    {
-        locked = true;
-    }
-    return AParam(locked);
+    return AParam((m_uiActiveFlags & 0x1) != 0 ? true : false);
 }
 
 AParam AActiveUnit::WantDeadCollision(const AParams&)
 {
-    bool want = false;
-    if ((m_uiUnitFlags & 0x10000000) != 0)
-    {
-        want = true;
-    }
-    return AParam(want);
+    return AParam((m_uiUnitFlags & 0x10000000) != 0 ? true : false);
 }
 
 AParam AActiveUnit::ClearFlockTarget(const AParams&)
@@ -564,7 +512,7 @@ AParam AActiveUnit::UpdateTerritoryAesthetics(const AParams&)
 
 AParam AActiveUnit::StopAllLoopingSounds(const AParams&)
 {
-    f4dfb50();
+    StopAllLoopSounds();
     return AParam(true);
 }
 
@@ -585,12 +533,12 @@ AParam AActiveUnit::IsMusterAngryAttack(const AParams&)
 
 AParam AActiveUnit::SetSick(const AParams& params)
 {
-    return AParam(f4a8b10(params.GetParam(0).GetBool()));
+    return AParam(SetSick(params.GetParam(0).GetBool()));
 }
 
 AParam AActiveUnit::SetDefenseRoar(const AParams& params)
 {
-    return AParam(f4a8940(params.GetParam(0).GetBool()));
+    return AParam(SetDefenseRoar(params.GetParam(0).GetBool()));
 }
 
 AParam AActiveUnit::IsTargetLatchedOn(const AParams&)
@@ -600,12 +548,12 @@ AParam AActiveUnit::IsTargetLatchedOn(const AParams&)
 
 AParam AActiveUnit::IsAutoMovementBlendOn(const AParams&)
 {
-    return AParam(m_pAnimatableObject->f654d00());
+    return AParam(m_pAnimatableObject->IsAutoMovementBlendOn());
 }
 
 AParam AActiveUnit::LeaveFlock(const AParams&)
 {
-    f4a7dc0();
+    LeaveFlock();
     return AParam(true);
 }
 
@@ -613,14 +561,14 @@ AParam AActiveUnit::LookEnd(const AParams&)
 {
     if (m_pAnimatableObject != 0)
     {
-        m_pAnimatableObject->f654a60();
+        m_pAnimatableObject->SeekEnd();
     }
     return AParam(true);
 }
 
 AParam AActiveUnit::StopLook(const AParams&)
 {
-    m_pAnimatableObject->f654a60();
+    m_pAnimatableObject->SeekEnd();
     m_pBehaviour->ClearLookFSM();
     return AParam(true);
 }
@@ -637,7 +585,7 @@ AParam AActiveUnit::AcquireTarget(const AParams& params)
 
 AParam AActiveUnit::AcquireLatchTarget(const AParams& params)
 {
-    return AParam(AcquireTarget(params.GetParam(0).GetString(), f4be1b0, m_oTargetedUnit));
+    return AParam(AcquireTarget(params.GetParam(0).GetString(), LatchUnitCompare, m_oTargetedUnit));
 }
 
 AParam AActiveUnit::AcquireClosestUnit(const AParams&)
@@ -662,7 +610,7 @@ AParam AActiveUnit::GetVariable(const AParams& params)
 
 AParam AActiveUnit::InitFlockAway(const AParams&)
 {
-    if (!f4a7e20(1.0f))
+    if (!IsAwayFromFlock(1.0f))
     {
         m_unk174 = 0;
     }
@@ -711,7 +659,7 @@ AParam AActiveUnit::IsIdleLocked(const AParams&)
 {
     if (m_pAnimatableObject != 0)
     {
-        return AParam(m_pAnimatableObject->f654af0());
+        return AParam(m_pAnimatableObject->IsStationaryLockActive());
     }
     return AParam(false);
 }
@@ -730,27 +678,27 @@ AParam AActiveUnit::SetMass(const AParams& params)
 
 AParam AActiveUnit::SetSpeedModifier(const AParams& params)
 {
-    return AParam(f4a9340(params.GetParam(0).GetFloat()));
+    return AParam(SetSpeedModifierInternal(params.GetParam(0).GetFloat()));
 }
 
 AParam AActiveUnit::SetSpeedModifierWalk(const AParams& params)
 {
-    return AParam(f4a9410(params.GetParam(0).GetFloat()));
+    return AParam(SetSpeedModifierWalkInternal(params.GetParam(0).GetFloat()));
 }
 
 AParam AActiveUnit::IsAwayFromFlock(const AParams& params)
 {
-    return AParam(f4a7e20(params.GetParam(0).GetFloat()));
+    return AParam(IsAwayFromFlock(params.GetParam(0).GetFloat()));
 }
 
 AParam AActiveUnit::IsUnitInsideTerritory(const AParams& params)
 {
-    return AParam(f4a80b0(params.GetParam(0).GetFloat()));
+    return AParam(IsUnitInsideTerritory(params.GetParam(0).GetFloat()));
 }
 
 AParam AActiveUnit::SeekRandomPointInsideTerritory(const AParams& params)
 {
-    return AParam(f4a7f90(params.GetParam(0).GetFloat()));
+    return AParam(SeekRandomPointInsideTerritory(params.GetParam(0).GetFloat()));
 }
 
 AParam AActiveUnit::LockMachine(const AParams& params)
@@ -864,16 +812,6 @@ AParam AActiveUnit::CanAttackTarget(const AParams&)
     return AParam(false);
 }
 
-AParam AActiveUnit::JoinTargetFlock(const AParams&)
-{
-    AUnit* target = GetTargetedUnit();
-    if (target != 0)
-    {
-        return AParam(f4a7c00(target));
-    }
-    return AParam(false);
-}
-
 AParam AActiveUnit::GetPassedParamTarget(const AParams& params)
 {
     AUnit* target = GetTargetedUnit();
@@ -891,7 +829,7 @@ AParam AActiveUnit::PlayAnimLinkedTarget(const AParams& params)
     {
         return AParam(false);
     }
-    return static_cast<AActiveUnit*>(target)->f4b0300(params);
+    return static_cast<AActiveUnit*>(target)->PlayAnimLinked(params);
 }
 
 AParam AActiveUnit::PlayAnimLoopingTarget(const AParams& params)
@@ -901,7 +839,7 @@ AParam AActiveUnit::PlayAnimLoopingTarget(const AParams& params)
     {
         return AParam(false);
     }
-    return static_cast<AActiveUnit*>(target)->f4afe10(params);
+    return static_cast<AActiveUnit*>(target)->PlayAnimLooping(params);
 }
 
 AParam AActiveUnit::SendParkEventTarget(const AParams& params)
@@ -911,7 +849,7 @@ AParam AActiveUnit::SendParkEventTarget(const AParams& params)
     {
         return AParam(false);
     }
-    return static_cast<AActiveUnit*>(target)->f4b9200(params);
+    return static_cast<AActiveUnit*>(target)->SendParkEvent(params);
 }
 
 AParam AActiveUnit::StopAnimStateTarget(const AParams& params)
@@ -921,7 +859,7 @@ AParam AActiveUnit::StopAnimStateTarget(const AParams& params)
     {
         return AParam(false);
     }
-    return static_cast<AActiveUnit*>(target)->f4b0750(params);
+    return static_cast<AActiveUnit*>(target)->StopAnimState(params);
 }
 
 AParam AActiveUnit::StopAnimTarget(const AParams& params)
@@ -931,7 +869,7 @@ AParam AActiveUnit::StopAnimTarget(const AParams& params)
     {
         return AParam(false);
     }
-    return static_cast<AActiveUnit*>(target)->f4b07b0(params);
+    return static_cast<AActiveUnit*>(target)->StopAnim(params);
 }
 
 AParam AActiveUnit::StopLookTarget(const AParams& params)
@@ -941,7 +879,7 @@ AParam AActiveUnit::StopLookTarget(const AParams& params)
     {
         return AParam(false);
     }
-    return static_cast<AActiveUnit*>(target)->f4b1e10(params);
+    return static_cast<AActiveUnit*>(target)->StopLook(params);
 }
 
 AParam AActiveUnit::UpdateDeltaVariableTarget(const AParams& params)
@@ -951,44 +889,16 @@ AParam AActiveUnit::UpdateDeltaVariableTarget(const AParams& params)
     {
         return AParam(false);
     }
-    return static_cast<AActiveUnit*>(target)->f4b28c0(params);
+    return static_cast<AActiveUnit*>(target)->UpdateDeltaVariable(params);
 }
 
 AParam AActiveUnit::AcquireClosestAliveUnit(const AParams&)
 {
     if ((m_uiActiveFlags & 0x40) != 0)
     {
-        return AParam(AcquireTarget(f4be260, m_oTargetedUnit));
+        return AParam(AcquireTarget(DiffNoAttackTypeUnitCompare, m_oTargetedUnit));
     }
     return AParam(AcquireTarget(AnyAliveUnitCompare, m_oTargetedUnit));
-}
-
-AParam AActiveUnit::IsTargetTerritoryScriptRunning(const AParams&)
-{
-    AUnit* target = GetTargetedUnit();
-    if (target == 0 || target->IsActiveUnit() != true)
-    {
-        return AParam(false);
-    }
-    return AParam((static_cast<AActiveUnit*>(target)->m_uiActiveFlags & 0x10) ? true : false);
-}
-
-AParam AActiveUnit::LockTargetTerritoryBhvr(const AParams& params)
-{
-    AUnit* target = GetTargetedUnit();
-    if (target == 0 || target->IsActiveUnit() != true)
-    {
-        return AParam(true);
-    }
-    if (params.GetParam(0).GetBool() != true)
-    {
-        static_cast<AActiveUnit*>(target)->m_uiActiveFlags &= ~0x8;
-    }
-    else
-    {
-        static_cast<AActiveUnit*>(target)->m_uiActiveFlags |= 0x8;
-    }
-    return AParam(true);
 }
 
 AParam AActiveUnit::SetVariable(const AParams& params)
@@ -1005,7 +915,7 @@ AParam AActiveUnit::SetVariable(const AParams& params)
 
 AParam AActiveUnit::CanFlock(const AParams&)
 {
-    if (GetVar(0x2c) > 0.0f)
+    if (GetTrait(0x2c) > 0.0f)
     {
         return AParam(true);
     }
@@ -1014,7 +924,7 @@ AParam AActiveUnit::CanFlock(const AParams&)
 
 AParam AActiveUnit::IAmLarge(const AParams&)
 {
-    if (GetVar(6) >= 12.0f)
+    if (GetTrait(6) >= 12.0f)
     {
         return AParam(true);
     }
@@ -1023,7 +933,7 @@ AParam AActiveUnit::IAmLarge(const AParams&)
 
 AParam AActiveUnit::IAmSmall(const AParams&)
 {
-    if (GetVar(6) <= 5.0f)
+    if (GetTrait(6) <= 5.0f)
     {
         return AParam(true);
     }
@@ -1039,7 +949,7 @@ AParam AActiveUnit::StopAllUserAnimations(const AParams& params)
         {
             value = params.GetParam(0).GetBool();
         }
-        return AParam(m_pAnimatableObject->f651cc0(value));
+        return AParam(m_pAnimatableObject->StopAllUserAnimations(value));
     }
     return AParam(false);
 }
@@ -1055,53 +965,50 @@ AParam AActiveUnit::SetAutoMovementBlend(const AParams& params)
 
 AParam AActiveUnit::IsAnimStatePlaying(const AParams& params)
 {
-    bool value = false;
-    if (params.NumParams() == 2)
-    {
-        value = params.GetParam(1).GetBool();
-    }
+    bool value = params.NumParams() == 2 ? params.GetParam(1).GetBool() : false;
     if (m_pAnimatableObject != 0)
     {
-        return AParam(m_pAnimatableObject->f652120(f4a6600(params.GetParam(0).GetString()), value));
+        return AParam(m_pAnimatableObject->IsAnimStatePlaying(static_cast<OBJECT_ANIM_STATES>(f4a6600(params.GetParam(0).GetString())), value));
     }
     return AParam(false);
 }
 
 AParam AActiveUnit::AnimStateFinished(const AParams& params)
 {
-    if (m_pAnimatableObject == 0)
+    if (m_pAnimatableObject != 0)
     {
-        return AParam(true);
+        return AParam(m_pAnimatableObject->GetNotificationAuto(f4a6600(params.GetParam(0).GetString())));
     }
-    return AParam(m_pAnimatableObject->GetNotificationAuto(f4a6600(params.GetParam(0).GetString())));
+    return AParam(true);
 }
 
 AParam AActiveUnit::StopAnimState(const AParams& params)
 {
-    if (m_pAnimatableObject == 0)
+    if (m_pAnimatableObject != 0)
     {
-        return AParam(false);
+        return AParam(m_pAnimatableObject->StopAnimState(static_cast<OBJECT_ANIM_STATES>(f4a6600(params.GetParam(0).GetString()))));
     }
-    return AParam(m_pAnimatableObject->f651c60(f4a6600(params.GetParam(0).GetString())));
+    return AParam(false);
 }
 
 AParam AActiveUnit::SetSeekAnim(const AParams& params)
 {
-    if (m_pAnimatableObject == 0)
+    if (m_pAnimatableObject != 0)
     {
-        return AParam(false);
+        return AParam(m_pAnimatableObject->SeekSetAnim(static_cast<OBJECT_ANIM_STATES>(f4a6600(params.GetParam(0).GetString()))));
     }
-    return AParam(m_pAnimatableObject->f654a90(f4a6600(params.GetParam(0).GetString())));
+    return AParam(false);
 }
 
 AParam AActiveUnit::SetLookSpeed(const AParams& params)
 {
-    return AParam(m_pAnimatableObject->f654a40(params.GetParam(0).GetFloat()));
+    AAnimatableObject* animatableObject = m_pAnimatableObject;
+    return AParam(animatableObject->SetSeekSpeed(params.GetParam(0).GetFloat()));
 }
 
 AParam AActiveUnit::IsRandomLookTimerUp(const AParams&)
 {
-    return AParam(m_oLookTimer.f4a5d40());
+    return AParam(m_oLookTimer.IsTimerUp());
 }
 
 AParam AActiveUnit::HasArrived(const AParams&)
@@ -1179,23 +1086,13 @@ AParam AActiveUnit::GetRampageTime(const AParams&)
 
 AParam AActiveUnit::StopLoopingSound(const AParams& params)
 {
-    return AParam(f4dfbe0(params.GetParam(0).GetInt32()));
+    return AParam(StopLoopSound(params.GetParam(0).GetInt32()));
 }
 
 AParam AActiveUnit::ClearMusterTarget(const AParams&)
 {
     m_oMusterTarget = 0;
     return AParam(true);
-}
-
-AParam AActiveUnit::IsTargetTerritoryAllowed(const AParams&)
-{
-    AUnit* target = GetTargetedUnit();
-    if (target == 0 || target->IsDinosaur() != true)
-    {
-        return AParam(false);
-    }
-    return AParam(static_cast<AActiveUnit*>(target)->f4a9140());
 }
 
 AParam AActiveUnit::IsInBuilding(const AParams&)
@@ -1259,15 +1156,16 @@ AParam AActiveUnit::SetFlockTarget(const AParams&)
 
 AParam AActiveUnit::SetStandStillTarget(const AParams&)
 {
-    if (m_oTargetedUnit.Get())
+    if (!m_oTargetedUnit.IsValid())
     {
-        AUnit* target = m_oTargetedUnit.Get()->m_pUnit;
-        if (target)
-        {
-            return AParam(target->GetSteerPointer()->Command_StandStill());
-        }
+        return AParam(false);
     }
-    return AParam(false);
+    AUnit* target = m_oTargetedUnit.Get()->m_pUnit;
+    if (target == 0)
+    {
+        return AParam(false);
+    }
+    return AParam(target->GetSteerPointer()->Command_StandStill());
 }
 
 AParam AActiveUnit::SetSpeedDirect(const AParams& params)
@@ -1292,44 +1190,44 @@ AParam AActiveUnit::ClearTarget(const AParams&)
 
 AParam AActiveUnit::IsHumanWaitingToDie(const AParams&)
 {
-    if (!m_oTargetedUnit.Get())
+    if (!m_oTargetedUnit.IsValid())
     {
         return AParam(false);
     }
     AUnit* target = m_oTargetedUnit.Get()->m_pUnit;
-    if (target)
+    if (target == 0)
     {
-        return AParam(target->IsUnitWaitingToDie());
+        return AParam(false);
     }
-    return AParam(false);
+    return AParam(target->IsUnitWaitingToDie());
 }
 
 AParam AActiveUnit::IsHumanAttached(const AParams&)
 {
-    if (!m_oTargetedUnit.Get())
+    if (!m_oTargetedUnit.IsValid())
     {
         return AParam(false);
     }
     AUnit* target = m_oTargetedUnit.Get()->m_pUnit;
-    if (target)
+    if (target == 0)
     {
-        return AParam(target->IsUnitAttached());
+        return AParam(false);
     }
-    return AParam(false);
+    return AParam(target->IsUnitAttached());
 }
 
 AParam AActiveUnit::IsTargetSameSpecies(const AParams&)
 {
-    if (!m_oTargetedUnit.Get())
+    if (!m_oTargetedUnit.IsValid())
     {
         return AParam(false);
     }
     AUnit* target = m_oTargetedUnit.Get()->m_pUnit;
-    if (target)
+    if (target == 0)
     {
-        return AParam(m_pTypeInfo == target->GetTypeInfo());
+        return AParam(false);
     }
-    return AParam(false);
+    return AParam(m_pTypeInfo == target->GetTypeInfo());
 }
 
 AParam AActiveUnit::IsTargetDead(const AParams&)
@@ -1347,57 +1245,57 @@ AParam AActiveUnit::IsTargetDead(const AParams&)
 
 AParam AActiveUnit::IsAnimLoaded(const AParams& params)
 {
-    if (!m_pAnimatableObject)
+    if (m_pAnimatableObject)
     {
-        return AParam(false);
+        return AParam(m_pAnimatableObject->IsAnimLoaded(static_cast<OBJECT_ANIM_STATES>(f4a6600(params.GetParam(0).GetString())), params.GetParam(1).GetString()));
     }
-    return AParam(m_pAnimatableObject->IsAnimLoaded(static_cast<OBJECT_ANIM_STATES>(f4a6600(params.GetParam(0).GetString())), params.GetParam(1).GetString()));
+    return AParam(false);
 }
 
 AParam AActiveUnit::StopAnim(const AParams& params)
 {
-    if (!m_pAnimatableObject)
+    if (m_pAnimatableObject)
     {
-        return AParam(false);
+        return AParam(m_pAnimatableObject->StopAnimExplicit(static_cast<OBJECT_ANIM_STATES>(f4a6600(params.GetParam(0).GetString())), params.GetParam(1).GetString()));
     }
-    return AParam(m_pAnimatableObject->StopAnimExplicit(static_cast<OBJECT_ANIM_STATES>(f4a6600(params.GetParam(0).GetString())), params.GetParam(1).GetString()));
+    return AParam(false);
 }
 
 AParam AActiveUnit::StopAnimInstant(const AParams& params)
 {
-    if (!m_pAnimatableObject)
+    if (m_pAnimatableObject)
     {
-        return AParam(false);
+        return AParam(m_pAnimatableObject->StopAnimExplicitInstant(static_cast<OBJECT_ANIM_STATES>(f4a6600(params.GetParam(0).GetString())), params.GetParam(1).GetString()));
     }
-    return AParam(m_pAnimatableObject->StopAnimExplicitInstant(static_cast<OBJECT_ANIM_STATES>(f4a6600(params.GetParam(0).GetString())), params.GetParam(1).GetString()));
+    return AParam(false);
 }
 
 AParam AActiveUnit::SetAutoLinkAnimOff(const AParams& params)
 {
-    if (!m_pAnimatableObject)
+    if (m_pAnimatableObject)
     {
-        return AParam(false);
+        return AParam(m_pAnimatableObject->SetAutoLinkOff(static_cast<OBJECT_ANIM_STATES>(f4a6600(params.GetParam(0).GetString())), params.GetParam(1).GetString(), params.GetParam(2).GetBool()));
     }
-    return AParam(m_pAnimatableObject->SetAutoLinkOff(static_cast<OBJECT_ANIM_STATES>(f4a6600(params.GetParam(0).GetString())), params.GetParam(1).GetString(), params.GetParam(2).GetBool()));
+    return AParam(false);
 }
 
 AParam AActiveUnit::SetLockLastPose(const AParams& params)
 {
-    if (!m_pAnimatableObject)
+    if (m_pAnimatableObject)
     {
-        return AParam(false);
+        return AParam(m_pAnimatableObject->SetLockLastPose(static_cast<OBJECT_ANIM_STATES>(f4a6600(params.GetParam(0).GetString())), params.GetParam(1).GetString(), params.GetParam(2).GetBool()));
     }
-    return AParam(m_pAnimatableObject->SetLockLastPose(static_cast<OBJECT_ANIM_STATES>(f4a6600(params.GetParam(0).GetString())), params.GetParam(1).GetString(), params.GetParam(2).GetBool()));
+    return AParam(false);
 }
 
 AParam AActiveUnit::IsRandomAnimLoaded(const AParams& params)
 {
-    if (!m_pAnimatableObject)
+    if (m_pAnimatableObject)
     {
-        return AParam(false);
+        unsigned int id;
+        return AParam(m_pAnimatableObject->GetRandomAnimationID(static_cast<OBJECT_ANIM_STATES>(f4a6600(params.GetParam(0).GetString())), params.GetParam(1).GetString(), id));
     }
-    unsigned int id;
-    return AParam(m_pAnimatableObject->GetRandomAnimationID(static_cast<OBJECT_ANIM_STATES>(f4a6600(params.GetParam(0).GetString())), params.GetParam(1).GetString(), id));
+    return AParam(false);
 }
 
 AParam AActiveUnit::PlayAnimParamTarget(const AParams& params)
@@ -1405,7 +1303,8 @@ AParam AActiveUnit::PlayAnimParamTarget(const AParams& params)
     AUnit* target = GetTargetedUnit();
     if (target && target->IsActiveUnit() == true)
     {
-        return static_cast<AActiveUnit*>(target)->PlayAnimParam(params);
+        AParam result = static_cast<AActiveUnit*>(target)->PlayAnimParam(params);
+        return result;
     }
     return AParam(false);
 }
@@ -1427,7 +1326,7 @@ AParam AActiveUnit::SetInterpolation(const AParams& params)
 
 AParam AActiveUnit::InitStressHealthDecr(const AParams&)
 {
-    if (IsDinosaur() == true)
+    if (IsDinosaur())
     {
         float time = m_pfTraits[0];
         static_cast<AUnitDinosaur*>(this)->SetMaxRampageTime(time);
@@ -1439,98 +1338,66 @@ AParam AActiveUnit::InitStressHealthDecr(const AParams&)
 AParam AActiveUnit::IsAnimPlaying(const AParams& params)
 {
     bool looping = params.NumParams() == 3 ? params.GetParam(2).GetBool() : false;
-    if (!m_pAnimatableObject)
+    if (m_pAnimatableObject)
     {
-        return AParam(false);
-    }
-    return AParam(m_pAnimatableObject->IsAnimExplicitPlaying(static_cast<OBJECT_ANIM_STATES>(f4a6600(params.GetParam(0).GetString())), params.GetParam(1).GetString(), looping));
-}
-
-AParam AActiveUnit::StopAnimLinked(const AParams& params)
-{
-    if (!m_pAnimatableObject)
-    {
-        return AParam(false);
-    }
-    return AParam(m_pAnimatableObject->StopAnimLinked(static_cast<OBJECT_ANIM_STATES>(f4a6600(params.GetParam(0).GetString())), params.GetParam(1).GetString(), params.GetParam(2).GetString(), params.GetParam(3).GetBool()));
-}
-
-AParam AActiveUnit::SetWalkBackMode(const AParams& params)
-{
-    if (!m_pAnimatableObject)
-    {
-        return AParam(false);
-    }
-    if (params.GetParam(0).GetBool() == true)
-    {
-        m_pAnimatableObject->SetMoveMode(false);
-    }
-    m_pAnimatableObject->SetFacingLock(params.GetParam(0).GetBool());
-    return AParam(m_pAnimatableObject->SetMoveWalkBack(params.GetParam(0).GetBool()));
-}
-
-AParam AActiveUnit::SetAutoLinkAnimOffTarget(const AParams& params)
-{
-    AUnit* target = GetTargetedUnit();
-    if (target && target->IsA(AVisibleUnit::m_sClass) == true)
-    {
-        AAnimatableObject* animatable = static_cast<AVisibleUnit*>(target)->GetAnimatableObject();
-        if (animatable)
-        {
-            return AParam(animatable->SetAutoLinkOff(static_cast<OBJECT_ANIM_STATES>(f4a6600(params.GetParam(0).GetString())), params.GetParam(1).GetString(), params.GetParam(2).GetBool()));
-        }
+        return AParam(m_pAnimatableObject->IsAnimExplicitPlaying(static_cast<OBJECT_ANIM_STATES>(f4a6600(params.GetParam(0).GetString())), params.GetParam(1).GetString(), looping));
     }
     return AParam(false);
 }
 
-AParam AActiveUnit::SetInterpolationTarget(const AParams& params)
+AParam AActiveUnit::StopAnimLinked(const AParams& params)
 {
-    if (!m_oTargetedUnit.Get())
+    if (m_pAnimatableObject)
     {
-        return AParam(false);
+        return AParam(m_pAnimatableObject->StopAnimLinked(static_cast<OBJECT_ANIM_STATES>(f4a6600(params.GetParam(0).GetString())), params.GetParam(1).GetString(), params.GetParam(2).GetString(), params.GetParam(3).GetBool()));
     }
-    AUnit* target = m_oTargetedUnit.Get()->m_pUnit;
-    if (target)
+    return AParam(false);
+}
+
+AParam AActiveUnit::SetWalkBackMode(const AParams& params)
+{
+    if (m_pAnimatableObject)
     {
-        if (target->IsActiveUnit() != true)
+        if (params.GetParam(0).GetBool() == true)
         {
-            return AParam(false);
+            m_pAnimatableObject->SetMoveMode(false);
         }
-        return static_cast<AActiveUnit*>(target)->SetInterpolation(params);
+        m_pAnimatableObject->SetFacingLock(params.GetParam(0).GetBool());
+        return AParam(m_pAnimatableObject->SetMoveWalkBack(params.GetParam(0).GetBool()));
     }
     return AParam(false);
 }
 
 AParam AActiveUnit::SetTargetHurt(const AParams& params)
 {
-    if (!m_oTargetedUnit.Get())
+    if (!m_oTargetedUnit.IsValid())
     {
         return AParam(false);
     }
     AUnit* target = m_oTargetedUnit.Get()->m_pUnit;
-    if (target)
+    if (target == 0)
     {
-        if (target->IsActiveUnit() != true)
-        {
-            return AParam(false);
-        }
-        return static_cast<AActiveUnit*>(target)->SetHurt(params);
+        return AParam(false);
     }
-    return AParam(false);
+    if (target->IsActiveUnit() != true)
+    {
+        return AParam(false);
+    }
+    return static_cast<AActiveUnit*>(target)->SetHurt(params);
 }
 
 AParam AActiveUnit::SetVehicleInterpolation(const AParams& params)
 {
-    if (params.GetParam(0).GetBool() != true)
+    if (params.GetParam(0).GetBool() == true)
     {
-        m_iSteerEffect = 0;
-        m_pSteer->StopSteeringEffect();
+        m_iSteerEffect = 7;
+        m_unk154.y = params.GetParam(1).GetFloat();
+        m_pSteer->StartSteeringEffect();
     }
     else
     {
-        m_iSteerEffect = 7;
-        m_afVar[17] = params.GetParam(1).GetFloat();
-        m_pSteer->StartSteeringEffect();
+        m_iSteerEffect = 0;
+        m_pSteer->StopSteeringEffect();
     }
     return AParam(true);
 }
@@ -1548,26 +1415,6 @@ AParam AActiveUnit::UpdateTargetKills(const AParams&)
             }
         }
         m_uiActiveFlags &= ~0x80000000;
-    }
-    return AParam(true);
-}
-
-AParam AActiveUnit::SetDispInjured(const AParams& params)
-{
-    if (params.GetParam(0).GetBool())
-    {
-        AUnit* target = GetTargetedUnit();
-        if (target && target->IsActiveUnit() == true)
-        {
-            if (!params.GetParam(1).GetBool())
-            {
-                static_cast<AActiveUnit*>(target)->m_uiActiveFlags &= ~0x80000;
-            }
-            else
-            {
-                static_cast<AActiveUnit*>(target)->m_uiActiveFlags |= 0x80000;
-            }
-        }
     }
     return AParam(true);
 }
@@ -1619,10 +1466,6 @@ AParam AActiveUnit::SetAvoidanceWorld(const AParams& params)
     return AParam(true);
 }
 
-AUnitOrders* __stdcall AActiveUnit::StaticGetOrders()
-{
-    return AUnit::StaticGetOrders();
-}
 
 bool AActiveUnit::IsFenceElectrified(AUnit* unit)
 {
@@ -1640,6 +1483,24 @@ bool AActiveUnit::IsHumanUnitCompare(const AUnit& unit, const AUnit& other, cons
     return false;
 }
 
+bool AActiveUnit::IsHurt() const
+{
+    if ((m_uiActiveFlags & 0x100) != 0)
+    {
+        return true;
+    }
+    return false;
+}
+
+bool AActiveUnit::HasMusterTarget() const
+{
+    if (m_oMusterTarget.Get() == 0 || m_oMusterTarget.Get()->m_pUnit == 0)
+    {
+        return false;
+    }
+    return true;
+}
+
 bool AActiveUnit::IsAttackableBuilding(const AUnit& unit, const AUnit& other, const AUnit* ignore, bool& result)
 {
     bool isBuilding = (other.GetUnitFlags() & 0x2000) ? true : false;
@@ -1653,4 +1514,214 @@ void AVisibleUnit::SetAnimatableTranslateDirect(const Toshi::TVector3& translati
     if (m_pAnimatableObject)
         m_pAnimatableObject->SetTranslateDirect(translation);
     AUnit::SetAnimatableTranslateDirect(translation);
+}
+
+void AActiveUnit::InitialiseUnit(const Toshi::TVector3& position, const Toshi::TVector3& direction)
+{
+    AUnit::InitialiseUnit(position, direction);
+    if (m_pTerritory)
+    {
+        // trait 0x21 weights the start position as a territory factor
+        m_pTerritory->AddTerritoryFactor(static_cast<AUnitTerritory::TERRITORY_FACTORS>(3), position, GetTrait(0x21), *this);
+    }
+}
+
+bool AActiveUnit::SetDefenseRoar(bool enable)
+{
+    if (enable)
+    {
+        m_uiActiveFlags |= 0x4000000;
+    }
+    else
+    {
+        m_unkD8 = 0;
+        m_uiActiveFlags &= ~0x4000000;
+    }
+    return true;
+}
+
+bool AActiveUnit::SetSick(bool sick)
+{
+    if (m_pAnimatableObject)
+    {
+        // report the unit falling sick once, as it starts limping
+        if (!m_pAnimatableObject->IsMoveInjured() && sick == true)
+        {
+            SendParkEventInternal(3);
+        }
+        return m_pAnimatableObject->SetMoveInjured(sick);
+    }
+    return false;
+}
+
+bool AActiveUnit::DestroyUnit(AUnit* unit)
+{
+    unit->GetSteerPointer()->ClearTarget();
+    if (unit->IsA(AVisibleUnit::m_sClass))
+    {
+        AVisibleUnit* visibleUnit = static_cast<AVisibleUnit*>(unit);
+        visibleUnit->SetHashing(false);
+        visibleUnit->SetControl(false);
+        visibleUnit->SetMovement(false);
+        visibleUnit->SetAesthetics(false);
+        m_pUnitManager->DestroyUnit(unit);
+    }
+    return true;
+}
+
+bool AActiveUnit::IsTerritoryAllowed() const
+{
+    if (IsDinosaur() == true && !static_cast<const AUnitDinosaur*>(this)->IsCarnivore())
+    {
+        // drives 5, 6 and 8 keep a herbivore out of its territory
+        unsigned char drive = GetCurrentDrive();
+        if (drive == 5 || drive == 6 || drive == 8)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool __stdcall AActiveUnit::AnyAliveUnitCompare(const AUnit& unit, const AUnit& other, const AUnit* best, bool& stop)
+{
+    if (other.IsUnitDead() == true || other.IsBuilding() == true || other.IsHelicopter() == true)
+    {
+        return false;
+    }
+    return true;
+}
+
+bool __stdcall AActiveUnit::IsCannibalFoodTargetCompare(const AUnit& unit, const AUnit& other, const AUnit* best, bool& stop)
+{
+    // same species, and var 0 nearly used up
+    if (unit.IsSameSpecies(other) == true && unit.GetVar(0) < 0.1f)
+    {
+        return true;
+    }
+    return false;
+}
+
+int AActiveUnit::GetTraitIndex(const Toshi::TCString& name)
+{
+    for (int i = 0; i < 14; i++)
+    {
+        if (name.CompareNoCase(AUnitTraits::GetTraitStringDirect(static_cast<ETRAIT_TYPES>(2), i), -1) == 0)
+        {
+            return i;
+        }
+    }
+    return AVisibleUnit::GetTraitIndex(name);
+}
+
+int AActiveUnit::GetDriveRateIndex(const Toshi::TCString& name)
+{
+    for (int i = 0; i < 7; i++)
+    {
+        if (name.CompareNoCase(g_83db88[i], -1) == 0)
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+
+bool AActiveUnit::IsPlaymate(unsigned short type) const
+{
+    if (type < 40)
+    {
+        if ((g_cf6a40[GetUnitFlagID()][type / 32] & (1 << (type & 31))) != 0)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool AActiveUnit::IsPreferredPrey(unsigned short type) const
+{
+    if (type < 40)
+    {
+        if ((g_cf6b80[GetUnitFlagID()][type / 32] & (1 << (type & 31))) != 0)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+AParam AActiveUnit::IsFacingTarget(const AParams& params)
+{
+    Toshi::TVector3 position;
+    Toshi::TVector3 facing;
+    m_pSteer->GetPosition(position);
+    Toshi::TVector3 direction = m_oTargetPosition - position;
+    direction.Normalise();
+    m_pSteer->GetFacingDir(facing);
+    float cosine = Toshi::TVector3::DotProduct(facing, direction);
+    return AParam(cosine >= 0.7f ? true : false);
+}
+
+AParam AActiveUnit::IsFacingOppositeTargetsFacing(const AParams& params)
+{
+    if (!m_oTargetedUnit.IsValid() || !m_oTargetedUnit->GetUnit())
+    {
+        return AParam(false);
+    }
+    return AParam(Toshi::TVector3::DotProduct(m_pSteer->GetFacingDir(), m_oTargetedUnit->GetUnit()->GetSteer().GetFacingDir()) <= -0.7f);
+}
+
+AParam AActiveUnit::IsTargetFlockBetter(const AParams&)
+{
+    AUnit* target = GetTargetedUnit();
+    if (!target)
+    {
+        return AParam(false);
+    }
+    if (!GetFlock())
+    {
+        return AParam(true);
+    }
+    if (IsFlockAlpha() == true)
+    {
+        return AParam(false);
+    }
+    AFlock* flock = static_cast<AActiveUnit*>(target)->GetFlock();
+    if (flock && flock->GetFlockSize() > GetFlock()->GetFlockSize() && !flock->IsFlockFull())
+    {
+        return AParam(true);
+    }
+    return AParam(false);
+}
+
+// Parameters: up to three flags of the steering command.
+AParam AActiveUnit::SeekTarget(const AParams& params)
+{
+    AParam result;
+    if (m_oTargetedUnit != 0 && m_oTargetedUnit->GetUnit() != 0 && m_pSteer != 0)
+    {
+        if (params.NumParams() == 3)
+        {
+            result = m_pSteer->Command_SetTargetUnit(*m_oTargetedUnit->GetUnit(), params.GetParam(0).GetBool(), params.GetParam(1).GetBool(), params.GetParam(2).GetBool());
+        }
+        if (params.NumParams() == 2)
+        {
+            result = m_pSteer->Command_SetTargetUnit(*m_oTargetedUnit->GetUnit(), params.GetParam(0).GetBool(), params.GetParam(1).GetBool(), false);
+        }
+        else if (params.NumParams() == 1)
+        {
+            result = m_pSteer->Command_SetTargetUnit(*m_oTargetedUnit->GetUnit(), params.GetParam(0).GetBool(), false, false);
+        }
+        else
+        {
+            result = m_pSteer->Command_SetTargetUnit(*m_oTargetedUnit->GetUnit(), false, false, false);
+        }
+        APerception* perception = m_oTargetedUnit->GetUnit()->GetPerception();
+        if (perception && result.GetBool() == true)
+        {
+            perception->AddUnitToPerception(*m_oTargetedUnit->GetUnit(), *this, true);
+        }
+        return result;
+    }
+    return AParam(false);
 }

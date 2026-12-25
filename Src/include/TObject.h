@@ -30,9 +30,14 @@ public:
     TOSHI_API TObject* CreateObjectInPlace(void* memory) const;
     TOSHI_API bool IsA(const TClass& other) const;
     TOSHI_API bool IsExactly(const TClass& other) const;
+    TOSHI_API bool operator==(const TClass& other) const;
     TOSHI_API unsigned short GetVersionMajor() const;
     TOSHI_API unsigned short GetVersionMinor() const;
     TOSHI_API static const TClass* __stdcall Find(const char* name, const TClass* parent);
+    typedef bool (__stdcall *RecurseTreeFn)(TClass* cls, void* data);
+    TOSHI_API void RecurseTree(RecurseTreeFn onEnter, RecurseTreeFn onLeave, RecurseTreeFn onVisit, void* data);
+    TOSHI_API void InitialiseStatic();
+    TOSHI_API bool IsStaticInitialised() const;
 
 private:
     unsigned char m_data[0x28];       // PPropertyParser's file-static TClass objects are 0x28 apart
@@ -48,7 +53,7 @@ class TObject
 #endif
 {
 public:
-    virtual TClass& GetClass() const = 0;            // slot 0
+    virtual TClass& GetClass() const;                // slot 0 (PGUICore imports it as a vtable entry: not pure)
     TOBJ_M virtual void Delete();                 // slot 1
     TOBJ_M bool IsA(const TClass& c) const;
     TOBJ_M bool IsExactly(const TClass& c) const;
@@ -69,11 +74,11 @@ protected:
     TOSHI_API ~TGenericEmitter();
     TOSHI_API void Throw(void* event);
 private:
-    unsigned char m_data[0x0C];                      // 0xC bytes (two embedded in TInputInterface: +0x1c, +0x28)
+    unsigned int m_data[3];                          // 0xC bytes (two embedded in TInputInterface: +0x1c, +0x28)
 };
 
 // an event with no data (the kernel exports its operator=)
-class TOSHI_API TNullEvent
+class TOSHI_EXPORT TNullEvent
 {
 };
 
@@ -83,6 +88,7 @@ class TEmitter : public TGenericEmitter
 public:
     TEmitter(Owner* owner) : TGenericEmitter(owner) {}
     void Throw(Event& e) { TGenericEmitter::Throw(&e); }
+    void Throw(Event* e) { TGenericEmitter::Throw(e); }     // 0: everything changed (AParkEventSystem::RemoveAllEvents)
 };
 
 class TGenericListener
@@ -127,8 +133,16 @@ private:                                                                       \
 public:
 
 #define TOSHI_DEFINE_CLASS_FUNCTIONS(Name)                                     \
-    void __stdcall Name::DeinitialiseStatic() {}                               \
     void __stdcall Name::InitialiseStatic() {}                                 \
+    TOSHI_DEFINE_CLASS_FACTORY(Name)
+
+// The same without InitialiseStatic, for the classes that write their own.
+#define TOSHI_DEFINE_CLASS_FACTORY(Name)                                       \
+    void __stdcall Name::DeinitialiseStatic() {}                               \
+    TOSHI_DEFINE_CLASS_CREATE(Name)
+
+// The same without DeinitialiseStatic, for the classes that write both.
+#define TOSHI_DEFINE_CLASS_CREATE(Name)                                        \
     TObject* __stdcall Name::CreateObjectInPlace(void*) { return 0; }          \
     TObject* __stdcall Name::CreateObject() { return 0; }                      \
     TClass& Name::GetClass() const { return m_sClass; }
@@ -136,8 +150,14 @@ public:
 // Concrete classes: CreateObject allocates (tmalloc inlined via operator new) and
 // CreateObjectInPlace constructs in the given memory (placement new: null check + ctor).
 #define TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(Name)                            \
-    void __stdcall Name::DeinitialiseStatic() {}                               \
     void __stdcall Name::InitialiseStatic() {}                                 \
+    TOSHI_DEFINE_CLASS_FACTORY_CONCRETE(Name)
+
+#define TOSHI_DEFINE_CLASS_FACTORY_CONCRETE(Name)                              \
+    void __stdcall Name::DeinitialiseStatic() {}                               \
+    TOSHI_DEFINE_CLASS_CREATE_CONCRETE(Name)
+
+#define TOSHI_DEFINE_CLASS_CREATE_CONCRETE(Name)                               \
     TObject* __stdcall Name::CreateObjectInPlace(void* p) { return new (p) Name; } \
     TObject* __stdcall Name::CreateObject() { return new Name; }               \
     TClass& Name::GetClass() const { return m_sClass; }

@@ -3,7 +3,7 @@
 #include "ANeuralNet.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ANeuralNetInterface)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ANeuralNetInterface)
 
 float* ANeuralNetInterface::GetOutputArray()
 {

@@ -1,14 +1,34 @@
 // ALODRoadSteer: reduced-detail steering that follows the road network.
 #include "ALODRoadSteer.h"
+#include "AUnitStaff.h"
+#include "AActiveUnit.h"
+#include "ASimJPTerrain.h"
+#include "ARoadPoint.h"
+#include "ARoadPath.h"
+#include "AUnitManager.h"
+#include "ASaveData.h"
+#include "AParkManager.h"
+#include "ARoadNetwork.h"
 #include "TNewDelete.h"
 #include "AUnit.h"
 #include "ARoadSegment.h"
+#include "ASteerInteractions.h"
 
 TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ALODRoadSteer)
 
+ALODRoadSteer::ALODRoadSteer()
+    : m_pRoadSegment(0),
+      m_pRoadPoint(0),
+      m_pKinematics(0),
+      m_pRoadPath(0),
+      m_ucFlags(0),
+      m_pSteerInteraction(0)
+{
+}
+
 AUnit* ALODRoadSteer::GetTargetedUnit() const
 {
-    return m_oTargetUnit.Get() != 0 ? m_oTargetUnit.Get()->m_pUnit : 0;
+    return m_oTargetUnit.Get() == 0 ? 0 : m_oTargetUnit.Get()->GetUnit();
 }
 
 ASteerInteraction* ALODRoadSteer::GetCurrentSteerInteraction()
@@ -27,15 +47,7 @@ void ALODRoadSteer::PostDeserialiseLink()
 
 bool ALODRoadSteer::Imp_HasArrived() const
 {
-    if ((m_ucFlags & 0x1) == 0)
-    {
-        return false;
-    }
-    if (m_pSteerInteraction == 0)
-    {
-        return true;
-    }
-    return false;
+    return HasArrivedFlag() && IsFreeOfInteraction();
 }
 
 const ARoadPoint* ALODRoadSteer::Imp_GetNextRoadPoint() const
@@ -65,7 +77,7 @@ void ALODRoadSteer::Imp_SetFacing(const Toshi::TVector3& facing)
 bool ALODRoadSteer::Imp_Command_ConnectToRoadNetwork(ARoadPoint& roadPoint)
 {
     m_pRoadPoint = &roadPoint;
-    f634cd0(&roadPoint);
+    SeekRoadPoint(roadPoint);
     return true;
 }
 
@@ -150,24 +162,124 @@ const Toshi::TClass* ALODRoadSteer::GetKinematicsClassForLod(int lod)
 {
     if (lod == 0)
     {
-        return ms_pNearKinematicsClass;
+        return &scm_rKinematicsLOD_0;
     }
-    return ms_pFarKinematicsClass;
+    return &scm_rKinematicsLOD_1;
 }
 
 void ALODRoadSteer::DecrementSegmentPopulation(ARoadSegment* segment)
 {
-    if (!(m_pUnitProxy->m_pUnit->m_uiUnitFlags & 0x4000))
+    if (!(m_pUnitProxy.Get()->m_pUnit->m_uiUnitFlags & 0x4000))
         segment->m_ucUserCount--;
 }
 
 void ALODRoadSteer::IncrementSegmentPopulation(ARoadSegment* segment)
 {
-    if (!(m_pUnitProxy->m_pUnit->m_uiUnitFlags & 0x4000))
+    if (!(m_pUnitProxy.Get()->m_pUnit->m_uiUnitFlags & 0x4000))
         segment->m_ucUserCount++;
 }
 
 ASteerKinematics* ALODRoadSteer::GetSteerKinematics()
 {
     return m_pKinematics;
+}
+
+bool ALODRoadSteer::AssignSteerInteraction(ASteerInteraction* interaction)
+{
+    // only one interaction at a time
+    if (!m_pSteerInteraction.IsValid())
+    {
+        m_pSteerInteraction = interaction;
+        return true;
+    }
+    return false;
+}
+
+bool ALODRoadSteer::Imp_Create(const ASteerTraits& traits, const Toshi::TVector3& position, int lod)
+{
+    m_pRoadSegment = 0;
+    m_pRoadPoint = 0;
+    m_pKinematics = 0;
+    m_pRoadPath = 0;
+    m_oTargetUnit = 0;
+    m_ucFlags = 0;
+    m_pKinematics = static_cast<ASteerKinematics*>(GetKinematicsClassForLod(lod)->CreateObject());
+    return m_pKinematics->Create(position, Toshi::TVector3::VEC_POSX, GetTraits(), 0.0f);
+}
+
+bool ALODRoadSteer::Serialise(ASaveData& data, AUnit& unit, int version)
+{
+    ARoadNetwork* roadNetwork = AParkManager::GetRoadNetwork();
+    ASteer::Serialise(data, unit, version);
+    SerialiseKinematics(data);
+    m_ucFlags &= 0x83;
+    if (m_pRoadPoint)
+    {
+        m_ucFlags |= 4;
+    }
+    if (m_pRoadSegment)
+    {
+        m_ucFlags |= 8;
+    }
+    if (m_pRoadPath)
+    {
+        m_ucFlags |= 0x10;
+    }
+    if (GetTargetedUnit())
+    {
+        m_ucFlags |= 0x20;
+    }
+    if (m_pSteerInteraction)
+    {
+        m_ucFlags |= 0x40;
+    }
+    data.PutValue("Flags", m_ucFlags);
+    if (m_ucFlags & 4)
+    {
+        roadNetwork->SerialiseRoadPointPtr(data, m_pRoadPoint);
+    }
+    if (m_ucFlags & 8)
+    {
+        roadNetwork->SerialiseRoadPointPtr(data, m_pRoadSegment->GetOtherEnd(m_pRoadPoint));
+    }
+    if (m_ucFlags & 0x10)
+    {
+        data.f635440(m_pRoadPath);
+    }
+    if (m_ucFlags & 0x20)
+    {
+        AUnitManager::GetUnitManager()->SerialiseUnitProxy(data, m_oTargetUnit);
+    }
+    return true;
+}
+
+bool ALODRoadSteer::Imp_Create(ASteer& steer, int lod)
+{
+    m_pRoadPoint = steer.GetCurrentRoadPoint();
+    ValidateLOD(lod);
+    m_pKinematics = static_cast<ASteerKinematics*>((lod == 0 ? scm_rKinematicsLOD_0 : scm_rKinematicsLOD_1).CreateObject());
+    bool created = true;
+    created &= m_pKinematics->Create(steer);
+    m_pKinematics->SetPinnedPosition(false);
+    m_pKinematics->SetLockToGround(true);
+    Toshi::TVector3 position = m_pKinematics->GetPosition();
+    AParkManager::GetTerrain()->SafeGetHeight(position);
+    m_pKinematics->SetPosition(position);
+    AActiveUnit* unit = static_cast<AActiveUnit*>(m_pUnitProxy->GetUnit());
+    unit->SetToAutoWalkMode(static_cast<AVisibleUnit::SetModeType>(1));
+    Arrive();
+    return created;
+}
+
+void ALODRoadSteer::PathBroken(bool silent)
+{
+    Arrive();
+    if (!silent)
+    {
+        AUnit* unit = m_pUnitProxy->GetUnit();
+        if (unit->IsStaff())
+        {
+            static_cast<AUnitStaff*>(unit)->OrdersBroken();
+        }
+    }
 }

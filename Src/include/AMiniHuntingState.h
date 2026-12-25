@@ -33,6 +33,8 @@ public:
 public:
     AMiniHuntingState(AUnit* unit);
     virtual ~AMiniHuntingState();
+public:
+    virtual bool OnUpdate(float);
 };
 
 #endif

@@ -13,11 +13,6 @@ TGUIStyleState::TGUIStyleState(const TGUIStyleState& other)
     m_oRule = other.m_oRule;
 }
 
-TNodeList<TGUIComponent>& TGUIStyleState::GetComponents()
-{
-    return m_oComponents;
-}
-
 void TGUIStyleState::SetStateRule(const TGUIStateRule& rule)
 {
     m_oRule = rule;

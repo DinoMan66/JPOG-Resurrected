@@ -15,6 +15,9 @@ namespace Toshi {
 
 class TGUIFormattedText;
 class TGUITextureSection;
+class TGUIFont;
+class TWString;
+class TLString;
 
 class TGUI_API TGUIDisplayContext : public TObject
 {
@@ -29,22 +32,28 @@ public:
     virtual void PopClip();                                                                     // slot 4
     virtual void PushRotation(float angle);                                                     // slot 6
     virtual void PushRotation(float angle, int centreX, int centreY) = 0;                       // slot 5 (overloads are laid out in reverse declaration order)
-    virtual void vf7() = 0;
-    virtual void vf8() = 0;
-    virtual void vf9() = 0;
-    virtual void vf10() = 0;
-    virtual void vf11() = 0;
-    virtual void vf12() = 0;
-    virtual void vf13() = 0;
-    virtual void vf14() = 0;
-    virtual void vf15() = 0;
-    virtual void vf16() = 0;
-    virtual void vf17() = 0;
-    virtual void vf18() = 0;
-    virtual void vf19() = 0;
-    virtual void vf20() = 0;
-    virtual void vf21() = 0;
-    virtual void vf22() = 0;
+    // Slots 7-22: names and signatures from PGUITRDisplayContext's exports, in its vtable's order.
+    virtual void PushScale(float scaleX, float scaleY) = 0;                                     // slot 7
+    virtual void PopTransform() = 0;                                                            // slot 8
+    virtual void PushModulateColour(const TGUIColour& colour) = 0;                              // slot 9
+    virtual void PopModulateColour() = 0;                                                       // slot 10
+    virtual void PushAdditiveColour(const TGUIColour& colour) = 0;                              // slot 11
+    virtual void PopAdditiveColour() = 0;                                                       // slot 12
+    virtual void BeginScene() = 0;                                                              // slot 13
+    virtual void EndScene() = 0;                                                                // slot 14
+    virtual void BeginPostpone() = 0;                                                           // slot 15
+    virtual void EndPostpone() = 0;                                                             // slot 16
+    virtual void DrawPostpone() = 0;                                                            // slot 17
+    virtual void DrawLine(int x1, int y1, int x2, int y2, const TGUIColour& colour) = 0;        // slot 18
+    virtual void DrawTexturePie(const TGUITextureSection* section, const TGUIColour& colour,
+                                int x, int y, float startAngle, float endAngle) = 0;            // slot 19
+    // The three DrawLabel overloads take slots 22, 21, 20 (reverse declaration order).
+    virtual void DrawLabel(const TGUIRectangle* rect, const TGUIFont* font, const TGUIColour& colour,
+                           const TWString& text, bool wrap) = 0;                                // slot 22
+    virtual void DrawLabel(const TGUIRectangle* rect, const TGUIFont* font, const TGUIColour& colour,
+                           const TLString& text) = 0;                                           // slot 21
+    virtual void DrawLabel(const TGUIRectangle* rect, const TGUIFont* font, const TGUIColour& colour,
+                           const TLString& text, const TGUIRectangle* clip) = 0;                // slot 20
     virtual void DrawFormattedText(TGUIFormattedText& text, int x, int y, int width, int height);  // slot 23
     virtual void Imp_DrawTextureSection(const TGUITextureSection* section, const TGUIColour& colour,
                                         int x, int y, int width, int height,
@@ -69,6 +78,10 @@ public:
     void SetTimeOffset(float offset);
 
     static TClass m_sClass;
+
+protected:
+    // name: guess (PGUITRDisplayContext::DrawLine has it inlined)
+    const TGUIRectangle& GetCurrentClip() const { return m_aClip[m_iClipDepth]; }
 
 private:
     static TObject* __stdcall CreateObject();

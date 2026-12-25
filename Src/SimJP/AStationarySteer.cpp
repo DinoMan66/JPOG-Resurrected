@@ -210,3 +210,17 @@ float AStationarySteer::Imp_GetCollisionRadius()
 {
     return GetTraits().m_unk04;
 }
+
+bool AStationarySteer::Imp_Create(ASteer& steer, int lod)
+{
+    steer.GetPosition(m_oPosition);
+    steer.GetFacingDir(m_oFacing);
+    return true;
+}
+
+bool AStationarySteer::Imp_Create(const ASteerTraits& traits, const Toshi::TVector3& position, int lod)
+{
+    m_oPosition = position;
+    m_oFacing = Toshi::TVector3::VEC_POSX;
+    return true;
+}

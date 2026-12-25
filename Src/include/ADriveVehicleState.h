@@ -27,7 +27,16 @@ public:
     virtual bool OnUpdate(float deltaTime);
 
 public:
+    ADriveVehicleState(Toshi::TManagedPtr<AUnitProxy> unit);
     virtual ~ADriveVehicleState();
+public:
+    virtual bool ProcessInput(Toshi::TInputInterface::InputEvent const *, AInputMap *);
+
+public:
+    virtual bool ProcessCommand(AGUICommands::eSimJPCommandEnum, Toshi::TGUIWidget *);
+
+public:
+    virtual void OnActivate();
 };
 
 #endif

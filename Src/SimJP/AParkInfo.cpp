@@ -6,7 +6,16 @@
 
 extern APlayerInfo* g_85004c;
 #include "PPropertyValue.h"
+#include "AApplication.h"
+#include "AGameController.h"
+#include "AParkManager.h"
+#include "AParkTime.h"
+#include "ARootTask.h"
+#include "AVisitorInterface.h"
+#include "TSystem.h"
 #include "TNewDelete.h"
+
+extern AApplication g_oTheApp;
 
 extern float g_d2da3c;
 
@@ -67,17 +76,12 @@ float AParkInfo::GetAverageSec() const
 
 int AParkInfo::GetVisitorPopulation()
 {
-    return m_iVisitorPopulation;
+    return m_uiVisitorPopulation;
 }
 
 int AParkInfo::GetHighest10Rating() const
 {
     return m_iHighest10Rating;
-}
-
-int AParkInfo::GetCurrent10Rating() const
-{
-    return m_iCurrent10Rating;
 }
 
 float AParkInfo::GetCurrentESAT() const
@@ -87,17 +91,13 @@ float AParkInfo::GetCurrentESAT() const
 
 AUnitBuilding* AParkInfo::GetJPIBuilding()
 {
-    if (m_pJPIBuilding == 0)
-    {
-        return 0;
-    }
-    return static_cast<AUnitBuilding*>(m_pJPIBuilding->m_pUnit);
+    return static_cast<AUnitBuilding*>(m_pJPIBuilding == 0 ? 0 : m_pJPIBuilding->GetUnit());
 }
 
 void AParkInfo::UpdateDensity()
 {
     m_fParkDensity = CalculateDensity();
-    f5c8c20();
+    UpdateThroughput();
 }
 
 void AParkInfo::SetVisitorFatalityMailTime(float time)
@@ -112,17 +112,17 @@ void AParkInfo::SetAverageSec(float security)
 
 void AParkInfo::HaveHadHerbivoreSlaughter()
 {
-    m_pPerformanceData->f5aa730();
+    m_pPerformanceData->HaveHadHerbSlaughter();
 }
 
 void AParkInfo::HaveHadTornadoFatality()
 {
-    m_pPerformanceData->f5aa740(true);
+    m_pPerformanceData->HaveHadTornado(1);
 }
 
 void AParkInfo::HaveHadTornado()
 {
-    m_pPerformanceData->f5aa740(false);
+    m_pPerformanceData->HaveHadTornado(0);
 }
 
 bool __stdcall AParkInfo::OnMovieFinished(AParkInfo* parkInfo, AGameController* controller, AGameController::MovieFinishedEvent* event)
@@ -143,12 +143,12 @@ void AParkInfo::ForceSetEsat(float esat)
 
 int AParkInfo::GetNumWaitingTasksRanger()
 {
-    return AParkManager::GetParkManager()->GetRangerControllerList()->f4e8b40();
+    return AParkManager::GetParkManager()->GetRangerControllerList()->NumUnclaimedTargets();
 }
 
 int AParkInfo::GetNumWaitingTasksCleaner()
 {
-    return AParkManager::GetParkManager()->GetCleanerControllerList()->f4e8b40();
+    return AParkManager::GetParkManager()->GetCleanerControllerList()->NumUnclaimedTargets();
 }
 
 float AParkInfo::GetVisitorEnvironmentalDExp()
@@ -213,22 +213,22 @@ float AParkInfo::GetVisitorNeutralSat()
 
 int AParkInfo::GetVisitorEnvironmentalPopulation()
 {
-    return m_iVisitorEnvironmentalPopulation;
+    return m_aiVisitorPopulation[VISITORTYPE_ENVIRONMENTAL];
 }
 
 int AParkInfo::GetVisitorNonViolentPopulation()
 {
-    return m_iVisitorNonViolentPopulation;
+    return m_aiVisitorPopulation[VISITORTYPE_NONVIOLENT];
 }
 
 int AParkInfo::GetVisitorViolentPopulation()
 {
-    return m_iVisitorViolentPopulation;
+    return m_aiVisitorPopulation[VISITORTYPE_VIOLENT];
 }
 
 int AParkInfo::GetVisitorNeutralPopulation()
 {
-    return m_iVisitorNeutralPopulation;
+    return m_aiVisitorPopulation[VISITORTYPE_NEUTRAL];
 }
 
 void AParkInfo::GetParkSecurityRating(PPropertyValue& value)
@@ -243,7 +243,7 @@ void AParkInfo::GetParkDensity(PPropertyValue& value)
 
 void AParkInfo::GetParkPopulation(PPropertyValue& value)
 {
-    value = m_iVisitorPopulation;
+    value = static_cast<int>(m_uiVisitorPopulation);
 }
 
 void AParkInfo::GetParkStatus(PPropertyValue& value)
@@ -251,14 +251,9 @@ void AParkInfo::GetParkStatus(PPropertyValue& value)
     value = static_cast<int>(AParkManager::GetParkManager()->GetParkState());
 }
 
-bool AParkInfo::DoesJPIBuildingExist()
-{
-    return GetJPIBuilding() != 0;
-}
-
 int AParkInfo::GetNumParkEntrances()
 {
-    return m_iNumParkEntrances;
+    return m_oParkEntrances.Count();
 }
 
 Toshi::TEmitter<AParkInfo, AParkInfo::ParkRatingChangeEvent>& AParkInfo::GetParkRatingChangeEmitter()
@@ -356,17 +351,12 @@ void AParkInfo::CanModifyParkEntryFee(bool& visible, bool& enabled)
 
 bool AParkInfo::IsVisitorThoughtValidFromIndex(int index)
 {
-    return *reinterpret_cast<const int*>(&AVisitorInterface::GetCommentDataForIndex(index)) != 0x30c4;
+    return AVisitorInterface::GetCommentDataForIndex(index).m_iFirstComment != 0x30c4;
 }
 
-AParkInfo::HumanFatalityEvent::HumanType AParkInfo::HumanFatalityEvent::GetHumanType()
+AUnit* AParkInfo::HumanFatalityEvent::GetUnit()
 {
-    return m_eHumanType;
-}
-
-int AParkInfo::HumanFatalityEvent::GetMoneyCost()
-{
-    return m_iMoneyCost;
+    return m_oUnit.Get() == 0 ? 0 : m_oUnit.Get()->GetUnit();
 }
 
 int AParkInfo::ParkRatingChangeEvent::GetOld10Rating()
@@ -386,4 +376,30 @@ void AParkInfo::CanModifyParkStatus(bool& visible, bool& enabled)
     bool canModify = state == 2 || state == 4;
     visible = canModify;
     enabled = !canModify;
+}
+
+bool AParkInfo::CanHaveVisitorFatalityMailTime(float time)
+{
+    return m_fVisitorFatalityMailTime + sm_fFatalityMailPeriod <= time;
+}
+
+void AParkInfo::UpdateMonthStats()
+{
+    // The movie of the park's birthday, once
+    if (m_iParkOpenedDay != -1 && !m_bBdayEvent)
+    {
+        AParkTime* parkTime = AParkManager::GetParkTime();
+        if (static_cast<int>(parkTime->GetCalanderYear() + 1) >= m_iParkOpenedDay && parkTime->GetCalanderMonth() == m_iParkOpenedTime)
+        {
+            m_bBdayEvent = true;
+            g_oTheApp.GetRootTask()->GetGameController()->QueueMovie(static_cast<AGameController::MOVIE>(2), 5.0f, false, -1.0f);
+        }
+    }
+}
+
+void AParkInfo::GetVisitorThoughtFromIndex(int index, int variant, PPropertyValue& value)
+{
+    const AVisitorCommentData& comments = AVisitorInterface::GetCommentDataForIndex(index);
+    variant %= comments.m_iNumComments;
+    value = Toshi::TSystem::GetLocale()->Get(comments.m_iFirstComment + variant);
 }

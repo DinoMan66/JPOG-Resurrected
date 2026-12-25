@@ -25,9 +25,16 @@ public:
             m_pTree = 0;
         }
 
-#ifdef TRES_CHILD_NODE
+        T* Next() const { return m_pNext; }
+        T* Prev() const { return m_pPrev; }
+        void SetTree(TNodeTree* tree) { m_pTree = tree; }
         T* Child() const { return m_pChild; }
-#endif
+        // the parent, or null for a node directly below the tree's root
+        T* Parent() const
+        {
+            return (m_pParent != 0 && m_pParent != m_pTree->GetRoot()) ? m_pParent : 0;
+        }
+
         TNodeTree* m_pTree;     // +0x00
         T*         m_pNext;     // +0x04
         T*         m_pPrev;     // +0x08
@@ -55,49 +62,47 @@ public:
     {
         Remove(*node, false);
         T* first = parent->m_pChild;
-#ifdef TNT_INSERT_SWAP
+        bool hasChildren = first != 0;
+        if (hasChildren)
+        {
+            node->m_pTree = this;
+            node->m_pNext = first;
+            node->m_pPrev = first->m_pPrev;
+            node->m_pPrev->m_pNext = node;      // round 38: the original reuses the value just stored
+            first->m_pPrev = node;
+            node->m_pParent = first->m_pParent;
+            m_iCount++;
+        }
+        else
+        {
+            parent->m_pChild = node;
+            m_iCount++;
+        }
+        node->m_pParent = parent;
+        node->SetTree(this);
+    }
+    // inserts node as the first child of parent
+    void InsertFirst(T* parent, T* node)                        // name: guess
+    {
+        Remove(*node, false);
+        T* first = parent->m_pChild;
         if (first != 0)
         {
             node->m_pTree = this;
             node->m_pNext = first;
             node->m_pPrev = first->m_pPrev;
-#ifdef TNT_INSERT_A
-            first->m_pPrev->m_pNext = node;
-#else
-            node->m_pPrev->m_pNext = node;      // round 38: the original reuses the value just stored
-#endif
+            node->m_pPrev->m_pNext = node;
             first->m_pPrev = node;
             node->m_pParent = first->m_pParent;
             m_iCount++;
         }
         else
         {
-            parent->m_pChild = node;
             m_iCount++;
         }
-#else
-        if (first == 0)
-        {
-            parent->m_pChild = node;
-            m_iCount++;
-        }
-        else
-        {
-            node->m_pTree = this;
-            node->m_pNext = first;
-            node->m_pPrev = first->m_pPrev;
-#ifdef TNT_INSERT_A
-            first->m_pPrev->m_pNext = node;
-#else
-            node->m_pPrev->m_pNext = node;      // round 38: the original reuses the value just stored
-#endif
-            first->m_pPrev = node;
-            node->m_pParent = first->m_pParent;
-            m_iCount++;
-        }
-#endif
         node->m_pParent = parent;
-        node->m_pTree = this;
+        parent->m_pChild = node;
+        node->SetTree(this);
     }
     void InsertAtRoot(T* node) { Insert(GetRoot(), node); }
 
@@ -105,11 +110,31 @@ public:
 
     typedef bool (__stdcall *t_RecurseSimpleCallback)(T* node, void* userData);
     bool RecurseSimple(t_RecurseSimpleCallback callback, T* start, bool siblings, void* userData);
+    // Visits 'start' and everything below it, or the whole tree when 'start' is null.
+    void RecurseSimple(t_RecurseSimpleCallback callback, T* start, void* userData)
+    {
+        if (start)
+            RecurseSimple(callback, start, false, userData);
+        else
+            RecurseSimple(callback, m_oRoot.m_pChild, true, userData);
+    }
     typedef bool (__stdcall *t_RecurseCallback)(T* node, void* userData);
     void Recurse(t_RecurseCallback enter, t_RecurseCallback leave, t_RecurseCallback callback,
                  T* start, bool siblings, void* userData);
 
     T* GetRoot() { return (T*)&m_oRoot; }
+
+    // the sibling after node, or null when the ring is back at first; name: guess
+    static T* NextSibling(T* node, T* first)
+    {
+        if (node != 0)
+        {
+            node = node->Next();
+            if (node == first)
+                node = 0;
+        }
+        return node;
+    }
     int Count() const { return m_iCount; }
 
     TNode m_oRoot;              // +0x00
@@ -169,12 +194,7 @@ void TNodeTree<T>::DeleteRecurse(T* node)
 {
     while (node != 0)
     {
-#ifdef TNT_DR_NODE
-        TNode* tn = node;
-#define TNT_DR_CHILD tn->m_pChild
-#else
 #define TNT_DR_CHILD node->m_pChild
-#endif
         T* next = node->m_pNext;
         if (next == node)
             next = 0;

@@ -14,3 +14,16 @@ ADinopediaDialog::DINOPEDIA_TYPE ADinopediaPointsDialog::GetType() const
 ADinopediaPointsDialog::~ADinopediaPointsDialog()
 {
 }
+
+void ADinopediaPointsDialog::UpdatePage()
+{
+    m_pIntroText->SetVisible(true);
+    m_apPoints[0]->SetVisible(true);
+    m_apPoints[1]->SetVisible(true);
+    m_apPoints[2]->SetVisible(true);
+    m_apPoints[3]->SetVisible(true);
+    m_apPointTexts[0]->SetVisible(true);
+    m_apPointTexts[1]->SetVisible(true);
+    m_apPointTexts[2]->SetVisible(true);
+    m_apPointTexts[3]->SetVisible(true);
+}

@@ -2,7 +2,7 @@
 #include "AInteriorAnimatingPath.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AInteriorAnimatingPath)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AInteriorAnimatingPath)
 
 void AInteriorAnimatingPath::UnitDequeue(AUnit& unit, AInteriorPath::AUserData& data)
 {

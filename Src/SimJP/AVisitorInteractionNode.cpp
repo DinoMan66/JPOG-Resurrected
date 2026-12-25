@@ -5,7 +5,7 @@
 
 extern AParkTime* g_850054;
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AVisitorInteractionNode)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AVisitorInteractionNode)
 
 void AVisitorInteractionNode::InteractionDestroyed(ASteerInteraction* interaction)
 {

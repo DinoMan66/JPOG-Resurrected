@@ -1,5 +1,5 @@
 // ADriveGroupTypes (SimJP.exe): constructors and destructors of the ADriveGroup subclasses.
-#include "ARegisteredClasses.h"
+#include "ADriveClasses.h"
 
 ABiologicalDriveGroup::ABiologicalDriveGroup()
 {

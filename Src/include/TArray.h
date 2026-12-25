@@ -3,12 +3,6 @@
 // Iteration idiom seen everywhere:  i = Begin(); i != -1; i = Next(i)
 #ifndef TARRAY_H
 #define TARRAY_H
-#ifndef ITERKIND
-#define ITERKIND 0
-#endif
-#ifndef SETCAP
-#define SETCAP 0
-#endif
 #include "TMemory.h"
 
 namespace Toshi {
@@ -26,8 +20,8 @@ public:
     explicit TArray(int grow) { m_count = 0; m_grow = grow; m_capacity = 0; m_data = 0; }
     TArray(int grow, int capacity)
     {
-        m_grow = grow;
         m_count = 0;
+        m_grow = grow;
         m_capacity = capacity;
         if (capacity > 0)
             m_data = new T[capacity];
@@ -56,60 +50,42 @@ public:
     public:
         Iterator() {}
         Iterator(TArray* array, int index) : m_index(index), m_array(array) {}
-        Iterator(TArray& array) : m_index((array.m_count == 0) ? -1 : 0), m_array(&array) {}
-#ifdef TARRAY_ITER_COPYCTOR
-        Iterator(const Iterator& o) : m_index(o.m_index), m_array(o.m_array) {}
-#endif
-#ifdef TARRAY_ITER_DTOR
-        ~Iterator() {}
-#endif
-#if defined(TARRAY_OOL_DEREF)
-        T& operator*() const;
-#elif ITERKIND == 3
-        T& operator*() { return (*m_array)[*this]; }
-#else
-        T& operator*() const { return m_array->m_data[m_index]; }
-#endif
-        T* operator->() const { return (m_index < 0) ? 0 : &m_array->m_data[m_index]; }
-#if defined(TARRAY_OOL_INC)
-        Iterator& operator++();
-        Iterator& DummyInc()
-#elif ITERKIND == 1
-        Iterator operator++()                // returns a COPY (old style)
-#elif ITERKIND == 2
-        void operator++()
-#else
-        Iterator& operator++()
-#endif
+        // past the end
+        Iterator(TArray* array) { m_array = array; m_index = -1; }
+        // first element of the array; invalid when it is empty
+        Iterator(TArray& array)
         {
-            m_index = m_index + 1;
-            if (m_array->m_count <= m_index || m_index == 0)
+            if (array.m_count == 0) {
                 m_index = -1;
-#if ITERKIND != 2
+                m_array = &array;
+                return;
+            }
+            m_index = 0;
+            m_array = &array;
+        }
+        T& operator*() const { return m_array->m_data[m_index]; }
+        T* operator->() const { return (m_index < 0) ? 0 : &m_array->m_data[m_index]; }
+        Iterator& operator++()
+        {
+            m_index++;
+            if (m_index >= m_array->m_count || m_index == 0)
+                m_index = -1;
             return *this;
-#endif
         }
         Iterator operator++(int) { Iterator old = *this; ++*this; return old; }
-#if defined(TARRAY_OOL_NE)
-        bool operator!=(const Iterator& o) const;
-#else
         bool operator!=(const Iterator& o) const { return m_index != o.m_index; }
-#endif
         bool operator!=(int index) const { return m_index != index; }
         bool IsValid() const { return m_index != -1; }
         int     m_index;
         TArray* m_array;
     };
-#if defined(TARRAY_OOL_BEGIN)
-    Iterator Begin();
-    Iterator End();
-#elif defined(TARRAY_NAMED_RETURN)
-    Iterator Begin() { Iterator it(this, (m_count == 0) ? -1 : 0); return it; }
-    Iterator End() { Iterator it(this, -1); return it; }
-#else
-    Iterator Begin() { return Iterator(this, (m_count == 0) ? -1 : 0); }
+    Iterator Begin()
+    {
+        if (m_count == 0)
+            return Iterator(this);
+        return Iterator(this, 0);
+    }
     Iterator End() { return Iterator(this, -1); }
-#endif
     T& operator[](const Iterator& it) { return m_data[it.m_index]; }
     T& operator[](int i) { return m_data[i]; }
     const T& operator[](int i) const { return m_data[i]; }
@@ -207,16 +183,15 @@ public:
         }
     }
 
-    void Clear() { if (m_data) tfree(m_data); m_data = 0; m_capacity = 0; m_count = 0; }
+    void Clear() { if (m_data) delete[] m_data; m_data = 0; m_capacity = 0; m_count = 0; }
 
+    // The zero case goes through Clear(): with its body written out here the compiler keeps SetCapacity out of line,
+    // while the original has it expanded in Add (TGUIFont::AddTexture, the widgets' InitialiseStatic).
     void SetCapacity(int n)
     {
-#if SETCAP == 6
-        // TRenderInterface's copy (TResourceNameMap): new[]/delete[] instead of tmalloc/tfree
         if (n == 0)
         {
-            if (m_data) delete[] m_data;
-            m_data = 0; m_capacity = 0; m_count = 0;
+            Clear();
         }
         else
         {
@@ -228,79 +203,99 @@ public:
             if (m_data) delete[] m_data;
             m_data = p;
         }
-#else
-        if (n == 0)
-        {
-            if (m_data) tfree(m_data);
-            m_data = 0; m_capacity = 0; m_count = 0;
-        }
-        else
-        {
-#if SETCAP == 1
-            T* p = (T*)tmalloc(n * (int)sizeof(T), 0, -1);
-            for (int i = 0; i < Min(m_count, n); i++)
-                p[i] = m_data[i];
-#elif SETCAP == 2
-            T* p = (T*)tmalloc(n * (int)sizeof(T), 0, -1);
-            int c = Min(m_count, n);
-            int i;
-            for (i = 0; i < c; i++)
-                p[i] = m_data[i];
-#elif SETCAP == 3
-            T* p = (T*)tmalloc(sizeof(T) * n, 0, -1);
-            int c = Min(m_count, n);
-            for (int i = 0; i < c; i++)
-                p[i] = m_data[i];
-#elif SETCAP == 4
-            T* p = (T*)tmalloc(n * (int)sizeof(T), 0, -1);
-            int c = Min(n, m_count);
-            for (int i = 0; i < c; i++)
-                p[i] = m_data[i];
-#elif SETCAP == 5
-            T* p = (T*)tmalloc(n * (int)sizeof(T), 0, -1);
-            int c = Min(m_count, n);
-            for (int i = 0; i < c; i++)
-                p[i] = (*this)[i];
-#else
-            T* p = (T*)tmalloc(n * (int)sizeof(T), 0, -1);
-            int c = Min(m_count, n);
-            for (int i = 0; i < c; i++)
-                p[i] = m_data[i];
-#endif
-            m_capacity = n;
-            if (m_data) tfree(m_data);
-            m_data = p;
-        }
-#endif
+    }
+
+    // The slot comes first: the original reads the value again after a possible reallocation
+    void Add(const T& value)
+    {
+        T& slot = AddEmpty();
+        slot = value;
+    }
+
+    // name: guess (AGeomIntersectResult::Reset)
+    void SetCount(int n)
+    {
+        if (m_capacity < n)
+            SetCapacity(n);
+        m_count = n;
     }
 
     // Appends one (uninitialised) slot and returns it.
-#if SETCAP == 6
     T& AddEmpty()
     {
         if (m_count + 1 > m_capacity)
             SetCapacity(Max(m_capacity + m_grow, m_count + 1));
-        return m_data[m_count++];
+        m_count++;
+        return m_data[m_count - 1];
     }
-#else
-    T& AddEmpty()
+
+    // Appends one (uninitialised) slot and returns its address; the index is taken before the count is raised.
+    // name: guess (TResourceNameMap::AddItem has this second form of AddEmpty inlined)
+    T* AppendSlot()
     {
-        int n = m_count + 1;
-        if (m_capacity < n)
-        {
-            int g = m_capacity + m_grow;
-            SetCapacity(Max(g, n));
-            n = m_count + 1;
-        }
-        m_count = n;
-        return m_data[n - 1];
+        if (m_count + 1 > m_capacity)
+            SetCapacity(Max(m_capacity + m_grow, m_count + 1));
+        return &m_data[m_count++];
     }
-#endif
+
+    // name: guess (AVisRideComponent::AddVisitor: the index of the new element is computed on its own)
+    void Push(const T& value)
+    {
+        if (m_count + 1 > m_capacity)
+            SetCapacity(Max(m_capacity + m_grow, m_count + 1));
+        int index = m_count++;
+        m_data[index] = value;
+    }
+
+    // name: guess (AVisRideComponent::RemoveContainedVisitors)
+    void RemoveAll() { m_count = 0; }
+
+    // Deletes the objects that an array of pointers holds, and frees the array.
+    void DeleteAll()
+    {
+        for (int i = 0; i < m_count; i++)
+        {
+            delete m_data[i];
+        }
+        if (m_data) delete[] m_data;
+        m_data = 0;
+        m_capacity = 0;
+        m_count = 0;
+    }
+
+    // First element equal to value, whatever the order of the elements.  name: guess (AUnitHelicopter::RemovePassenger)
+    Iterator FindUnsorted(const T& value)
+    {
+        for (Iterator it = Begin(); it.m_index != -1; ++it)
+        {
+            if (*it == value)
+                return it;
+        }
+        return Iterator(this);
+    }
+
+    // Removes element index; the elements behind it move down.  name: guess (AVisRideComponent::RemoveVisitor)
+    void RemoveAt(int index)
+    {
+        if (index < m_count - 1)
+        {
+            for (int i = index; i < m_count - 1; i++)
+                (*this)[i] = (*this)[i + 1];
+        }
+        m_count--;
+    }
 
     // Removes element i by moving the last element into its place.
     void Pop() { if (m_count > 0) m_count--; }
     T& Last() { return m_data[m_count - 1]; }
 
+    void RemoveFast(Iterator& it)
+    {
+        if (m_count > 1)
+            *it = m_data[m_count - 1];
+        if (m_count > 0)
+            m_count--;
+    }
     void RemoveFast(int i)
     {
         int n = m_count;
@@ -311,8 +306,11 @@ public:
     // Removes element i and moves the later elements down by one
     void Remove(int i)
     {
-        for (int n = i; n < m_count - 1; n++)
-            m_data[n] = m_data[n + 1];
+        if (i < m_count - 1)
+        {
+            for (int n = i; n < m_count - 1; n++)
+                m_data[n] = m_data[n + 1];
+        }
         m_count--;
     }
 
@@ -327,25 +325,6 @@ private:
 };
 
 // Non-inline (out-of-class) definitions, experiment: see MATCHING_NOTES #16/#21
-#if defined(TARRAY_OOL_BEGIN)
-template <class T> typename TArray<T>::Iterator TArray<T>::Begin() { return Iterator(this, (m_count == 0) ? -1 : 0); }
-template <class T> typename TArray<T>::Iterator TArray<T>::End() { return Iterator(this, -1); }
-#endif
-#if defined(TARRAY_OOL_INC)
-template <class T> typename TArray<T>::Iterator& TArray<T>::Iterator::operator++()
-{
-    m_index = m_index + 1;
-    if (m_array->m_count <= m_index || m_index == 0)
-        m_index = -1;
-    return *this;
-}
-#endif
-#if defined(TARRAY_OOL_NE)
-template <class T> bool TArray<T>::Iterator::operator!=(const Iterator& o) const { return m_index != o.m_index; }
-#endif
-#if defined(TARRAY_OOL_DEREF)
-template <class T> T& TArray<T>::Iterator::operator*() const { return m_array->m_data[m_index]; }
-#endif
 
 } // namespace Toshi
 #endif

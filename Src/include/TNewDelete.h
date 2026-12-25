@@ -15,6 +15,10 @@ void  __cdecl operator delete(void* p);
 #else
 inline void* __cdecl operator new(size_t size) { return tmalloc((int)size, 0, -1); }
 inline void  __cdecl operator delete(void* p)  { tfree(p); }
+// Array new is inline too: the original's `new T[n]` for a class with a destructor calls tmalloc(size, 0, -1)
+// directly (TArray<TGUIStateVarInfo>::operator=, TGuiInterface 0x86c0); without this declaration the
+// compiler calls the out-of-line global operator new instead.
+inline void* __cdecl operator new[](size_t size) { return tmalloc((int)size, 0, -1); }
 #endif
 
 // placement new (as in <new.h>), used by CreateObjectInPlace

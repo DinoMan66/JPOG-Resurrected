@@ -3,7 +3,7 @@
 #include "ADinopediaSpeciesDialog.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ADinopediaSpeciesDialog)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ADinopediaSpeciesDialog)
 
 ADinopediaDialog::DINOPEDIA_TYPE ADinopediaSpeciesDialog::GetType() const
 {

@@ -12,22 +12,6 @@ bool TMSWindow::IsWindowed()                                        // 0x4c10
     return m_bWindowed;
 }
 
-void TMSWindow::Destroy()                                           // 0x5990
-{
-    if (GetHWND() != 0)
-    {
-        Disable();
-        DestroyWindow(GetHWND());
-        m_hWnd = 0;
-    }
-    if (m_pRenderer != 0)
-    {
-        TCString className(TRenderD3DInterface::m_sClass.GetName());
-        UnregisterClassA(className, m_hInstance);
-        m_pRenderer = 0;
-    }
-}
-
 void TMSWindow::Enable()                                            // 0x5a10
 {
     EnableWindow(m_hWnd, TRUE);

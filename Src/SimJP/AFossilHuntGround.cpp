@@ -1,75 +1,29 @@
 // AFossilHuntGround: a place where fossils can be dug up.
 #include "AFossilHuntGround.h"
+#include "ARootTask.h"
+#include "ADinoInfo.h"
+#include "ADinoList.h"
+#include "ADNAManager.h"
+#include "AParkManager.h"
+#include "AApplication.h"
 #include "TNewDelete.h"
 
 extern int g_84f944;
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AFossilHuntGround)
+extern AApplication g_oTheApp;
 
-bool AFossilHuntGround::IsLinkedToGroundSet() const
-{
-    return m_bLinkedToGroundSet;
-}
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AFossilHuntGround)
 
-int AFossilHuntGround::GetUnlockCost() const
-{
-    return m_iUnlockCost;
-}
 
-bool AFossilHuntGround::IsUnlocked() const
-{
-    return m_bUnlocked;
-}
 
-bool AFossilHuntGround::IsEnabled() const
-{
-    return m_bEnabled;
-}
 
-Toshi::TNodeList<AFossilHuntRegion>& AFossilHuntGround::GetDigSites()
-{
-    return m_oDigSites;
-}
 
-Toshi::TArray<int>& AFossilHuntGround::GetOptionalDinos()
-{
-    return m_aOptionalDinos;
-}
 
-Toshi::TArray<int>& AFossilHuntGround::GetChosenDinos()
-{
-    return m_aChosenDinos;
-}
 
-Toshi::TLString AFossilHuntGround::GetDescription() const
-{
-    return m_oDescription;
-}
 
-const Toshi::TVector2& AFossilHuntGround::GetPosition() const
-{
-    return m_oPosition;
-}
 
-ADinoConstants::Location AFossilHuntGround::GetLocation() const
-{
-    return m_eLocation;
-}
 
-ADinoConstants::Period AFossilHuntGround::GetPeriod() const
-{
-    return m_ePeriod;
-}
 
-Toshi::TPCString AFossilHuntGround::GetName() const
-{
-    return m_oName;
-}
-
-Toshi::TGUITextureSection* AFossilHuntGround::GetBackground() const
-{
-    return m_pBackground;
-}
 
 void AFossilHuntGround::UndoUnlockGround()
 {
@@ -83,14 +37,31 @@ void AFossilHuntGround::DisableGround()
 
 bool AFossilHuntGround::CanEnter() const
 {
-    if (!m_bEnabled || !m_bUnlocked)
-    {
-        return false;
-    }
-    return true;
+    return IsEnabled() && IsUnlocked();
 }
 
 void AFossilHuntGround::StartDeserialisation()
 {
     g_84f944 = 0;
+}
+
+void AFossilHuntGround::UnlockGround()
+{
+    if (!m_bUnlocked)
+    {
+        m_bUnlocked = true;
+        if (m_iMaterialLibary != 0x1A)
+        {
+            g_oTheApp.GetRootTask()->LoadMaterialLibrary(m_iMaterialLibary);
+        }
+        ADNAManager* dnaManager = AParkManager::GetDNAManager();
+        int count = m_aChosenDinos.Count();
+        for (int i = 0; i < count; i++)
+        {
+            ADinoInfo* info = const_cast<ADinoInfo*>(dnaManager->GetDinoList()->GetDinoInfo(m_aChosenDinos[i]));
+            info->PutInSelectedSet();
+            info->SetExposed();
+            info->PreCacheModel();
+        }
+    }
 }

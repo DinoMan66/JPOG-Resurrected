@@ -2,7 +2,14 @@
 #include "APhotoAnalyserComponent.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(APhotoAnalyserComponent)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(APhotoAnalyserComponent)
+
+APhotoAnalyserComponent::APhotoAnalyserComponent()
+{
+    m_pOwner = 0;
+    m_fScoreMultiplier = 200.0f;
+    m_fAnalyserRange = 100.0f;
+}
 
 const float& APhotoAnalyserComponent::GetScoreMultiplier()
 {
@@ -35,4 +42,11 @@ APhotoAnalyser* APhotoAnalyserComponent::GetOwner()
 
 APhotoAnalyserComponent::~APhotoAnalyserComponent()
 {
+}
+
+APhotoAnalyserComponent::APhotoAnalyserComponent(float range, APhotoAnalyser* analyser)
+{
+    m_fAnalyserRange = range;
+    m_fScoreMultiplier = 200.0f;
+    m_pOwner = analyser;
 }

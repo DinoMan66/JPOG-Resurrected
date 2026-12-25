@@ -41,3 +41,9 @@ AAwardManager::AwardStatus AAwardManager::GetItemStatus(const AAwardItem* item) 
         return static_cast<AwardStatus>(0);
     return static_cast<AwardStatus>(1);
 }
+
+bool AAwardManager::OnUpdate(float deltaTime)
+{
+    TTask::OnUpdate(deltaTime);
+    return true;
+}

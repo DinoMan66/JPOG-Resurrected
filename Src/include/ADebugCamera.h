@@ -6,7 +6,7 @@
 using Toshi::TClass;
 using Toshi::TObject;
 
-class ADebugCamera : public ACamera
+class __declspec(dllexport) ADebugCamera : public ACamera
 {
     TOSHI_DECLARE_CLASS(ADebugCamera)
 
@@ -37,11 +37,30 @@ protected:
     virtual void SetCameraFlags();
 
 public:
+    ADebugCamera();
     ADebugCamera(const ADebugCamera& other);
+    ADebugCamera& operator=(const ACamera& other);
     virtual ~ADebugCamera();
 
 public:
     float ConstMaxDistance() const;
+public:
+    virtual void InputPushForwards(float);
+
+public:
+    virtual void InputPushBackwards(float);
+
+public:
+    virtual void InputPushRight(float);
+
+public:
+    virtual void InputPushLeft(float);
+
+public:
+    virtual void InputPushUp(float);
+
+public:
+    virtual void InputPushDown(float);
 };
 
 #endif

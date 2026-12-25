@@ -9,15 +9,31 @@ public:
     static Toshi::TClass m_sClass;
 
     bool IsDelayedThroughput() const;
-    int GetStaffAnimPlayCower() const;
-    int GetStaffAnimPlayNormal() const;
-    int GetStaffAnimNum() const;
-    int GetCowerCapacity() const;
+    __declspec(dllexport) int GetStaffAnimPlayCower() const
+    {
+        return m_iStaffAnimPlayCower;
+    }
+    __declspec(dllexport) int GetStaffAnimPlayNormal() const
+    {
+        return m_iStaffAnimPlayNormal;
+    }
+    __declspec(dllexport) int GetStaffAnimNum() const
+    {
+        return m_iStaffAnimNum;
+    }
+    __declspec(dllexport) int GetCowerCapacity() const
+    {
+        return m_iCowerCapacity;
+    }
     float GetCrowdingEffect() const;
     int GetMaxHealth() const;
     int GetCapacity() const;
 
 private:
+    friend class ACommonBuildingComponent;
+
+    /* 0x04 */ int m_iCapacity;
+    /* 0x08 */ int m_iMaxHealth;
     /* 0x0C */ float m_fCrowdingEffect;
     /* 0x10 */ int m_iCowerCapacity;
     /* 0x14 */ int m_iStaffAnimNum;
@@ -41,6 +57,8 @@ private:
 
 public:
     virtual Toshi::TClass& GetClass() const;
+public:
+    virtual void Initialise(PProperties const *);
 };
 
 #endif

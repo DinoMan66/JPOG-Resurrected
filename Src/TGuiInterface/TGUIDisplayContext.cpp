@@ -1,6 +1,7 @@
 // Z:\Toshi\Source\TGUI - TGUIDisplayContext. The original file name is not in the binary's strings.
 // DrawFormattedText is still to do.
 #define TGUIINTERFACE_EXPORTS
+#include "TNewDelete.h"
 #include "TGUIDisplayContext.h"
 
 namespace Toshi {
@@ -19,9 +20,9 @@ TGUIDisplayContext::~TGUIDisplayContext()
 // The clip stack has no overflow check on the last entry: pushing a 32nd clip writes past m_aClip (original bug).
 void TGUIDisplayContext::PushClip(int x, int y, int width, int height)
 {
-    m_iClipDepth++;
+    int previous = m_iClipDepth++;
     if (m_iClipDepth < MAX_CLIPS) {
-        m_aClip[m_iClipDepth] = m_aClip[m_iClipDepth - 1];
+        m_aClip[m_iClipDepth] = m_aClip[previous];
     }
     m_aClip[m_iClipDepth].m_iX += x;
     m_aClip[m_iClipDepth].m_iY += y;

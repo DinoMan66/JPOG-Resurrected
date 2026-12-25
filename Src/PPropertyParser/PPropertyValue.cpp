@@ -114,16 +114,6 @@ bool PPropertyValue::operator==(const TLString& value) const
     return m_pType == TYPE_TLSTRING && GetTLString() == value;
 }
 
-bool PPropertyValue::operator==(const char* value) const
-{
-    return m_pType == TYPE_TPCSTRING && GetTPCString().GetCString().Compare(value, -1) == 0;
-}
-
-bool PPropertyValue::operator==(const unsigned short* value) const
-{
-    return m_pType == TYPE_TPWSTRING && GetTPWString().GetWString().Compare(value, -1) == 0;
-}
-
 bool PPropertyValue::operator==(const PPropertyValue& o) const
 {
     if (m_pType != o.m_pType) return false;
@@ -144,22 +134,6 @@ bool PPropertyValue::operator==(const PPropertyValue& o) const
 bool PPropertyValue::operator==(const TObject* value) const
 {
     return &value->GetClass() == m_pType && value == m_uValue.obj;
-}
-
-bool PPropertyValue::IsEmpty() const
-{
-    if (m_pType == TYPE_TPCSTRING) return GetTPCString().IsEmpty();
-    else if (m_pType == TYPE_TPWSTRING) return GetTPWString().IsEmpty();
-    else if (m_pType == TYPE_TLSTRING) return GetTLString()->IsEmpty();
-    else if (m_pType == TYPE_INT) return false;
-    else if (m_pType == TYPE_UINT32) return false;
-    else if (m_pType == TYPE_FLOAT) return false;
-    else if (m_pType == TYPE_BOOL) return false;
-    else if (m_pType == TYPE_PROPS) return GetProperties() == 0;
-    else if (m_pType == TYPE_PROPNAME) return m_uValue.name == 0 || m_uValue.name->GetName().IsEmpty();
-    else if (m_pType == TYPE_ARRAY) return GetArray() == 0 || GetArray()->m_oValues.m_count == 0;
-    else if (m_pType == TYPE_UNDEF) return true;
-    return m_uValue.obj == 0;
 }
 
 // Integers convert to FLOAT only below 1e8; a float converts to INT only when it is whole.
@@ -313,28 +287,24 @@ void PPropertyValue::Assign(const PPropertyValue& o)
 
 // ---------------------------------------------------------------- PPropertyValueArray
 
-PPropertyValueArray::PPropertyValueArray(PPropertyValue* values, int count)
-    : m_iRefCount(0), m_oValues(1, count)
-{
-    for (int i = 0; i < count; i++)
-        m_oValues.m_data[i] = values[i];
-}
-
 bool PPropertyValueArray::GetTVector2(TVector2& v) const
 {
-    if (!CanBeTypeArray(PPropertyValue::TYPE_FLOAT, 2)) return false;
-    v.x = m_oValues.m_data[0].GetFloat();
-    v.y = m_oValues.m_data[1].GetFloat();
-    return true;
+    if (CanBeTypeArray(PPropertyValue::TYPE_FLOAT, 2))
+    {
+        v.x = m_data[0].GetFloat();
+        v.y = m_data[1].GetFloat();
+        return true;
+    }
+    return false;
 }
 
 bool PPropertyValueArray::GetTVector3(TVector3& v) const
 {
     if (CanBeTypeArray(PPropertyValue::TYPE_FLOAT, 3))
     {
-        v.x = m_oValues.m_data[0].GetFloat();
-        v.y = m_oValues.m_data[1].GetFloat();
-        v.z = m_oValues.m_data[2].GetFloat();
+        v.x = m_data[0].GetFloat();
+        v.y = m_data[1].GetFloat();
+        v.z = m_data[2].GetFloat();
         return true;
     }
     return false;
@@ -344,10 +314,10 @@ bool PPropertyValueArray::GetTQuaternion(TQuaternion& q) const
 {
     if (CanBeTypeArray(PPropertyValue::TYPE_FLOAT, 4))
     {
-        q.x = m_oValues.m_data[0].GetFloat();
-        q.y = m_oValues.m_data[1].GetFloat();
-        q.z = m_oValues.m_data[2].GetFloat();
-        q.w = m_oValues.m_data[3].GetFloat();
+        q.x = m_data[0].GetFloat();
+        q.y = m_data[1].GetFloat();
+        q.z = m_data[2].GetFloat();
+        q.w = m_data[3].GetFloat();
         return true;
     }
     return false;
@@ -356,11 +326,11 @@ bool PPropertyValueArray::GetTQuaternion(TQuaternion& q) const
 // count == -1: any size
 bool PPropertyValueArray::CanBeTypeArray(const TClass* type, int count) const
 {
-    int size = m_oValues.m_count;
+    int size = m_count;
     if (count != -1 && size != count) return false;
     for (int i = 0; i < size; i++)
     {
-        if (!m_oValues.m_data[i].CanBeType(type)) return false;
+        if (!m_data[i].CanBeType(type)) return false;
     }
     return true;
 }

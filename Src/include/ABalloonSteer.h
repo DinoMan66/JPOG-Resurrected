@@ -11,7 +11,16 @@ class ABalloonSteer : public AHelicopterSteer
     TOSHI_DECLARE_CLASS(ABalloonSteer)
 
 public:
-    float GetSwayModifier() const;
+    virtual ~ABalloonSteer();
+
+public:
+    ABalloonSteer();
+
+public:
+    __declspec(dllexport) float GetSwayModifier() const
+    {
+        return m_fSwayModifier;
+    }
 
 protected:
     virtual float GetRadius() const;
@@ -20,7 +29,6 @@ protected:
     virtual bool Imp_HasArrived() const;
 
 private:
-    /* 0x324 */ unsigned char m_unk324[0xC];
     /* 0x330 */ bool m_bArrived;
     /* 0x331 */ unsigned char m_unk331[3];
     /* 0x334 */ Toshi::TVector3 m_oPoint1;
@@ -38,6 +46,11 @@ public:
 public:
     virtual bool Serialise(ASaveData& data, AUnit& unit, int version);
     virtual bool Deserialise(ASaveData& data, AUnit& unit, int version);
+protected:
+    virtual bool Imp_Update(float);
+
+protected:
+    virtual bool Imp_SetPosition(Toshi::TVector3 const &);
 };
 
 #endif

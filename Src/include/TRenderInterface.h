@@ -31,8 +31,8 @@ public:
     class DisplayParams
     {
     public:
-        unsigned int uiWidth;               // +0x00
-        unsigned int uiHeight;              // +0x04
+        int          iWidth;                // +0x00
+        int          iHeight;               // +0x04
         unsigned int uiColourDepth;         // +0x08
         unsigned int eDepthStencilFormat;   // +0x0C
         bool         bWindowed;             // +0x10
@@ -151,8 +151,10 @@ protected:
     void DestroyAllResources();
 public:
 
+    int DecRefCount() { return --m_iRefCount; }     // name: guess
+
     // ---- members
-    int                       m_iUnk4;                    // +0x04
+    int                       m_iRefCount;                // +0x04 (held through TManagedPtr<TRenderInterface>)
     bool                      m_bInScene;                 // +0x08
     bool                      m_bCreated;                 // +0x09
     bool                      m_bDisplayCreated;          // +0x0A

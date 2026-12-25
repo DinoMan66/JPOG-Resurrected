@@ -15,47 +15,17 @@
 
 namespace Toshi {
 
-// ---------------------------------------------------------------- TSkeletonInstance (0x47c0-0x5320)
-void TSkeletonInstance::RemoveAnimation(TAnimation* animation, float blendout) // 0x47c0
-{
-    if (!animation)
-        return;
-    if (blendout > 0.0f)
-    {
-        animation->m_fBlendOutSpeed = blendout;
-        animation->m_fDestWeight = 0.0f;
-        animation->m_eMode = TAnimation::MODE_BLENDOUT;
-    }
-    else if (animation->IsUpdateStateOnRemove())
-    {
-        animation->SetUpdateStateOnRemove(false);
-        animation->m_fWeight = 1.0f;
-        animation->m_fBlendOutSpeed = 1.0f;
-        animation->m_eMode = TAnimation::MODE_BLENDOUT;
-        m_iFlags |= 1;
-    }
-    else
-    {
-        if (animation->m_pInstance->m_pSkeleton->m_ppSequences[animation->m_iSequence]->IsOverlay() == true)
-            m_iOverlayAnimationCount--;
-        else
-            m_iBaseAnimationCount--;
-        animation->m_iFlags = 0;
-        animation->Remove();
-        m_oFreeAnimations.InsertHead(animation);
-    }
-}
-
 TAnimation* TSkeletonInstance::IsAnimating(short sequence)             // 0x48a0
 {
+    unsigned short id = (unsigned short)sequence;
     for (TQList<TAnimation>::Iterator it = m_oBaseAnimations.Begin(); it != m_oBaseAnimations.End(); ++it)
     {
-        if ((unsigned short)it->m_iSequence == (unsigned short)sequence)
+        if ((unsigned short)it->m_iSequence == id)
             return it;
     }
     for (TQList<TAnimation>::Iterator it2 = m_oOverlayAnimations.Begin(); it2 != m_oOverlayAnimations.End(); ++it2)
     {
-        if ((unsigned short)it2->m_iSequence == (unsigned short)sequence)
+        if ((unsigned short)it2->m_iSequence == id)
             return it2;
     }
     return 0;
@@ -70,35 +40,6 @@ void TSkeletonInstance::SetStateFromBasePose()                          // 0x490
         instanceBone.m_oRotation = bone.m_oRotation;
         instanceBone.m_oPosition = bone.m_oPosition;
         instanceBone.m_oTransform.Identity();
-    }
-}
-
-void TSkeletonInstance::UpdateTime(float deltaTime)                     // 0x49c0
-{
-    if (m_oBaseAnimations.IsEmpty() == 1 && m_oOverlayAnimations.IsEmpty() == 1)
-        return;
-    unsigned int frame = TRenderInterface::GetRenderer()->m_uiFrameCount;
-    if (frame == m_uiLastUpdateFrame)
-        return;
-    m_uiLastUpdateFrame = frame;
-    m_fTotalWeight = 0.0f;
-    for (TQList<TAnimation>::Iterator it = m_oBaseAnimations.Begin(); it != m_oBaseAnimations.End();)
-    {
-        TAnimation* animation = it;
-        ++it;
-        if (animation->UpdateTime(deltaTime) == true)
-            m_fTotalWeight += animation->m_fWeight;
-    }
-    for (TQList<TAnimation>::Iterator it2 = m_oOverlayAnimations.Begin(); it2 != m_oOverlayAnimations.End();)
-    {
-        TAnimation* animation = it2;
-        ++it2;
-        animation->UpdateTime(deltaTime);
-    }
-    if (m_iFlags & 1)
-    {
-        m_iFlags &= ~1;
-        UpdateState();
     }
 }
 
@@ -140,7 +81,7 @@ float TAnimation::SetTime(float time)                                   // 0x536
     m_fTotalTime = time;
     m_fSeqTime = time;
     if (sequence->m_eLoopMode == 0 && !(m_iFlags & FLAG_MANAGED))
-        m_fSeqTime -= TMath::FloorToInt(time / sequence->m_fLength) * sequence->m_fLength;
+        m_fSeqTime = m_fSeqTime - TMath::FloorToInt(time / sequence->m_fLength) * sequence->m_fLength;
     else if (time < 0.0f)
         m_fSeqTime = 0.0f;
     else if (time > sequence->m_fLength)
@@ -176,7 +117,7 @@ bool TAnimation::UpdateTime(float deltaTime)                            // 0x54c
     m_fTotalTime += deltaTime * m_fSpeed;
     m_fSeqTime = m_fTotalTime;
     if (sequence->m_eLoopMode == 0 && !(m_iFlags & FLAG_MANAGED))
-        m_fSeqTime -= TMath::FloorToInt(m_fTotalTime / sequence->m_fLength) * sequence->m_fLength;
+        m_fSeqTime = m_fSeqTime - TMath::FloorToInt(m_fTotalTime / sequence->m_fLength) * sequence->m_fLength;
     else if (m_fTotalTime < 0.0f)
         m_fSeqTime = 0.0f;
     else if (m_fTotalTime > sequence->m_fLength)
@@ -206,26 +147,6 @@ bool TAnimation::UpdateTime(float deltaTime)                            // 0x54c
         break;
     }
     return result;
-}
-
-// ---------------------------------------------------------------- keyframe libraries (0x55e0-0x5930)
-TKeyframeLibrary* TKeyframeLibrary::Create(const char* name, int tcount, int qcount, int scount) // 0x55e0
-{
-    int tsize = tcount * sizeof(TAnimVector);
-    int qsize = qcount * sizeof(TAnimQuaternion);
-    TKeyframeLibrary* library = new (tmalloc(tsize + qsize + scount * sizeof(float) + sizeof(TKeyframeLibrary), 0, -1)) TKeyframeLibrary;
-    if (!library)
-        return 0;
-    library->m_oName.SetName(name);
-    library->m_iReferenceCount = 0;
-    library->m_iTCount = tcount;
-    library->m_iQCount = qcount;
-    library->m_iSCount = scount;
-    // the key arrays are stored as offsets into the key memory here
-    library->m_pTKeys = (TAnimVector*)(library + 1);
-    library->m_pQKeys = (TAnimQuaternion*)tsize;
-    library->m_pSKeys = (float*)(qsize + tsize);
-    return library;
 }
 
 void TKeyframeLibrary::DebugDump(bool full)                             // 0x5690
@@ -314,12 +235,6 @@ TKeyframeLibrary* TKeyframeLibraryManager::GetLibrary(const char* name)  // 0x58
     return 0;
 }
 
-void TKeyframeLibraryManager::DebugDump(bool full)                      // 0x58e0
-{
-    for (TQList<TKeyframeLibrary>::Iterator it = m_oLibraries.Begin(); it != m_oLibraries.End(); ++it)
-        it->DebugDump(full);
-}
-
 // ---------------------------------------------------------------- TSkeleton
 TSkeleton::TSkeleton()                                                  // 0x6620
     : m_iSize(0), m_iBoneCount(0), m_iManualBoneCount(0), m_iSequenceCount(0),
@@ -341,39 +256,6 @@ bool TSkeleton::Create(unsigned int base)                               // 0x617
             bones[j] = (TSkeletonSequenceBone*)((unsigned int)bones[j] + (unsigned int)this - base);
     }
     return true;
-}
-
-TSkeletonInstance* TSkeleton::CreateInstance(bool setBasePose)          // 0x61f0
-{
-    int autoCount = GetAutoBoneCount();
-    int boneSize = autoCount * sizeof(TSkeletonInstanceBone);
-    int animSize = autoCount * sizeof(TAnimationBone) + sizeof(TAnimation);
-    int size = m_iAnimationMaxCount * animSize + boneSize + sizeof(TSkeletonInstance);
-    TSkeletonInstance* inst = new (tmalloc(size, 0, -1)) TSkeletonInstance;
-    if (!inst)
-        return 0;
-    inst->m_iFlags = 0;
-    inst->m_iSize = size;
-    inst->m_pSkeleton = this;
-    inst->m_iOverlayAnimationCount = 0;
-    inst->m_iBaseAnimationCount = 0;
-    inst->m_pBones = (TSkeletonInstanceBone*)(inst + 1);
-    inst->m_pAnimations = (TAnimation*)((char*)(inst + 1) + boneSize);
-    inst->m_fTotalWeight = 0.0f;
-    inst->m_uiLastUpdateFrame = 0;
-    inst->m_iUnk38 = 0;
-    TAnimation* anim = inst->m_pAnimations;
-    for (int i = 0; i < m_iAnimationMaxCount; i++)
-    {
-        new (anim) TAnimation;
-        anim->m_iFlags = 0;
-        inst->m_oFreeAnimations.InsertHead(anim);
-        anim = (TAnimation*)((char*)anim + animSize);
-    }
-    if (setBasePose == true)
-        inst->SetStateFromBasePose();
-    m_iInstanceCount++;
-    return inst;
 }
 
 int TSkeleton::GetBoneID(const char* name, int length)                  // 0x62e0
@@ -432,7 +314,6 @@ TKeyframeLibraryManager::TKeyframeLibraryManager()                      // 0x68d
 }
 
 // ---------------------------------------------------------------- TKeyframeLibraryInstance
-#ifndef TANIM_HDR_INLINE
 void TKeyframeLibraryInstance::Destroy()                                // 0x68e0
 {
     if (m_pLibrary)
@@ -440,12 +321,6 @@ void TKeyframeLibraryInstance::Destroy()                                // 0x68e
         m_pLibrary->m_iReferenceCount--;
         m_pLibrary = 0;
     }
-}
-#endif
-
-TKeyframeLibraryInstance::~TKeyframeLibraryInstance()                   // 0x68f0
-{
-    Destroy();
 }
 
 // ---------------------------------------------------------------- TKeyframeLibrary
@@ -609,16 +484,9 @@ int TSkeleton::GetSize()                                                // 0x809
     return m_iSize;
 }
 
-#ifndef TANIM_HDR_INLINE
 TSkeletonSequence* TSkeleton::GetSequence(int index)                    // 0x80a0
 {
     return m_ppSequences[index];
-}
-#endif
-
-TSkeletonSequence* TSkeleton::GetSequence(const char* name, int length) // 0x80b0
-{
-    return GetSequence(GetSequenceID(name, length));
 }
 
 TSkeletonSequence** TSkeleton::GetSequences()                           // 0x80d0
@@ -629,11 +497,6 @@ TSkeletonSequence** TSkeleton::GetSequences()                           // 0x80d
 TSkeletonBone* TSkeleton::GetBone(int index)                            // 0x80e0
 {
     return &m_pBones[index];
-}
-
-TSkeletonBone* TSkeleton::GetBone(const char* name, int length)         // 0x80f0
-{
-    return GetBone(GetBoneID(name, length));
 }
 
 TSkeletonBone* TSkeleton::GetBones()                                    // 0x8110
@@ -785,11 +648,6 @@ unsigned short TAnimation::GetFlags()                                   // 0x873
     return m_iFlags;
 }
 
-TSkeletonSequence* TAnimation::GetSequencePtr()                         // 0x8740
-{
-    return m_pInstance->m_pSkeleton->GetSequence(m_iSequence);
-}
-
 short TAnimation::GetSequence()                                         // 0x8760
 {
     return m_iSequence;
@@ -907,11 +765,7 @@ TQuaternion& TAnimQuaternion::Get()                                     // 0x8b6
 bool ResourceName::Compare(ResourceName& other)                         // 0x8b90
 {
     if (m_iLength == other.m_iLength)
-    {
-        if (TSystem::StringCompareNoCase(m_szName, other.m_szName, other.m_iLength) == 0)
-            return true;
-        return false;
-    }
+        return TSystem::StringCompareNoCase(m_szName, other.m_szName, other.m_iLength) == 0 ? true : false;
     return false;
 }
 

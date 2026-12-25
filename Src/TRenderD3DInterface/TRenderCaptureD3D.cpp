@@ -7,8 +7,10 @@
 namespace Toshi {
 
 TRenderCaptureD3D::TRenderCaptureD3D()
-    : m_pBuffer(0), m_unk14(0), m_unk18(false)
 {
+    m_unk14 = 0;
+    m_unk18 = false;
+    m_pBuffer = 0;
 }
 
 TRenderCaptureD3D::~TRenderCaptureD3D()

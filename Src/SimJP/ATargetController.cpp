@@ -13,3 +13,11 @@ bool ATargetController::Serialise(ASaveData& data)
 {
     return true;
 }
+
+ATargetController::~ATargetController()
+{
+}
+
+ATargetController::ATargetController()
+{
+}

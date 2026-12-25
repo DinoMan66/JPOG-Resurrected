@@ -1,8 +1,14 @@
 // ARegisteredClasses: class registration functions of other registered classes.
 #include "APrim.h"
+#include "AMissionParser.h"
 #include "ARegisteredClasses.h"
 #include "AMiniGameState.h"
 #include "TNewDelete.h"
+#include "AApplication.h"
+#include "ARootTask.h"
+#include "ASoundManager.h"
+#include "AActiveUnit.h"
+#include "ARoadAddonInteraction.h"
 
 void __stdcall AAdvisorSystem::DeinitialiseStatic()
 {
@@ -219,6 +225,20 @@ TOSHI_DEFINE_CLASS_FUNCTIONS(AGUIPicture)
 TClass& AGUIRenderModel::GetClass() const
 {
     return m_sClass;
+}
+
+AGUITempAudioContext::AGUITempAudioContext()
+{
+}
+
+AGUITempAudioContext::~AGUITempAudioContext()
+{
+}
+
+void AGUITempAudioContext::PlaySound(short sound)
+{
+    if (sound >= 0)
+        g_oApplication.GetRootTask()->GetSoundSystem()->PlaySound(sound);
 }
 
 void __stdcall AGUITempAudioContext::DeinitialiseStatic()
@@ -664,6 +684,11 @@ void __stdcall AUnitTypeList::InitialiseStatic()
 TClass& AUnitTypeList::GetClass() const
 {
     return m_sClass;
+}
+
+void AVisitorMemory::SeenDinosaur(const AUnit& dinosaur)
+{
+    m_oUnitTypes.AddUnitType(dinosaur);
 }
 
 void __stdcall AVisitorMemory::DeinitialiseStatic()
@@ -1155,10 +1180,6 @@ const Toshi::TClass& AInteriorSpecialPathData::GetPathClass()
     return AInteriorSpecialPath::m_sClass;
 }
 
-const Toshi::TGUIWidgetInfo* __stdcall AGUIRenderModel::GetStaticWidgetInfo()
-{
-    return ms_widget_info;
-}
 
 const Toshi::TArray<Toshi::TGUIPropertySpec*>* AGUIRenderModel::GetPropertyInfoSet() const
 {
@@ -1202,7 +1223,11 @@ void AGeomTemplateInstance::UpdateGeom()
 
 bool APrimPlugin::IsPrimIntersectSupported(APrim const* prim) const
 {
-    return prim->GetPrimType() != (APrim::PrimType)4;
+    if (prim->GetPrimType() != (APrim::PrimType)4)
+    {
+        return true;
+    }
+    return false;
 }
 
 void ASimpleAnimation::Play()
@@ -1236,6 +1261,16 @@ bool AUnitTimers::IsTimerUp(const int& index)
     return true;
 }
 
+AVisitorMemory::AVisitorMemory()
+{
+}
+
+ADriveSystem::ADriveSystem()
+    : m_iNumDriveGroups(0),
+      m_apDriveGroups(0)
+{
+}
+
 bool ADriveSystem::Subsume(float urge)
 {
     if (urge > 0.0f)
@@ -1250,3 +1285,20 @@ APointerController::APointerController()
 APointerController::~APointerController()
 {
 }
+
+ADriveGroup::ADriveGroup()
+{
+    m_iNumDrives = 0;
+    m_apDrives = 0;
+}
+
+AUnitTimers::AUnitTimers()
+{
+}
+
+float ADefecateDrive::Need(const AActiveUnit& unit)
+{
+    return unit.GetVar(2);
+}
+
+

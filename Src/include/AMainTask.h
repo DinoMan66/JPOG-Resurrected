@@ -2,26 +2,26 @@
 #ifndef AMAINTASK_H
 #define AMAINTASK_H
 #include "TObject.h"
-
-namespace Toshi
-{
-class TTask;
-}
+#include "TTask.h"
 
 using Toshi::TClass;
 using Toshi::TObject;
 
-class AMainTask : public Toshi::TObject
+class AMainTask : public Toshi::TTask
 {
     TOSHI_DECLARE_CLASS(AMainTask)
 
 public:
+    AMainTask();
+    virtual ~AMainTask();
+
     virtual void OnChildDied(const Toshi::TClass& type, const Toshi::TTask* child);
     virtual bool OnChildDying(const Toshi::TTask* child);
     virtual void OnDestroy();
+    virtual bool OnCreate();
 
 private:
-    /* 0x04 */ unsigned char m_unk04[0x24];
+    /* 0x24 */ unsigned char m_unk24[0x4];
     /* 0x28 */ float m_fTime;
 
 public:

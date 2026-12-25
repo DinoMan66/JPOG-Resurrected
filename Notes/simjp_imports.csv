@@ -1,0 +1,1108 @@
+address,name,parameters,decorated,signature
+0x739008,DeleteObject,,DeleteObject,
+0x739010,GetLogicalDriveStringsA,,GetLogicalDriveStringsA,
+0x739014,WritePrivateProfileStringA,,WritePrivateProfileStringA,
+0x739018,QueryPerformanceFrequency,,QueryPerformanceFrequency,
+0x73901c,QueryPerformanceCounter,,QueryPerformanceCounter,
+0x739020,GetDriveTypeA,,GetDriveTypeA,
+0x739024,Sleep,,Sleep,
+0x739028,ResumeThread,,ResumeThread,
+0x73902c,SetThreadPriority,,SetThreadPriority,
+0x739030,GetThreadPriority,,GetThreadPriority,
+0x739034,GetCurrentThread,,GetCurrentThread,
+0x739038,SuspendThread,,SuspendThread,
+0x73903c,ExitThread,,ExitThread,
+0x739040,WaitForSingleObject,,WaitForSingleObject,
+0x739044,SetEvent,,SetEvent,
+0x739048,SetThreadPriorityBoost,,SetThreadPriorityBoost,
+0x73904c,GetVersionExA,,GetVersionExA,
+0x739050,CreateThread,,CreateThread,
+0x739054,CreateEventA,,CreateEventA,
+0x739058,CloseHandle,,CloseHandle,
+0x73905c,GetExitCodeThread,,GetExitCodeThread,
+0x739060,lstrlenA,,lstrlenA,
+0x739064,GetFullPathNameA,,GetFullPathNameA,
+0x739068,lstrcatA,,lstrcatA,
+0x73906c,lstrcpyA,,lstrcpyA,
+0x739070,GetOverlappedResult,,GetOverlappedResult,
+0x739074,ReadFile,,ReadFile,
+0x739078,GetVolumeInformationA,,GetVolumeInformationA,
+0x73907c,CreateFileA,,CreateFileA,
+0x739080,FindClose,,FindClose,
+0x739084,FindFirstFileA,,FindFirstFileA,
+0x739088,HeapAlloc,,HeapAlloc,
+0x73908c,HeapCreate,,HeapCreate,
+0x739090,HeapDestroy,,HeapDestroy,
+0x739094,HeapFree,,HeapFree,
+0x739098,lstrcmpiA,,lstrcmpiA,
+0x73909c,GetFileSize,,GetFileSize,
+0x7390a0,OutputDebugStringA,,OutputDebugStringA,
+0x7390a4,InitializeCriticalSection,,InitializeCriticalSection,
+0x7390a8,DeleteCriticalSection,,DeleteCriticalSection,
+0x7390ac,EnterCriticalSection,,EnterCriticalSection,
+0x7390b0,LeaveCriticalSection,,LeaveCriticalSection,
+0x7390b4,FindNextFileA,,FindNextFileA,
+0x7390b8,MapViewOfFile,,MapViewOfFile,
+0x7390bc,CreateFileMappingA,,CreateFileMappingA,
+0x7390c0,CreateFileW,,CreateFileW,
+0x7390c4,WideCharToMultiByte,,WideCharToMultiByte,
+0x7390c8,UnmapViewOfFile,,UnmapViewOfFile,
+0x7390cc,GetLastError,,GetLastError,
+0x7390d0,LoadResource,,LoadResource,
+0x7390d4,SizeofResource,,SizeofResource,
+0x7390d8,FindResourceA,,FindResourceA,
+0x7390dc,FindResourceW,,FindResourceW,
+0x7390e0,ReleaseMutex,,ReleaseMutex,
+0x7390e4,SetFilePointer,,SetFilePointer,
+0x7390e8,LockResource,,LockResource,
+0x7390ec,CreateMutexA,,CreateMutexA,
+0x7390f4,set_app_type,,__set_app_type,
+0x7390f8,p__fmode,,__p__fmode,
+0x7390fc,p__commode,,__p__commode,
+0x739100,controlfp,,_controlfp,
+0x739104,adjust_fdiv,,_adjust_fdiv,
+0x739108,setusermatherr,,__setusermatherr,
+0x73910c,initterm,,_initterm,
+0x739110,getmainargs,,__getmainargs,
+0x739114,p___initenv,,__p___initenv,
+0x739118,XcptFilter,,_XcptFilter,
+0x73911c,exit,,_exit,
+0x739120,onexit,,_onexit,
+0x739124,dllonexit,,__dllonexit,
+0x739128,calloc,,calloc,
+0x73912c,exit,,exit,
+0x739130,CxxFrameHandler,,__CxxFrameHandler,
+0x739134,isspace,,isspace,
+0x739138,setjmp3,,_setjmp3,
+0x73913c,longjmp,,longjmp,
+0x739140,except_handler3,,_except_handler3,
+0x739144,CIpow,,_CIpow,
+0x739148,ftol,,_ftol,
+0x73914c,strtoul,,strtoul,
+0x739150,strncmp,,strncmp,
+0x739154,strncat,,strncat,
+0x739158,finite,,_finite,
+0x73915c,strrchr,,strrchr,
+0x739160,isdigit,,isdigit,
+0x739164,atof,,atof,
+0x739168,strstr,,strstr,
+0x73916c,strncpy,,strncpy,
+0x739170,sscanf,,sscanf,
+0x739174,strchr,,strchr,
+0x739178,atoi,,atoi,
+0x73917c,free,,free,
+0x739180,malloc,,malloc,
+0x739184,sprintf,,sprintf,
+0x739188,purecall,,_purecall,
+0x73918c,vsprintf,,vsprintf,
+0x739190,stricmp,,_stricmp,
+0x739198,PGUIMenuTreeItem::~PGUIMenuTreeItem,(void),??1PGUIMenuTreeItem@@UAE@XZ,public: virtual __thiscall PGUIMenuTreeItem::~PGUIMenuTreeItem(void)
+0x73919c,PGUIMenuTreeItem::PGUIMenuTreeItem,"(class PGUIMenuTreeItemStyle *, int, unsigned int)",??0PGUIMenuTreeItem@@QAE@PAVPGUIMenuTreeItemStyle@@HI@Z,"public: __thiscall PGUIMenuTreeItem::PGUIMenuTreeItem(class PGUIMenuTreeItemStyle *, int, unsigned int)"
+0x7391a0,PGUIMenuTree::RecurseTree,"(bool (__stdcall *)(class PGUIMenuTreeItem *, void *), bool (__stdcall *)(class PGUIMenuTreeItem *, void *), bool (__stdcall *)(class PGUIMenuTreeItem *, void *), void *)",?RecurseTree@PGUIMenuTree@@QAEXP6G_NPAVPGUIMenuTreeItem@@PAX@Z221@Z,"public: void __thiscall PGUIMenuTree::RecurseTree(bool (__stdcall *)(class PGUIMenuTreeItem *, void *), bool (__stdcall *)(class PGUIMenuTreeItem *, void *), bool (__stdcall *)(class PGUIMenuTreeItem *, void *), void *)"
+0x7391a4,PGUIMenuTreeItem::AddItem,(class PGUIMenuTreeItem *),?AddItem@PGUIMenuTreeItem@@QAEXPAV1@@Z,public: void __thiscall PGUIMenuTreeItem::AddItem(class PGUIMenuTreeItem *)
+0x7391a8,PGUIPushButton::m_sClass,,?m_sClass@PGUIPushButton@@2VTClass@Toshi@@A,public: static class Toshi::TClass PGUIPushButton::m_sClass
+0x7391ac,PGUIListBox::RemoveAllItemsImpl,(void),?RemoveAllItemsImpl@PGUIListBox@@IAEXXZ,protected: void __thiscall PGUIListBox::RemoveAllItemsImpl(void)
+0x7391b0,PGUISliderBar::UpdateKnob,(void),?UpdateKnob@PGUISliderBar@@IAEXXZ,protected: void __thiscall PGUISliderBar::UpdateKnob(void)
+0x7391b4,*PGUIPropertyValueFactory::ms_pSingleton,,?ms_pSingleton@PGUIPropertyValueFactory@@0PAV1@A,private: static class PGUIPropertyValueFactory *PGUIPropertyValueFactory::ms_pSingleton
+0x7391b8,PGUIItemData::vftable,,??_7PGUIItemData@@6B@,const PGUIItemData::`vftable'
+0x7391bc,PGUIListBox::DeleteItemList,(void),?DeleteItemList@PGUIListBox@@QAEXXZ,public: void __thiscall PGUIListBox::DeleteItemList(void)
+0x7391c0,PGUIListBox::AddItemImpl,(class PGUIItemData *),?AddItemImpl@PGUIListBox@@IAEXPAVPGUIItemData@@@Z,protected: void __thiscall PGUIListBox::AddItemImpl(class PGUIItemData *)
+0x7391c4,PGUIListBox::RefreshItemList,(void),?RefreshItemList@PGUIListBox@@QAEXXZ,public: void __thiscall PGUIListBox::RefreshItemList(void)
+0x7391c8,PGUIListBox::SelectItemImpl,(class PGUIItemData *),?SelectItemImpl@PGUIListBox@@IAEXPAVPGUIItemData@@@Z,protected: void __thiscall PGUIListBox::SelectItemImpl(class PGUIItemData *)
+0x7391cc,PGUIPropertyValueFactory::PGUIPropertyValueFactory,(void),??0PGUIPropertyValueFactory@@QAE@XZ,public: __thiscall PGUIPropertyValueFactory::PGUIPropertyValueFactory(void)
+0x7391d0,PGUIItemData::~PGUIItemData,(void),??1PGUIItemData@@UAE@XZ,public: virtual __thiscall PGUIItemData::~PGUIItemData(void)
+0x7391d4,PGUIPropertyValueFactory::AllocateValueArray,(int),?AllocateValueArray@PGUIPropertyValueFactory@@QAEPAVPPropertyValue@@H@Z,public: class PPropertyValue * __thiscall PGUIPropertyValueFactory::AllocateValueArray(int)
+0x7391d8,PGUIMenuTreeItem::RemoveItem,(class PGUIMenuTreeItem *),?RemoveItem@PGUIMenuTreeItem@@QAEXPAV1@@Z,public: void __thiscall PGUIMenuTreeItem::RemoveItem(class PGUIMenuTreeItem *)
+0x7391dc,PGUIMenuTree::UpdateMenu,(class PGUIMenuTreeItem *),?UpdateMenu@PGUIMenuTree@@QAEXPAVPGUIMenuTreeItem@@@Z,public: void __thiscall PGUIMenuTree::UpdateMenu(class PGUIMenuTreeItem *)
+0x7391e0,PGUIListBox::RemoveItemImpl,(class PGUIItemData *),?RemoveItemImpl@PGUIListBox@@IAEXPAVPGUIItemData@@@Z,protected: void __thiscall PGUIListBox::RemoveItemImpl(class PGUIItemData *)
+0x7391e4,PGUITableBox::Initialise,(void),?Initialise@PGUITableBox@@QAEXXZ,public: void __thiscall PGUITableBox::Initialise(void)
+0x7391e8,PGUITableBox::RemoveAllItemsImpl,(void),?RemoveAllItemsImpl@PGUITableBox@@IAEXXZ,protected: void __thiscall PGUITableBox::RemoveAllItemsImpl(void)
+0x7391ec,PGUIMenuTreeItem::RecurseTree,"(bool (__stdcall *)(class PGUIMenuTreeItem *, void *), bool (__stdcall *)(class PGUIMenuTreeItem *, void *), bool (__stdcall *)(class PGUIMenuTreeItem *, void *), void *)",?RecurseTree@PGUIMenuTreeItem@@QAEXP6G_NPAV1@PAX@Z221@Z,"public: void __thiscall PGUIMenuTreeItem::RecurseTree(bool (__stdcall *)(class PGUIMenuTreeItem *, void *), bool (__stdcall *)(class PGUIMenuTreeItem *, void *), bool (__stdcall *)(class PGUIMenuTreeItem *, void *), void *)"
+0x7391f0,PGUITableBox::SelectItemImpl,(class PGUIRowData *),?SelectItemImpl@PGUITableBox@@IAEXPAVPGUIRowData@@@Z,protected: void __thiscall PGUITableBox::SelectItemImpl(class PGUIRowData *)
+0x7391f4,PGUITableBox::AddItemImpl,(class PGUIRowData *),?AddItemImpl@PGUITableBox@@IAEXPAVPGUIRowData@@@Z,protected: void __thiscall PGUITableBox::AddItemImpl(class PGUIRowData *)
+0x7391f8,PGUITableBox::RefreshItemList,(void),?RefreshItemList@PGUITableBox@@QAEXXZ,public: void __thiscall PGUITableBox::RefreshItemList(void)
+0x7391fc,PGUIRowData::vftable,,??_7PGUIRowData@@6B@,const PGUIRowData::`vftable'
+0x739200,PGUIRowData::~PGUIRowData,(void),??1PGUIRowData@@UAE@XZ,public: virtual __thiscall PGUIRowData::~PGUIRowData(void)
+0x739204,PGUIRowData::PGUIRowData,"(int, int const *const, unsigned int)",??0PGUIRowData@@QAE@HQBHI@Z,"public: __thiscall PGUIRowData::PGUIRowData(int, int const *const, unsigned int)"
+0x739208,PGUIToggleButton::m_sClass,,?m_sClass@PGUIToggleButton@@2VTClass@Toshi@@A,public: static class Toshi::TClass PGUIToggleButton::m_sClass
+0x73920c,PGUISliderBar::m_sClass,,?m_sClass@PGUISliderBar@@2VTClass@Toshi@@A,public: static class Toshi::TClass PGUISliderBar::m_sClass
+0x739210,PGUIListBox::SizeToFit,"(int, int)",?SizeToFit@PGUIListBox@@QAEXHH@Z,"public: void __thiscall PGUIListBox::SizeToFit(int, int)"
+0x739214,PGUIListBox::SizeToFit,(int),?SizeToFit@PGUIListBox@@QAEXH@Z,public: void __thiscall PGUIListBox::SizeToFit(int)
+0x739218,PGUIPanel::PGUIPanel,(void),??0PGUIPanel@@QAE@XZ,public: __thiscall PGUIPanel::PGUIPanel(void)
+0x73921c,PGUIDialog::m_sClass,,?m_sClass@PGUIDialog@@2VTClass@Toshi@@A,public: static class Toshi::TClass PGUIDialog::m_sClass
+0x739220,PGUIMenuTree::GetCurrentMenu,(void),?GetCurrentMenu@PGUIMenuTree@@QAEPAVPGUIMenuDialog@@XZ,public: class PGUIMenuDialog * __thiscall PGUIMenuTree::GetCurrentMenu(void)
+0x739224,PGUIMenuBar::SetRootItem,(class PGUIMenuTreeItem *),?SetRootItem@PGUIMenuBar@@QAEXPAVPGUIMenuTreeItem@@@Z,public: void __thiscall PGUIMenuBar::SetRootItem(class PGUIMenuTreeItem *)
+0x739228,PGUIMenuTree::SetSelectedItem,(class PGUIMenuTreeItem *),?SetSelectedItem@PGUIMenuTree@@QAEXPAVPGUIMenuTreeItem@@@Z,public: void __thiscall PGUIMenuTree::SetSelectedItem(class PGUIMenuTreeItem *)
+0x73922c,PGUIMenuBar::UpdateMenu,(void),?UpdateMenu@PGUIMenuBar@@QAEXXZ,public: void __thiscall PGUIMenuBar::UpdateMenu(void)
+0x739230,PGUIMenuTree::CreateMenuStyleGroup,"(char const *, char const *, char const *, char const *, char const *, char const *)",?CreateMenuStyleGroup@PGUIMenuTree@@QAEPAVPGUIMenuTreeItemStyle@@PBD00000@Z,"public: class PGUIMenuTreeItemStyle * __thiscall PGUIMenuTree::CreateMenuStyleGroup(char const *, char const *, char const *, char const *, char const *, char const *)"
+0x739234,PGUIMenuTree::CancelMenu,(void),?CancelMenu@PGUIMenuTree@@QAEXXZ,public: void __thiscall PGUIMenuTree::CancelMenu(void)
+0x739238,PGUIMenuTreeItem::FindChildItem,(int),?FindChildItem@PGUIMenuTreeItem@@QAEPAV1@H@Z,public: class PGUIMenuTreeItem * __thiscall PGUIMenuTreeItem::FindChildItem(int)
+0x73923c,PGUIMenuTree::InvokeMenu,"(class PGUIMenuTreeItem *, int, int)",?InvokeMenu@PGUIMenuTree@@QAE_NPAVPGUIMenuTreeItem@@HH@Z,"public: bool __thiscall PGUIMenuTree::InvokeMenu(class PGUIMenuTreeItem *, int, int)"
+0x739240,PGUIMenuTree::SetScreen,(class Toshi::TGUIScreen *),?SetScreen@PGUIMenuTree@@QAEXPAVTGUIScreen@Toshi@@@Z,public: void __thiscall PGUIMenuTree::SetScreen(class Toshi::TGUIScreen *)
+0x739244,PGUIMenuTree::m_sClass,,?m_sClass@PGUIMenuTree@@2VTClass@Toshi@@A,public: static class Toshi::TClass PGUIMenuTree::m_sClass
+0x739248,PGUIMenuTreeItem::PGUIMenuTreeItem,(class PGUIMenuTreeItem const &),??0PGUIMenuTreeItem@@IAE@ABV0@@Z,protected: __thiscall PGUIMenuTreeItem::PGUIMenuTreeItem(class PGUIMenuTreeItem const &)
+0x73924c,PGUIMenuTreeItem::FindChildItem,"(class Toshi::TLString const &, bool)",?FindChildItem@PGUIMenuTreeItem@@QAEPAV1@ABVTLString@Toshi@@_N@Z,"public: class PGUIMenuTreeItem * __thiscall PGUIMenuTreeItem::FindChildItem(class Toshi::TLString const &, bool)"
+0x739250,PGUIMenuTree::~PGUIMenuTree,(void),??1PGUIMenuTree@@UAE@XZ,public: virtual __thiscall PGUIMenuTree::~PGUIMenuTree(void)
+0x739254,PGUIMenuTree::PGUIMenuTree,(void),??0PGUIMenuTree@@QAE@XZ,public: __thiscall PGUIMenuTree::PGUIMenuTree(void)
+0x739258,PGUIMenuTree::Deserialise,(class PProperties const *),?Deserialise@PGUIMenuTree@@UAE_NPBVPProperties@@@Z,public: virtual bool __thiscall PGUIMenuTree::Deserialise(class PProperties const *)
+0x73925c,PGUIMenuTree::Serialise,(class PProperties *),?Serialise@PGUIMenuTree@@UAE_NPAVPProperties@@@Z,public: virtual bool __thiscall PGUIMenuTree::Serialise(class PProperties *)
+0x739260,PGUIMenuTree::GetPropertyInfoSet,(void) const,?GetPropertyInfoSet@PGUIMenuTree@@MBEPBV?$TArray@PAVTGUIPropertySpec@Toshi@@@Toshi@@XZ,protected: virtual class Toshi::TArray<class Toshi::TGUIPropertySpec *> const * __thiscall PGUIMenuTree::GetPropertyInfoSet(void) const
+0x739264,PGUIMenuTree::GetPropertyInfoOrderedSet,(void) const,?GetPropertyInfoOrderedSet@PGUIMenuTree@@MBEPBV?$TSortedArray@PAVTGUIPropertySpec@Toshi@@UComparator@12@@Toshi@@XZ,"protected: virtual class Toshi::TSortedArray<class Toshi::TGUIPropertySpec *, struct Toshi::TGUIPropertySpec::Comparator> const * __thiscall PGUIMenuTree::GetPropertyInfoOrderedSet(void) const"
+0x739268,PGUIMenuTree::Clone,(void) const,?Clone@PGUIMenuTree@@UBEPAV1@XZ,public: virtual class PGUIMenuTree * __thiscall PGUIMenuTree::Clone(void) const
+0x73926c,PGUIMenuTree::DoButtonPress,"(class Toshi::TInputInterface::InputEvent *, int)",?DoButtonPress@PGUIMenuTree@@UAE_NPAVInputEvent@TInputInterface@Toshi@@H@Z,"public: virtual bool __thiscall PGUIMenuTree::DoButtonPress(class Toshi::TInputInterface::InputEvent *, int)"
+0x739270,PGUIMenuTree::DoButtonRepeat,"(class Toshi::TInputInterface::InputEvent *, int)",?DoButtonRepeat@PGUIMenuTree@@UAE_NPAVInputEvent@TInputInterface@Toshi@@H@Z,"public: virtual bool __thiscall PGUIMenuTree::DoButtonRepeat(class Toshi::TInputInterface::InputEvent *, int)"
+0x739274,PGUIMenuTree::DoButtonRelease,"(class Toshi::TInputInterface::InputEvent *, int)",?DoButtonRelease@PGUIMenuTree@@UAE_NPAVInputEvent@TInputInterface@Toshi@@H@Z,"public: virtual bool __thiscall PGUIMenuTree::DoButtonRelease(class Toshi::TInputInterface::InputEvent *, int)"
+0x739278,PGUIMenuTree::DoAxisMove,"(class Toshi::TInputInterface::InputEvent *, int)",?DoAxisMove@PGUIMenuTree@@UAE_NPAVInputEvent@TInputInterface@Toshi@@H@Z,"public: virtual bool __thiscall PGUIMenuTree::DoAxisMove(class Toshi::TInputInterface::InputEvent *, int)"
+0x73927c,PGUIMenuTree::DoPointerMove,"(class Toshi::TInputInterface::InputEvent *, int)",?DoPointerMove@PGUIMenuTree@@UAE_NPAVInputEvent@TInputInterface@Toshi@@H@Z,"public: virtual bool __thiscall PGUIMenuTree::DoPointerMove(class Toshi::TInputInterface::InputEvent *, int)"
+0x739280,PGUIMenuTree::DoRolloverUpdate,(void),?DoRolloverUpdate@PGUIMenuTree@@UAEXXZ,public: virtual void __thiscall PGUIMenuTree::DoRolloverUpdate(void)
+0x739284,PGUIMenuTree::PropagateState,"(unsigned int, class PGUIMenuTreeItem *)",?PropagateState@PGUIMenuTree@@QAEIIPAVPGUIMenuTreeItem@@@Z,"public: unsigned int __thiscall PGUIMenuTree::PropagateState(unsigned int, class PGUIMenuTreeItem *)"
+0x739288,PGUIMenuTree::FlushOldDialogs,(void),?FlushOldDialogs@PGUIMenuTree@@QAEXXZ,public: void __thiscall PGUIMenuTree::FlushOldDialogs(void)
+0x73928c,PGUIMenuTree::SetScreenMarginBottom,(int),?SetScreenMarginBottom@PGUIMenuTree@@QAEXH@Z,public: void __thiscall PGUIMenuTree::SetScreenMarginBottom(int)
+0x739290,PGUIMenuTree::SetScreenMarginTop,(int),?SetScreenMarginTop@PGUIMenuTree@@QAEXH@Z,public: void __thiscall PGUIMenuTree::SetScreenMarginTop(int)
+0x739294,PGUIMenuTree::SetScreenMarginRight,(int),?SetScreenMarginRight@PGUIMenuTree@@QAEXH@Z,public: void __thiscall PGUIMenuTree::SetScreenMarginRight(int)
+0x739298,PGUIMenuTree::SetScreenMarginLeft,(int),?SetScreenMarginLeft@PGUIMenuTree@@QAEXH@Z,public: void __thiscall PGUIMenuTree::SetScreenMarginLeft(int)
+0x7392a0,PGUITRTextureFactory::ResolveMaterials,(void),?ResolveMaterials@PGUITRTextureFactory@@QAEXXZ,public: void __thiscall PGUITRTextureFactory::ResolveMaterials(void)
+0x7392a4,PGUITRTextureFactory::GetTextureID,(class Toshi::TTextureResource *),?GetTextureID@PGUITRTextureFactory@@QAEFPAVTTextureResource@Toshi@@@Z,public: short __thiscall PGUITRTextureFactory::GetTextureID(class Toshi::TTextureResource *)
+0x7392a8,PGUITRTextureFactory::DestroyTexture,(short),?DestroyTexture@PGUITRTextureFactory@@QAEXF@Z,public: void __thiscall PGUITRTextureFactory::DestroyTexture(short)
+0x7392ac,PGUITRTextureFactory::ReplaceTexture,"(short, class Toshi::TTextureResource *)",?ReplaceTexture@PGUITRTextureFactory@@QAEXFPAVTTextureResource@Toshi@@@Z,"public: void __thiscall PGUITRTextureFactory::ReplaceTexture(short, class Toshi::TTextureResource *)"
+0x7392b0,PGUITRFontFactory::PGUITRFontFactory,(void),??0PGUITRFontFactory@@QAE@XZ,public: __thiscall PGUITRFontFactory::PGUITRFontFactory(void)
+0x7392b4,PGUITRDisplayContext::Create,"(class Toshi::TManagedPtr<class Toshi::TRenderInterface>, class PGUITRTextureFactory *, class PGUITRFontFactory *)",?Create@PGUITRDisplayContext@@QAEXV?$TManagedPtr@VTRenderInterface@Toshi@@@Toshi@@PAVPGUITRTextureFactory@@PAVPGUITRFontFactory@@@Z,"public: void __thiscall PGUITRDisplayContext::Create(class Toshi::TManagedPtr<class Toshi::TRenderInterface>, class PGUITRTextureFactory *, class PGUITRFontFactory *)"
+0x7392b8,PGUITRDisplayContext::PGUITRDisplayContext,(void),??0PGUITRDisplayContext@@QAE@XZ,public: __thiscall PGUITRDisplayContext::PGUITRDisplayContext(void)
+0x7392bc,PGUITRRenderObject::SetScreen,(class Toshi::TGUIScreen *),?SetScreen@PGUITRRenderObject@@QAEPAVTGUIScreen@Toshi@@PAV23@@Z,public: class Toshi::TGUIScreen * __thiscall PGUITRRenderObject::SetScreen(class Toshi::TGUIScreen *)
+0x7392c0,PGUITRRenderObject::SetViewport,(class Toshi::TViewport *),?SetViewport@PGUITRRenderObject@@QAEPAVTViewport@Toshi@@PAV23@@Z,public: class Toshi::TViewport * __thiscall PGUITRRenderObject::SetViewport(class Toshi::TViewport *)
+0x7392c4,PGUITRTextureFactory::LoadTTexture,"(class Toshi::TPCString const &, int &, int &)",?LoadTTexture@PGUITRTextureFactory@@UAEPAVTTextureResource@Toshi@@ABVTPCString@3@AAH1@Z,"public: virtual class Toshi::TTextureResource * __thiscall PGUITRTextureFactory::LoadTTexture(class Toshi::TPCString const &, int &, int &)"
+0x7392c8,PGUITRTextureFactory::m_sClass,,?m_sClass@PGUITRTextureFactory@@2VTClass@Toshi@@A,public: static class Toshi::TClass PGUITRTextureFactory::m_sClass
+0x7392cc,PGUITRTextureFactory::~PGUITRTextureFactory,(void),??1PGUITRTextureFactory@@UAE@XZ,public: virtual __thiscall PGUITRTextureFactory::~PGUITRTextureFactory(void)
+0x7392d0,PGUITRTextureFactory::PGUITRTextureFactory,(void),??0PGUITRTextureFactory@@QAE@XZ,public: __thiscall PGUITRTextureFactory::PGUITRTextureFactory(void)
+0x7392d4,PGUITRTextureFactory::GetTextureID,(class Toshi::TPCString const &),?GetTextureID@PGUITRTextureFactory@@UAEFABVTPCString@Toshi@@@Z,public: virtual short __thiscall PGUITRTextureFactory::GetTextureID(class Toshi::TPCString const &)
+0x7392d8,PGUITRTextureFactory::FindTextureID,(class Toshi::TPCString const &),?FindTextureID@PGUITRTextureFactory@@UAEFABVTPCString@Toshi@@@Z,public: virtual short __thiscall PGUITRTextureFactory::FindTextureID(class Toshi::TPCString const &)
+0x7392dc,PGUITRTextureFactory::GetTextureName,(short) const,?GetTextureName@PGUITRTextureFactory@@UBEABVTPCString@Toshi@@F@Z,public: virtual class Toshi::TPCString const & __thiscall PGUITRTextureFactory::GetTextureName(short) const
+0x7392e0,PGUITRTextureFactory::GetTextureWidth,(short) const,?GetTextureWidth@PGUITRTextureFactory@@UBEFF@Z,public: virtual short __thiscall PGUITRTextureFactory::GetTextureWidth(short) const
+0x7392e4,PGUITRTextureFactory::GetTextureHeight,(short) const,?GetTextureHeight@PGUITRTextureFactory@@UBEFF@Z,public: virtual short __thiscall PGUITRTextureFactory::GetTextureHeight(short) const
+0x7392e8,PGUITRTextureFactory::GetTextureFlag,"(short, enum Toshi::TGUITextureFactory::TextureFlag) const",?GetTextureFlag@PGUITRTextureFactory@@UBE_NFW4TextureFlag@TGUITextureFactory@Toshi@@@Z,"public: virtual bool __thiscall PGUITRTextureFactory::GetTextureFlag(short, enum Toshi::TGUITextureFactory::TextureFlag) const"
+0x7392ec,PGUITRTextureFactory::SetTextureFlag,"(short, enum Toshi::TGUITextureFactory::TextureFlag, bool)",?SetTextureFlag@PGUITRTextureFactory@@UAEXFW4TextureFlag@TGUITextureFactory@Toshi@@_N@Z,"public: virtual void __thiscall PGUITRTextureFactory::SetTextureFlag(short, enum Toshi::TGUITextureFactory::TextureFlag, bool)"
+0x7392f0,PGUITRTextureFactory::GetFirstTextureID,(void) const,?GetFirstTextureID@PGUITRTextureFactory@@UBEFXZ,public: virtual short __thiscall PGUITRTextureFactory::GetFirstTextureID(void) const
+0x7392f4,PGUITRTextureFactory::GetNextTextureID,(short) const,?GetNextTextureID@PGUITRTextureFactory@@UBEFF@Z,public: virtual short __thiscall PGUITRTextureFactory::GetNextTextureID(short) const
+0x7392f8,PGUITRTextureFactory::ReserveTextureID,(class Toshi::TPCString const &),?ReserveTextureID@PGUITRTextureFactory@@UAEFABVTPCString@Toshi@@@Z,public: virtual short __thiscall PGUITRTextureFactory::ReserveTextureID(class Toshi::TPCString const &)
+0x7392fc,PGUITRTextureFactory::IsTextureIDValid,(short) const,?IsTextureIDValid@PGUITRTextureFactory@@UBE_NF@Z,public: virtual bool __thiscall PGUITRTextureFactory::IsTextureIDValid(short) const
+0x739304,PProperties::PProperties,(void),??0PProperties@@QAE@XZ,public: __thiscall PProperties::PProperties(void)
+0x739308,PProperties::~PProperties,(void),??1PProperties@@UAE@XZ,public: virtual __thiscall PProperties::~PProperties(void)
+0x73930c,PPropertyValue::GetProperties,(void) const,?GetProperties@PPropertyValue@@QBEPAVPProperties@@XZ,public: class PProperties * __thiscall PPropertyValue::GetProperties(void) const
+0x739310,PPropertyValue::PPropertyValue,(int),??0PPropertyValue@@QAE@H@Z,public: __thiscall PPropertyValue::PPropertyValue(int)
+0x739314,PPropertyValue::PPropertyValue,(class Toshi::TLString const &),??0PPropertyValue@@QAE@ABVTLString@Toshi@@@Z,public: __thiscall PPropertyValue::PPropertyValue(class Toshi::TLString const &)
+0x739318,PPropertyReader::~PPropertyReader,(void),??1PPropertyReader@@UAE@XZ,public: virtual __thiscall PPropertyReader::~PPropertyReader(void)
+0x73931c,PPropertyReader::Load,"(class Toshi::TCString const &, class PProperties &)",?Load@PPropertyReader@@QAE_NABVTCString@Toshi@@AAVPProperties@@@Z,"public: bool __thiscall PPropertyReader::Load(class Toshi::TCString const &, class PProperties &)"
+0x739320,PPropertyValue::~PPropertyValue,(void),??1PPropertyValue@@QAE@XZ,public: __thiscall PPropertyValue::~PPropertyValue(void)
+0x739324,PPropertyValue::PPropertyValue,(void),??0PPropertyValue@@QAE@XZ,public: __thiscall PPropertyValue::PPropertyValue(void)
+0x739328,PPropertyValue::operator=,(class PPropertyValue const &),??4PPropertyValue@@QAEAAV0@ABV0@@Z,public: class PPropertyValue & __thiscall PPropertyValue::operator=(class PPropertyValue const &)
+0x73932c,PProperties::ms_oFreelist,,?ms_oFreelist@PProperties@@0VTFreeList@Toshi@@A,private: static class Toshi::TFreeList PProperties::ms_oFreelist
+0x739330,*PPropertyValue::TYPE_PROPS,,?TYPE_PROPS@PPropertyValue@@2PBVTClass@Toshi@@B,public: static class Toshi::TClass const *PPropertyValue::TYPE_PROPS
+0x739334,PPropertyValue::CanBeType,(class Toshi::TClass const *) const,?CanBeType@PPropertyValue@@QBE_NPBVTClass@Toshi@@@Z,public: bool __thiscall PPropertyValue::CanBeType(class Toshi::TClass const *) const
+0x739338,PProperties::PutProperty,"(class Toshi::TPCString const &, class PPropertyValue const &)",?PutProperty@PProperties@@QAEXABVTPCString@Toshi@@ABVPPropertyValue@@@Z,"public: void __thiscall PProperties::PutProperty(class Toshi::TPCString const &, class PPropertyValue const &)"
+0x73933c,PProperties::PProperties,(class PProperties *),??0PProperties@@QAE@PAV0@@Z,public: __thiscall PProperties::PProperties(class PProperties *)
+0x739340,PPropertyValue::PPropertyValue,(class PProperties *),??0PPropertyValue@@QAE@PAVPProperties@@@Z,public: __thiscall PPropertyValue::PPropertyValue(class PProperties *)
+0x739344,*PPropertyValue::TYPE_INT,,?TYPE_INT@PPropertyValue@@2PBVTClass@Toshi@@B,public: static class Toshi::TClass const *PPropertyValue::TYPE_INT
+0x739348,PPropertyValue::GetInteger,(void) const,?GetInteger@PPropertyValue@@QBEHXZ,public: int __thiscall PPropertyValue::GetInteger(void) const
+0x73934c,*PPropertyValue::TYPE_UINT32,,?TYPE_UINT32@PPropertyValue@@2PBVTClass@Toshi@@B,public: static class Toshi::TClass const *PPropertyValue::TYPE_UINT32
+0x739350,PPropertyValue::GetUINT32,(void) const,?GetUINT32@PPropertyValue@@QBEIXZ,public: unsigned int __thiscall PPropertyValue::GetUINT32(void) const
+0x739354,*PPropertyValue::TYPE_FLOAT,,?TYPE_FLOAT@PPropertyValue@@2PBVTClass@Toshi@@B,public: static class Toshi::TClass const *PPropertyValue::TYPE_FLOAT
+0x739358,PPropertyValue::GetFloat,(void) const,?GetFloat@PPropertyValue@@QBEMXZ,public: float __thiscall PPropertyValue::GetFloat(void) const
+0x73935c,*PPropertyValue::TYPE_BOOL,,?TYPE_BOOL@PPropertyValue@@2PBVTClass@Toshi@@B,public: static class Toshi::TClass const *PPropertyValue::TYPE_BOOL
+0x739360,PPropertyValue::GetBoolean,(void) const,?GetBoolean@PPropertyValue@@QBE_NXZ,public: bool __thiscall PPropertyValue::GetBoolean(void) const
+0x739364,*PPropertyValue::TYPE_TPCSTRING,,?TYPE_TPCSTRING@PPropertyValue@@2PBVTClass@Toshi@@B,public: static class Toshi::TClass const *PPropertyValue::TYPE_TPCSTRING
+0x739368,PPropertyValue::GetTPCString,(void) const,?GetTPCString@PPropertyValue@@QBEABVTPCString@Toshi@@XZ,public: class Toshi::TPCString const & __thiscall PPropertyValue::GetTPCString(void) const
+0x73936c,*PPropertyValue::TYPE_TPWSTRING,,?TYPE_TPWSTRING@PPropertyValue@@2PBVTClass@Toshi@@B,public: static class Toshi::TClass const *PPropertyValue::TYPE_TPWSTRING
+0x739370,PPropertyValue::GetTPWString,(void) const,?GetTPWString@PPropertyValue@@QBEABVTPWString@Toshi@@XZ,public: class Toshi::TPWString const & __thiscall PPropertyValue::GetTPWString(void) const
+0x739374,*PPropertyValue::TYPE_ARRAY,,?TYPE_ARRAY@PPropertyValue@@2PBVTClass@Toshi@@B,public: static class Toshi::TClass const *PPropertyValue::TYPE_ARRAY
+0x739378,PPropertyValueArray::GetTVector2,(class Toshi::TVector2 &) const,?GetTVector2@PPropertyValueArray@@QBE_NAAVTVector2@Toshi@@@Z,public: bool __thiscall PPropertyValueArray::GetTVector2(class Toshi::TVector2 &) const
+0x73937c,PPropertyValue::GetArray,(void) const,?GetArray@PPropertyValue@@QBEPAVPPropertyValueArray@@XZ,public: class PPropertyValueArray * __thiscall PPropertyValue::GetArray(void) const
+0x739380,PPropertyValue::IsType,(class Toshi::TClass const *) const,?IsType@PPropertyValue@@QBE_NPBVTClass@Toshi@@@Z,public: bool __thiscall PPropertyValue::IsType(class Toshi::TClass const *) const
+0x739384,PPropertyValueArray::GetTVector3,(class Toshi::TVector3 &) const,?GetTVector3@PPropertyValueArray@@QBE_NAAVTVector3@Toshi@@@Z,public: bool __thiscall PPropertyValueArray::GetTVector3(class Toshi::TVector3 &) const
+0x739388,PProperties::PutPropertyUnique,"(class Toshi::TPCString const &, class PPropertyValue const &)",?PutPropertyUnique@PProperties@@QAEXABVTPCString@Toshi@@ABVPPropertyValue@@@Z,"public: void __thiscall PProperties::PutPropertyUnique(class Toshi::TPCString const &, class PPropertyValue const &)"
+0x73938c,PPropertyValue::PPropertyValue,(unsigned int),??0PPropertyValue@@QAE@I@Z,public: __thiscall PPropertyValue::PPropertyValue(unsigned int)
+0x739390,PPropertyValue::PPropertyValue,(float),??0PPropertyValue@@QAE@M@Z,public: __thiscall PPropertyValue::PPropertyValue(float)
+0x739394,PPropertyValue::PPropertyValue,(bool),??0PPropertyValue@@QAE@_N@Z,public: __thiscall PPropertyValue::PPropertyValue(bool)
+0x739398,PPropertyValue::PPropertyValue,(class Toshi::TPCString const &),??0PPropertyValue@@QAE@ABVTPCString@Toshi@@@Z,public: __thiscall PPropertyValue::PPropertyValue(class Toshi::TPCString const &)
+0x73939c,PPropertyValue::PPropertyValue,(class Toshi::TPWString const &),??0PPropertyValue@@QAE@ABVTPWString@Toshi@@@Z,public: __thiscall PPropertyValue::PPropertyValue(class Toshi::TPWString const &)
+0x7393a0,PPropertyValue::PPropertyValue,(class PPropertyValueArray *),??0PPropertyValue@@QAE@PAVPPropertyValueArray@@@Z,public: __thiscall PPropertyValue::PPropertyValue(class PPropertyValueArray *)
+0x7393a4,PProperties::GetOptionalProperty,"(class Toshi::TPCString const &, class Toshi::TClass const *) const",?GetOptionalProperty@PProperties@@QBEPBVPPropertyValue@@ABVTPCString@Toshi@@PBVTClass@4@@Z,"public: class PPropertyValue const * __thiscall PProperties::GetOptionalProperty(class Toshi::TPCString const &, class Toshi::TClass const *) const"
+0x7393a8,PPropertyValue::SetUINT32,(unsigned int),?SetUINT32@PPropertyValue@@QAEXI@Z,public: void __thiscall PPropertyValue::SetUINT32(unsigned int)
+0x7393ac,PPropertyReader::LoadPropertyBlock,(class PProperties &),?LoadPropertyBlock@PPropertyReader@@QAE_NAAVPProperties@@@Z,public: bool __thiscall PPropertyReader::LoadPropertyBlock(class PProperties &)
+0x7393b0,PPropertyReader::Open,(class Toshi::TCString const &),?Open@PPropertyReader@@UAE_NABVTCString@Toshi@@@Z,public: virtual bool __thiscall PPropertyReader::Open(class Toshi::TCString const &)
+0x7393b4,PPropertyWriter::PutPropertyBlock,(class PProperties const *),?PutPropertyBlock@PPropertyWriter@@QAE_NPBVPProperties@@@Z,public: bool __thiscall PPropertyWriter::PutPropertyBlock(class PProperties const *)
+0x7393b8,PPropertyWriter::Close,(void),?Close@PPropertyWriter@@QAEXXZ,public: void __thiscall PPropertyWriter::Close(void)
+0x7393bc,PPropertyWriter::Open,(class Toshi::TWString const &),?Open@PPropertyWriter@@QAE_NABVTWString@Toshi@@@Z,public: bool __thiscall PPropertyWriter::Open(class Toshi::TWString const &)
+0x7393c0,PPropertyWriter::~PPropertyWriter,(void),??1PPropertyWriter@@UAE@XZ,public: virtual __thiscall PPropertyWriter::~PPropertyWriter(void)
+0x7393c4,PPropertyWriter::PPropertyWriter,(void),??0PPropertyWriter@@QAE@XZ,public: __thiscall PPropertyWriter::PPropertyWriter(void)
+0x7393c8,PPropertyReader::LoadBlockHeader,(class Toshi::TPCString &),?LoadBlockHeader@PPropertyReader@@QAE_NAAVTPCString@Toshi@@@Z,public: bool __thiscall PPropertyReader::LoadBlockHeader(class Toshi::TPCString &)
+0x7393cc,PPropertyReader::LoadPropertyBlock,(void),?LoadPropertyBlock@PPropertyReader@@QAEPAVPProperties@@XZ,public: class PProperties * __thiscall PPropertyReader::LoadPropertyBlock(void)
+0x7393d0,PPropertyValue::operator=,(float),??4PPropertyValue@@QAEAAV0@M@Z,public: class PPropertyValue & __thiscall PPropertyValue::operator=(float)
+0x7393d4,PPropertyValue::operator=,(unsigned int),??4PPropertyValue@@QAEAAV0@I@Z,public: class PPropertyValue & __thiscall PPropertyValue::operator=(unsigned int)
+0x7393d8,PPropertyValue::SetTLString,(class Toshi::TLString const &),?SetTLString@PPropertyValue@@QAEXABVTLString@Toshi@@@Z,public: void __thiscall PPropertyValue::SetTLString(class Toshi::TLString const &)
+0x7393dc,PProperties::GetRequiredProperty,"(class Toshi::TPCString const &, class Toshi::TClass const *) const",?GetRequiredProperty@PProperties@@QBEPBVPPropertyValue@@ABVTPCString@Toshi@@PBVTClass@4@@Z,"public: class PPropertyValue const * __thiscall PProperties::GetRequiredProperty(class Toshi::TPCString const &, class Toshi::TClass const *) const"
+0x7393e0,PPropertyValue::GetTLString,(void) const,?GetTLString@PPropertyValue@@QBEABVTLString@Toshi@@XZ,public: class Toshi::TLString const & __thiscall PPropertyValue::GetTLString(void) const
+0x7393e4,PPropertyValue::SetFloat,(float),?SetFloat@PPropertyValue@@QAEXM@Z,public: void __thiscall PPropertyValue::SetFloat(float)
+0x7393e8,PPropertyValue::SetTPCString,(class Toshi::TPCString const &),?SetTPCString@PPropertyValue@@QAEXABVTPCString@Toshi@@@Z,public: void __thiscall PPropertyValue::SetTPCString(class Toshi::TPCString const &)
+0x7393ec,PPropertyValue::SetBoolean,(bool),?SetBoolean@PPropertyValue@@QAEX_N@Z,public: void __thiscall PPropertyValue::SetBoolean(bool)
+0x7393f0,*PPropertyValue::TYPE_TLSTRING,,?TYPE_TLSTRING@PPropertyValue@@2PBVTClass@Toshi@@B,public: static class Toshi::TClass const *PPropertyValue::TYPE_TLSTRING
+0x7393f4,PPropertyValue::SetInteger,(int),?SetInteger@PPropertyValue@@QAEXH@Z,public: void __thiscall PPropertyValue::SetInteger(int)
+0x7393f8,PPropertyValue::GetTPCString,(void),?GetTPCString@PPropertyValue@@QAEAAVTPCString@Toshi@@XZ,public: class Toshi::TPCString & __thiscall PPropertyValue::GetTPCString(void)
+0x7393fc,PPropertyWriter::IsFileValid,(void),?IsFileValid@PPropertyWriter@@QAE_NXZ,public: bool __thiscall PPropertyWriter::IsFileValid(void)
+0x739400,PPropertyValue::GetType,(void) const,?GetType@PPropertyValue@@QBEPBVTClass@Toshi@@XZ,public: class Toshi::TClass const * __thiscall PPropertyValue::GetType(void) const
+0x739404,PPropertyWriter::PutBlockHeader,(class Toshi::TPCString const &),?PutBlockHeader@PPropertyWriter@@QAE_NABVTPCString@Toshi@@@Z,public: bool __thiscall PPropertyWriter::PutBlockHeader(class Toshi::TPCString const &)
+0x739408,PProperties::PutProperty,"(class Toshi::TPCString const &, class Toshi::TPCString const &, class PPropertyValue const &)",?PutProperty@PProperties@@QAEXABVTPCString@Toshi@@0ABVPPropertyValue@@@Z,"public: void __thiscall PProperties::PutProperty(class Toshi::TPCString const &, class Toshi::TPCString const &, class PPropertyValue const &)"
+0x73940c,PPropertyName::GetString,(void) const,?GetString@PPropertyName@@QBE?AVTPCString@Toshi@@XZ,public: class Toshi::TPCString __thiscall PPropertyName::GetString(void) const
+0x739410,PPropertyValue::operator=,(class PProperties *),??4PPropertyValue@@QAEAAV0@PAVPProperties@@@Z,public: class PPropertyValue & __thiscall PPropertyValue::operator=(class PProperties *)
+0x739414,PPropertyValueArray::GetTQuaternion,(class Toshi::TQuaternion &) const,?GetTQuaternion@PPropertyValueArray@@QBE_NAAVTQuaternion@Toshi@@@Z,public: bool __thiscall PPropertyValueArray::GetTQuaternion(class Toshi::TQuaternion &) const
+0x739418,PProperties::PProperty::ms_oFreelist,,?ms_oFreelist@PProperty@PProperties@@0VTFreeList@Toshi@@A,private: static class Toshi::TFreeList PProperties::PProperty::ms_oFreelist
+0x73941c,PPropertyValue::GetTLString,(void),?GetTLString@PPropertyValue@@QAEAAVTLString@Toshi@@XZ,public: class Toshi::TLString & __thiscall PPropertyValue::GetTLString(void)
+0x739420,PPropertyReader::Close,(void),?Close@PPropertyReader@@QAEXXZ,public: void __thiscall PPropertyReader::Close(void)
+0x739424,PPropertyName::PPropertyName,(class Toshi::TPCString const &),??0PPropertyName@@QAE@ABVTPCString@Toshi@@@Z,public: __thiscall PPropertyName::PPropertyName(class Toshi::TPCString const &)
+0x739428,PPropertyName::PPropertyName,"(class Toshi::TPCString const &, class Toshi::TPCString const &)",??0PPropertyName@@QAE@ABVTPCString@Toshi@@0@Z,"public: __thiscall PPropertyName::PPropertyName(class Toshi::TPCString const &, class Toshi::TPCString const &)"
+0x73942c,PPropertyValue::operator=,(class Toshi::TPWString const &),??4PPropertyValue@@QAEAAV0@ABVTPWString@Toshi@@@Z,public: class PPropertyValue & __thiscall PPropertyValue::operator=(class Toshi::TPWString const &)
+0x739430,PProperties::GetProperty,(class PPropertyName const &) const,?GetProperty@PProperties@@QBEPBVPPropertyValue@@ABVPPropertyName@@@Z,public: class PPropertyValue const * __thiscall PProperties::GetProperty(class PPropertyName const &) const
+0x739434,PPropertyValue::PPropertyValue,(class Toshi::TObject *),??0PPropertyValue@@QAE@PAVTObject@Toshi@@@Z,public: __thiscall PPropertyValue::PPropertyValue(class Toshi::TObject *)
+0x739438,PPropertyValue::operator=,(class PPropertyValueArray *),??4PPropertyValue@@QAEAAV0@PAVPPropertyValueArray@@@Z,public: class PPropertyValue & __thiscall PPropertyValue::operator=(class PPropertyValueArray *)
+0x73943c,PPropertyValue::operator=,(class Toshi::TLString const &),??4PPropertyValue@@QAEAAV0@ABVTLString@Toshi@@@Z,public: class PPropertyValue & __thiscall PPropertyValue::operator=(class Toshi::TLString const &)
+0x739440,PProperties::GetProperty,"(class Toshi::TPCString const &, int) const",?GetProperty@PProperties@@QBEPBVPPropertyValue@@ABVTPCString@Toshi@@H@Z,"public: class PPropertyValue const * __thiscall PProperties::GetProperty(class Toshi::TPCString const &, int) const"
+0x739444,PPropertyValue::SetTObject,(class Toshi::TObject *),?SetTObject@PPropertyValue@@QAEXPAVTObject@Toshi@@@Z,public: void __thiscall PPropertyValue::SetTObject(class Toshi::TObject *)
+0x739448,PPropertyValue::PPropertyValue,(class PPropertyValue const &),??0PPropertyValue@@QAE@ABV0@@Z,public: __thiscall PPropertyValue::PPropertyValue(class PPropertyValue const &)
+0x73944c,PPropertyValueArray::CanBeTypeArray,"(class Toshi::TClass const *, int) const",?CanBeTypeArray@PPropertyValueArray@@QBE_NPBVTClass@Toshi@@H@Z,"public: bool __thiscall PPropertyValueArray::CanBeTypeArray(class Toshi::TClass const *, int) const"
+0x739450,PProperties::GetRequiredProperty,"(class Toshi::TPCString const &, class Toshi::TPCString const &, class Toshi::TClass const *) const",?GetRequiredProperty@PProperties@@QBEPBVPPropertyValue@@ABVTPCString@Toshi@@0PBVTClass@4@@Z,"public: class PPropertyValue const * __thiscall PProperties::GetRequiredProperty(class Toshi::TPCString const &, class Toshi::TPCString const &, class Toshi::TClass const *) const"
+0x739454,PProperties::FindProperty,"(class Toshi::TPCString const &, class Toshi::TQList<class PProperties::PProperty>::Iterator &) const",?FindProperty@PProperties@@QBEPBVPProperty@1@ABVTPCString@Toshi@@AAVIterator@?$TQList@VPProperty@PProperties@@@4@@Z,"public: class PProperties::PProperty const * __thiscall PProperties::FindProperty(class Toshi::TPCString const &, class Toshi::TQList<class PProperties::PProperty>::Iterator &) const"
+0x739458,PPropertyValue::GetTObject,(void) const,?GetTObject@PPropertyValue@@QBEPAVTObject@Toshi@@XZ,public: class Toshi::TObject * __thiscall PPropertyValue::GetTObject(void) const
+0x73945c,PPropertyValue::operator==,(class Toshi::TPWString const &) const,??8PPropertyValue@@QBE_NABVTPWString@Toshi@@@Z,public: bool __thiscall PPropertyValue::operator==(class Toshi::TPWString const &) const
+0x739460,PProperties::GetRequiredProperty,"(class Toshi::TPCString const &, int, class Toshi::TClass const *) const",?GetRequiredProperty@PProperties@@QBEPBVPPropertyValue@@ABVTPCString@Toshi@@HPBVTClass@4@@Z,"public: class PPropertyValue const * __thiscall PProperties::GetRequiredProperty(class Toshi::TPCString const &, int, class Toshi::TClass const *) const"
+0x739464,PPropertyValue::GetTPWString,(void),?GetTPWString@PPropertyValue@@QAEAAVTPWString@Toshi@@XZ,public: class Toshi::TPWString & __thiscall PPropertyValue::GetTPWString(void)
+0x739468,PPropertyValue::operator!=,(class PPropertyValue const &) const,??9PPropertyValue@@QBE_NABV0@@Z,public: bool __thiscall PPropertyValue::operator!=(class PPropertyValue const &) const
+0x73946c,PPropertyValue::SetArray,(class PPropertyValueArray *),?SetArray@PPropertyValue@@QAEXPAVPPropertyValueArray@@@Z,public: void __thiscall PPropertyValue::SetArray(class PPropertyValueArray *)
+0x739470,PPropertyValue::SetTPWString,(class Toshi::TPWString const &),?SetTPWString@PPropertyValue@@QAEXABVTPWString@Toshi@@@Z,public: void __thiscall PPropertyValue::SetTPWString(class Toshi::TPWString const &)
+0x739474,PPropertyName::PPropertyName,(void),??0PPropertyName@@QAE@XZ,public: __thiscall PPropertyName::PPropertyName(void)
+0x739478,PPropertyName::operator=,(class PPropertyName const &),??4PPropertyName@@QAEAAV0@ABV0@@Z,public: class PPropertyName & __thiscall PPropertyName::operator=(class PPropertyName const &)
+0x73947c,PPropertyValue::SetUndef,(void),?SetUndef@PPropertyValue@@QAEXXZ,public: void __thiscall PPropertyValue::SetUndef(void)
+0x739480,PProperties::GetProperty,(class Toshi::TPCString const &) const,?GetProperty@PProperties@@QBEPBVPPropertyValue@@ABVTPCString@Toshi@@@Z,public: class PPropertyValue const * __thiscall PProperties::GetProperty(class Toshi::TPCString const &) const
+0x739484,PPropertyName::PPropertyName,(class PPropertyName const &),??0PPropertyName@@QAE@ABV0@@Z,public: __thiscall PPropertyName::PPropertyName(class PPropertyName const &)
+0x739488,PPropertyReader::PPropertyReader,(void),??0PPropertyReader@@QAE@XZ,public: __thiscall PPropertyReader::PPropertyReader(void)
+0x73948c,PPropertyValue::operator=,(class Toshi::TPCString const &),??4PPropertyValue@@QAEAAV0@ABVTPCString@Toshi@@@Z,public: class PPropertyValue & __thiscall PPropertyValue::operator=(class Toshi::TPCString const &)
+0x739490,PPropertyValue::operator=,(int),??4PPropertyValue@@QAEAAV0@H@Z,public: class PPropertyValue & __thiscall PPropertyValue::operator=(int)
+0x739498,APerlinNoise::GetCurSectionTextureValue,"(float, float)",?GetCurSectionTextureValue@APerlinNoise@@QAEMMM@Z,"public: float __thiscall APerlinNoise::GetCurSectionTextureValue(float, float)"
+0x73949c,ASimJPTerrain::IsSafeToLevelSquareRegionUI,"(unsigned int, unsigned int, class Toshi::TVector2 const &, unsigned int, unsigned int, float, float) const",?IsSafeToLevelSquareRegionUI@ASimJPTerrain@@QBE_NIIABVTVector2@Toshi@@IIMM@Z,"public: bool __thiscall ASimJPTerrain::IsSafeToLevelSquareRegionUI(unsigned int, unsigned int, class Toshi::TVector2 const &, unsigned int, unsigned int, float, float) const"
+0x7394a0,ASimJPHeightField::sm_fDeformNoiseMag,,?sm_fDeformNoiseMag@ASimJPHeightField@@2MA,public: static float ASimJPHeightField::sm_fDeformNoiseMag
+0x7394a4,APerlinNoise::APerlinNoise,(unsigned int),??0APerlinNoise@@QAE@I@Z,public: __thiscall APerlinNoise::APerlinNoise(unsigned int)
+0x7394a8,APerlinNoise::~APerlinNoise,(void),??1APerlinNoise@@QAE@XZ,public: __thiscall APerlinNoise::~APerlinNoise(void)
+0x7394ac,ASimJPTerrain::TerrainSectionIsActive,,?TerrainSectionIsActive@ASimJPTerrain@@2IB,public: static unsigned int const ASimJPTerrain::TerrainSectionIsActive
+0x7394b0,ASimJPHeightField::sm_iDefaultNoOfRiverJoins,,?sm_iDefaultNoOfRiverJoins@ASimJPHeightField@@2HA,public: static int ASimJPHeightField::sm_iDefaultNoOfRiverJoins
+0x7394b4,ASimJPHeightField::sm_iDefaultNoOfRivers,,?sm_iDefaultNoOfRivers@ASimJPHeightField@@2HA,public: static int ASimJPHeightField::sm_iDefaultNoOfRivers
+0x7394b8,ASimJPHeightField::sm_iDefaultNoOfMountains,,?sm_iDefaultNoOfMountains@ASimJPHeightField@@2HA,public: static int ASimJPHeightField::sm_iDefaultNoOfMountains
+0x7394bc,ASimJPHeightField::sm_fDefaultIslandShapePower,,?sm_fDefaultIslandShapePower@ASimJPHeightField@@2MA,public: static float ASimJPHeightField::sm_fDefaultIslandShapePower
+0x7394c0,ASimJPHeightField::sm_uiDefaultSeed,,?sm_uiDefaultSeed@ASimJPHeightField@@2IA,public: static unsigned int ASimJPHeightField::sm_uiDefaultSeed
+0x7394c4,ASimJPTerrain::s_uiDirtyRoad,,?s_uiDirtyRoad@ASimJPTerrain@@2IB,public: static unsigned int const ASimJPTerrain::s_uiDirtyRoad
+0x7394c8,ASimJPTerrain::s_uiRoadWithBench,,?s_uiRoadWithBench@ASimJPTerrain@@2IB,public: static unsigned int const ASimJPTerrain::s_uiRoadWithBench
+0x7394cc,ASimJPTerrain::s_uiDirtyRoadWithBench,,?s_uiDirtyRoadWithBench@ASimJPTerrain@@2IB,public: static unsigned int const ASimJPTerrain::s_uiDirtyRoadWithBench
+0x7394d0,ASimJPTerrain::s_uiRoadWithBin,,?s_uiRoadWithBin@ASimJPTerrain@@2IB,public: static unsigned int const ASimJPTerrain::s_uiRoadWithBin
+0x7394d4,ASimJPTerrain::s_vSunlight,,?s_vSunlight@ASimJPTerrain@@2VTVector3@Toshi@@B,public: static class Toshi::TVector3 const ASimJPTerrain::s_vSunlight
+0x7394d8,ASimJPRiverGeneration::Calc,"(float, float, float, float, float, float, float, float, float)",?Calc@ASimJPRiverGeneration@@QAEXMMMMMMMMM@Z,"public: void __thiscall ASimJPRiverGeneration::Calc(float, float, float, float, float, float, float, float, float)"
+0x7394dc,ASimJPRiverGeneration::GetPoint,"(int, float &, float &)",?GetPoint@ASimJPRiverGeneration@@QAEXHAAM0@Z,"public: void __thiscall ASimJPRiverGeneration::GetPoint(int, float &, float &)"
+0x7394e0,ASimJPRiverGeneration::GetNoOfPoints,(void),?GetNoOfPoints@ASimJPRiverGeneration@@QAEHXZ,public: int __thiscall ASimJPRiverGeneration::GetNoOfPoints(void)
+0x7394e4,ASimJPRiverGeneration::~ASimJPRiverGeneration,(void),??1ASimJPRiverGeneration@@QAE@XZ,public: __thiscall ASimJPRiverGeneration::~ASimJPRiverGeneration(void)
+0x7394e8,ASimJPRiverGeneration::ASimJPRiverGeneration,(int),??0ASimJPRiverGeneration@@QAE@H@Z,public: __thiscall ASimJPRiverGeneration::ASimJPRiverGeneration(int)
+0x7394ec,ASimJPTerrain::s_uiTRUIShift,,?s_uiTRUIShift@ASimJPTerrain@@2IB,public: static unsigned int const ASimJPTerrain::s_uiTRUIShift
+0x7394f0,ASimJPTerrain::s_uiBRUIShift,,?s_uiBRUIShift@ASimJPTerrain@@2IB,public: static unsigned int const ASimJPTerrain::s_uiBRUIShift
+0x7394f4,ASimJPTerrain::PlaceTreeRegion,"(unsigned int, unsigned int, unsigned int, unsigned int, bool)",?PlaceTreeRegion@ASimJPTerrain@@QAEXIIII_N@Z,"public: void __thiscall ASimJPTerrain::PlaceTreeRegion(unsigned int, unsigned int, unsigned int, unsigned int, bool)"
+0x7394f8,ASimJPHeightFieldGeneration::GetData,"(int, int)",?GetData@ASimJPHeightFieldGeneration@@QAEMHH@Z,"public: float __thiscall ASimJPHeightFieldGeneration::GetData(int, int)"
+0x7394fc,ASimJPTerrain::Deserialise,(class Toshi::TFile *),?Deserialise@ASimJPTerrain@@QAE_NPAVTFile@Toshi@@@Z,public: bool __thiscall ASimJPTerrain::Deserialise(class Toshi::TFile *)
+0x739500,ASimJPTerrain::m_sClass,,?m_sClass@ASimJPTerrain@@2VTClass@Toshi@@A,public: static class Toshi::TClass ASimJPTerrain::m_sClass
+0x739504,ASimJPTerrain::Serialise,(class Toshi::TFile *),?Serialise@ASimJPTerrain@@QAE_NPAVTFile@Toshi@@@Z,public: bool __thiscall ASimJPTerrain::Serialise(class Toshi::TFile *)
+0x739508,ASimJPTerrain::s_uiNumBitsPerUI,,?s_uiNumBitsPerUI@ASimJPTerrain@@2IB,public: static unsigned int const ASimJPTerrain::s_uiNumBitsPerUI
+0x73950c,ASimJPTerrain::s_uiTLUIShift,,?s_uiTLUIShift@ASimJPTerrain@@2IB,public: static unsigned int const ASimJPTerrain::s_uiTLUIShift
+0x739510,ASimJPHeightField::FlattenRegion,"(unsigned int, unsigned int, unsigned int, unsigned int)",?FlattenRegion@ASimJPHeightField@@QAEXIIII@Z,"public: void __thiscall ASimJPHeightField::FlattenRegion(unsigned int, unsigned int, unsigned int, unsigned int)"
+0x739514,ASimJPTerrain::GenerateCustom,"(unsigned int, float, float, float, float, int, int, int, int, int, float, float, float)",?GenerateCustom@ASimJPTerrain@@QAEXIMMMMHHHHHMMM@Z,"public: void __thiscall ASimJPTerrain::GenerateCustom(unsigned int, float, float, float, float, int, int, int, int, int, float, float, float)"
+0x739518,ASimJPTerrain::GenerateIslaNublar,(void),?GenerateIslaNublar@ASimJPTerrain@@QAEXXZ,public: void __thiscall ASimJPTerrain::GenerateIslaNublar(void)
+0x73951c,ASimJPHeightField::sm_fDefaultWaterHeight,,?sm_fDefaultWaterHeight@ASimJPHeightField@@2MA,public: static float ASimJPHeightField::sm_fDefaultWaterHeight
+0x739520,ASimJPTerrain::LoadTerrainTextures,(void),?LoadTerrainTextures@ASimJPTerrain@@QAEXXZ,public: void __thiscall ASimJPTerrain::LoadTerrainTextures(void)
+0x739524,ASimJPTerrain::s_uiDirtyRoadWithBin,,?s_uiDirtyRoadWithBin@ASimJPTerrain@@2IB,public: static unsigned int const ASimJPTerrain::s_uiDirtyRoadWithBin
+0x739528,ASimJPTerrain::s_uiUIMask,,?s_uiUIMask@ASimJPTerrain@@2IB,public: static unsigned int const ASimJPTerrain::s_uiUIMask
+0x73952c,ASimJPTerrain::s_uiBLUIShift,,?s_uiBLUIShift@ASimJPTerrain@@2IB,public: static unsigned int const ASimJPTerrain::s_uiBLUIShift
+0x739530,ASimJPTerrain::GetTerrainScore,"(unsigned int, unsigned int, unsigned int, unsigned int) const",?GetTerrainScore@ASimJPTerrain@@QBEMIIII@Z,"public: float __thiscall ASimJPTerrain::GetTerrainScore(unsigned int, unsigned int, unsigned int, unsigned int) const"
+0x739534,ASimJPHeightField::CreateTerrain,"(enum ASimJPHeightField::TERRAIN_TYPE, unsigned int, unsigned int, unsigned int, unsigned int, float, float)",?CreateTerrain@ASimJPHeightField@@QAEXW4TERRAIN_TYPE@1@IIIIMM@Z,"public: void __thiscall ASimJPHeightField::CreateTerrain(enum ASimJPHeightField::TERRAIN_TYPE, unsigned int, unsigned int, unsigned int, unsigned int, float, float)"
+0x739538,APerlinNoise::InitializePerlinNoise,"(int, float, float, float, float, float, float, float, float)",?InitializePerlinNoise@APerlinNoise@@QAEXHMMMMMMMM@Z,"public: void __thiscall APerlinNoise::InitializePerlinNoise(int, float, float, float, float, float, float, float, float)"
+0x73953c,APerlinNoise::GetPerlinNoise,"(float, float)",?GetPerlinNoise@APerlinNoise@@QAEMMM@Z,"public: float __thiscall APerlinNoise::GetPerlinNoise(float, float)"
+0x739540,ASimJPTerrain::ClampPositionToTerrain,(class Toshi::TVector2 &) const,?ClampPositionToTerrain@ASimJPTerrain@@QBE_NAAVTVector2@Toshi@@@Z,public: bool __thiscall ASimJPTerrain::ClampPositionToTerrain(class Toshi::TVector2 &) const
+0x739544,ASimJPTerrain::IsObstructedBuilding,"(unsigned int, unsigned int) const",?IsObstructedBuilding@ASimJPTerrain@@QBE_NII@Z,"public: bool __thiscall ASimJPTerrain::IsObstructedBuilding(unsigned int, unsigned int) const"
+0x739548,ASimJPTerrain::s_uiModernTree,,?s_uiModernTree@ASimJPTerrain@@2IB,public: static unsigned int const ASimJPTerrain::s_uiModernTree
+0x73954c,ASimJPTerrain::IsBuildingInRegion,"(unsigned int, unsigned int, unsigned int, unsigned int) const",?IsBuildingInRegion@ASimJPTerrain@@QBE_NIIII@Z,"public: bool __thiscall ASimJPTerrain::IsBuildingInRegion(unsigned int, unsigned int, unsigned int, unsigned int) const"
+0x739550,ASimJPTerrain::IsSafariPoint,"(unsigned int, unsigned int) const",?IsSafariPoint@ASimJPTerrain@@QBE_NII@Z,"public: bool __thiscall ASimJPTerrain::IsSafariPoint(unsigned int, unsigned int) const"
+0x739554,ASimJPTerrain::ClearRegion,"(unsigned int, unsigned int, unsigned int, unsigned int)",?ClearRegion@ASimJPTerrain@@QAEXIIII@Z,"public: void __thiscall ASimJPTerrain::ClearRegion(unsigned int, unsigned int, unsigned int, unsigned int)"
+0x739558,ASimJPTerrain::IsObstructed,"(unsigned int, unsigned int) const",?IsObstructed@ASimJPTerrain@@QBE_NII@Z,"public: bool __thiscall ASimJPTerrain::IsObstructed(unsigned int, unsigned int) const"
+0x73955c,ASimJPHeightField::CalcBlendArea,"(enum ASimJPHeightField::TERRAIN_TYPE, unsigned int, unsigned int, unsigned int, unsigned int, float &, float)",?CalcBlendArea@ASimJPHeightField@@QAEXW4TERRAIN_TYPE@1@IIIIAAMM@Z,"public: void __thiscall ASimJPHeightField::CalcBlendArea(enum ASimJPHeightField::TERRAIN_TYPE, unsigned int, unsigned int, unsigned int, unsigned int, float &, float)"
+0x739560,ASimJPTerrain::RefreshGrassFlags,"(unsigned int, unsigned int, unsigned int, unsigned int)",?RefreshGrassFlags@ASimJPTerrain@@QAEXIIII@Z,"public: void __thiscall ASimJPTerrain::RefreshGrassFlags(unsigned int, unsigned int, unsigned int, unsigned int)"
+0x739564,ASimJPTerrain::s_uiWater,,?s_uiWater@ASimJPTerrain@@2IB,public: static unsigned int const ASimJPTerrain::s_uiWater
+0x739568,ASimJPTerrain::s_uiSafariPoint,,?s_uiSafariPoint@ASimJPTerrain@@2IB,public: static unsigned int const ASimJPTerrain::s_uiSafariPoint
+0x73956c,ASimJPHeightField::LevelCircleRegion,"(class Toshi::TVector2 const &, float, float, float, float, float)",?LevelCircleRegion@ASimJPHeightField@@QAEXABVTVector2@Toshi@@MMMMM@Z,"public: void __thiscall ASimJPHeightField::LevelCircleRegion(class Toshi::TVector2 const &, float, float, float, float, float)"
+0x739570,ASimJPTerrain::IsSafeToLevelCircleRegionUI,"(unsigned int, unsigned int, class Toshi::TVector2 const &, float, float, float, float) const",?IsSafeToLevelCircleRegionUI@ASimJPTerrain@@QBE_NIIABVTVector2@Toshi@@MMMM@Z,"public: bool __thiscall ASimJPTerrain::IsSafeToLevelCircleRegionUI(unsigned int, unsigned int, class Toshi::TVector2 const &, float, float, float, float) const"
+0x739574,ASimJPPrevTerrain::ASimJPPrevTerrain,(void),??0ASimJPPrevTerrain@@QAE@XZ,public: __thiscall ASimJPPrevTerrain::ASimJPPrevTerrain(void)
+0x739578,ASimJPTerrain::s_uiPaleoTree,,?s_uiPaleoTree@ASimJPTerrain@@2IB,public: static unsigned int const ASimJPTerrain::s_uiPaleoTree
+0x73957c,ASimJPHeightField::sm_fMaxHeight,,?sm_fMaxHeight@ASimJPHeightField@@2MB,public: static float const ASimJPHeightField::sm_fMaxHeight
+0x739580,ASimJPHeightField::sm_fMinHeight,,?sm_fMinHeight@ASimJPHeightField@@2MB,public: static float const ASimJPHeightField::sm_fMinHeight
+0x739584,ASimJPTerrain::CalcTerrainIntersectDist,"(class Toshi::TVector3 const &, class Toshi::TVector3 const &, float) const",?CalcTerrainIntersectDist@ASimJPTerrain@@QBEMABVTVector3@Toshi@@0M@Z,"public: float __thiscall ASimJPTerrain::CalcTerrainIntersectDist(class Toshi::TVector3 const &, class Toshi::TVector3 const &, float) const"
+0x739588,ASimJPTerrain::IsObstructedInRegion,"(unsigned int, unsigned int, unsigned int, unsigned int) const",?IsObstructedInRegion@ASimJPTerrain@@QBE_NIIII@Z,"public: bool __thiscall ASimJPTerrain::IsObstructedInRegion(unsigned int, unsigned int, unsigned int, unsigned int) const"
+0x73958c,ASimJPTerrain::IsInRegion,"(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int) const",?IsInRegion@ASimJPTerrain@@ABE_NIIIII@Z,"private: bool __thiscall ASimJPTerrain::IsInRegion(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int) const"
+0x739590,ASimJPTerrain::ClampPositionToTerrain,(class Toshi::TVector3 &) const,?ClampPositionToTerrain@ASimJPTerrain@@QBE_NAAVTVector3@Toshi@@@Z,public: bool __thiscall ASimJPTerrain::ClampPositionToTerrain(class Toshi::TVector3 &) const
+0x739594,ASimJPTerrain::IsTree,"(unsigned int, unsigned int) const",?IsTree@ASimJPTerrain@@QBE_NII@Z,"public: bool __thiscall ASimJPTerrain::IsTree(unsigned int, unsigned int) const"
+0x739598,ASimJPTerrain::ApplyOffsetToPos,(class Toshi::TVector3 &),?ApplyOffsetToPos@ASimJPTerrain@@AAEXAAVTVector3@Toshi@@@Z,private: void __thiscall ASimJPTerrain::ApplyOffsetToPos(class Toshi::TVector3 &)
+0x73959c,ASimJPTerrain::IsBuilding,"(unsigned int, unsigned int) const",?IsBuilding@ASimJPTerrain@@QBE_NII@Z,"public: bool __thiscall ASimJPTerrain::IsBuilding(unsigned int, unsigned int) const"
+0x7395a0,ASimJPTerrain::SetUIFlags,"(unsigned int, unsigned int, unsigned int)",?SetUIFlags@ASimJPTerrain@@QAEXIII@Z,"public: void __thiscall ASimJPTerrain::SetUIFlags(unsigned int, unsigned int, unsigned int)"
+0x7395a4,ASimJPTerrain::s_uiRoad,,?s_uiRoad@ASimJPTerrain@@2IB,public: static unsigned int const ASimJPTerrain::s_uiRoad
+0x7395a8,ASimJPTerrain::GetFlags,"(unsigned int, unsigned int) const",?GetFlags@ASimJPTerrain@@QBEIII@Z,"public: unsigned int __thiscall ASimJPTerrain::GetFlags(unsigned int, unsigned int) const"
+0x7395ac,ASimJPTerrain::s_uiFreeBuilding,,?s_uiFreeBuilding@ASimJPTerrain@@2IB,public: static unsigned int const ASimJPTerrain::s_uiFreeBuilding
+0x7395b0,ASimJPTerrain::s_uiFreeBuildingHighRectBL,,?s_uiFreeBuildingHighRectBL@ASimJPTerrain@@2IB,public: static unsigned int const ASimJPTerrain::s_uiFreeBuildingHighRectBL
+0x7395b4,ASimJPTerrain::PlaceBuildingRegion,"(unsigned int, unsigned int, unsigned int, unsigned int, bool)",?PlaceBuildingRegion@ASimJPTerrain@@QAEXIIII_N@Z,"public: void __thiscall ASimJPTerrain::PlaceBuildingRegion(unsigned int, unsigned int, unsigned int, unsigned int, bool)"
+0x7395b8,ASimJPTerrain::PlaceBuildingRegion,"(unsigned int, unsigned int, unsigned int, unsigned int, struct ATerrainFootprintObstructionData &)",?PlaceBuildingRegion@ASimJPTerrain@@QAEXIIIIAAUATerrainFootprintObstructionData@@@Z,"public: void __thiscall ASimJPTerrain::PlaceBuildingRegion(unsigned int, unsigned int, unsigned int, unsigned int, struct ATerrainFootprintObstructionData &)"
+0x7395bc,ASimJPTerrain::PlaceBuildingRegionFreeHigh,"(unsigned int, unsigned int, unsigned int, unsigned int, int)",?PlaceBuildingRegionFreeHigh@ASimJPTerrain@@QAEXIIIIH@Z,"public: void __thiscall ASimJPTerrain::PlaceBuildingRegionFreeHigh(unsigned int, unsigned int, unsigned int, unsigned int, int)"
+0x7395c0,ASimJPTerrain::ClearRegionLeaveFence,"(unsigned int, unsigned int, unsigned int, unsigned int)",?ClearRegionLeaveFence@ASimJPTerrain@@QAEXIIII@Z,"public: void __thiscall ASimJPTerrain::ClearRegionLeaveFence(unsigned int, unsigned int, unsigned int, unsigned int)"
+0x7395c4,ASimJPHeightField::LevelSquareRegion,"(class Toshi::TVector2 const &, unsigned int, unsigned int, float, float, float)",?LevelSquareRegion@ASimJPHeightField@@QAEXABVTVector2@Toshi@@IIMMM@Z,"public: void __thiscall ASimJPHeightField::LevelSquareRegion(class Toshi::TVector2 const &, unsigned int, unsigned int, float, float, float)"
+0x7395c8,ASimJPHeightField::sm_fDefaultDeformRatio,,?sm_fDefaultDeformRatio@ASimJPHeightField@@2MB,public: static float const ASimJPHeightField::sm_fDefaultDeformRatio
+0x7395cc,ASimJPTerrain::s_uiTerrainUIShift,,?s_uiTerrainUIShift@ASimJPTerrain@@2IB,public: static unsigned int const ASimJPTerrain::s_uiTerrainUIShift
+0x7395d0,ASimJPTerrain::IsLineObstructed,"(unsigned int, unsigned int, unsigned int, unsigned int, float *, bool, bool) const",?IsLineObstructed@ASimJPTerrain@@QBE_NIIIIPAM_N1@Z,"public: bool __thiscall ASimJPTerrain::IsLineObstructed(unsigned int, unsigned int, unsigned int, unsigned int, float *, bool, bool) const"
+0x7395d4,ASimJPHeightFieldGeneration::SetData,"(int, int, float)",?SetData@ASimJPHeightFieldGeneration@@QAEXHHM@Z,"public: void __thiscall ASimJPHeightFieldGeneration::SetData(int, int, float)"
+0x7395d8,ASimJPTerrain::s_uiTerrainUIBlockSize,,?s_uiTerrainUIBlockSize@ASimJPTerrain@@2IB,public: static unsigned int const ASimJPTerrain::s_uiTerrainUIBlockSize
+0x7395dc,ASimJPTerrain::IsGrass,"(unsigned int, unsigned int) const",?IsGrass@ASimJPTerrain@@QBE_NII@Z,"public: bool __thiscall ASimJPTerrain::IsGrass(unsigned int, unsigned int) const"
+0x7395e0,ASimJPTerrain::IsWater,"(unsigned int, unsigned int) const",?IsWater@ASimJPTerrain@@QBE_NII@Z,"public: bool __thiscall ASimJPTerrain::IsWater(unsigned int, unsigned int) const"
+0x7395e4,ASimJPTerrain::IsRoad,"(unsigned int, unsigned int) const",?IsRoad@ASimJPTerrain@@QBE_NII@Z,"public: bool __thiscall ASimJPTerrain::IsRoad(unsigned int, unsigned int) const"
+0x7395e8,ASimJPTerrain::GetUIFlags,"(unsigned int, unsigned int) const",?GetUIFlags@ASimJPTerrain@@QBEIII@Z,"public: unsigned int __thiscall ASimJPTerrain::GetUIFlags(unsigned int, unsigned int) const"
+0x7395ec,ASimJPTerrain::IsFence,"(unsigned int, unsigned int) const",?IsFence@ASimJPTerrain@@QBE_NII@Z,"public: bool __thiscall ASimJPTerrain::IsFence(unsigned int, unsigned int) const"
+0x7395f0,ASimJPTerrain::s_uiBuilding,,?s_uiBuilding@ASimJPTerrain@@2IB,public: static unsigned int const ASimJPTerrain::s_uiBuilding
+0x7395f4,ASimJPTerrain::s_uiFence,,?s_uiFence@ASimJPTerrain@@2IB,public: static unsigned int const ASimJPTerrain::s_uiFence
+0x7395f8,ASimJPTerrain::s_uiPartialObstructedBuilding,,?s_uiPartialObstructedBuilding@ASimJPTerrain@@2IB,public: static unsigned int const ASimJPTerrain::s_uiPartialObstructedBuilding
+0x7395fc,ASimJPHeightFieldGeneration::GetWidth,(void),?GetWidth@ASimJPHeightFieldGeneration@@QAEHXZ,public: int __thiscall ASimJPHeightFieldGeneration::GetWidth(void)
+0x739600,ASimJPHeightFieldGeneration::GetHeight,(void),?GetHeight@ASimJPHeightFieldGeneration@@QAEHXZ,public: int __thiscall ASimJPHeightFieldGeneration::GetHeight(void)
+0x739604,ASimJPHeightField::sm_iDefaultMaxMountainRadius,,?sm_iDefaultMaxMountainRadius@ASimJPHeightField@@2HA,public: static int ASimJPHeightField::sm_iDefaultMaxMountainRadius
+0x739608,ASimJPHeightFieldGeneration::CreatePreviewIsland,"(unsigned int, unsigned int, unsigned int, float, float, float, float, int, int, int, int, int, float, float, float)",?CreatePreviewIsland@ASimJPHeightFieldGeneration@@QAEXIIIMMMMHHHHHMMM@Z,"public: void __thiscall ASimJPHeightFieldGeneration::CreatePreviewIsland(unsigned int, unsigned int, unsigned int, float, float, float, float, int, int, int, int, int, float, float, float)"
+0x73960c,ASimJPTerrain::Copy,(class ASimJPHeightFieldGeneration *),?Copy@ASimJPTerrain@@QAEXPAVASimJPHeightFieldGeneration@@@Z,public: void __thiscall ASimJPTerrain::Copy(class ASimJPHeightFieldGeneration *)
+0x739610,ASimJPHeightField::sm_fDefaultBeachHeight,,?sm_fDefaultBeachHeight@ASimJPHeightField@@2MA,public: static float ASimJPHeightField::sm_fDefaultBeachHeight
+0x739614,ASimJPHeightField::sm_fDefaultFalloff,,?sm_fDefaultFalloff@ASimJPHeightField@@2MA,public: static float ASimJPHeightField::sm_fDefaultFalloff
+0x739618,ASimJPHeightField::sm_fDefaultHillHeight,,?sm_fDefaultHillHeight@ASimJPHeightField@@2MA,public: static float ASimJPHeightField::sm_fDefaultHillHeight
+0x73961c,ASimJPHeightField::sm_iDefaultMaxMountainHeight,,?sm_iDefaultMaxMountainHeight@ASimJPHeightField@@2HA,public: static int ASimJPHeightField::sm_iDefaultMaxMountainHeight
+0x739620,ASimJPHeightField::sm_fDefaultMinPercentBuildableLand,,?sm_fDefaultMinPercentBuildableLand@ASimJPHeightField@@2MA,public: static float ASimJPHeightField::sm_fDefaultMinPercentBuildableLand
+0x739624,ASimJPHeightField::sm_fDefaultMaxPercentBuildableLand,,?sm_fDefaultMaxPercentBuildableLand@ASimJPHeightField@@2MA,public: static float ASimJPHeightField::sm_fDefaultMaxPercentBuildableLand
+0x739628,ASimJPHeightFieldGeneration::ASimJPHeightFieldGeneration,"(int, int)",??0ASimJPHeightFieldGeneration@@QAE@HH@Z,"public: __thiscall ASimJPHeightFieldGeneration::ASimJPHeightFieldGeneration(int, int)"
+0x73962c,ASimJPHeightFieldGeneration::EnableScratchPad,(void),?EnableScratchPad@ASimJPHeightFieldGeneration@@QAEXXZ,public: void __thiscall ASimJPHeightFieldGeneration::EnableScratchPad(void)
+0x739634,Toshi::TApplication::OnCreate,"(int, char **const)",?OnCreate@TApplication@Toshi@@UAE_NHQAPAD@Z,"public: virtual bool __thiscall Toshi::TApplication::OnCreate(int, char **const)"
+0x739638,Toshi::TApplication::Execute,(void),?Execute@TApplication@Toshi@@QAE_NXZ,public: bool __thiscall Toshi::TApplication::Execute(void)
+0x73963c,Toshi::TApplication::Create,"(char const *, int, char **const)",?Create@TApplication@Toshi@@QAE_NPBDHQAPAD@Z,"public: bool __thiscall Toshi::TApplication::Create(char const *, int, char **const)"
+0x739640,Toshi::TApplication::Destroy,(void),?Destroy@TApplication@Toshi@@QAEXXZ,public: void __thiscall Toshi::TApplication::Destroy(void)
+0x739644,Toshi::TApplication::OnUpdate,(float),?OnUpdate@TApplication@Toshi@@UAE_NM@Z,public: virtual bool __thiscall Toshi::TApplication::OnUpdate(float)
+0x739648,Toshi::TApplication::TApplication,(void),??0TApplication@Toshi@@QAE@XZ,public: __thiscall Toshi::TApplication::TApplication(void)
+0x73964c,Toshi::TApplication::vftable,,??_7TApplication@Toshi@@6B@,const Toshi::TApplication::`vftable'
+0x739650,Toshi::TApplication::~TApplication,(void),??1TApplication@Toshi@@UAE@XZ,public: virtual __thiscall Toshi::TApplication::~TApplication(void)
+0x739658,Toshi::TGUIWidget::SetPositionCenter,(void),?SetPositionCenter@TGUIWidget@Toshi@@QAEXXZ,public: void __thiscall Toshi::TGUIWidget::SetPositionCenter(void)
+0x73965c,Toshi::TGUIWidgetInfo::SetWidgetName,(class Toshi::TPCString const &),?SetWidgetName@TGUIWidgetInfo@Toshi@@QAEXABVTPCString@2@@Z,public: void __thiscall Toshi::TGUIWidgetInfo::SetWidgetName(class Toshi::TPCString const &)
+0x739660,Toshi::TGUIDeserialisable::ValidatePropertyInfo,(class Toshi::TGUIPropertySpec const *) const,?ValidatePropertyInfo@TGUIDeserialisable@Toshi@@UBE_NPBVTGUIPropertySpec@2@@Z,public: virtual bool __thiscall Toshi::TGUIDeserialisable::ValidatePropertyInfo(class Toshi::TGUIPropertySpec const *) const
+0x739664,Toshi::TGUIDeserialisable::GetPropertyInfo,(int) const,?GetPropertyInfo@TGUIDeserialisable@Toshi@@UBEPBVTGUIPropertySpec@2@H@Z,public: virtual class Toshi::TGUIPropertySpec const * __thiscall Toshi::TGUIDeserialisable::GetPropertyInfo(int) const
+0x739668,Toshi::TGUIInterface::SetFontFactory,(class Toshi::TGUIFontFactory *),?SetFontFactory@TGUIInterface@Toshi@@QAEXPAVTGUIFontFactory@2@@Z,public: void __thiscall Toshi::TGUIInterface::SetFontFactory(class Toshi::TGUIFontFactory *)
+0x73966c,Toshi::TGUIDeserialisable::GetPropertyCount,(void) const,?GetPropertyCount@TGUIDeserialisable@Toshi@@UBEHXZ,public: virtual int __thiscall Toshi::TGUIDeserialisable::GetPropertyCount(void) const
+0x739670,Toshi::TGUIInputContext::m_sClass,,?m_sClass@TGUIInputContext@Toshi@@2VTClass@2@A,public: static class Toshi::TClass Toshi::TGUIInputContext::m_sClass
+0x739674,Toshi::TGUIDeserialisable::FindPropertyInfo,(class Toshi::TPCString const &) const,?FindPropertyInfo@TGUIDeserialisable@Toshi@@UBEPBVTGUIPropertySpec@2@ABVTPCString@2@@Z,public: virtual class Toshi::TGUIPropertySpec const * __thiscall Toshi::TGUIDeserialisable::FindPropertyInfo(class Toshi::TPCString const &) const
+0x739678,Toshi::TGUIInputContext::~TGUIInputContext,(void),??1TGUIInputContext@Toshi@@UAE@XZ,public: virtual __thiscall Toshi::TGUIInputContext::~TGUIInputContext(void)
+0x73967c,Toshi::TGUIInputContext::TGUIInputContext,(void),??0TGUIInputContext@Toshi@@QAE@XZ,public: __thiscall Toshi::TGUIInputContext::TGUIInputContext(void)
+0x739680,Toshi::TGUIInputContext::UpdateStatusDisplay,(void),?UpdateStatusDisplay@TGUIInputContext@Toshi@@UAEXXZ,public: virtual void __thiscall Toshi::TGUIInputContext::UpdateStatusDisplay(void)
+0x739684,Toshi::TGUIInterface::DeleteTextureSection,(class Toshi::TGUITextureSection *),?DeleteTextureSection@TGUIInterface@Toshi@@QAEXPAVTGUITextureSection@2@@Z,public: void __thiscall Toshi::TGUIInterface::DeleteTextureSection(class Toshi::TGUITextureSection *)
+0x739688,Toshi::TGUIWidget::SetWidth,(int),?SetWidth@TGUIWidget@Toshi@@QAEXH@Z,public: void __thiscall Toshi::TGUIWidget::SetWidth(int)
+0x73968c,Toshi::TGUIInterface::AddTextureSection,(class Toshi::TGUITextureSection *),?AddTextureSection@TGUIInterface@Toshi@@QAEPAVTGUITextureSection@2@PAV32@@Z,public: class Toshi::TGUITextureSection * __thiscall Toshi::TGUIInterface::AddTextureSection(class Toshi::TGUITextureSection *)
+0x739690,Toshi::TGUIWidget::TGUIWidget,(class Toshi::TGUIWidget const &),??0TGUIWidget@Toshi@@IAE@ABV01@@Z,protected: __thiscall Toshi::TGUIWidget::TGUIWidget(class Toshi::TGUIWidget const &)
+0x739694,Toshi::TGUIInterface::GetSoundFactory,(void) const,?GetSoundFactory@TGUIInterface@Toshi@@QBEPAVTGUISoundFactory@2@XZ,public: class Toshi::TGUISoundFactory * __thiscall Toshi::TGUIInterface::GetSoundFactory(void) const
+0x739698,Toshi::TGUIWidget::SetSize,"(int, int)",?SetSize@TGUIWidget@Toshi@@QAEXHH@Z,"public: void __thiscall Toshi::TGUIWidget::SetSize(int, int)"
+0x73969c,Toshi::TGUIStyle::GetRootComponent,(int),?GetRootComponent@TGUIStyle@Toshi@@QAEAAVTGUIStyleRootComponent@2@H@Z,public: class Toshi::TGUIStyleRootComponent & __thiscall Toshi::TGUIStyle::GetRootComponent(int)
+0x7396a0,Toshi::TGUIElement::SetColour,(class Toshi::TGUIColour const &),?SetColour@TGUIElement@Toshi@@QAEAAV12@ABVTGUIColour@2@@Z,public: class Toshi::TGUIElement & __thiscall Toshi::TGUIElement::SetColour(class Toshi::TGUIColour const &)
+0x7396a4,Toshi::TGUIComponent::GetElement,(int),?GetElement@TGUIComponent@Toshi@@QAEAAVTGUIElement@2@H@Z,public: class Toshi::TGUIElement & __thiscall Toshi::TGUIComponent::GetElement(int)
+0x7396a8,Toshi::TGUIWidget::TGUIWidget,(void),??0TGUIWidget@Toshi@@QAE@XZ,public: __thiscall Toshi::TGUIWidget::TGUIWidget(void)
+0x7396ac,*Toshi::TGUIWidget::ms_oPropertySet,,?ms_oPropertySet@TGUIWidget@Toshi@@1PAV?$TArray@PAVTGUIPropertySpec@Toshi@@@2@A,protected: static class Toshi::TArray<class Toshi::TGUIPropertySpec *> *Toshi::TGUIWidget::ms_oPropertySet
+0x7396b0,Toshi::TGUIWidget::~TGUIWidget,(void),??1TGUIWidget@Toshi@@UAE@XZ,public: virtual __thiscall Toshi::TGUIWidget::~TGUIWidget(void)
+0x7396b4,Toshi::TGUIWidgetInfo::TGUIWidgetInfo,(void),??0TGUIWidgetInfo@Toshi@@QAE@XZ,public: __thiscall Toshi::TGUIWidgetInfo::TGUIWidgetInfo(void)
+0x7396b8,Toshi::TGUIWidget::OnPaint,(class Toshi::TGUIDisplayContext *),?OnPaint@TGUIWidget@Toshi@@UAE_NPAVTGUIDisplayContext@2@@Z,public: virtual bool __thiscall Toshi::TGUIWidget::OnPaint(class Toshi::TGUIDisplayContext *)
+0x7396bc,*Toshi::TGUIWidget::ms_widget_info,,?ms_widget_info@TGUIWidget@Toshi@@1PAVTGUIWidgetInfo@2@A,protected: static class Toshi::TGUIWidgetInfo *Toshi::TGUIWidget::ms_widget_info
+0x7396c0,Toshi::TGUIWidgetInfo::SetWidgetLabel,(class Toshi::TPCString const &),?SetWidgetLabel@TGUIWidgetInfo@Toshi@@QAEXABVTPCString@2@@Z,public: void __thiscall Toshi::TGUIWidgetInfo::SetWidgetLabel(class Toshi::TPCString const &)
+0x7396c4,Toshi::TGUIWidgetInfo::SetProperties,"(class Toshi::TSortedArray<class Toshi::TGUIPropertySpec *, struct Toshi::TGUIPropertySpec::Comparator> *)",?SetProperties@TGUIWidgetInfo@Toshi@@QAEXPAV?$TSortedArray@PAVTGUIPropertySpec@Toshi@@UComparator@12@@2@@Z,"public: void __thiscall Toshi::TGUIWidgetInfo::SetProperties(class Toshi::TSortedArray<class Toshi::TGUIPropertySpec *, struct Toshi::TGUIPropertySpec::Comparator> *)"
+0x7396c8,Toshi::TGUIWidgetInfo::AddStateVars,"(class Toshi::TSortedArray<class Toshi::TGUIStateVarInfo, struct Toshi::TGUIStateVarInfo::Comparator> const &)",?AddStateVars@TGUIWidgetInfo@Toshi@@QAEXABV?$TSortedArray@VTGUIStateVarInfo@Toshi@@UComparator@12@@2@@Z,"public: void __thiscall Toshi::TGUIWidgetInfo::AddStateVars(class Toshi::TSortedArray<class Toshi::TGUIStateVarInfo, struct Toshi::TGUIStateVarInfo::Comparator> const &)"
+0x7396cc,Toshi::TGUIInterface::AddWidgetClass,(class Toshi::TGUIWidgetInfo &),?AddWidgetClass@TGUIInterface@Toshi@@SGXAAVTGUIWidgetInfo@2@@Z,public: static void __stdcall Toshi::TGUIInterface::AddWidgetClass(class Toshi::TGUIWidgetInfo &)
+0x7396d0,Toshi::TGUIScreen::ReleasePointer,(class Toshi::TGUIWidget *),?ReleasePointer@TGUIScreen@Toshi@@QAEXPAVTGUIWidget@2@@Z,public: void __thiscall Toshi::TGUIScreen::ReleasePointer(class Toshi::TGUIWidget *)
+0x7396d4,Toshi::TGUIWidgetInfo::SetConcrete,(bool),?SetConcrete@TGUIWidgetInfo@Toshi@@QAEX_N@Z,public: void __thiscall Toshi::TGUIWidgetInfo::SetConcrete(bool)
+0x7396d8,Toshi::TGUIWidget::OrderToFront,(void),?OrderToFront@TGUIWidget@Toshi@@QAEXXZ,public: void __thiscall Toshi::TGUIWidget::OrderToFront(void)
+0x7396dc,Toshi::TGUIWidget::SetParameter,"(int, class Toshi::TWString const &)",?SetParameter@TGUIWidget@Toshi@@QAEXHABVTWString@2@@Z,"public: void __thiscall Toshi::TGUIWidget::SetParameter(int, class Toshi::TWString const &)"
+0x7396e0,Toshi::TGUIWidget::AddWidgetBefore,"(class Toshi::TGUIWidget *, class Toshi::TGUIWidget *)",?AddWidgetBefore@TGUIWidget@Toshi@@QAEXPAV12@0@Z,"public: void __thiscall Toshi::TGUIWidget::AddWidgetBefore(class Toshi::TGUIWidget *, class Toshi::TGUIWidget *)"
+0x7396e4,Toshi::TGUIWidget::DeleteAllWidgets,(void),?DeleteAllWidgets@TGUIWidget@Toshi@@QAEXXZ,public: void __thiscall Toshi::TGUIWidget::DeleteAllWidgets(void)
+0x7396e8,Toshi::TGUIInterface::FindStyleInstance,(class Toshi::TPCString const &) const,?FindStyleInstance@TGUIInterface@Toshi@@QBEPAVTGUIStyle@2@ABVTPCString@2@@Z,public: class Toshi::TGUIStyle * __thiscall Toshi::TGUIInterface::FindStyleInstance(class Toshi::TPCString const &) const
+0x7396ec,Toshi::TGUIWidget::SetStyle,(class Toshi::TGUIStyle *),?SetStyle@TGUIWidget@Toshi@@QAEXPAVTGUIStyle@2@@Z,public: void __thiscall Toshi::TGUIWidget::SetStyle(class Toshi::TGUIStyle *)
+0x7396f0,Toshi::TGUIActionMap::TranslateDoodadToAction,(int),?TranslateDoodadToAction@TGUIActionMap@Toshi@@QAEIH@Z,public: unsigned int __thiscall Toshi::TGUIActionMap::TranslateDoodadToAction(int)
+0x7396f4,Toshi::TGUIWidget::m_sClass,,?m_sClass@TGUIWidget@Toshi@@2VTClass@2@A,public: static class Toshi::TClass Toshi::TGUIWidget::m_sClass
+0x7396f8,Toshi::TGUINew,(unsigned int),?TGUINew@Toshi@@YGPAXI@Z,void * __stdcall Toshi::TGUINew(unsigned int)
+0x7396fc,Toshi::TGUITextureSection::m_sClass,,?m_sClass@TGUITextureSection@Toshi@@2VTClass@2@A,public: static class Toshi::TClass Toshi::TGUITextureSection::m_sClass
+0x739700,Toshi::TGUIWidget::GetWindow,(void),?GetWindow@TGUIWidget@Toshi@@QAEPAVTGUIWindow@2@XZ,public: class Toshi::TGUIWindow * __thiscall Toshi::TGUIWidget::GetWindow(void)
+0x739704,Toshi::TGUIStyle::FindParameter,(class Toshi::TPCString const &) const,?FindParameter@TGUIStyle@Toshi@@QBEHABVTPCString@2@@Z,public: int __thiscall Toshi::TGUIStyle::FindParameter(class Toshi::TPCString const &) const
+0x739708,Toshi::TGUIWindow::SetDefaultFocus,(class Toshi::TGUIWidget *),?SetDefaultFocus@TGUIWindow@Toshi@@QAEXPAVTGUIWidget@2@@Z,public: void __thiscall Toshi::TGUIWindow::SetDefaultFocus(class Toshi::TGUIWidget *)
+0x73970c,Toshi::TGUIWidget::AddAction,"(int, class Toshi::TLString const &, int)",?AddAction@TGUIWidget@Toshi@@QAEPAVTGUIWidgetAction@2@HABVTLString@2@H@Z,"public: class Toshi::TGUIWidgetAction * __thiscall Toshi::TGUIWidget::AddAction(int, class Toshi::TLString const &, int)"
+0x739710,Toshi::TGUIWindow::GetFocusNeighbour,"(class Toshi::TGUIWidget *, enum Toshi::TGUIWidget::NeighbourDirection) const",?GetFocusNeighbour@TGUIWindow@Toshi@@QBEPAVTGUIWidget@2@PAV32@W4NeighbourDirection@32@@Z,"public: class Toshi::TGUIWidget * __thiscall Toshi::TGUIWindow::GetFocusNeighbour(class Toshi::TGUIWidget *, enum Toshi::TGUIWidget::NeighbourDirection) const"
+0x739714,Toshi::TGUIWidget::SetParameter,"(int, class Toshi::TGUITextureSection *)",?SetParameter@TGUIWidget@Toshi@@QAEXHPAVTGUITextureSection@2@@Z,"public: void __thiscall Toshi::TGUIWidget::SetParameter(int, class Toshi::TGUITextureSection *)"
+0x739718,Toshi::TGUIWidget::TransformDeviceToWidget,"(int, int, int &, int &) const",?TransformDeviceToWidget@TGUIWidget@Toshi@@QBEXHHAAH0@Z,"public: void __thiscall Toshi::TGUIWidget::TransformDeviceToWidget(int, int, int &, int &) const"
+0x73971c,Toshi::TGUIWidget::TransformWidgetToDevice,"(int, int, int &, int &) const",?TransformWidgetToDevice@TGUIWidget@Toshi@@QBEXHHAAH0@Z,"public: void __thiscall Toshi::TGUIWidget::TransformWidgetToDevice(int, int, int &, int &) const"
+0x739720,Toshi::TGUIWidget::SerialiseChildren,(class PProperties *),?SerialiseChildren@TGUIWidget@Toshi@@MAE_NPAVPProperties@@@Z,protected: virtual bool __thiscall Toshi::TGUIWidget::SerialiseChildren(class PProperties *)
+0x739724,Toshi::TGUIWidget::SerialiseParameters,(class PProperties *),?SerialiseParameters@TGUIWidget@Toshi@@MAE_NPAVPProperties@@@Z,protected: virtual bool __thiscall Toshi::TGUIWidget::SerialiseParameters(class PProperties *)
+0x739728,Toshi::TGUIWidget::NotifyParentChange,(class Toshi::TGUIWidget *),?NotifyParentChange@TGUIWidget@Toshi@@MAEXPAV12@@Z,protected: virtual void __thiscall Toshi::TGUIWidget::NotifyParentChange(class Toshi::TGUIWidget *)
+0x73972c,Toshi::TGUIWidget::DeserialiseChildren,(class PProperties const *),?DeserialiseChildren@TGUIWidget@Toshi@@MAE_NPBVPProperties@@@Z,protected: virtual bool __thiscall Toshi::TGUIWidget::DeserialiseChildren(class PProperties const *)
+0x739730,Toshi::TGUIWidget::DeserialiseParameters,(class PProperties const *),?DeserialiseParameters@TGUIWidget@Toshi@@MAE_NPBVPProperties@@@Z,protected: virtual bool __thiscall Toshi::TGUIWidget::DeserialiseParameters(class PProperties const *)
+0x739734,Toshi::TGUIWidget::SerialiseState,(class PProperties *),?SerialiseState@TGUIWidget@Toshi@@MAE_NPAVPProperties@@@Z,protected: virtual bool __thiscall Toshi::TGUIWidget::SerialiseState(class PProperties *)
+0x739738,Toshi::TGUIWidget::OnPointerExit,(void),?OnPointerExit@TGUIWidget@Toshi@@UAE_NXZ,public: virtual bool __thiscall Toshi::TGUIWidget::OnPointerExit(void)
+0x73973c,Toshi::TGUIWidget::OnPointerEnter,(void),?OnPointerEnter@TGUIWidget@Toshi@@UAE_NXZ,public: virtual bool __thiscall Toshi::TGUIWidget::OnPointerEnter(void)
+0x739740,Toshi::TGUIWidget::DeserialiseState,(class PProperties const *),?DeserialiseState@TGUIWidget@Toshi@@MAE_NPBVPProperties@@@Z,protected: virtual bool __thiscall Toshi::TGUIWidget::DeserialiseState(class PProperties const *)
+0x739744,Toshi::TGUIWidget::OnAxisMove,"(class Toshi::TInputInterface::InputEvent *, int)",?OnAxisMove@TGUIWidget@Toshi@@UAE_NPAVInputEvent@TInputInterface@2@H@Z,"public: virtual bool __thiscall Toshi::TGUIWidget::OnAxisMove(class Toshi::TInputInterface::InputEvent *, int)"
+0x739748,Toshi::TGUIWidget::OnButtonHit,"(class Toshi::TInputInterface::InputEvent *, int)",?OnButtonHit@TGUIWidget@Toshi@@UAE_NPAVInputEvent@TInputInterface@2@H@Z,"public: virtual bool __thiscall Toshi::TGUIWidget::OnButtonHit(class Toshi::TInputInterface::InputEvent *, int)"
+0x73974c,Toshi::TGUIWidget::OnPointerMove,"(int, int)",?OnPointerMove@TGUIWidget@Toshi@@UAE_NHH@Z,"public: virtual bool __thiscall Toshi::TGUIWidget::OnPointerMove(int, int)"
+0x739750,Toshi::TGUIWidget::OnButtonRepeat,"(class Toshi::TInputInterface::InputEvent *, int)",?OnButtonRepeat@TGUIWidget@Toshi@@UAE_NPAVInputEvent@TInputInterface@2@H@Z,"public: virtual bool __thiscall Toshi::TGUIWidget::OnButtonRepeat(class Toshi::TInputInterface::InputEvent *, int)"
+0x739754,Toshi::TGUIWidget::OnButtonPress,"(class Toshi::TInputInterface::InputEvent *, int)",?OnButtonPress@TGUIWidget@Toshi@@UAE_NPAVInputEvent@TInputInterface@2@H@Z,"public: virtual bool __thiscall Toshi::TGUIWidget::OnButtonPress(class Toshi::TInputInterface::InputEvent *, int)"
+0x739758,Toshi::TGUIWidget::OnButtonRelease,"(class Toshi::TInputInterface::InputEvent *, int)",?OnButtonRelease@TGUIWidget@Toshi@@UAE_NPAVInputEvent@TInputInterface@2@H@Z,"public: virtual bool __thiscall Toshi::TGUIWidget::OnButtonRelease(class Toshi::TInputInterface::InputEvent *, int)"
+0x73975c,Toshi::TGUIWidget::NotifyFocusGained,"(class Toshi::TGUIWidget *, class Toshi::TGUIWidget *)",?NotifyFocusGained@TGUIWidget@Toshi@@UAEXPAV12@0@Z,"public: virtual void __thiscall Toshi::TGUIWidget::NotifyFocusGained(class Toshi::TGUIWidget *, class Toshi::TGUIWidget *)"
+0x739760,Toshi::TGUIWidget::NotifyFocusLost,"(class Toshi::TGUIWidget *, class Toshi::TGUIWidget *)",?NotifyFocusLost@TGUIWidget@Toshi@@UAEXPAV12@0@Z,"public: virtual void __thiscall Toshi::TGUIWidget::NotifyFocusLost(class Toshi::TGUIWidget *, class Toshi::TGUIWidget *)"
+0x739764,Toshi::TGUIWidget::NotifySlaveStateChanged,"(class Toshi::TGUIWidget *, unsigned int)",?NotifySlaveStateChanged@TGUIWidget@Toshi@@UAEXPAV12@I@Z,"public: virtual void __thiscall Toshi::TGUIWidget::NotifySlaveStateChanged(class Toshi::TGUIWidget *, unsigned int)"
+0x739768,Toshi::TGUIWidget::NotifyDescendantRemoval,(class Toshi::TGUIWidget *),?NotifyDescendantRemoval@TGUIWidget@Toshi@@UAEXPAV12@@Z,public: virtual void __thiscall Toshi::TGUIWidget::NotifyDescendantRemoval(class Toshi::TGUIWidget *)
+0x73976c,Toshi::TGUIWidget::NotifyDescendantAddition,(class Toshi::TGUIWidget *),?NotifyDescendantAddition@TGUIWidget@Toshi@@UAEXPAV12@@Z,public: virtual void __thiscall Toshi::TGUIWidget::NotifyDescendantAddition(class Toshi::TGUIWidget *)
+0x739770,Toshi::TGUIWidget::NotifyDescendantRemoved,"(class Toshi::TGUIWidget *, class Toshi::TGUIWidget *)",?NotifyDescendantRemoved@TGUIWidget@Toshi@@UAEXPAV12@0@Z,"public: virtual void __thiscall Toshi::TGUIWidget::NotifyDescendantRemoved(class Toshi::TGUIWidget *, class Toshi::TGUIWidget *)"
+0x739774,Toshi::TGUIWidget::SetInterface,(class Toshi::TGUIInterface *),?SetInterface@TGUIWidget@Toshi@@UAEXPAVTGUIInterface@2@@Z,public: virtual void __thiscall Toshi::TGUIWidget::SetInterface(class Toshi::TGUIInterface *)
+0x739778,Toshi::TGUIWidget::ValidatePropertyInfo,(class Toshi::TGUIPropertySpec const *) const,?ValidatePropertyInfo@TGUIWidget@Toshi@@UBE_NPBVTGUIPropertySpec@2@@Z,public: virtual bool __thiscall Toshi::TGUIWidget::ValidatePropertyInfo(class Toshi::TGUIPropertySpec const *) const
+0x73977c,Toshi::TGUIWidget::AllowsFocus,(class Toshi::TGUIWidget *),?AllowsFocus@TGUIWidget@Toshi@@UAEPAV12@PAV12@@Z,public: virtual class Toshi::TGUIWidget * __thiscall Toshi::TGUIWidget::AllowsFocus(class Toshi::TGUIWidget *)
+0x739780,Toshi::TGUIWidget::FindPropertyInfo,(class Toshi::TPCString const &) const,?FindPropertyInfo@TGUIWidget@Toshi@@UBEPBVTGUIPropertySpec@2@ABVTPCString@2@@Z,public: virtual class Toshi::TGUIPropertySpec const * __thiscall Toshi::TGUIWidget::FindPropertyInfo(class Toshi::TPCString const &) const
+0x739784,Toshi::TGUIWidget::GetPropertyCount,(void) const,?GetPropertyCount@TGUIWidget@Toshi@@UBEHXZ,public: virtual int __thiscall Toshi::TGUIWidget::GetPropertyCount(void) const
+0x739788,Toshi::TGUIWidget::GetPropertyInfo,(int) const,?GetPropertyInfo@TGUIWidget@Toshi@@UBEPBVTGUIPropertySpec@2@H@Z,public: virtual class Toshi::TGUIPropertySpec const * __thiscall Toshi::TGUIWidget::GetPropertyInfo(int) const
+0x73978c,Toshi::TGUIWidget::Deserialise,(class PProperties const *),?Deserialise@TGUIWidget@Toshi@@UAE_NPBVPProperties@@@Z,public: virtual bool __thiscall Toshi::TGUIWidget::Deserialise(class PProperties const *)
+0x739790,Toshi::TGUIDelete,(void *),?TGUIDelete@Toshi@@YGXPAX@Z,void __stdcall Toshi::TGUIDelete(void *)
+0x739794,Toshi::TGUIWidget::Serialise,(class PProperties *),?Serialise@TGUIWidget@Toshi@@UAE_NPAVPProperties@@@Z,public: virtual bool __thiscall Toshi::TGUIWidget::Serialise(class PProperties *)
+0x739798,Toshi::TGUIScreen::GrabFocus,(class Toshi::TGUIWidget *),?GrabFocus@TGUIScreen@Toshi@@QAEXPAVTGUIWidget@2@@Z,public: void __thiscall Toshi::TGUIScreen::GrabFocus(class Toshi::TGUIWidget *)
+0x73979c,Toshi::TGUIInterface::FindFont,(class Toshi::TPCString const &) const,?FindFont@TGUIInterface@Toshi@@QBEPAVTGUIFont@2@ABVTPCString@2@@Z,public: class Toshi::TGUIFont * __thiscall Toshi::TGUIInterface::FindFont(class Toshi::TPCString const &) const
+0x7397a0,Toshi::TGUIWidget::SetFixedHeight,(int),?SetFixedHeight@TGUIWidget@Toshi@@QAEXH@Z,public: void __thiscall Toshi::TGUIWidget::SetFixedHeight(int)
+0x7397a4,Toshi::TGUITextureSection::TGUITextureSection,"(short, class Toshi::TPCString const &, int, int, int, int, int, bool, bool, bool)",??0TGUITextureSection@Toshi@@QAE@FABVTPCString@1@HHHHH_N11@Z,"public: __thiscall Toshi::TGUITextureSection::TGUITextureSection(short, class Toshi::TPCString const &, int, int, int, int, int, bool, bool, bool)"
+0x7397a8,Toshi::TGUIWidget::SetFixedSize,"(int, int)",?SetFixedSize@TGUIWidget@Toshi@@QAEXHH@Z,"public: void __thiscall Toshi::TGUIWidget::SetFixedSize(int, int)"
+0x7397ac,Toshi::TGUIInterface::FindTextureSection,(class Toshi::TPCString const &) const,?FindTextureSection@TGUIInterface@Toshi@@QBEPAVTGUITextureSection@2@ABVTPCString@2@@Z,public: class Toshi::TGUITextureSection * __thiscall Toshi::TGUIInterface::FindTextureSection(class Toshi::TPCString const &) const
+0x7397b0,Toshi::TGUIScreen::InvalidateWidgetUnderPointer,(void),?InvalidateWidgetUnderPointer@TGUIScreen@Toshi@@QAEXXZ,public: void __thiscall Toshi::TGUIScreen::InvalidateWidgetUnderPointer(void)
+0x7397b4,Toshi::TGUIWidget::SetParameter,"(int, class PPropertyValue const &)",?SetParameter@TGUIWidget@Toshi@@QAEXHABVPPropertyValue@@@Z,"public: void __thiscall Toshi::TGUIWidget::SetParameter(int, class PPropertyValue const &)"
+0x7397b8,Toshi::TGUIWidget::GetParameter,(int) const,?GetParameter@TGUIWidget@Toshi@@QBE?AVPPropertyValue@@H@Z,public: class PPropertyValue __thiscall Toshi::TGUIWidget::GetParameter(int) const
+0x7397bc,Toshi::TGUIWidget::IsDescendantOf,(class Toshi::TGUIWidget const *) const,?IsDescendantOf@TGUIWidget@Toshi@@QBE_NPBV12@@Z,public: bool __thiscall Toshi::TGUIWidget::IsDescendantOf(class Toshi::TGUIWidget const *) const
+0x7397c0,Toshi::TGUIStyle::GetParameterInfo,(int) const,?GetParameterInfo@TGUIStyle@Toshi@@QBEPBVTGUIStyleParameterInfo@2@H@Z,public: class Toshi::TGUIStyleParameterInfo const * __thiscall Toshi::TGUIStyle::GetParameterInfo(int) const
+0x7397c4,Toshi::TGUIWidget::RemoveWidget,(class Toshi::TGUIWidget *),?RemoveWidget@TGUIWidget@Toshi@@QAEXPAV12@@Z,public: void __thiscall Toshi::TGUIWidget::RemoveWidget(class Toshi::TGUIWidget *)
+0x7397c8,Toshi::TGUIWidget::AddWidget,"(class Toshi::TGUIWidget *, bool)",?AddWidget@TGUIWidget@Toshi@@QAEXPAV12@_N@Z,"public: void __thiscall Toshi::TGUIWidget::AddWidget(class Toshi::TGUIWidget *, bool)"
+0x7397cc,Toshi::TGUIWidget::GetScreen,(void),?GetScreen@TGUIWidget@Toshi@@QAEPAVTGUIScreen@2@XZ,public: class Toshi::TGUIScreen * __thiscall Toshi::TGUIWidget::GetScreen(void)
+0x7397d0,Toshi::TGUISoundFactory::~TGUISoundFactory,(void),??1TGUISoundFactory@Toshi@@UAE@XZ,public: virtual __thiscall Toshi::TGUISoundFactory::~TGUISoundFactory(void)
+0x7397d4,Toshi::TGUISoundFactory::m_sClass,,?m_sClass@TGUISoundFactory@Toshi@@2VTClass@2@A,public: static class Toshi::TClass Toshi::TGUISoundFactory::m_sClass
+0x7397d8,Toshi::TGUISoundFactory::TGUISoundFactory,(void),??0TGUISoundFactory@Toshi@@QAE@XZ,public: __thiscall Toshi::TGUISoundFactory::TGUISoundFactory(void)
+0x7397dc,Toshi::TGUIAudioContext::TGUIAudioContext,(void),??0TGUIAudioContext@Toshi@@QAE@XZ,public: __thiscall Toshi::TGUIAudioContext::TGUIAudioContext(void)
+0x7397e0,Toshi::TGUIAudioContext::~TGUIAudioContext,(void),??1TGUIAudioContext@Toshi@@UAE@XZ,public: virtual __thiscall Toshi::TGUIAudioContext::~TGUIAudioContext(void)
+0x7397e4,Toshi::TGUIAudioContext::m_sClass,,?m_sClass@TGUIAudioContext@Toshi@@2VTClass@2@A,public: static class Toshi::TClass Toshi::TGUIAudioContext::m_sClass
+0x7397e8,Toshi::TGUIScreen::ReleaseFocus,(class Toshi::TGUIWidget *),?ReleaseFocus@TGUIScreen@Toshi@@QAEXPAVTGUIWidget@2@@Z,public: void __thiscall Toshi::TGUIScreen::ReleaseFocus(class Toshi::TGUIWidget *)
+0x7397ec,Toshi::TGUIScreen::SetPointerImage,"(class Toshi::TGUITextureSection *, int, int)",?SetPointerImage@TGUIScreen@Toshi@@QAEXPAVTGUITextureSection@2@HH@Z,"public: void __thiscall Toshi::TGUIScreen::SetPointerImage(class Toshi::TGUITextureSection *, int, int)"
+0x7397f0,Toshi::TGUIScreen::NotifyInputEvent,(class Toshi::TInputInterface::InputEvent *),?NotifyInputEvent@TGUIScreen@Toshi@@QAE_NPAVInputEvent@TInputInterface@2@@Z,public: bool __thiscall Toshi::TGUIScreen::NotifyInputEvent(class Toshi::TInputInterface::InputEvent *)
+0x7397f4,Toshi::TGUIInterface::LoadDefinitionFile,(class Toshi::TCString const &),?LoadDefinitionFile@TGUIInterface@Toshi@@QAE_NABVTCString@2@@Z,public: bool __thiscall Toshi::TGUIInterface::LoadDefinitionFile(class Toshi::TCString const &)
+0x7397f8,Toshi::TGUIMemory::ms_bAllocUsePile,,?ms_bAllocUsePile@TGUIMemory@Toshi@@2_NA,public: static bool Toshi::TGUIMemory::ms_bAllocUsePile
+0x7397fc,Toshi::TGUIWidget::SetFixedWidth,(int),?SetFixedWidth@TGUIWidget@Toshi@@QAEXH@Z,public: void __thiscall Toshi::TGUIWidget::SetFixedWidth(int)
+0x739800,Toshi::TGUIInterface::Create,(void),?Create@TGUIInterface@Toshi@@QAEXXZ,public: void __thiscall Toshi::TGUIInterface::Create(void)
+0x739804,Toshi::TGUIInterface::AddScreenInstance,(class Toshi::TGUIScreen *),?AddScreenInstance@TGUIInterface@Toshi@@QAEXPAVTGUIScreen@2@@Z,public: void __thiscall Toshi::TGUIInterface::AddScreenInstance(class Toshi::TGUIScreen *)
+0x739808,Toshi::TGUIInterface::SetSoundFactory,(class Toshi::TGUISoundFactory *),?SetSoundFactory@TGUIInterface@Toshi@@QAEXPAVTGUISoundFactory@2@@Z,public: void __thiscall Toshi::TGUIInterface::SetSoundFactory(class Toshi::TGUISoundFactory *)
+0x73980c,Toshi::TGUIScreen::TGUIScreen,(void),??0TGUIScreen@Toshi@@QAE@XZ,public: __thiscall Toshi::TGUIScreen::TGUIScreen(void)
+0x739810,Toshi::TGUIScreen::SetInputContext,(class Toshi::TGUIInputContext *),?SetInputContext@TGUIScreen@Toshi@@QAEXPAVTGUIInputContext@2@@Z,public: void __thiscall Toshi::TGUIScreen::SetInputContext(class Toshi::TGUIInputContext *)
+0x739814,Toshi::TGUIInputContext::SetScreen,(class Toshi::TGUIScreen *),?SetScreen@TGUIInputContext@Toshi@@QAEXPAVTGUIScreen@2@@Z,public: void __thiscall Toshi::TGUIInputContext::SetScreen(class Toshi::TGUIScreen *)
+0x739818,Toshi::TGUIInterface::SetTextureFactory,(class Toshi::TGUITextureFactory *),?SetTextureFactory@TGUIInterface@Toshi@@QAEXPAVTGUITextureFactory@2@@Z,public: void __thiscall Toshi::TGUIInterface::SetTextureFactory(class Toshi::TGUITextureFactory *)
+0x73981c,Toshi::TGUIWindow::SetFocusNeighbour,"(class Toshi::TGUIWidget *, enum Toshi::TGUIWidget::NeighbourDirection, class Toshi::TGUIWidget *)",?SetFocusNeighbour@TGUIWindow@Toshi@@QAEXPAVTGUIWidget@2@W4NeighbourDirection@32@0@Z,"public: void __thiscall Toshi::TGUIWindow::SetFocusNeighbour(class Toshi::TGUIWidget *, enum Toshi::TGUIWidget::NeighbourDirection, class Toshi::TGUIWidget *)"
+0x739820,Toshi::TGUIWidget::SetParameter,"(int, class Toshi::TLString const &)",?SetParameter@TGUIWidget@Toshi@@QAEXHABVTLString@2@@Z,"public: void __thiscall Toshi::TGUIWidget::SetParameter(int, class Toshi::TLString const &)"
+0x739824,Toshi::TGUIWidget::FindNamedChild,(char const *) const,?FindNamedChild@TGUIWidget@Toshi@@QBEPAV12@PBD@Z,public: class Toshi::TGUIWidget * __thiscall Toshi::TGUIWidget::FindNamedChild(char const *) const
+0x739828,Toshi::TGUIWidget::RequestFocus,(void),?RequestFocus@TGUIWidget@Toshi@@QAEXXZ,public: void __thiscall Toshi::TGUIWidget::RequestFocus(void)
+0x73982c,Toshi::TGUIWidgetAction::ms_oFreelist,,?ms_oFreelist@TGUIWidgetAction@Toshi@@0VTFreeList@2@A,private: static class Toshi::TFreeList Toshi::TGUIWidgetAction::ms_oFreelist
+0x739830,Toshi::TGUIWidget::InvalidateComponentCache,(bool),?InvalidateComponentCache@TGUIWidget@Toshi@@QAEX_N@Z,public: void __thiscall Toshi::TGUIWidget::InvalidateComponentCache(bool)
+0x739834,Toshi::TGUIWidget::SetPosition,"(int, int)",?SetPosition@TGUIWidget@Toshi@@QAEXHH@Z,"public: void __thiscall Toshi::TGUIWidget::SetPosition(int, int)"
+0x739838,Toshi::TGUIWidget::FindNamedChild,(class Toshi::TPCString const &) const,?FindNamedChild@TGUIWidget@Toshi@@QBEPAV12@ABVTPCString@2@@Z,public: class Toshi::TGUIWidget * __thiscall Toshi::TGUIWidget::FindNamedChild(class Toshi::TPCString const &) const
+0x73983c,Toshi::TGUIWidget::SetState,"(unsigned int, unsigned int)",?SetState@TGUIWidget@Toshi@@QAEXII@Z,"public: void __thiscall Toshi::TGUIWidget::SetState(unsigned int, unsigned int)"
+0x739840,Toshi::TGUIInterface::FindTopLevelInstance,"(class Toshi::TPCString const &, unsigned int) const",?FindTopLevelInstance@TGUIInterface@Toshi@@QBEPAVTGUIWidget@2@ABVTPCString@2@I@Z,"public: class Toshi::TGUIWidget * __thiscall Toshi::TGUIInterface::FindTopLevelInstance(class Toshi::TPCString const &, unsigned int) const"
+0x739844,Toshi::TGUIScreen::SetPointerPosition,"(int, int)",?SetPointerPosition@TGUIScreen@Toshi@@QAE_NHH@Z,"public: bool __thiscall Toshi::TGUIScreen::SetPointerPosition(int, int)"
+0x739848,Toshi::TGUIWidgetInfo::~TGUIWidgetInfo,(void),??1TGUIWidgetInfo@Toshi@@QAE@XZ,public: __thiscall Toshi::TGUIWidgetInfo::~TGUIWidgetInfo(void)
+0x739850,Toshi::TInputDXDeviceKeyboard::GetLocalisedKeyName,(int) const,?GetLocalisedKeyName@TInputDXDeviceKeyboard@Toshi@@QBE?AVTLString@2@H@Z,public: class Toshi::TLString __thiscall Toshi::TInputDXDeviceKeyboard::GetLocalisedKeyName(int) const
+0x739858,Toshi::TInputDeviceMouse::m_sClass,,?m_sClass@TInputDeviceMouse@Toshi@@2VTClass@2@A,public: static class Toshi::TClass Toshi::TInputDeviceMouse::m_sClass
+0x73985c,Toshi::TInputDeviceKeyboard::m_sClass,,?m_sClass@TInputDeviceKeyboard@Toshi@@2VTClass@2@A,public: static class Toshi::TClass Toshi::TInputDeviceKeyboard::m_sClass
+0x739860,Toshi::TInputInterface::m_sClass,,?m_sClass@TInputInterface@Toshi@@2VTClass@2@A,public: static class Toshi::TClass Toshi::TInputInterface::m_sClass
+0x739864,Toshi::TInputDeviceController::m_sClass,,?m_sClass@TInputDeviceController@Toshi@@2VTClass@2@A,public: static class Toshi::TClass Toshi::TInputDeviceController::m_sClass
+0x739868,Toshi::TInputInterface::InputEvent::GetMagnitudeInt,(int) const,?GetMagnitudeInt@InputEvent@TInputInterface@Toshi@@QBEHH@Z,public: int __thiscall Toshi::TInputInterface::InputEvent::GetMagnitudeInt(int) const
+0x73986c,Toshi::TInputDeviceKeyboard::SetVirtStickDoodads,"(int, int, int, int, int)",?SetVirtStickDoodads@TInputDeviceKeyboard@Toshi@@QAEXHHHHH@Z,"public: void __thiscall Toshi::TInputDeviceKeyboard::SetVirtStickDoodads(int, int, int, int, int)"
+0x739870,Toshi::TInputInterface::InputEvent::GetMagnitudeFloat,(int) const,?GetMagnitudeFloat@InputEvent@TInputInterface@Toshi@@QBEMH@Z,public: float __thiscall Toshi::TInputInterface::InputEvent::GetMagnitudeFloat(int) const
+0x739878,Toshi::TMatrix44::operator*,(class Toshi::TVector4 const &) const,??DTMatrix44@Toshi@@QBE?AVTVector4@1@ABV21@@Z,public: class Toshi::TVector4 __thiscall Toshi::TMatrix44::operator*(class Toshi::TVector4 const &) const
+0x73987c,Toshi::TQuaternion::operator/=,(float),??_0TQuaternion@Toshi@@QAEAAV01@M@Z,public: class Toshi::TQuaternion & __thiscall Toshi::TQuaternion::operator/=(float)
+0x739880,Toshi::TScheduler::GetTree,(void),?GetTree@TScheduler@Toshi@@QAEPAV?$TNodeTree@VTTask@Toshi@@@2@XZ,public: class Toshi::TNodeTree<class Toshi::TTask> * __thiscall Toshi::TScheduler::GetTree(void)
+0x739884,Toshi::TVector2::Divide,(class Toshi::TVector2 const &),?Divide@TVector2@Toshi@@QAEXABV12@@Z,public: void __thiscall Toshi::TVector2::Divide(class Toshi::TVector2 const &)
+0x739888,Toshi::TQuaternion::DELTA,,?DELTA@TQuaternion@Toshi@@2MB,public: static float const Toshi::TQuaternion::DELTA
+0x73988c,Toshi::TTask::IsActive,(void) const,?IsActive@TTask@Toshi@@QBE_NXZ,public: bool __thiscall Toshi::TTask::IsActive(void) const
+0x739890,Toshi::TVector3::Lerp,"(class Toshi::TVector3 const &, class Toshi::TVector3 const &, float)",?Lerp@TVector3@Toshi@@QAEXABV12@0M@Z,"public: void __thiscall Toshi::TVector3::Lerp(class Toshi::TVector3 const &, class Toshi::TVector3 const &, float)"
+0x739894,Toshi::TQuaternion::GetEulerXYZ,(float *) const,?GetEulerXYZ@TQuaternion@Toshi@@QBEXPAM@Z,public: void __thiscall Toshi::TQuaternion::GetEulerXYZ(float *) const
+0x739898,Toshi::TVector3::Negate,(void),?Negate@TVector3@Toshi@@QAEXXZ,public: void __thiscall Toshi::TVector3::Negate(void)
+0x73989c,Toshi::TMath::Gain075,(float),?Gain075@TMath@Toshi@@SGMM@Z,public: static float __stdcall Toshi::TMath::Gain075(float)
+0x7398a0,Toshi::TQuaternion::Lerp,"(class Toshi::TQuaternion const &, class Toshi::TQuaternion const &, float)",?Lerp@TQuaternion@Toshi@@QAEXABV12@0M@Z,"public: void __thiscall Toshi::TQuaternion::Lerp(class Toshi::TQuaternion const &, class Toshi::TQuaternion const &, float)"
+0x7398a4,Toshi::TQuaternion::SetFromEulerYX,(float const *),?SetFromEulerYX@TQuaternion@Toshi@@QAEXPBM@Z,public: void __thiscall Toshi::TQuaternion::SetFromEulerYX(float const *)
+0x7398a8,Toshi::TMath::ASin,(float),?ASin@TMath@Toshi@@SGMM@Z,public: static float __stdcall Toshi::TMath::ASin(float)
+0x7398ac,Toshi::TSystem::StringIntToString,"(int, char *, int)",?StringIntToString@TSystem@Toshi@@SGPBDHPADH@Z,"public: static char const * __stdcall Toshi::TSystem::StringIntToString(int, char *, int)"
+0x7398b0,Toshi::TMatrix44::IDENTITY,,?IDENTITY@TMatrix44@Toshi@@2V12@B,public: static class Toshi::TMatrix44 const Toshi::TMatrix44::IDENTITY
+0x7398b4,Toshi::TVector2::Divide,(float),?Divide@TVector2@Toshi@@QAEXM@Z,public: void __thiscall Toshi::TVector2::Divide(float)
+0x7398b8,Toshi::TVector3::IsEqual,(class Toshi::TVector3 const &) const,?IsEqual@TVector3@Toshi@@QBE_NABV12@@Z,public: bool __thiscall Toshi::TVector3::IsEqual(class Toshi::TVector3 const &) const
+0x7398bc,Toshi::TCString::operator+,(char const *) const,??HTCString@Toshi@@QBE?AV01@PBD@Z,public: class Toshi::TCString __thiscall Toshi::TCString::operator+(char const *) const
+0x7398c0,Toshi::TVector2::Rotate,(float),?Rotate@TVector2@Toshi@@QAEXM@Z,public: void __thiscall Toshi::TVector2::Rotate(float)
+0x7398c4,Toshi::TCString::Find,"(char const *, int) const",?Find@TCString@Toshi@@QBEHPBDH@Z,"public: int __thiscall Toshi::TCString::Find(char const *, int) const"
+0x7398c8,Toshi::TQuaternion::SetRotation,"(class Toshi::TVector3 const &, float)",?SetRotation@TQuaternion@Toshi@@QAEXABVTVector3@2@M@Z,"public: void __thiscall Toshi::TQuaternion::SetRotation(class Toshi::TVector3 const &, float)"
+0x7398cc,Toshi::TVector4::Lerp,"(class Toshi::TVector4 const &, class Toshi::TVector4 const &, float)",?Lerp@TVector4@Toshi@@QAEXABV12@0M@Z,"public: void __thiscall Toshi::TVector4::Lerp(class Toshi::TVector4 const &, class Toshi::TVector4 const &, float)"
+0x7398d0,Toshi::TVector3::MagnitudeSq,(void) const,?MagnitudeSq@TVector3@Toshi@@QBEMXZ,public: float __thiscall Toshi::TVector3::MagnitudeSq(void) const
+0x7398d4,Toshi::TMath::Gain,"(float, float)",?Gain@TMath@Toshi@@SGMMM@Z,"public: static float __stdcall Toshi::TMath::Gain(float, float)"
+0x7398d8,Toshi::TClass::operator==,(class Toshi::TClass const &) const,??8TClass@Toshi@@QBE_NABV01@@Z,public: bool __thiscall Toshi::TClass::operator==(class Toshi::TClass const &) const
+0x7398dc,Toshi::TClass::IsA,(class Toshi::TClass const &) const,?IsA@TClass@Toshi@@QBE_NABV12@@Z,public: bool __thiscall Toshi::TClass::IsA(class Toshi::TClass const &) const
+0x7398e0,Toshi::TQuaternion::operator*,(class Toshi::TQuaternion const &) const,??DTQuaternion@Toshi@@QBE?AV01@ABV01@@Z,public: class Toshi::TQuaternion __thiscall Toshi::TQuaternion::operator*(class Toshi::TQuaternion const &) const
+0x7398e4,Toshi::TVector2::CrossProduct,"(class Toshi::TVector2 const &, class Toshi::TVector2 const &)",?CrossProduct@TVector2@Toshi@@SGMABV12@0@Z,"public: static float __stdcall Toshi::TVector2::CrossProduct(class Toshi::TVector2 const &, class Toshi::TVector2 const &)"
+0x7398e8,Toshi::TMath::RayVsCircle2D,"(class Toshi::TVector2 const &, class Toshi::TVector2 const &, class Toshi::TVector2 const &, float, float &, float &)",?RayVsCircle2D@TMath@Toshi@@SGHABVTVector2@2@00MAAM1@Z,"public: static int __stdcall Toshi::TMath::RayVsCircle2D(class Toshi::TVector2 const &, class Toshi::TVector2 const &, class Toshi::TVector2 const &, float, float &, float &)"
+0x7398ec,Toshi::TVector2::VEC_POSX,,?VEC_POSX@TVector2@Toshi@@2V12@B,public: static class Toshi::TVector2 const Toshi::TVector2::VEC_POSX
+0x7398f0,Toshi::TVector2::VEC_POSY,,?VEC_POSY@TVector2@Toshi@@2V12@B,public: static class Toshi::TVector2 const Toshi::TVector2::VEC_POSY
+0x7398f4,Toshi::TVector2::VEC_NEGX,,?VEC_NEGX@TVector2@Toshi@@2V12@B,public: static class Toshi::TVector2 const Toshi::TVector2::VEC_NEGX
+0x7398f8,Toshi::TVector2::operator*,(float) const,??DTVector2@Toshi@@QBE?AV01@M@Z,public: class Toshi::TVector2 __thiscall Toshi::TVector2::operator*(float) const
+0x7398fc,Toshi::TVector2::Multiply,(class Toshi::TVector2 const &),?Multiply@TVector2@Toshi@@QAEXABV12@@Z,public: void __thiscall Toshi::TVector2::Multiply(class Toshi::TVector2 const &)
+0x739900,Toshi::TQuaternion::operator*=,(class Toshi::TQuaternion const &),??XTQuaternion@Toshi@@QAEAAV01@ABV01@@Z,public: class Toshi::TQuaternion & __thiscall Toshi::TQuaternion::operator*=(class Toshi::TQuaternion const &)
+0x739904,Toshi::TCString::Copy,"(char const *, int)",?Copy@TCString@Toshi@@QAEXPBDH@Z,"public: void __thiscall Toshi::TCString::Copy(char const *, int)"
+0x739908,Toshi::TMath::NormaliseAngle,(float &),?NormaliseAngle@TMath@Toshi@@SGXAAM@Z,public: static void __stdcall Toshi::TMath::NormaliseAngle(float &)
+0x73990c,Toshi::TVector2::operator+,(class Toshi::TVector2 const &) const,??HTVector2@Toshi@@QBE?AV01@ABV01@@Z,public: class Toshi::TVector2 __thiscall Toshi::TVector2::operator+(class Toshi::TVector2 const &) const
+0x739910,Toshi::TMatrix44::Multiply,"(class Toshi::TMatrix44 const &, class Toshi::TMatrix44 const &)",?Multiply@TMatrix44@Toshi@@QAEXABV12@0@Z,"public: void __thiscall Toshi::TMatrix44::Multiply(class Toshi::TMatrix44 const &, class Toshi::TMatrix44 const &)"
+0x739914,Toshi::TMath::ONEOVER_PI,,?ONEOVER_PI@TMath@Toshi@@2MB,public: static float const Toshi::TMath::ONEOVER_PI
+0x739918,Toshi::TVector2::Add,(class Toshi::TVector2 const &),?Add@TVector2@Toshi@@QAEXABV12@@Z,public: void __thiscall Toshi::TVector2::Add(class Toshi::TVector2 const &)
+0x73991c,Toshi::TVector2::Multiply,(float),?Multiply@TVector2@Toshi@@QAEXM@Z,public: void __thiscall Toshi::TVector2::Multiply(float)
+0x739920,Toshi::TVector2::VEC_NEGY,,?VEC_NEGY@TVector2@Toshi@@2V12@B,public: static class Toshi::TVector2 const Toshi::TVector2::VEC_NEGY
+0x739924,Toshi::TVector3::DistanceSq,"(class Toshi::TVector3 const &, class Toshi::TVector3 const &)",?DistanceSq@TVector3@Toshi@@SGMABV12@0@Z,"public: static float __stdcall Toshi::TVector3::DistanceSq(class Toshi::TVector3 const &, class Toshi::TVector3 const &)"
+0x739928,Toshi::TVector3::VEC_POSZ,,?VEC_POSZ@TVector3@Toshi@@2V12@B,public: static class Toshi::TVector3 const Toshi::TVector3::VEC_POSZ
+0x73992c,Toshi::TVector3::VEC_NEGX,,?VEC_NEGX@TVector3@Toshi@@2V12@B,public: static class Toshi::TVector3 const Toshi::TVector3::VEC_NEGX
+0x739930,Toshi::TVector3::VEC_NEGZ,,?VEC_NEGZ@TVector3@Toshi@@2V12@B,public: static class Toshi::TVector3 const Toshi::TVector3::VEC_NEGZ
+0x739934,Toshi::TVector3::VEC_POSXPOSZ,,?VEC_POSXPOSZ@TVector3@Toshi@@2V12@B,public: static class Toshi::TVector3 const Toshi::TVector3::VEC_POSXPOSZ
+0x739938,Toshi::TVector3::VEC_POSXNEGZ,,?VEC_POSXNEGZ@TVector3@Toshi@@2V12@B,public: static class Toshi::TVector3 const Toshi::TVector3::VEC_POSXNEGZ
+0x73993c,Toshi::TVector3::VEC_NEGXPOSZ,,?VEC_NEGXPOSZ@TVector3@Toshi@@2V12@B,public: static class Toshi::TVector3 const Toshi::TVector3::VEC_NEGXPOSZ
+0x739940,Toshi::TVector3::VEC_NEGXNEGZ,,?VEC_NEGXNEGZ@TVector3@Toshi@@2V12@B,public: static class Toshi::TVector3 const Toshi::TVector3::VEC_NEGXNEGZ
+0x739944,Toshi::TVector2::VEC_ZERO,,?VEC_ZERO@TVector2@Toshi@@2V12@B,public: static class Toshi::TVector2 const Toshi::TVector2::VEC_ZERO
+0x739948,Toshi::TQuaternion::Slerp,"(class Toshi::TQuaternion const &, class Toshi::TQuaternion const &, float)",?Slerp@TQuaternion@Toshi@@QAEXABV12@0M@Z,"public: void __thiscall Toshi::TQuaternion::Slerp(class Toshi::TQuaternion const &, class Toshi::TQuaternion const &, float)"
+0x73994c,Toshi::TQuaternion::SetFromEulerRollPitchYaw,"(float, float, float)",?SetFromEulerRollPitchYaw@TQuaternion@Toshi@@QAEXMMM@Z,"public: void __thiscall Toshi::TQuaternion::SetFromEulerRollPitchYaw(float, float, float)"
+0x739950,Toshi::TMatrix44::MatToQuat,"(class Toshi::TQuaternion &, class Toshi::TMatrix44 const &)",?MatToQuat@TMatrix44@Toshi@@SGXAAVTQuaternion@2@ABV12@@Z,"public: static void __stdcall Toshi::TMatrix44::MatToQuat(class Toshi::TQuaternion &, class Toshi::TMatrix44 const &)"
+0x739954,Toshi::TVector2::SetXZFromVector3,(class Toshi::TVector3 const &),?SetXZFromVector3@TVector2@Toshi@@QAEXABVTVector3@2@@Z,public: void __thiscall Toshi::TVector2::SetXZFromVector3(class Toshi::TVector3 const &)
+0x739958,Toshi::TMath::GetAngleDifference,"(float, float)",?GetAngleDifference@TMath@Toshi@@SGMMM@Z,"public: static float __stdcall Toshi::TMath::GetAngleDifference(float, float)"
+0x73995c,Toshi::TQuaternion::RotateAroundAxis,"(class Toshi::TVector3 const &, float)",?RotateAroundAxis@TQuaternion@Toshi@@QAEXABVTVector3@2@M@Z,"public: void __thiscall Toshi::TQuaternion::RotateAroundAxis(class Toshi::TVector3 const &, float)"
+0x739960,Toshi::TWString::operator=,(class Toshi::TWString &),??4TWString@Toshi@@QAEAAV01@AAV01@@Z,public: class Toshi::TWString & __thiscall Toshi::TWString::operator=(class Toshi::TWString &)
+0x739964,Toshi::TWString::Find,"(unsigned short const *, int) const",?Find@TWString@Toshi@@QBEHPBGH@Z,"public: int __thiscall Toshi::TWString::Find(unsigned short const *, int) const"
+0x739968,Toshi::TWString::TWString,(unsigned short const *),??0TWString@Toshi@@QAE@PBG@Z,public: __thiscall Toshi::TWString::TWString(unsigned short const *)
+0x73996c,Toshi::TMath::ACos,(float),?ACos@TMath@Toshi@@SGMM@Z,public: static float __stdcall Toshi::TMath::ACos(float)
+0x739970,Toshi::TCString::CompareNoCase,"(char const *, int) const",?CompareNoCase@TCString@Toshi@@QBEHPBDH@Z,"public: int __thiscall Toshi::TCString::CompareNoCase(char const *, int) const"
+0x739974,Toshi::TCString::operator==,(char const *) const,??8TCString@Toshi@@QBE_NPBD@Z,public: bool __thiscall Toshi::TCString::operator==(char const *) const
+0x739978,Toshi::TMath::TWO_PI,,?TWO_PI@TMath@Toshi@@2MB,public: static float const Toshi::TMath::TWO_PI
+0x73997c,Toshi::TSystem::MemSet,"(void *, int, int)",?MemSet@TSystem@Toshi@@SGPAXPAXHH@Z,"public: static void * __stdcall Toshi::TSystem::MemSet(void *, int, int)"
+0x739980,Toshi::TSystem::HashString,(char const *),?HashString@TSystem@Toshi@@SGIPBD@Z,public: static unsigned int __stdcall Toshi::TSystem::HashString(char const *)
+0x739984,Toshi::TCString::operator[],(int) const,??ATCString@Toshi@@QBEABDH@Z,public: char const & __thiscall Toshi::TCString::operator[](int) const
+0x739988,Toshi::TMemory::DebugPrintFreeMemoryAt,(char const *),?DebugPrintFreeMemoryAt@TMemory@Toshi@@SGXPBD@Z,public: static void __stdcall Toshi::TMemory::DebugPrintFreeMemoryAt(char const *)
+0x73998c,Toshi::TMath::IncrMaxf,"(float, float, float)",?IncrMaxf@TMath@Toshi@@SGMMMM@Z,"public: static float __stdcall Toshi::TMath::IncrMaxf(float, float, float)"
+0x739990,Toshi::TMath::DecrMinf,"(float, float, float)",?DecrMinf@TMath@Toshi@@SGMMMM@Z,"public: static float __stdcall Toshi::TMath::DecrMinf(float, float, float)"
+0x739994,Toshi::TMath::FLOATEPSILON,,?FLOATEPSILON@TMath@Toshi@@2MB,public: static float const Toshi::TMath::FLOATEPSILON
+0x739998,Toshi::TCString::operator+=,(class Toshi::TCString const &),??YTCString@Toshi@@QAEAAV01@ABV01@@Z,public: class Toshi::TCString & __thiscall Toshi::TCString::operator+=(class Toshi::TCString const &)
+0x73999c,Toshi::TCString::operator+=,(char const *),??YTCString@Toshi@@QAEAAV01@PBD@Z,public: class Toshi::TCString & __thiscall Toshi::TCString::operator+=(char const *)
+0x7399a0,Toshi::TClass::IsStaticInitialised,(void) const,?IsStaticInitialised@TClass@Toshi@@QBE_NXZ,public: bool __thiscall Toshi::TClass::IsStaticInitialised(void) const
+0x7399a4,Toshi::TFileLexerUTF8::PeekNextToken,(int),?PeekNextToken@TFileLexerUTF8@Toshi@@QAE?AVToken@12@H@Z,public: class Toshi::TFileLexerUTF8::Token __thiscall Toshi::TFileLexerUTF8::PeekNextToken(int)
+0x7399a8,Toshi::TCString::MakeLower,(void),?MakeLower@TCString@Toshi@@QAEAAV12@XZ,public: class Toshi::TCString & __thiscall Toshi::TCString::MakeLower(void)
+0x7399ac,Toshi::TQuaternion::operator*,(float) const,??DTQuaternion@Toshi@@QBE?AV01@M@Z,public: class Toshi::TQuaternion __thiscall Toshi::TQuaternion::operator*(float) const
+0x7399b0,Toshi::TQuaternion::operator/,(float) const,??KTQuaternion@Toshi@@QBE?AV01@M@Z,public: class Toshi::TQuaternion __thiscall Toshi::TQuaternion::operator/(float) const
+0x7399b4,Toshi::TQuaternion::IDENTITY,,?IDENTITY@TQuaternion@Toshi@@2V12@B,public: static class Toshi::TQuaternion const Toshi::TQuaternion::IDENTITY
+0x7399b8,Toshi::TVector2::GetVector3XZ,(void) const,?GetVector3XZ@TVector2@Toshi@@QBE?AVTVector3@2@XZ,public: class Toshi::TVector3 __thiscall Toshi::TVector2::GetVector3XZ(void) const
+0x7399bc,Toshi::TFile::ConcatPath,"(class Toshi::TCString const &, class Toshi::TCString const &)",?ConcatPath@TFile@Toshi@@SG?AVTCString@2@ABV32@0@Z,"public: static class Toshi::TCString __stdcall Toshi::TFile::ConcatPath(class Toshi::TCString const &, class Toshi::TCString const &)"
+0x7399c0,Toshi::TVector3::operator-,(class Toshi::TVector3 const &) const,??GTVector3@Toshi@@QBE?AV01@ABV01@@Z,public: class Toshi::TVector3 __thiscall Toshi::TVector3::operator-(class Toshi::TVector3 const &) const
+0x7399c4,Toshi::TVector3::CrossProduct,"(class Toshi::TVector3 const &, class Toshi::TVector3 const &)",?CrossProduct@TVector3@Toshi@@QAEXABV12@0@Z,"public: void __thiscall Toshi::TVector3::CrossProduct(class Toshi::TVector3 const &, class Toshi::TVector3 const &)"
+0x7399c8,Toshi::TMath::ATan,(float),?ATan@TMath@Toshi@@SGMM@Z,public: static float __stdcall Toshi::TMath::ATan(float)
+0x7399cc,Toshi::TRandom::SetSeed,(unsigned int),?SetSeed@TRandom@Toshi@@QAEXI@Z,public: void __thiscall Toshi::TRandom::SetSeed(unsigned int)
+0x7399d0,Toshi::TVector3::operator+,(class Toshi::TVector3 const &) const,??HTVector3@Toshi@@QBE?AV01@ABV01@@Z,public: class Toshi::TVector3 __thiscall Toshi::TVector3::operator+(class Toshi::TVector3 const &) const
+0x7399d4,Toshi::TVector3::operator*,(float) const,??DTVector3@Toshi@@QBE?AV01@M@Z,public: class Toshi::TVector3 __thiscall Toshi::TVector3::operator*(float) const
+0x7399d8,Toshi::TQuaternion::RotateVector,"(class Toshi::TVector3 &, class Toshi::TQuaternion const &, class Toshi::TVector3 const &)",?RotateVector@TQuaternion@Toshi@@SGXAAVTVector3@2@ABV12@ABV32@@Z,"public: static void __stdcall Toshi::TQuaternion::RotateVector(class Toshi::TVector3 &, class Toshi::TQuaternion const &, class Toshi::TVector3 const &)"
+0x7399dc,Toshi::TQuaternion::VEC3_ZERO_ROTATION,,?VEC3_ZERO_ROTATION@TQuaternion@Toshi@@2VTVector3@2@B,public: static class Toshi::TVector3 const Toshi::TQuaternion::VEC3_ZERO_ROTATION
+0x7399e0,Toshi::TVector3::Negate,(class Toshi::TVector3 const &),?Negate@TVector3@Toshi@@QAEXABV12@@Z,public: void __thiscall Toshi::TVector3::Negate(class Toshi::TVector3 const &)
+0x7399e4,Toshi::TMatrix44::Scale,(float),?Scale@TMatrix44@Toshi@@QAEXM@Z,public: void __thiscall Toshi::TMatrix44::Scale(float)
+0x7399e8,Toshi::TVector3::Add,"(class Toshi::TVector3 const &, class Toshi::TVector3 const &)",?Add@TVector3@Toshi@@QAEXABV12@0@Z,"public: void __thiscall Toshi::TVector3::Add(class Toshi::TVector3 const &, class Toshi::TVector3 const &)"
+0x7399ec,Toshi::TMatrix44::RotateY,(float),?RotateY@TMatrix44@Toshi@@QAEXM@Z,public: void __thiscall Toshi::TMatrix44::RotateY(float)
+0x7399f0,Toshi::TRandom::GetFloat,(void),?GetFloat@TRandom@Toshi@@QAEMXZ,public: float __thiscall Toshi::TRandom::GetFloat(void)
+0x7399f4,Toshi::TRandom::GetFloat2,(void),?GetFloat2@TRandom@Toshi@@QAEMXZ,public: float __thiscall Toshi::TRandom::GetFloat2(void)
+0x7399f8,Toshi::TMath::MAXUINT,,?MAXUINT@TMath@Toshi@@2IB,public: static unsigned int const Toshi::TMath::MAXUINT
+0x7399fc,Toshi::TMemory::GetMemInfo,"(struct Toshi::TMemory::MemInfo &, class Toshi::TMemory::MemBlock *)",?GetMemInfo@TMemory@Toshi@@SGXAAUMemInfo@12@PAVMemBlock@12@@Z,"public: static void __stdcall Toshi::TMemory::GetMemInfo(struct Toshi::TMemory::MemInfo &, class Toshi::TMemory::MemBlock *)"
+0x739a00,Toshi::TCString::Concat,"(class Toshi::TCString const &, int)",?Concat@TCString@Toshi@@QAEAAV12@ABV12@H@Z,"public: class Toshi::TCString & __thiscall Toshi::TCString::Concat(class Toshi::TCString const &, int)"
+0x739a04,Toshi::TMath::LERP,"(float, float, float)",?LERP@TMath@Toshi@@SGMMMM@Z,"public: static float __stdcall Toshi::TMath::LERP(float, float, float)"
+0x739a08,Toshi::TRandom::GetInt,(void),?GetInt@TRandom@Toshi@@QAEHXZ,public: int __thiscall Toshi::TRandom::GetInt(void)
+0x739a0c,Toshi::TClass::InitialiseStatic,(void),?InitialiseStatic@TClass@Toshi@@QAEXXZ,public: void __thiscall Toshi::TClass::InitialiseStatic(void)
+0x739a10,Toshi::TSystem::CreateCStringPoolExplicit,"(char const *, int, int)",?CreateCStringPoolExplicit@TSystem@Toshi@@SGPAVTCStringPool@2@PBDHH@Z,"public: static class Toshi::TCStringPool * __stdcall Toshi::TSystem::CreateCStringPoolExplicit(char const *, int, int)"
+0x739a14,Toshi::TFreeList::SetCapacity,(int),?SetCapacity@TFreeList@Toshi@@QAEXH@Z,public: void __thiscall Toshi::TFreeList::SetCapacity(int)
+0x739a18,Toshi::TLocale::LoadInfo,(class Toshi::TCString const &),?LoadInfo@TLocale@Toshi@@QAE_NABVTCString@2@@Z,public: bool __thiscall Toshi::TLocale::LoadInfo(class Toshi::TCString const &)
+0x739a1c,Toshi::TScheduler::Debug_PrintTaskTree,(void) const,?Debug_PrintTaskTree@TScheduler@Toshi@@QBEXXZ,public: void __thiscall Toshi::TScheduler::Debug_PrintTaskTree(void) const
+0x739a20,Toshi::TPooledCString::ms_oFreelist,,?ms_oFreelist@TPooledCString@Toshi@@0VTFreeList@2@A,private: static class Toshi::TFreeList Toshi::TPooledCString::ms_oFreelist
+0x739a24,Toshi::TPooledWString::ms_oFreelist,,?ms_oFreelist@TPooledWString@Toshi@@0VTFreeList@2@A,private: static class Toshi::TFreeList Toshi::TPooledWString::ms_oFreelist
+0x739a28,Toshi::TLocalisedString::ms_oFreelist,,?ms_oFreelist@TLocalisedString@Toshi@@0VTFreeList@2@A,private: static class Toshi::TFreeList Toshi::TLocalisedString::ms_oFreelist
+0x739a2c,Toshi::TSystem::StringCompareNoCase,"(char const *, char const *, int)",?StringCompareNoCase@TSystem@Toshi@@SGHPBD0H@Z,"public: static int __stdcall Toshi::TSystem::StringCompareNoCase(char const *, char const *, int)"
+0x739a30,Toshi::TMemory::MarkHALPhysical,(void),?MarkHALPhysical@TMemory@Toshi@@SGXXZ,public: static void __stdcall Toshi::TMemory::MarkHALPhysical(void)
+0x739a34,Toshi::TVector3::Set,(float const *const),?Set@TVector3@Toshi@@QAEXQBM@Z,public: void __thiscall Toshi::TVector3::Set(float const *const)
+0x739a38,Toshi::TCStringPool::Get,(int),?Get@TCStringPool@Toshi@@QAE?AVTPCString@2@H@Z,public: class Toshi::TPCString __thiscall Toshi::TCStringPool::Get(int)
+0x739a3c,Toshi::TCString::IsEmpty,(void) const,?IsEmpty@TCString@Toshi@@QBE_NXZ,public: bool __thiscall Toshi::TCString::IsEmpty(void) const
+0x739a40,Toshi::TWString::operator=,(char const *),??4TWString@Toshi@@QAEAAV01@PBD@Z,public: class Toshi::TWString & __thiscall Toshi::TWString::operator=(char const *)
+0x739a44,Toshi::TWString::Length,(void) const,?Length@TWString@Toshi@@QBEHXZ,public: int __thiscall Toshi::TWString::Length(void) const
+0x739a48,Toshi::TWString::GetString,(int) const,?GetString@TWString@Toshi@@QBEPBGH@Z,public: unsigned short const * __thiscall Toshi::TWString::GetString(int) const
+0x739a4c,Toshi::TWStringPool::Get,(unsigned short const *),?Get@TWStringPool@Toshi@@QAE?AVTPWString@2@PBG@Z,public: class Toshi::TPWString __thiscall Toshi::TWStringPool::Get(unsigned short const *)
+0x739a50,Toshi::TWString::Format,"(unsigned short const *, ...)",?Format@TWString@Toshi@@QAAAAV12@PBGZZ,"public: class Toshi::TWString & __cdecl Toshi::TWString::Format(unsigned short const *, ...)"
+0x739a54,Toshi::TLocale::Get,(class Toshi::TPCString const &),?Get@TLocale@Toshi@@QAE?AVTLString@2@ABVTPCString@2@@Z,public: class Toshi::TLString __thiscall Toshi::TLocale::Get(class Toshi::TPCString const &)
+0x739a58,Toshi::TLocale::Get,(char const *),?Get@TLocale@Toshi@@QAE?AVTLString@2@PBD@Z,public: class Toshi::TLString __thiscall Toshi::TLocale::Get(char const *)
+0x739a5c,Toshi::TSystem::GetWStringPool,(void),?GetWStringPool@TSystem@Toshi@@SGPAVTWStringPool@2@XZ,public: static class Toshi::TWStringPool * __stdcall Toshi::TSystem::GetWStringPool(void)
+0x739a60,Toshi::TWStringPool::Get,(class Toshi::TWString const &),?Get@TWStringPool@Toshi@@QAE?AVTPWString@2@ABVTWString@2@@Z,public: class Toshi::TPWString __thiscall Toshi::TWStringPool::Get(class Toshi::TWString const &)
+0x739a64,Toshi::TClass::RecurseTree,"(bool (__stdcall *)(class Toshi::TClass *, void *), bool (__stdcall *)(class Toshi::TClass *, void *), bool (__stdcall *)(class Toshi::TClass *, void *), void *)",?RecurseTree@TClass@Toshi@@QAEXP6G_NPAV12@PAX@Z221@Z,"public: void __thiscall Toshi::TClass::RecurseTree(bool (__stdcall *)(class Toshi::TClass *, void *), bool (__stdcall *)(class Toshi::TClass *, void *), bool (__stdcall *)(class Toshi::TClass *, void *), void *)"
+0x739a68,Toshi::TCString::operator[],(int),??ATCString@Toshi@@QAEAADH@Z,public: char & __thiscall Toshi::TCString::operator[](int)
+0x739a6c,Toshi::TDateTime::UnPack,"(unsigned int &, unsigned int &)",?UnPack@TDateTime@Toshi@@QAEXAAI0@Z,"public: void __thiscall Toshi::TDateTime::UnPack(unsigned int &, unsigned int &)"
+0x739a70,Toshi::TDateTime::Pack,"(unsigned int &, unsigned int &)",?Pack@TDateTime@Toshi@@QAEXAAI0@Z,"public: void __thiscall Toshi::TDateTime::Pack(unsigned int &, unsigned int &)"
+0x739a74,Toshi::TSystem::GetLocalTime,(struct Toshi::TDateTime &),?GetLocalTime@TSystem@Toshi@@SG_NAAUTDateTime@2@@Z,public: static bool __stdcall Toshi::TSystem::GetLocalTime(struct Toshi::TDateTime &)
+0x739a78,Toshi::TCStringPool::Get,(class Toshi::TCString const &),?Get@TCStringPool@Toshi@@QAE?AVTPCString@2@ABVTCString@2@@Z,public: class Toshi::TPCString __thiscall Toshi::TCStringPool::Get(class Toshi::TCString const &)
+0x739a7c,Toshi::TLString::ms_csEmpty,,?ms_csEmpty@TLString@Toshi@@2VTCString@2@B,public: static class Toshi::TCString const Toshi::TLString::ms_csEmpty
+0x739a80,*Toshi::TNullFileSystem::s_pFileSystem,,?s_pFileSystem@TNullFileSystem@Toshi@@0PAV12@A,private: static class Toshi::TNullFileSystem *Toshi::TNullFileSystem::s_pFileSystem
+0x739a84,Toshi::TWString::operator unsigned short const *,(void) const,??BTWString@Toshi@@QBEPBGXZ,public: unsigned short const * __thiscall Toshi::TWString::operator unsigned short const *(void) const
+0x739a88,Toshi::TWString::operator=,(unsigned short const *),??4TWString@Toshi@@QAEAAV01@PBG@Z,public: class Toshi::TWString & __thiscall Toshi::TWString::operator=(unsigned short const *)
+0x739a8c,Toshi::TWString::TWString,(void),??0TWString@Toshi@@QAE@XZ,public: __thiscall Toshi::TWString::TWString(void)
+0x739a90,Toshi::TSystem::StringLength,(char const *),?StringLength@TSystem@Toshi@@SGHPBD@Z,public: static int __stdcall Toshi::TSystem::StringLength(char const *)
+0x739a94,Toshi::TClass::GetVersion,(void) const,?GetVersion@TClass@Toshi@@QBEIXZ,public: unsigned int __thiscall Toshi::TClass::GetVersion(void) const
+0x739a98,Toshi::TCString::Print,(void) const,?Print@TCString@Toshi@@QBEABV12@XZ,public: class Toshi::TCString const & __thiscall Toshi::TCString::Print(void) const
+0x739a9c,Toshi::TClass::CreateObject,(void) const,?CreateObject@TClass@Toshi@@QBEPAVTObject@2@XZ,public: class Toshi::TObject * __thiscall Toshi::TClass::CreateObject(void) const
+0x739aa0,Toshi::TSystem::StringCompare,"(char const *, char const *, int)",?StringCompare@TSystem@Toshi@@SGHPBD0H@Z,"public: static int __stdcall Toshi::TSystem::StringCompare(char const *, char const *, int)"
+0x739aa4,Toshi::TTask::DestroyTask,(void),?DestroyTask@TTask@Toshi@@QAEXXZ,public: void __thiscall Toshi::TTask::DestroyTask(void)
+0x739aa8,Toshi::TScheduler::DestroyDyingTasks,(class Toshi::TTask *),?DestroyDyingTasks@TScheduler@Toshi@@QAEXPAVTTask@2@@Z,public: void __thiscall Toshi::TScheduler::DestroyDyingTasks(class Toshi::TTask *)
+0x739aac,Toshi::TKernelInterface::GetSystemTimer,(void),?GetSystemTimer@TKernelInterface@Toshi@@QAEPAVTHPTimer@2@XZ,public: class Toshi::THPTimer * __thiscall Toshi::TKernelInterface::GetSystemTimer(void)
+0x739ab0,Toshi::TTask::IsCreated,(void) const,?IsCreated@TTask@Toshi@@QBE_NXZ,public: bool __thiscall Toshi::TTask::IsCreated(void) const
+0x739ab4,Toshi::TTask::IsDying,(void) const,?IsDying@TTask@Toshi@@QBE_NXZ,public: bool __thiscall Toshi::TTask::IsDying(void) const
+0x739ab8,Toshi::TRandom::~TRandom,(void),??1TRandom@Toshi@@QAE@XZ,public: __thiscall Toshi::TRandom::~TRandom(void)
+0x739abc,Toshi::TRandom::TRandom,(void),??0TRandom@Toshi@@QAE@XZ,public: __thiscall Toshi::TRandom::TRandom(void)
+0x739ac0,Toshi::TKernelInterface::LoadInterface,(class Toshi::TCString const &),?LoadInterface@TKernelInterface@Toshi@@QAEPAVTKernelInterfaceDLL@2@ABVTCString@2@@Z,public: class Toshi::TKernelInterfaceDLL * __thiscall Toshi::TKernelInterface::LoadInterface(class Toshi::TCString const &)
+0x739ac4,Toshi::TWString::Concat,"(class Toshi::TWString const &, int)",?Concat@TWString@Toshi@@QAEAAV12@ABV12@H@Z,"public: class Toshi::TWString & __thiscall Toshi::TWString::Concat(class Toshi::TWString const &, int)"
+0x739ac8,Toshi::TWString::Mid,"(int, int) const",?Mid@TWString@Toshi@@QBE?AV12@HH@Z,"public: class Toshi::TWString __thiscall Toshi::TWString::Mid(int, int) const"
+0x739acc,Toshi::TCString::Copy,"(unsigned short const *, int)",?Copy@TCString@Toshi@@QAEXPBGH@Z,"public: void __thiscall Toshi::TCString::Copy(unsigned short const *, int)"
+0x739ad0,Toshi::TWString::operator[],(int) const,??ATWString@Toshi@@QBEAAGH@Z,public: unsigned short & __thiscall Toshi::TWString::operator[](int) const
+0x739ad4,Toshi::TWString::Find,"(unsigned short, int) const",?Find@TWString@Toshi@@QBEHGH@Z,"public: int __thiscall Toshi::TWString::Find(unsigned short, int) const"
+0x739ad8,Toshi::TWString::Concat,"(unsigned short const *, int)",?Concat@TWString@Toshi@@QAEAAV12@PBGH@Z,"public: class Toshi::TWString & __thiscall Toshi::TWString::Concat(unsigned short const *, int)"
+0x739adc,Toshi::TWString::Copy,"(unsigned short const *, int)",?Copy@TWString@Toshi@@QAEXPBGH@Z,"public: void __thiscall Toshi::TWString::Copy(unsigned short const *, int)"
+0x739ae0,Toshi::TVector3::Clip,"(float, float)",?Clip@TVector3@Toshi@@QAEXMM@Z,"public: void __thiscall Toshi::TVector3::Clip(float, float)"
+0x739ae4,Toshi::TVector2::MagnitudeSq,(void) const,?MagnitudeSq@TVector2@Toshi@@QBEMXZ,public: float __thiscall Toshi::TVector2::MagnitudeSq(void) const
+0x739ae8,Toshi::TVector2::Subtract,"(class Toshi::TVector2 const &, class Toshi::TVector2 const &)",?Subtract@TVector2@Toshi@@QAEXABV12@0@Z,"public: void __thiscall Toshi::TVector2::Subtract(class Toshi::TVector2 const &, class Toshi::TVector2 const &)"
+0x739aec,Toshi::TMath::RayVsCircle3D,"(class Toshi::TVector3 const &, class Toshi::TVector3 const &, class Toshi::TVector3 const &, float, float &, float &)",?RayVsCircle3D@TMath@Toshi@@SGHABVTVector3@2@00MAAM1@Z,"public: static int __stdcall Toshi::TMath::RayVsCircle3D(class Toshi::TVector3 const &, class Toshi::TVector3 const &, class Toshi::TVector3 const &, float, float &, float &)"
+0x739af0,Toshi::TQuaternion::operator+,(class Toshi::TQuaternion const &) const,??HTQuaternion@Toshi@@QBE?AV01@ABV01@@Z,public: class Toshi::TQuaternion __thiscall Toshi::TQuaternion::operator+(class Toshi::TQuaternion const &) const
+0x739af4,Toshi::TVector4::Negate3,(void),?Negate3@TVector4@Toshi@@QAEXXZ,public: void __thiscall Toshi::TVector4::Negate3(void)
+0x739af8,Toshi::TMatrix44::GetTranslate,(class Toshi::TVector3 &) const,?GetTranslate@TMatrix44@Toshi@@QBEXAAVTVector3@2@@Z,public: void __thiscall Toshi::TMatrix44::GetTranslate(class Toshi::TVector3 &) const
+0x739afc,Toshi::TQuaternion::SetVectorDirection,"(class Toshi::TVector3 const &, class Toshi::TVector3 const &)",?SetVectorDirection@TQuaternion@Toshi@@QAEXABVTVector3@2@0@Z,"public: void __thiscall Toshi::TQuaternion::SetVectorDirection(class Toshi::TVector3 const &, class Toshi::TVector3 const &)"
+0x739b00,Toshi::TWString::IsEmpty,(void) const,?IsEmpty@TWString@Toshi@@QBE_NXZ,public: bool __thiscall Toshi::TWString::IsEmpty(void) const
+0x739b04,Toshi::TCString::IsAllLowerCase,(void) const,?IsAllLowerCase@TCString@Toshi@@QBE_NXZ,public: bool __thiscall Toshi::TCString::IsAllLowerCase(void) const
+0x739b08,Toshi::TClass::IsExactly,(class Toshi::TClass const &) const,?IsExactly@TClass@Toshi@@QBE_NABV12@@Z,public: bool __thiscall Toshi::TClass::IsExactly(class Toshi::TClass const &) const
+0x739b0c,Toshi::TFileManager::GetWorkingDirectory,(void) const,?GetWorkingDirectory@TFileManager@Toshi@@QBEABVTCString@2@XZ,public: class Toshi::TCString const & __thiscall Toshi::TFileManager::GetWorkingDirectory(void) const
+0x739b10,Toshi::TFileManager::GetSystemPath,(void) const,?GetSystemPath@TFileManager@Toshi@@QBEABVTCString@2@XZ,public: class Toshi::TCString const & __thiscall Toshi::TFileManager::GetSystemPath(void) const
+0x739b14,Toshi::TVector3::VEC_POSY,,?VEC_POSY@TVector3@Toshi@@2V12@B,public: static class Toshi::TVector3 const Toshi::TVector3::VEC_POSY
+0x739b18,Toshi::TMath::SinCos,"(float, float &, float &)",?SinCos@TMath@Toshi@@SGXMAAM0@Z,"public: static void __stdcall Toshi::TMath::SinCos(float, float &, float &)"
+0x739b1c,Toshi::TVector3::Divide,(float),?Divide@TVector3@Toshi@@QAEXM@Z,public: void __thiscall Toshi::TVector3::Divide(float)
+0x739b20,Toshi::TVector2::Lerp,"(class Toshi::TVector2 const &, class Toshi::TVector2 const &, float)",?Lerp@TVector2@Toshi@@QAEXABV12@0M@Z,"public: void __thiscall Toshi::TVector2::Lerp(class Toshi::TVector2 const &, class Toshi::TVector2 const &, float)"
+0x739b24,Toshi::TVector3::Multiply,(class Toshi::TVector3 const &),?Multiply@TVector3@Toshi@@QAEXABV12@@Z,public: void __thiscall Toshi::TVector3::Multiply(class Toshi::TVector3 const &)
+0x739b28,Toshi::TLocale::Format,"(char const *, ...)",?Format@TLocale@Toshi@@QAA?AVTLString@2@PBDZZ,"public: class Toshi::TLString __cdecl Toshi::TLocale::Format(char const *, ...)"
+0x739b2c,Toshi::TCStringPool::IsPresent,(class Toshi::TCString const &),?IsPresent@TCStringPool@Toshi@@QAE_NABVTCString@2@@Z,public: bool __thiscall Toshi::TCStringPool::IsPresent(class Toshi::TCString const &)
+0x739b30,Toshi::TMemory::TestMemIntegrity,(class Toshi::TMemory::MemBlock *),?TestMemIntegrity@TMemory@Toshi@@SG_NPAVMemBlock@12@@Z,public: static bool __stdcall Toshi::TMemory::TestMemIntegrity(class Toshi::TMemory::MemBlock *)
+0x739b34,Toshi::TWString::operator+=,(unsigned short const *),??YTWString@Toshi@@QAEAAV01@PBG@Z,public: class Toshi::TWString & __thiscall Toshi::TWString::operator+=(unsigned short const *)
+0x739b38,Toshi::TMemory::DumpMemInfo,(struct Toshi::TMemory::MemInfo &),?DumpMemInfo@TMemory@Toshi@@SGXAAUMemInfo@12@@Z,public: static void __stdcall Toshi::TMemory::DumpMemInfo(struct Toshi::TMemory::MemInfo &)
+0x739b3c,Toshi::TCString::MakeUpper,(void),?MakeUpper@TCString@Toshi@@QAEAAV12@XZ,public: class Toshi::TCString & __thiscall Toshi::TCString::MakeUpper(void)
+0x739b40,Toshi::TCStringPool::GetOptional,(class Toshi::TCString const &),?GetOptional@TCStringPool@Toshi@@QAE?AVTPCString@2@ABVTCString@2@@Z,public: class Toshi::TPCString __thiscall Toshi::TCStringPool::GetOptional(class Toshi::TCString const &)
+0x739b44,Toshi::TWString::operator+=,(class Toshi::TWString const &),??YTWString@Toshi@@QAEAAV01@ABV01@@Z,public: class Toshi::TWString & __thiscall Toshi::TWString::operator+=(class Toshi::TWString const &)
+0x739b48,Toshi::operator+,"(class Toshi::TCString const &, class Toshi::TPCString const &)",??HToshi@@YG?AVTCString@0@ABV10@ABVTPCString@0@@Z,"class Toshi::TCString __stdcall Toshi::operator+(class Toshi::TCString const &, class Toshi::TPCString const &)"
+0x739b4c,Toshi::TVector4::operator-,(class Toshi::TVector4 const &) const,??GTVector4@Toshi@@QBE?AV01@ABV01@@Z,public: class Toshi::TVector4 __thiscall Toshi::TVector4::operator-(class Toshi::TVector4 const &) const
+0x739b50,Toshi::TLocale::GetOptional,(char const *),?GetOptional@TLocale@Toshi@@QAE?AVTLString@2@PBD@Z,public: class Toshi::TLString __thiscall Toshi::TLocale::GetOptional(char const *)
+0x739b54,Toshi::TMath::E,,?E@TMath@Toshi@@2MB,public: static float const Toshi::TMath::E
+0x739b58,Toshi::TCString::FindReverse,"(char, int) const",?FindReverse@TCString@Toshi@@QBEHDH@Z,"public: int __thiscall Toshi::TCString::FindReverse(char, int) const"
+0x739b5c,Toshi::TVector4::MagnitudeSq,(void) const,?MagnitudeSq@TVector4@Toshi@@QBEMXZ,public: float __thiscall Toshi::TVector4::MagnitudeSq(void) const
+0x739b60,Toshi::TMatrix44::Scale,"(float, float, float)",?Scale@TMatrix44@Toshi@@QAEXMMM@Z,"public: void __thiscall Toshi::TMatrix44::Scale(float, float, float)"
+0x739b64,Toshi::TVector2::AddXZ,"(class Toshi::TVector3 &, class Toshi::TVector3 const &, class Toshi::TVector2 const &)",?AddXZ@TVector2@Toshi@@SGXAAVTVector3@2@ABV32@ABV12@@Z,"public: static void __stdcall Toshi::TVector2::AddXZ(class Toshi::TVector3 &, class Toshi::TVector3 const &, class Toshi::TVector2 const &)"
+0x739b68,Toshi::TMatrix44::Invert,(void),?Invert@TMatrix44@Toshi@@QAE_NXZ,public: bool __thiscall Toshi::TMatrix44::Invert(void)
+0x739b6c,Toshi::TMath::MINFLOAT,,?MINFLOAT@TMath@Toshi@@2MB,public: static float const Toshi::TMath::MINFLOAT
+0x739b70,Toshi::TMath::Sign,(float),?Sign@TMath@Toshi@@SGMM@Z,public: static float __stdcall Toshi::TMath::Sign(float)
+0x739b74,Toshi::TVector2::operator*,(class Toshi::TVector2 const &) const,??DTVector2@Toshi@@QBE?AV01@ABV01@@Z,public: class Toshi::TVector2 __thiscall Toshi::TVector2::operator*(class Toshi::TVector2 const &) const
+0x739b78,Toshi::TVector3::operator/,(float) const,??KTVector3@Toshi@@QBE?AV01@M@Z,public: class Toshi::TVector3 __thiscall Toshi::TVector3::operator/(float) const
+0x739b7c,Toshi::TVector2::Abs,(class Toshi::TVector2 const &),?Abs@TVector2@Toshi@@QAEXABV12@@Z,public: void __thiscall Toshi::TVector2::Abs(class Toshi::TVector2 const &)
+0x739b80,Toshi::TVector2::Negate,(void),?Negate@TVector2@Toshi@@QAEXXZ,public: void __thiscall Toshi::TVector2::Negate(void)
+0x739b84,Toshi::TVector2::SetPerpendicular,(void),?SetPerpendicular@TVector2@Toshi@@QAEXXZ,public: void __thiscall Toshi::TVector2::SetPerpendicular(void)
+0x739b88,Toshi::TMath::GetAxisChangeLimit3D,"(class Toshi::TVector3 const &, class Toshi::TVector3 const &, class Toshi::TVector3 const &, float, class Toshi::TVector3 &)",?GetAxisChangeLimit3D@TMath@Toshi@@SGXABVTVector3@2@00MAAV32@@Z,"public: static void __stdcall Toshi::TMath::GetAxisChangeLimit3D(class Toshi::TVector3 const &, class Toshi::TVector3 const &, class Toshi::TVector3 const &, float, class Toshi::TVector3 &)"
+0x739b8c,Toshi::TMatrix44::RotateVector,"(class Toshi::TVector3 &, class Toshi::TMatrix44 const &, class Toshi::TVector3 const &)",?RotateVector@TMatrix44@Toshi@@SGXAAVTVector3@2@ABV12@ABV32@@Z,"public: static void __stdcall Toshi::TMatrix44::RotateVector(class Toshi::TVector3 &, class Toshi::TMatrix44 const &, class Toshi::TVector3 const &)"
+0x739b90,Toshi::TSystem::StringCopy,"(char *, char const *, int)",?StringCopy@TSystem@Toshi@@SGPBDPADPBDH@Z,"public: static char const * __stdcall Toshi::TSystem::StringCopy(char *, char const *, int)"
+0x739b94,Toshi::TRandom::GetFloatMinMax,"(float, float)",?GetFloatMinMax@TRandom@Toshi@@QAEMMM@Z,"public: float __thiscall Toshi::TRandom::GetFloatMinMax(float, float)"
+0x739b98,Toshi::TWString::CompareNoCase,"(unsigned short const *, int) const",?CompareNoCase@TWString@Toshi@@QBEHPBGH@Z,"public: int __thiscall Toshi::TWString::CompareNoCase(unsigned short const *, int) const"
+0x739b9c,Toshi::TWString::operator==,(class Toshi::TWString const &) const,??8TWString@Toshi@@QBE_NABV01@@Z,public: bool __thiscall Toshi::TWString::operator==(class Toshi::TWString const &) const
+0x739ba0,Toshi::TMath::Log,(float),?Log@TMath@Toshi@@SGMM@Z,public: static float __stdcall Toshi::TMath::Log(float)
+0x739ba4,Toshi::TWString::Compare,"(unsigned short const *, int) const",?Compare@TWString@Toshi@@QBEHPBGH@Z,"public: int __thiscall Toshi::TWString::Compare(unsigned short const *, int) const"
+0x739ba8,Toshi::TMath::TruncToInt,(float),?TruncToInt@TMath@Toshi@@SGHM@Z,public: static int __stdcall Toshi::TMath::TruncToInt(float)
+0x739bac,Toshi::TCString::operator+,(class Toshi::TCString const &) const,??HTCString@Toshi@@QBE?AV01@ABV01@@Z,public: class Toshi::TCString __thiscall Toshi::TCString::operator+(class Toshi::TCString const &) const
+0x739bb0,Toshi::TMatrix44::Multiply,"(class Toshi::TMatrix44 const &, float)",?Multiply@TMatrix44@Toshi@@QAEXABV12@M@Z,"public: void __thiscall Toshi::TMatrix44::Multiply(class Toshi::TMatrix44 const &, float)"
+0x739bb4,Toshi::TVector3::Abs,(void),?Abs@TVector3@Toshi@@QAEXXZ,public: void __thiscall Toshi::TVector3::Abs(void)
+0x739bb8,Toshi::TScheduler::DestroyTask,(class Toshi::TTask &),?DestroyTask@TScheduler@Toshi@@QAEXAAVTTask@2@@Z,public: void __thiscall Toshi::TScheduler::DestroyTask(class Toshi::TTask &)
+0x739bbc,Toshi::TAABox::ComparePlane,(class Toshi::TPlane &),?ComparePlane@TAABox@Toshi@@QAE?AW4PlaneComparison@TPlane@2@AAV42@@Z,public: enum Toshi::TPlane::PlaneComparison __thiscall Toshi::TAABox::ComparePlane(class Toshi::TPlane &)
+0x739bc0,Toshi::TVector3::Multiply,"(class Toshi::TVector3 const &, float)",?Multiply@TVector3@Toshi@@QAEXABV12@M@Z,"public: void __thiscall Toshi::TVector3::Multiply(class Toshi::TVector3 const &, float)"
+0x739bc4,Toshi::TMath::Exp,(float),?Exp@TMath@Toshi@@SGMM@Z,public: static float __stdcall Toshi::TMath::Exp(float)
+0x739bc8,Toshi::TVector3::Distance,"(class Toshi::TVector3 const &, class Toshi::TVector3 const &)",?Distance@TVector3@Toshi@@SGMABV12@0@Z,"public: static float __stdcall Toshi::TVector3::Distance(class Toshi::TVector3 const &, class Toshi::TVector3 const &)"
+0x739bcc,Toshi::TVector2::Distance,"(class Toshi::TVector2 const &, class Toshi::TVector2 const &)",?Distance@TVector2@Toshi@@SGMABV12@0@Z,"public: static float __stdcall Toshi::TVector2::Distance(class Toshi::TVector2 const &, class Toshi::TVector2 const &)"
+0x739bd0,Toshi::TCString::Find,"(char, int) const",?Find@TCString@Toshi@@QBEHDH@Z,"public: int __thiscall Toshi::TCString::Find(char, int) const"
+0x739bd4,Toshi::TCString::operator!=,(class Toshi::TCString const &) const,??9TCString@Toshi@@QBE_NABV01@@Z,public: bool __thiscall Toshi::TCString::operator!=(class Toshi::TCString const &) const
+0x739bd8,Toshi::TVector4::VEC_ZERO,,?VEC_ZERO@TVector4@Toshi@@2V12@B,public: static class Toshi::TVector4 const Toshi::TVector4::VEC_ZERO
+0x739bdc,Toshi::TSystem::StringFindChar,"(char const *, char)",?StringFindChar@TSystem@Toshi@@SGPBDPBDD@Z,"public: static char const * __stdcall Toshi::TSystem::StringFindChar(char const *, char)"
+0x739be0,Toshi::TCString::Truncate,(int),?Truncate@TCString@Toshi@@QAEXH@Z,public: void __thiscall Toshi::TCString::Truncate(int)
+0x739be4,Toshi::TMath::Pow,"(float, float)",?Pow@TMath@Toshi@@SGMMM@Z,"public: static float __stdcall Toshi::TMath::Pow(float, float)"
+0x739be8,Toshi::TSystem::StringCompare,"(unsigned short const *, unsigned short const *, int)",?StringCompare@TSystem@Toshi@@SGHPBG0H@Z,"public: static int __stdcall Toshi::TSystem::StringCompare(unsigned short const *, unsigned short const *, int)"
+0x739bec,Toshi::TLocale::GetVolatile,(class Toshi::TWString const &),?GetVolatile@TLocale@Toshi@@QAE?AVTLString@2@ABVTWString@2@@Z,public: class Toshi::TLString __thiscall Toshi::TLocale::GetVolatile(class Toshi::TWString const &)
+0x739bf0,Toshi::TWString::Print,(void) const,?Print@TWString@Toshi@@QBEABV12@XZ,public: class Toshi::TWString const & __thiscall Toshi::TWString::Print(void) const
+0x739bf4,Toshi::TVector3::VEC_NEGY,,?VEC_NEGY@TVector3@Toshi@@2V12@B,public: static class Toshi::TVector3 const Toshi::TVector3::VEC_NEGY
+0x739bf8,Toshi::TTask::GetFlags,(void) const,?GetFlags@TTask@Toshi@@QBEIXZ,public: unsigned int __thiscall Toshi::TTask::GetFlags(void) const
+0x739bfc,Toshi::TMath::MININT,,?MININT@TMath@Toshi@@2HB,public: static int const Toshi::TMath::MININT
+0x739c00,Toshi::TFreeList::~TFreeList,(void),??1TFreeList@Toshi@@QAE@XZ,public: __thiscall Toshi::TFreeList::~TFreeList(void)
+0x739c04,Toshi::TFreeList::TFreeList,"(int, int, int, char *)",??0TFreeList@Toshi@@QAE@HHHPAD@Z,"public: __thiscall Toshi::TFreeList::TFreeList(int, int, int, char *)"
+0x739c08,Toshi::TVector2::Abs,(void),?Abs@TVector2@Toshi@@QAEXXZ,public: void __thiscall Toshi::TVector2::Abs(void)
+0x739c0c,Toshi::TMath::SQRT_TWO,,?SQRT_TWO@TMath@Toshi@@2MB,public: static float const Toshi::TMath::SQRT_TWO
+0x739c10,Toshi::TVector3::RotateX,(float),?RotateX@TVector3@Toshi@@QAEXM@Z,public: void __thiscall Toshi::TVector3::RotateX(float)
+0x739c14,Toshi::TVector2::operator-,(class Toshi::TVector2 const &) const,??GTVector2@Toshi@@QBE?AV01@ABV01@@Z,public: class Toshi::TVector2 __thiscall Toshi::TVector2::operator-(class Toshi::TVector2 const &) const
+0x739c18,Toshi::TLocale::GetTemporary,(unsigned short const *),?GetTemporary@TLocale@Toshi@@QAE?AVTLString@2@PBG@Z,public: class Toshi::TLString __thiscall Toshi::TLocale::GetTemporary(unsigned short const *)
+0x739c1c,Toshi::TVector3::Subtract,"(class Toshi::TVector3 const &, class Toshi::TVector3 const &)",?Subtract@TVector3@Toshi@@QAEXABV12@0@Z,"public: void __thiscall Toshi::TVector3::Subtract(class Toshi::TVector3 const &, class Toshi::TVector3 const &)"
+0x739c20,Toshi::TMatrix44::Translate,(class Toshi::TVector3 const &),?Translate@TMatrix44@Toshi@@QAEXABVTVector3@2@@Z,public: void __thiscall Toshi::TMatrix44::Translate(class Toshi::TVector3 const &)
+0x739c24,Toshi::TVector2::Subtract,(class Toshi::TVector2 const &),?Subtract@TVector2@Toshi@@QAEXABV12@@Z,public: void __thiscall Toshi::TVector2::Subtract(class Toshi::TVector2 const &)
+0x739c28,Toshi::TVector2::IsEqual,(class Toshi::TVector2 const &) const,?IsEqual@TVector2@Toshi@@QBE_NABV12@@Z,public: bool __thiscall Toshi::TVector2::IsEqual(class Toshi::TVector2 const &) const
+0x739c2c,Toshi::TMath::SphereIntersectionPlanar,"(class Toshi::TVector3 const &, float, class Toshi::TVector3 const &, float, float *, class Toshi::TVector3 *, float *)",?SphereIntersectionPlanar@TMath@Toshi@@SG_NABVTVector3@2@M0MPAMPAV32@1@Z,"public: static bool __stdcall Toshi::TMath::SphereIntersectionPlanar(class Toshi::TVector3 const &, float, class Toshi::TVector3 const &, float, float *, class Toshi::TVector3 *, float *)"
+0x739c30,Toshi::TMath::LineSegmentVsLine2D,"(class Toshi::TVector2 const &, class Toshi::TVector2 const &, class Toshi::TVector2 const &, class Toshi::TVector2 const &, class Toshi::TVector2 &)",?LineSegmentVsLine2D@TMath@Toshi@@SG_NABVTVector2@2@000AAV32@@Z,"public: static bool __stdcall Toshi::TMath::LineSegmentVsLine2D(class Toshi::TVector2 const &, class Toshi::TVector2 const &, class Toshi::TVector2 const &, class Toshi::TVector2 const &, class Toshi::TVector2 &)"
+0x739c34,Toshi::TVector2::operator/,(float) const,??KTVector2@Toshi@@QBE?AV01@M@Z,public: class Toshi::TVector2 __thiscall Toshi::TVector2::operator/(float) const
+0x739c38,Toshi::TCString::Mid,"(int, int) const",?Mid@TCString@Toshi@@QBE?AV12@HH@Z,"public: class Toshi::TCString __thiscall Toshi::TCString::Mid(int, int) const"
+0x739c3c,Toshi::TCString::TCString,(unsigned short const *),??0TCString@Toshi@@QAE@PBG@Z,public: __thiscall Toshi::TCString::TCString(unsigned short const *)
+0x739c40,Toshi::TWString::operator=,(class Toshi::TCString &),??4TWString@Toshi@@QAEAAV01@AAVTCString@1@@Z,public: class Toshi::TWString & __thiscall Toshi::TWString::operator=(class Toshi::TCString &)
+0x739c44,*Toshi::TFileManager::s_pFileManager,,?s_pFileManager@TFileManager@Toshi@@0PAV12@A,private: static class Toshi::TFileManager *Toshi::TFileManager::s_pFileManager
+0x739c48,Toshi::TLocale::GetVolatile,(unsigned short const *),?GetVolatile@TLocale@Toshi@@QAE?AVTLString@2@PBG@Z,public: class Toshi::TLString __thiscall Toshi::TLocale::GetVolatile(unsigned short const *)
+0x739c4c,Toshi::TFileManager::FindFileSystem,(class Toshi::TCString const &),?FindFileSystem@TFileManager@Toshi@@QAEPAVTFileSystem@2@ABVTCString@2@@Z,public: class Toshi::TFileSystem * __thiscall Toshi::TFileManager::FindFileSystem(class Toshi::TCString const &)
+0x739c50,Toshi::TCString::Concat,"(char const *, int)",?Concat@TCString@Toshi@@QAEAAV12@PBDH@Z,"public: class Toshi::TCString & __thiscall Toshi::TCString::Concat(char const *, int)"
+0x739c54,Toshi::TWString::TWString,(class Toshi::TWString const &),??0TWString@Toshi@@QAE@ABV01@@Z,public: __thiscall Toshi::TWString::TWString(class Toshi::TWString const &)
+0x739c58,Toshi::TPWString::Compare,(class Toshi::TPWString const &) const,?Compare@TPWString@Toshi@@QBEHABV12@@Z,public: int __thiscall Toshi::TPWString::Compare(class Toshi::TPWString const &) const
+0x739c5c,Toshi::TMath::HALF_PI,,?HALF_PI@TMath@Toshi@@2MB,public: static float const Toshi::TMath::HALF_PI
+0x739c60,Toshi::TMath::MAXINT,,?MAXINT@TMath@Toshi@@2HB,public: static int const Toshi::TMath::MAXINT
+0x739c64,Toshi::TCString::operator=,(unsigned short const *),??4TCString@Toshi@@QAEAAV01@PBG@Z,public: class Toshi::TCString & __thiscall Toshi::TCString::operator=(unsigned short const *)
+0x739c68,Toshi::TWString::TWString,(class Toshi::TCString const &),??0TWString@Toshi@@QAE@ABVTCString@1@@Z,public: __thiscall Toshi::TWString::TWString(class Toshi::TCString const &)
+0x739c6c,Toshi::TCString::operator=,(class Toshi::TCString &),??4TCString@Toshi@@QAEAAV01@AAV01@@Z,public: class Toshi::TCString & __thiscall Toshi::TCString::operator=(class Toshi::TCString &)
+0x739c70,Toshi::TMath::FloorToInt,(float),?FloorToInt@TMath@Toshi@@SGHM@Z,public: static int __stdcall Toshi::TMath::FloorToInt(float)
+0x739c74,Toshi::TVector2::DotProduct,"(class Toshi::TVector2 const &, class Toshi::TVector2 const &)",?DotProduct@TVector2@Toshi@@SGMABV12@0@Z,"public: static float __stdcall Toshi::TVector2::DotProduct(class Toshi::TVector2 const &, class Toshi::TVector2 const &)"
+0x739c78,Toshi::TVector2::Normalise,(void),?Normalise@TVector2@Toshi@@QAEXXZ,public: void __thiscall Toshi::TVector2::Normalise(void)
+0x739c7c,Toshi::TVector2::Magnitude,(void) const,?Magnitude@TVector2@Toshi@@QBEMXZ,public: float __thiscall Toshi::TVector2::Magnitude(void) const
+0x739c80,Toshi::TMath::MAXFLOAT,,?MAXFLOAT@TMath@Toshi@@2MB,public: static float const Toshi::TMath::MAXFLOAT
+0x739c84,Toshi::TRandom::GetInt,(int),?GetInt@TRandom@Toshi@@QAEHH@Z,public: int __thiscall Toshi::TRandom::GetInt(int)
+0x739c88,Toshi::TVector2::DistanceSq,"(class Toshi::TVector2 const &, class Toshi::TVector2 const &)",?DistanceSq@TVector2@Toshi@@SGMABV12@0@Z,"public: static float __stdcall Toshi::TVector2::DistanceSq(class Toshi::TVector2 const &, class Toshi::TVector2 const &)"
+0x739c8c,Toshi::TMath::Clip,"(int &, int, int)",?Clip@TMath@Toshi@@SGXAAHHH@Z,"public: static void __stdcall Toshi::TMath::Clip(int &, int, int)"
+0x739c90,Toshi::TObject::~TObject,(void),??1TObject@Toshi@@MAE@XZ,protected: virtual __thiscall Toshi::TObject::~TObject(void)
+0x739c94,tfree,(void *),?tfree@@YGXPAX@Z,void __stdcall tfree(void *)
+0x739c98,Toshi::TGenericListener::TGenericListener,(void),??0TGenericListener@Toshi@@IAE@XZ,protected: __thiscall Toshi::TGenericListener::TGenericListener(void)
+0x739c9c,Toshi::TObject::TObject,(void),??0TObject@Toshi@@IAE@XZ,protected: __thiscall Toshi::TObject::TObject(void)
+0x739ca0,tmalloc,"(int, char *, int)",?tmalloc@@YGPAXHPADH@Z,"void * __stdcall tmalloc(int, char *, int)"
+0x739ca4,Toshi::TLocale::GetTemporary,(class Toshi::TWString const &),?GetTemporary@TLocale@Toshi@@QAE?AVTLString@2@ABVTWString@2@@Z,public: class Toshi::TLString __thiscall Toshi::TLocale::GetTemporary(class Toshi::TWString const &)
+0x739ca8,Toshi::TSystem::GetLocale,(void),?GetLocale@TSystem@Toshi@@SGPAVTLocale@2@XZ,public: static class Toshi::TLocale * __stdcall Toshi::TSystem::GetLocale(void)
+0x739cac,Toshi::TWString::~TWString,(void),??1TWString@Toshi@@QAE@XZ,public: __thiscall Toshi::TWString::~TWString(void)
+0x739cb0,Toshi::TWString::TWString,(char const *),??0TWString@Toshi@@QAE@PBD@Z,public: __thiscall Toshi::TWString::TWString(char const *)
+0x739cb4,Toshi::TLString::ms_wsEmpty,,?ms_wsEmpty@TLString@Toshi@@2VTWString@2@B,public: static class Toshi::TWString const Toshi::TLString::ms_wsEmpty
+0x739cb8,Toshi::TPWString::ms_sEmpty,,?ms_sEmpty@TPWString@Toshi@@2VTWString@2@B,public: static class Toshi::TWString const Toshi::TPWString::ms_sEmpty
+0x739cbc,Toshi::TCString::Compare,"(char const *, int) const",?Compare@TCString@Toshi@@QBEHPBDH@Z,"public: int __thiscall Toshi::TCString::Compare(char const *, int) const"
+0x739cc0,Toshi::TCString::~TCString,(void),??1TCString@Toshi@@QAE@XZ,public: __thiscall Toshi::TCString::~TCString(void)
+0x739cc4,Toshi::TCString::TCString,(class Toshi::TWString const &),??0TCString@Toshi@@QAE@ABVTWString@1@@Z,public: __thiscall Toshi::TCString::TCString(class Toshi::TWString const &)
+0x739cc8,Toshi::TLocale::Get,(int),?Get@TLocale@Toshi@@QAE?AVTLString@2@H@Z,public: class Toshi::TLString __thiscall Toshi::TLocale::Get(int)
+0x739ccc,Toshi::TGenericListener::Connect,"(class Toshi::TGenericEmitter *, void *, bool (__stdcall *)(void *, void *, void *), int)",?Connect@TGenericListener@Toshi@@IAEXPAVTGenericEmitter@2@PAXP6G_N111@ZH@Z,"protected: void __thiscall Toshi::TGenericListener::Connect(class Toshi::TGenericEmitter *, void *, bool (__stdcall *)(void *, void *, void *), int)"
+0x739cd0,Toshi::TRandom::GetInt,"(int, int)",?GetInt@TRandom@Toshi@@QAEHHH@Z,"public: int __thiscall Toshi::TRandom::GetInt(int, int)"
+0x739cd4,Toshi::TCStringPool::Get,(char const *),?Get@TCStringPool@Toshi@@QAE?AVTPCString@2@PBD@Z,public: class Toshi::TPCString __thiscall Toshi::TCStringPool::Get(char const *)
+0x739cd8,Toshi::TClass::TClass,"(char const *, class Toshi::TClass *, class Toshi::TObject * (__stdcall *)(void), class Toshi::TObject * (__stdcall *)(void *), void (__stdcall *)(void), void (__stdcall *)(void), unsigned int)",??0TClass@Toshi@@QAE@PBDPAV01@P6GPAVTObject@1@XZP6GPAV21@PAX@ZP6GXXZ5I@Z,"public: __thiscall Toshi::TClass::TClass(char const *, class Toshi::TClass *, class Toshi::TObject * (__stdcall *)(void), class Toshi::TObject * (__stdcall *)(void *), void (__stdcall *)(void), void (__stdcall *)(void), unsigned int)"
+0x739cdc,Toshi::TLocalisedString::Delete,(void),?Delete@TLocalisedString@Toshi@@AAEXXZ,private: void __thiscall Toshi::TLocalisedString::Delete(void)
+0x739ce0,Toshi::TObject::m_sClass,,?m_sClass@TObject@Toshi@@2VTClass@2@A,public: static class Toshi::TClass Toshi::TObject::m_sClass
+0x739ce4,Toshi::TGenericListener::~TGenericListener,(void),??1TGenericListener@Toshi@@IAE@XZ,protected: __thiscall Toshi::TGenericListener::~TGenericListener(void)
+0x739ce8,Toshi::TTask::~TTask,(void),??1TTask@Toshi@@UAE@XZ,public: virtual __thiscall Toshi::TTask::~TTask(void)
+0x739cec,Toshi::TPooledCString::Delete,(void),?Delete@TPooledCString@Toshi@@AAEXXZ,private: void __thiscall Toshi::TPooledCString::Delete(void)
+0x739cf0,Toshi::TTask::OnDeactivate,(void),?OnDeactivate@TTask@Toshi@@MAEXXZ,protected: virtual void __thiscall Toshi::TTask::OnDeactivate(void)
+0x739cf4,Toshi::TTask::OnActivate,(void),?OnActivate@TTask@Toshi@@MAEXXZ,protected: virtual void __thiscall Toshi::TTask::OnActivate(void)
+0x739cf8,Toshi::TObject::vftable,,??_7TObject@Toshi@@6B@,const Toshi::TObject::`vftable'
+0x739cfc,Toshi::TFreeList::Delete,(void *),?Delete@TFreeList@Toshi@@QAEXPAX@Z,public: void __thiscall Toshi::TFreeList::Delete(void *)
+0x739d00,Toshi::TFreeList::New,(unsigned int),?New@TFreeList@Toshi@@QAEPAXI@Z,public: void * __thiscall Toshi::TFreeList::New(unsigned int)
+0x739d04,Toshi::TVector3::Magnitude,(void) const,?Magnitude@TVector3@Toshi@@QBEMXZ,public: float __thiscall Toshi::TVector3::Magnitude(void) const
+0x739d08,Toshi::TVector3::VEC_ZERO,,?VEC_ZERO@TVector3@Toshi@@2V12@B,public: static class Toshi::TVector3 const Toshi::TVector3::VEC_ZERO
+0x739d0c,Toshi::TPCString::ms_sEmpty,,?ms_sEmpty@TPCString@Toshi@@2VTCString@2@B,public: static class Toshi::TCString const Toshi::TPCString::ms_sEmpty
+0x739d10,Toshi::TCString::TCString,(void),??0TCString@Toshi@@QAE@XZ,public: __thiscall Toshi::TCString::TCString(void)
+0x739d14,Toshi::TVector3::VEC_POSX,,?VEC_POSX@TVector3@Toshi@@2V12@B,public: static class Toshi::TVector3 const Toshi::TVector3::VEC_POSX
+0x739d18,Toshi::TSystem::MemCopy,"(void *, void const *, unsigned int)",?MemCopy@TSystem@Toshi@@SGPAXPAXPBXI@Z,"public: static void * __stdcall Toshi::TSystem::MemCopy(void *, void const *, unsigned int)"
+0x739d1c,Toshi::TCString::GetString,(int) const,?GetString@TCString@Toshi@@QBEPBDH@Z,public: char const * __thiscall Toshi::TCString::GetString(int) const
+0x739d20,Toshi::TCString::operator char const *,(void) const,??BTCString@Toshi@@QBEPBDXZ,public: char const * __thiscall Toshi::TCString::operator char const *(void) const
+0x739d24,Toshi::TObject::Delete,(void),?Delete@TObject@Toshi@@UAEXXZ,public: virtual void __thiscall Toshi::TObject::Delete(void)
+0x739d28,Toshi::TCString::operator=,(char const *),??4TCString@Toshi@@QAEAAV01@PBD@Z,public: class Toshi::TCString & __thiscall Toshi::TCString::operator=(char const *)
+0x739d2c,Toshi::TGenericEmitter::TGenericEmitter,(void *),??0TGenericEmitter@Toshi@@IAE@PAX@Z,protected: __thiscall Toshi::TGenericEmitter::TGenericEmitter(void *)
+0x739d30,Toshi::TGenericEmitter::Throw,(void *),?Throw@TGenericEmitter@Toshi@@IAEXPAX@Z,protected: void __thiscall Toshi::TGenericEmitter::Throw(void *)
+0x739d34,Toshi::TCString::TCString,(char const *),??0TCString@Toshi@@QAE@PBD@Z,public: __thiscall Toshi::TCString::TCString(char const *)
+0x739d38,Toshi::TPCString::Compare,(class Toshi::TPCString const &) const,?Compare@TPCString@Toshi@@QBEHABV12@@Z,public: int __thiscall Toshi::TPCString::Compare(class Toshi::TPCString const &) const
+0x739d3c,Toshi::TTask::TTask,(void),??0TTask@Toshi@@QAE@XZ,public: __thiscall Toshi::TTask::TTask(void)
+0x739d40,Toshi::TGenericEmitter::~TGenericEmitter,(void),??1TGenericEmitter@Toshi@@IAE@XZ,protected: __thiscall Toshi::TGenericEmitter::~TGenericEmitter(void)
+0x739d44,Toshi::TScheduler::CreateTask,"(class Toshi::TClass const &, class Toshi::TTask *)",?CreateTask@TScheduler@Toshi@@QAEPAVTTask@2@ABVTClass@2@PAV32@@Z,"public: class Toshi::TTask * __thiscall Toshi::TScheduler::CreateTask(class Toshi::TClass const &, class Toshi::TTask *)"
+0x739d48,Toshi::TTask::Activate,(bool),?Activate@TTask@Toshi@@QAEX_N@Z,public: void __thiscall Toshi::TTask::Activate(bool)
+0x739d4c,Toshi::TKernelInterface::GetScheduler,(void) const,?GetScheduler@TKernelInterface@Toshi@@QBEPAVTScheduler@2@XZ,public: class Toshi::TScheduler * __thiscall Toshi::TKernelInterface::GetScheduler(void) const
+0x739d50,Toshi::THPTimer::~THPTimer,(void),??1THPTimer@Toshi@@QAE@XZ,public: __thiscall Toshi::THPTimer::~THPTimer(void)
+0x739d54,Toshi::THPTimer::THPTimer,(void),??0THPTimer@Toshi@@QAE@XZ,public: __thiscall Toshi::THPTimer::THPTimer(void)
+0x739d58,Toshi::TTask::OnCreate,(void),?OnCreate@TTask@Toshi@@MAE_NXZ,protected: virtual bool __thiscall Toshi::TTask::OnCreate(void)
+0x739d5c,Toshi::TObject::IsExactly,(class Toshi::TClass const &) const,?IsExactly@TObject@Toshi@@QBE_NABVTClass@2@@Z,public: bool __thiscall Toshi::TObject::IsExactly(class Toshi::TClass const &) const
+0x739d60,Toshi::TMath::Clip,"(float &, float, float)",?Clip@TMath@Toshi@@SGXAAMMM@Z,"public: static void __stdcall Toshi::TMath::Clip(float &, float, float)"
+0x739d64,Toshi::TTask::OnUpdate,(float),?OnUpdate@TTask@Toshi@@MAE_NM@Z,protected: virtual bool __thiscall Toshi::TTask::OnUpdate(float)
+0x739d68,Toshi::TFile::Create,"(class Toshi::TCString const &, unsigned int)",?Create@TFile@Toshi@@SGPAV12@ABVTCString@2@I@Z,"public: static class Toshi::TFile * __stdcall Toshi::TFile::Create(class Toshi::TCString const &, unsigned int)"
+0x739d6c,Toshi::TTask::m_sClass,,?m_sClass@TTask@Toshi@@2VTClass@2@A,public: static class Toshi::TClass Toshi::TTask::m_sClass
+0x739d70,Toshi::TFile::Destroy,(class Toshi::TFile *),?Destroy@TFile@Toshi@@SGXPAV12@@Z,public: static void __stdcall Toshi::TFile::Destroy(class Toshi::TFile *)
+0x739d74,Toshi::TObject::GetClass,(void) const,?GetClass@TObject@Toshi@@UBEAAVTClass@2@XZ,public: virtual class Toshi::TClass & __thiscall Toshi::TObject::GetClass(void) const
+0x739d78,Toshi::TTask::Create,(void),?Create@TTask@Toshi@@UAE_NXZ,public: virtual bool __thiscall Toshi::TTask::Create(void)
+0x739d7c,Toshi::TClass::GetName,(void) const,?GetName@TClass@Toshi@@QBEPBDXZ,public: char const * __thiscall Toshi::TClass::GetName(void) const
+0x739d80,Toshi::TTask::OnUpdateKernelPaused,(void),?OnUpdateKernelPaused@TTask@Toshi@@MAE_NXZ,protected: virtual bool __thiscall Toshi::TTask::OnUpdateKernelPaused(void)
+0x739d84,Toshi::TTask::OnChildDying,(class Toshi::TTask const *),?OnChildDying@TTask@Toshi@@MAE_NPBV12@@Z,protected: virtual bool __thiscall Toshi::TTask::OnChildDying(class Toshi::TTask const *)
+0x739d88,Toshi::TTask::CreateFailed,(void),?CreateFailed@TTask@Toshi@@UAE_NXZ,public: virtual bool __thiscall Toshi::TTask::CreateFailed(void)
+0x739d8c,*Toshi::TSystem::ms_aScratchMem,,?ms_aScratchMem@TSystem@Toshi@@0PAEA,private: static unsigned char *Toshi::TSystem::ms_aScratchMem
+0x739d90,Toshi::TSystem::StringFormat,"(char *, char const *, ...)",?StringFormat@TSystem@Toshi@@SAHPADPBDZZ,"public: static int __cdecl Toshi::TSystem::StringFormat(char *, char const *, ...)"
+0x739d94,Toshi::TTask::OnChildDied,"(class Toshi::TClass const &, class Toshi::TTask const *)",?OnChildDied@TTask@Toshi@@MAEXABVTClass@2@PBV12@@Z,"protected: virtual void __thiscall Toshi::TTask::OnChildDied(class Toshi::TClass const &, class Toshi::TTask const *)"
+0x739d98,Toshi::TMemory::GetHALMemInfo,(struct Toshi::TMemory::HALMemInfo &),?GetHALMemInfo@TMemory@Toshi@@SGXAAUHALMemInfo@12@@Z,public: static void __stdcall Toshi::TMemory::GetHALMemInfo(struct Toshi::TMemory::HALMemInfo &)
+0x739d9c,Toshi::TFile::CPrintf,"(char const *, ...)",?CPrintf@TFile@Toshi@@QAAHPBDZZ,"public: int __cdecl Toshi::TFile::CPrintf(char const *, ...)"
+0x739da0,Toshi::TMemory::DebugPrintHALMemInfo,(char const *),?DebugPrintHALMemInfo@TMemory@Toshi@@SGXPBD@Z,public: static void __stdcall Toshi::TMemory::DebugPrintHALMemInfo(char const *)
+0x739da4,Toshi::TCString::Format,"(char const *, ...)",?Format@TCString@Toshi@@QAAAAV12@PBDZZ,"public: class Toshi::TCString & __cdecl Toshi::TCString::Format(char const *, ...)"
+0x739da8,Toshi::operator+,"(char const *, class Toshi::TCString const &)",??HToshi@@YG?AVTCString@0@PBDABV10@@Z,"class Toshi::TCString __stdcall Toshi::operator+(char const *, class Toshi::TCString const &)"
+0x739dac,Toshi::TCString::operator==,(class Toshi::TCString const &) const,??8TCString@Toshi@@QBE_NABV01@@Z,public: bool __thiscall Toshi::TCString::operator==(class Toshi::TCString const &) const
+0x739db0,Toshi::THPTimer::Update,(void),?Update@THPTimer@Toshi@@QAEXXZ,public: void __thiscall Toshi::THPTimer::Update(void)
+0x739db4,Toshi::THPTimer::GetCurrent,(void),?GetCurrent@THPTimer@Toshi@@QAEMXZ,public: float __thiscall Toshi::THPTimer::GetCurrent(void)
+0x739db8,Toshi::TCString::operator!=,(char const *) const,??9TCString@Toshi@@QBE_NPBD@Z,public: bool __thiscall Toshi::TCString::operator!=(char const *) const
+0x739dbc,Toshi::TLocale::ChangeLocale,(class Toshi::TLocaleInfo *),?ChangeLocale@TLocale@Toshi@@QAEXPAVTLocaleInfo@2@@Z,public: void __thiscall Toshi::TLocale::ChangeLocale(class Toshi::TLocaleInfo *)
+0x739dc0,Toshi::TLocale::ChangeLocale,(char const *),?ChangeLocale@TLocale@Toshi@@QAEXPBD@Z,public: void __thiscall Toshi::TLocale::ChangeLocale(char const *)
+0x739dc4,Toshi::TClass::Find,"(char const *, class Toshi::TClass const *)",?Find@TClass@Toshi@@SGPBV12@PBDPBV12@@Z,"public: static class Toshi::TClass const * __stdcall Toshi::TClass::Find(char const *, class Toshi::TClass const *)"
+0x739dc8,Toshi::TSystem::GetCStringPool,(void),?GetCStringPool@TSystem@Toshi@@SGPAVTCStringPool@2@XZ,public: static class Toshi::TCStringPool * __stdcall Toshi::TSystem::GetCStringPool(void)
+0x739dcc,Toshi::TPooledWString::Delete,(void),?Delete@TPooledWString@Toshi@@AAEXXZ,private: void __thiscall Toshi::TPooledWString::Delete(void)
+0x739dd0,Toshi::TLocale::FindLocaleInfo,(char const *),?FindLocaleInfo@TLocale@Toshi@@QAEPAVTLocaleInfo@2@PBD@Z,public: class Toshi::TLocaleInfo * __thiscall Toshi::TLocale::FindLocaleInfo(char const *)
+0x739dd4,Toshi::THPTimer::GetDelta,(void),?GetDelta@THPTimer@Toshi@@QAEMXZ,public: float __thiscall Toshi::THPTimer::GetDelta(void)
+0x739dd8,Toshi::THPTimer::Reset,(void),?Reset@THPTimer@Toshi@@QAEXXZ,public: void __thiscall Toshi::THPTimer::Reset(void)
+0x739ddc,Toshi::TCString::Length,(void) const,?Length@TCString@Toshi@@QBEHXZ,public: int __thiscall Toshi::TCString::Length(void) const
+0x739de0,Toshi::TMatrix44::SetTranslate,"(float, float, float)",?SetTranslate@TMatrix44@Toshi@@QAEXMMM@Z,"public: void __thiscall Toshi::TMatrix44::SetTranslate(float, float, float)"
+0x739de4,Toshi::TMatrix44::SetTranslate,(class Toshi::TVector3 const &),?SetTranslate@TMatrix44@Toshi@@QAEXABVTVector3@2@@Z,public: void __thiscall Toshi::TMatrix44::SetTranslate(class Toshi::TVector3 const &)
+0x739de8,Toshi::TMatrix44::SetFromQuaternion,(class Toshi::TQuaternion const &),?SetFromQuaternion@TMatrix44@Toshi@@QAEAAV12@ABVTQuaternion@2@@Z,public: class Toshi::TMatrix44 & __thiscall Toshi::TMatrix44::SetFromQuaternion(class Toshi::TQuaternion const &)
+0x739dec,Toshi::TMatrix44::Identity,(void),?Identity@TMatrix44@Toshi@@QAEXXZ,public: void __thiscall Toshi::TMatrix44::Identity(void)
+0x739df0,Toshi::TTask::GetScheduler,(void),?GetScheduler@TTask@Toshi@@QAEPAVTScheduler@2@XZ,public: class Toshi::TScheduler * __thiscall Toshi::TTask::GetScheduler(void)
+0x739df4,Toshi::TMatrix44::Multiply,(class Toshi::TMatrix44 const &),?Multiply@TMatrix44@Toshi@@QAEXABV12@@Z,public: void __thiscall Toshi::TMatrix44::Multiply(class Toshi::TMatrix44 const &)
+0x739df8,Toshi::TMatrix44::TransformVector,"(class Toshi::TVector3 &, class Toshi::TMatrix44 const &, class Toshi::TVector3 const &)",?TransformVector@TMatrix44@Toshi@@SGXAAVTVector3@2@ABV12@ABV32@@Z,"public: static void __stdcall Toshi::TMatrix44::TransformVector(class Toshi::TVector3 &, class Toshi::TMatrix44 const &, class Toshi::TVector3 const &)"
+0x739dfc,Toshi::TMatrix44::InvertOrthogonal,(void),?InvertOrthogonal@TMatrix44@Toshi@@QAEXXZ,public: void __thiscall Toshi::TMatrix44::InvertOrthogonal(void)
+0x739e00,Toshi::TScheduler::GetKernelInterface,(void),?GetKernelInterface@TScheduler@Toshi@@QAEPAVTKernelInterface@2@XZ,public: class Toshi::TKernelInterface * __thiscall Toshi::TScheduler::GetKernelInterface(void)
+0x739e04,Toshi::TVector3::RotateY,(float),?RotateY@TVector3@Toshi@@QAEXM@Z,public: void __thiscall Toshi::TVector3::RotateY(float)
+0x739e08,Toshi::TVector3::Multiply,(float),?Multiply@TVector3@Toshi@@QAEXM@Z,public: void __thiscall Toshi::TVector3::Multiply(float)
+0x739e0c,Toshi::TMath::PI,,?PI@TMath@Toshi@@2MB,public: static float const Toshi::TMath::PI
+0x739e10,Toshi::TVector3::Add,(class Toshi::TVector3 const &),?Add@TVector3@Toshi@@QAEXABV12@@Z,public: void __thiscall Toshi::TVector3::Add(class Toshi::TVector3 const &)
+0x739e14,Toshi::TVector3::Normalise,(void),?Normalise@TVector3@Toshi@@QAEXXZ,public: void __thiscall Toshi::TVector3::Normalise(void)
+0x739e18,Toshi::TVector3::Subtract,(class Toshi::TVector3 const &),?Subtract@TVector3@Toshi@@QAEXABV12@@Z,public: void __thiscall Toshi::TVector3::Subtract(class Toshi::TVector3 const &)
+0x739e1c,Toshi::TVector3::DotProduct,"(class Toshi::TVector3 const &, class Toshi::TVector3 const &)",?DotProduct@TVector3@Toshi@@SGMABV12@0@Z,"public: static float __stdcall Toshi::TVector3::DotProduct(class Toshi::TVector3 const &, class Toshi::TVector3 const &)"
+0x739e20,Toshi::TObject::IsA,(class Toshi::TClass const &) const,?IsA@TObject@Toshi@@QBE_NABVTClass@2@@Z,public: bool __thiscall Toshi::TObject::IsA(class Toshi::TClass const &) const
+0x739e24,Toshi::TVector4::Negate4,(void),?Negate4@TVector4@Toshi@@QAEXXZ,public: void __thiscall Toshi::TVector4::Negate4(void)
+0x739e28,Toshi::TGenericPriList::Insert,(class Toshi::TGenericPriList::TNode *),?Insert@TGenericPriList@Toshi@@IAEXPAVTNode@12@@Z,protected: void __thiscall Toshi::TGenericPriList::Insert(class Toshi::TGenericPriList::TNode *)
+0x739e2c,Toshi::TGenericListener::Disconnect,(void),?Disconnect@TGenericListener@Toshi@@IAEXXZ,protected: void __thiscall Toshi::TGenericListener::Disconnect(void)
+0x739e30,Toshi::TGenericDList::RemoveAll,(void),?RemoveAll@TGenericDList@Toshi@@IAEXXZ,protected: void __thiscall Toshi::TGenericDList::RemoveAll(void)
+0x739e34,Toshi::TClass::~TClass,(void),??1TClass@Toshi@@QAE@XZ,public: __thiscall Toshi::TClass::~TClass(void)
+0x739e38,Toshi::TCString::TCString,(class Toshi::TCString const &),??0TCString@Toshi@@QAE@ABV01@@Z,public: __thiscall Toshi::TCString::TCString(class Toshi::TCString const &)
+0x739e3c,Toshi::TMath::CeilToInt,(float),?CeilToInt@TMath@Toshi@@SGHM@Z,public: static int __stdcall Toshi::TMath::CeilToInt(float)
+0x739e40,Toshi::TTask::OnDestroy,(void),?OnDestroy@TTask@Toshi@@MAEXXZ,protected: virtual void __thiscall Toshi::TTask::OnDestroy(void)
+0x739e48,Toshi::TMSWindow::GetHWND,(void) const,?GetHWND@TMSWindow@Toshi@@QBEPAUHWND__@@XZ,public: struct HWND__* __thiscall Toshi::TMSWindow::GetHWND(void) const
+0x739e4c,Toshi::TRenderD3DInterface::GetMSWindow,(void),?GetMSWindow@TRenderD3DInterface@Toshi@@QAEPAVTMSWindow@2@XZ,public: class Toshi::TMSWindow * __thiscall Toshi::TRenderD3DInterface::GetMSWindow(void)
+0x739e50,Toshi::TIndexBlockResource::ms_oFreelist,,?ms_oFreelist@TIndexBlockResource@Toshi@@0VTFreeList@2@A,private: static class Toshi::TFreeList Toshi::TIndexBlockResource::ms_oFreelist
+0x739e54,Toshi::TVertexBlockResource::ms_oFreelist,,?ms_oFreelist@TVertexBlockResource@Toshi@@0VTFreeList@2@A,private: static class Toshi::TFreeList Toshi::TVertexBlockResource::ms_oFreelist
+0x739e58,Toshi::TTextureResourceHAL::ms_oFreelist,,?ms_oFreelist@TTextureResourceHAL@Toshi@@0VTFreeList@2@A,private: static class Toshi::TFreeList Toshi::TTextureResourceHAL::ms_oFreelist
+0x739e60,Toshi::TMaterial::m_sClass,,?m_sClass@TMaterial@Toshi@@2VTClass@2@A,public: static class Toshi::TClass Toshi::TMaterial::m_sClass
+0x739e64,Toshi::TGFXFileInstanceObject::SetTextureAlphas,"(unsigned char, unsigned char, unsigned char, unsigned char)",?SetTextureAlphas@TGFXFileInstanceObject@Toshi@@QAEXEEEE@Z,"public: void __thiscall Toshi::TGFXFileInstanceObject::SetTextureAlphas(unsigned char, unsigned char, unsigned char, unsigned char)"
+0x739e68,Toshi::TSkeletonInstance::IsAnimating,(short),?IsAnimating@TSkeletonInstance@Toshi@@QAEPAVTAnimation@2@F@Z,public: class Toshi::TAnimation * __thiscall Toshi::TSkeletonInstance::IsAnimating(short)
+0x739e6c,Toshi::TKeyframeLibraryManager::LoadLibrary,(char const *),?LoadLibrary@TKeyframeLibraryManager@Toshi@@QAEPAVTKeyframeLibrary@2@PBD@Z,public: class Toshi::TKeyframeLibrary * __thiscall Toshi::TKeyframeLibraryManager::LoadLibrary(char const *)
+0x739e70,Toshi::TKeyframeLibraryManager::UnloadLibrary,(class Toshi::TKeyframeLibrary *),?UnloadLibrary@TKeyframeLibraryManager@Toshi@@QAEXPAVTKeyframeLibrary@2@@Z,public: void __thiscall Toshi::TKeyframeLibraryManager::UnloadLibrary(class Toshi::TKeyframeLibrary *)
+0x739e74,Toshi::TSkeletonInstance::RemoveAnimation,"(class Toshi::TAnimation *, float)",?RemoveAnimation@TSkeletonInstance@Toshi@@QAEXPAVTAnimation@2@M@Z,"public: void __thiscall Toshi::TSkeletonInstance::RemoveAnimation(class Toshi::TAnimation *, float)"
+0x739e78,Toshi::TRenderInterface::DestroyResource,(class Toshi::TResource *),?DestroyResource@TRenderInterface@Toshi@@QAEXPAVTResource@2@@Z,public: void __thiscall Toshi::TRenderInterface::DestroyResource(class Toshi::TResource *)
+0x739e7c,Toshi::TResource::GetName,(void) const,?GetName@TResource@Toshi@@QBEPBDXZ,public: char const * __thiscall Toshi::TResource::GetName(void) const
+0x739e80,Toshi::TNullResource::m_sClass,,?m_sClass@TNullResource@Toshi@@2VTClass@2@A,public: static class Toshi::TClass Toshi::TNullResource::m_sClass
+0x739e84,Toshi::TAnimation::SetUpdateStateOnRemove,(bool),?SetUpdateStateOnRemove@TAnimation@Toshi@@QAE_N_N@Z,public: bool __thiscall Toshi::TAnimation::SetUpdateStateOnRemove(bool)
+0x739e88,Toshi::TAnimation::SetTime,(float),?SetTime@TAnimation@Toshi@@QAEMM@Z,public: float __thiscall Toshi::TAnimation::SetTime(float)
+0x739e8c,Toshi::TAnimation::SetWeight,(float),?SetWeight@TAnimation@Toshi@@QAEMM@Z,public: float __thiscall Toshi::TAnimation::SetWeight(float)
+0x739e90,Toshi::TAnimation::ChangeToManaged,(float),?ChangeToManaged@TAnimation@Toshi@@QAEXM@Z,public: void __thiscall Toshi::TAnimation::ChangeToManaged(float)
+0x739e94,Toshi::TTransformObject::TTransformObject,(class Toshi::TTransformObject const &),??0TTransformObject@Toshi@@QAE@ABV01@@Z,public: __thiscall Toshi::TTransformObject::TTransformObject(class Toshi::TTransformObject const &)
+0x739e98,Toshi::TSkeletonInstance::AddAnimation,"(short, float, float)",?AddAnimation@TSkeletonInstance@Toshi@@QAEPAVTAnimation@2@FMM@Z,"public: class Toshi::TAnimation * __thiscall Toshi::TSkeletonInstance::AddAnimation(short, float, float)"
+0x739e9c,Toshi::TCameraObject::SetProjType,(enum Toshi::TCameraObject::PROJTYPE),?SetProjType@TCameraObject@Toshi@@QAEXW4PROJTYPE@12@@Z,public: void __thiscall Toshi::TCameraObject::SetProjType(enum Toshi::TCameraObject::PROJTYPE)
+0x739ea0,Toshi::TSkeleton::GetBoneTransformLocal,"(int, int, float, unsigned short, class Toshi::TMatrix44 &)",?GetBoneTransformLocal@TSkeleton@Toshi@@QAEGHHMGAAVTMatrix44@2@@Z,"public: unsigned short __thiscall Toshi::TSkeleton::GetBoneTransformLocal(int, int, float, unsigned short, class Toshi::TMatrix44 &)"
+0x739ea4,Toshi::TGFXFileInstanceObject::SetTextureStages,"(signed char, signed char, signed char, signed char)",?SetTextureStages@TGFXFileInstanceObject@Toshi@@QAEXCCCC@Z,"public: void __thiscall Toshi::TGFXFileInstanceObject::SetTextureStages(signed char, signed char, signed char, signed char)"
+0x739ea8,Toshi::TSkeleton::GetBoneID,"(char const *, int)",?GetBoneID@TSkeleton@Toshi@@QAEHPBDH@Z,"public: int __thiscall Toshi::TSkeleton::GetBoneID(char const *, int)"
+0x739eac,Toshi::TRenderContext::EnableFog,(bool),?EnableFog@TRenderContext@Toshi@@QAEX_N@Z,public: void __thiscall Toshi::TRenderContext::EnableFog(bool)
+0x739eb0,Toshi::TSun::SetBiasColour,"(class Toshi::TVector3 const &, float)",?SetBiasColour@TSun@Toshi@@QAEXABVTVector3@2@M@Z,"public: void __thiscall Toshi::TSun::SetBiasColour(class Toshi::TVector3 const &, float)"
+0x739eb4,Toshi::TRenderContext::SetFogDistance,"(float, float)",?SetFogDistance@TRenderContext@Toshi@@QAEXMM@Z,"public: void __thiscall Toshi::TRenderContext::SetFogDistance(float, float)"
+0x739eb8,Toshi::TSceneObject::Recurse,(class Toshi::TScene &),?Recurse@TSceneObject@Toshi@@UAE_NAAVTScene@2@@Z,public: virtual bool __thiscall Toshi::TSceneObject::Recurse(class Toshi::TScene &)
+0x739ebc,Toshi::TGFXFileObject::CreateInstance,"(char const *, class Toshi::TResource *)",?CreateInstance@TGFXFileObject@Toshi@@QAEPAVTGFXFileInstanceObject@2@PBDPAVTResource@2@@Z,"public: class Toshi::TGFXFileInstanceObject * __thiscall Toshi::TGFXFileObject::CreateInstance(char const *, class Toshi::TResource *)"
+0x739ec0,Toshi::TSceneObject::GetLocalMatrix,(class Toshi::TMatrix44 &),?GetLocalMatrix@TSceneObject@Toshi@@UAEXAAVTMatrix44@2@@Z,public: virtual void __thiscall Toshi::TSceneObject::GetLocalMatrix(class Toshi::TMatrix44 &)
+0x739ec4,Toshi::TResource::OnLostDevice,(void),?OnLostDevice@TResource@Toshi@@UAE_NXZ,public: virtual bool __thiscall Toshi::TResource::OnLostDevice(void)
+0x739ec8,Toshi::TResource::OnDestroy,(void),?OnDestroy@TResource@Toshi@@MAEXXZ,protected: virtual void __thiscall Toshi::TResource::OnDestroy(void)
+0x739ecc,Toshi::TResource::OnResetDevice,(void),?OnResetDevice@TResource@Toshi@@UAE_NXZ,public: virtual bool __thiscall Toshi::TResource::OnResetDevice(void)
+0x739ed0,Toshi::TResource::Validate,(void),?Validate@TResource@Toshi@@UAE_NXZ,public: virtual bool __thiscall Toshi::TResource::Validate(void)
+0x739ed4,Toshi::TResource::DestroyResource,(void),?DestroyResource@TResource@Toshi@@UAEXXZ,public: virtual void __thiscall Toshi::TResource::DestroyResource(void)
+0x739ed8,Toshi::TResource::Invalidate,(void),?Invalidate@TResource@Toshi@@UAEXXZ,public: virtual void __thiscall Toshi::TResource::Invalidate(void)
+0x739edc,Toshi::TSceneObject::~TSceneObject,(void),??1TSceneObject@Toshi@@UAE@XZ,public: virtual __thiscall Toshi::TSceneObject::~TSceneObject(void)
+0x739ee0,Toshi::TResource::Create,(void),?Create@TResource@Toshi@@UAE_NXZ,public: virtual bool __thiscall Toshi::TResource::Create(void)
+0x739ee4,Toshi::TSceneObject::TSceneObject,(void),??0TSceneObject@Toshi@@QAE@XZ,public: __thiscall Toshi::TSceneObject::TSceneObject(void)
+0x739ee8,Toshi::TSceneObject::m_sClass,,?m_sClass@TSceneObject@Toshi@@2VTClass@2@A,public: static class Toshi::TClass Toshi::TSceneObject::m_sClass
+0x739eec,Toshi::TSceneObject::Update,(class Toshi::TScene &),?Update@TSceneObject@Toshi@@UAE_NAAVTScene@2@@Z,public: virtual bool __thiscall Toshi::TSceneObject::Update(class Toshi::TScene &)
+0x739ef0,Toshi::TSceneObject::Render,(class Toshi::TScene &),?Render@TSceneObject@Toshi@@UAE_NAAVTScene@2@@Z,public: virtual bool __thiscall Toshi::TSceneObject::Render(class Toshi::TScene &)
+0x739ef4,Toshi::TTransformObject::SetTranslate,(class Toshi::TVector3 const &),?SetTranslate@TTransformObject@Toshi@@QAEXABVTVector3@2@@Z,public: void __thiscall Toshi::TTransformObject::SetTranslate(class Toshi::TVector3 const &)
+0x739ef8,Toshi::TResource::GetRenderer,(void) const,?GetRenderer@TResource@Toshi@@QBEPAVTRenderInterface@2@XZ,public: class Toshi::TRenderInterface * __thiscall Toshi::TResource::GetRenderer(void) const
+0x739efc,Toshi::TTransformObject::SetEuler,(class Toshi::TVector3 const &),?SetEuler@TTransformObject@Toshi@@QAEXABVTVector3@2@@Z,public: void __thiscall Toshi::TTransformObject::SetEuler(class Toshi::TVector3 const &)
+0x739f00,Toshi::TSkeletonInstance::GetBoneTransformCurrent,(int),?GetBoneTransformCurrent@TSkeletonInstance@Toshi@@QAEABVTMatrix44@2@H@Z,public: class Toshi::TMatrix44 const & __thiscall Toshi::TSkeletonInstance::GetBoneTransformCurrent(int)
+0x739f04,Toshi::TModelInstance::Update,(float),?Update@TModelInstance@Toshi@@QAEXM@Z,public: void __thiscall Toshi::TModelInstance::Update(float)
+0x739f08,Toshi::TSkeletonInstance::UpdateState,(void),?UpdateState@TSkeletonInstance@Toshi@@QAEXXZ,public: void __thiscall Toshi::TSkeletonInstance::UpdateState(void)
+0x739f0c,Toshi::TSkeleton::GetBoneTransform,"(int, int, float, class Toshi::TMatrix44 &)",?GetBoneTransform@TSkeleton@Toshi@@QAEXHHMAAVTMatrix44@2@@Z,"public: void __thiscall Toshi::TSkeleton::GetBoneTransform(int, int, float, class Toshi::TMatrix44 &)"
+0x739f10,Toshi::TMaterial::SetFlag,"(unsigned int, bool)",?SetFlag@TMaterial@Toshi@@QAEXI_N@Z,"public: void __thiscall Toshi::TMaterial::SetFlag(unsigned int, bool)"
+0x739f14,Toshi::TMesh::SetMaterial,(class Toshi::TMaterial *),?SetMaterial@TMesh@Toshi@@IAEXPAVTMaterial@2@@Z,protected: void __thiscall Toshi::TMesh::SetMaterial(class Toshi::TMaterial *)
+0x739f18,Toshi::TResource::SetParent,(class Toshi::TResource *),?SetParent@TResource@Toshi@@QAEXPAV12@@Z,public: void __thiscall Toshi::TResource::SetParent(class Toshi::TResource *)
+0x739f1c,Toshi::TTransformObject::SetMode,(enum Toshi::TTransformData::MODE),?SetMode@TTransformObject@Toshi@@QAE?AW4MODE@TTransformData@2@W4342@@Z,public: enum Toshi::TTransformData::MODE __thiscall Toshi::TTransformObject::SetMode(enum Toshi::TTransformData::MODE)
+0x739f20,Toshi::TTransformObject::SetQuat,(class Toshi::TQuaternion const &),?SetQuat@TTransformObject@Toshi@@QAEXABVTQuaternion@2@@Z,public: void __thiscall Toshi::TTransformObject::SetQuat(class Toshi::TQuaternion const &)
+0x739f24,Toshi::TCameraObject::GetNear,(void),?GetNear@TCameraObject@Toshi@@QAEMXZ,public: float __thiscall Toshi::TCameraObject::GetNear(void)
+0x739f28,Toshi::TAtmosphere::SetAll,"(float, float, class Toshi::TVector3 const &, class Toshi::TVector3 const &, float, float, float)",?SetAll@TAtmosphere@Toshi@@QAEXMMABVTVector3@2@0MMM@Z,"public: void __thiscall Toshi::TAtmosphere::SetAll(float, float, class Toshi::TVector3 const &, class Toshi::TVector3 const &, float, float, float)"
+0x739f2c,Toshi::TSun::Set,"(float, float, class Toshi::TVector3 const &, float)",?Set@TSun@Toshi@@QAEXMMABVTVector3@2@M@Z,"public: void __thiscall Toshi::TSun::Set(float, float, class Toshi::TVector3 const &, float)"
+0x739f30,Toshi::TRenderInterface::FindDevice,(class Toshi::TRenderInterface::DisplayParams const *),?FindDevice@TRenderInterface@Toshi@@QAEPBVDevice@Mode@TRenderAdapter@2@PBVDisplayParams@12@@Z,public: class Toshi::TRenderAdapter::Mode::Device const * __thiscall Toshi::TRenderInterface::FindDevice(class Toshi::TRenderInterface::DisplayParams const *)
+0x739f34,Toshi::TCameraObject::GetFar,(void),?GetFar@TCameraObject@Toshi@@QAEMXZ,public: float __thiscall Toshi::TCameraObject::GetFar(void)
+0x739f38,Toshi::TCameraObject::GetFOV,(void),?GetFOV@TCameraObject@Toshi@@QAEMXZ,public: float __thiscall Toshi::TCameraObject::GetFOV(void)
+0x739f3c,Toshi::TMaterialLibraryManager::LoadMaterialLibrary,(char const *),?LoadMaterialLibrary@TMaterialLibraryManager@Toshi@@QAEIPBD@Z,public: unsigned int __thiscall Toshi::TMaterialLibraryManager::LoadMaterialLibrary(char const *)
+0x739f40,Toshi::TMaterialLibraryManager::Create,(void),?Create@TMaterialLibraryManager@Toshi@@QAEXXZ,public: void __thiscall Toshi::TMaterialLibraryManager::Create(void)
+0x739f44,Toshi::TMaterialLibraryManager::UnloadMaterialLibrary,(unsigned int),?UnloadMaterialLibrary@TMaterialLibraryManager@Toshi@@QAEXI@Z,public: void __thiscall Toshi::TMaterialLibraryManager::UnloadMaterialLibrary(unsigned int)
+0x739f48,Toshi::TRenderContext::GetWorldGuardPlanes,"(class Toshi::TPlane *, int)",?GetWorldGuardPlanes@TRenderContext@Toshi@@QAEXPAVTPlane@2@H@Z,"public: void __thiscall Toshi::TRenderContext::GetWorldGuardPlanes(class Toshi::TPlane *, int)"
+0x739f4c,Toshi::TRenderContext::GetViewWorldMatrix,(void),?GetViewWorldMatrix@TRenderContext@Toshi@@QAEABVTMatrix44@2@XZ,public: class Toshi::TMatrix44 const & __thiscall Toshi::TRenderContext::GetViewWorldMatrix(void)
+0x739f50,Toshi::TRenderContext::GetWorldPlanes,"(class Toshi::TPlane *, int)",?GetWorldPlanes@TRenderContext@Toshi@@QAEXPAVTPlane@2@H@Z,"public: void __thiscall Toshi::TRenderContext::GetWorldPlanes(class Toshi::TPlane *, int)"
+0x739f54,Toshi::TScene::CreateViewport,"(char const *, class Toshi::TResource *, bool)",?CreateViewport@TScene@Toshi@@QAEPAVTViewport@2@PBDPAVTResource@2@_N@Z,"public: class Toshi::TViewport * __thiscall Toshi::TScene::CreateViewport(char const *, class Toshi::TResource *, bool)"
+0x739f58,Toshi::TRenderInterface::GetCurrentRenderContext,(void),?GetCurrentRenderContext@TRenderInterface@Toshi@@QAEPAVTRenderContext@2@XZ,public: class Toshi::TRenderContext * __thiscall Toshi::TRenderInterface::GetCurrentRenderContext(void)
+0x739f5c,Toshi::TResource::SetName,(char const *),?SetName@TResource@Toshi@@QAEXPBD@Z,public: void __thiscall Toshi::TResource::SetName(char const *)
+0x739f60,Toshi::TViewport::SetMinZ,(float),?SetMinZ@TViewport@Toshi@@QAEMM@Z,public: float __thiscall Toshi::TViewport::SetMinZ(float)
+0x739f64,Toshi::TViewport::SetX,(float),?SetX@TViewport@Toshi@@QAEMM@Z,public: float __thiscall Toshi::TViewport::SetX(float)
+0x739f68,Toshi::TViewport::SetY,(float),?SetY@TViewport@Toshi@@QAEMM@Z,public: float __thiscall Toshi::TViewport::SetY(float)
+0x739f6c,Toshi::TViewport::AllowBackgroundClear,(bool),?AllowBackgroundClear@TViewport@Toshi@@QAE_N_N@Z,public: bool __thiscall Toshi::TViewport::AllowBackgroundClear(bool)
+0x739f70,Toshi::TViewport::SetMaxZ,(float),?SetMaxZ@TViewport@Toshi@@QAEMM@Z,public: float __thiscall Toshi::TViewport::SetMaxZ(float)
+0x739f74,Toshi::TViewport::SetBackgroundColour,"(unsigned char, unsigned char, unsigned char, unsigned char)",?SetBackgroundColour@TViewport@Toshi@@QAEXEEEE@Z,"public: void __thiscall Toshi::TViewport::SetBackgroundColour(unsigned char, unsigned char, unsigned char, unsigned char)"
+0x739f78,Toshi::TScene::Begin,(void),?Begin@TScene@Toshi@@QAE_NXZ,public: bool __thiscall Toshi::TScene::Begin(void)
+0x739f7c,Toshi::TCameraObject::SetViewport,(class Toshi::TViewport *),?SetViewport@TCameraObject@Toshi@@QAEPAVTViewport@2@PAV32@@Z,public: class Toshi::TViewport * __thiscall Toshi::TCameraObject::SetViewport(class Toshi::TViewport *)
+0x739f80,Toshi::TScene::m_sClass,,?m_sClass@TScene@Toshi@@2VTClass@2@A,public: static class Toshi::TClass Toshi::TScene::m_sClass
+0x739f84,Toshi::TScene::End,(void),?End@TScene@Toshi@@QAE_NXZ,public: bool __thiscall Toshi::TScene::End(void)
+0x739f88,Toshi::TScene::Update,(float),?Update@TScene@Toshi@@QAE_NM@Z,public: bool __thiscall Toshi::TScene::Update(float)
+0x739f8c,Toshi::TScene::Render,(void),?Render@TScene@Toshi@@QAE_NXZ,public: bool __thiscall Toshi::TScene::Render(void)
+0x739f90,Toshi::TViewport::GetWidth,(void),?GetWidth@TViewport@Toshi@@QAEMXZ,public: float __thiscall Toshi::TViewport::GetWidth(void)
+0x739f94,Toshi::TViewport::SetWidth,(float),?SetWidth@TViewport@Toshi@@QAEMM@Z,public: float __thiscall Toshi::TViewport::SetWidth(float)
+0x739f98,Toshi::TViewport::SetHeight,(float),?SetHeight@TViewport@Toshi@@QAEMM@Z,public: float __thiscall Toshi::TViewport::SetHeight(float)
+0x739f9c,Toshi::TTransformObject::SetMatrix,(class Toshi::TMatrix44 const &),?SetMatrix@TTransformObject@Toshi@@QAEXABVTMatrix44@2@@Z,public: void __thiscall Toshi::TTransformObject::SetMatrix(class Toshi::TMatrix44 const &)
+0x739fa0,Toshi::TViewport::GetHeight,(void),?GetHeight@TViewport@Toshi@@QAEMXZ,public: float __thiscall Toshi::TViewport::GetHeight(void)
+0x739fa4,Toshi::TViewport::AllowDepthClear,(bool),?AllowDepthClear@TViewport@Toshi@@QAE_N_N@Z,public: bool __thiscall Toshi::TViewport::AllowDepthClear(bool)
+0x739fa8,Toshi::TCameraObject::SetProjectionCentreX,(float),?SetProjectionCentreX@TCameraObject@Toshi@@QAEMM@Z,public: float __thiscall Toshi::TCameraObject::SetProjectionCentreX(float)
+0x739fac,Toshi::TCameraObject::SetFar,(float),?SetFar@TCameraObject@Toshi@@QAEMM@Z,public: float __thiscall Toshi::TCameraObject::SetFar(float)
+0x739fb0,Toshi::TCameraObject::SetFOV,(float),?SetFOV@TCameraObject@Toshi@@QAEMM@Z,public: float __thiscall Toshi::TCameraObject::SetFOV(float)
+0x739fb4,Toshi::TGFXFileInstanceObject::sm_bForceLowLOD,,?sm_bForceLowLOD@TGFXFileInstanceObject@Toshi@@0_NA,private: static bool Toshi::TGFXFileInstanceObject::sm_bForceLowLOD
+0x739fb8,Toshi::TCameraObject::SetProjectionCentreY,(float),?SetProjectionCentreY@TCameraObject@Toshi@@QAEMM@Z,public: float __thiscall Toshi::TCameraObject::SetProjectionCentreY(float)
+0x739fbc,Toshi::TCameraObject::GetTransformObject,(void),?GetTransformObject@TCameraObject@Toshi@@QAEPAVTTransformObject@2@XZ,public: class Toshi::TTransformObject * __thiscall Toshi::TCameraObject::GetTransformObject(void)
+0x739fc0,Toshi::TRenderInterface::GetResourceTree,(void),?GetResourceTree@TRenderInterface@Toshi@@QAEPAV?$TNodeTree@VTResource@Toshi@@@2@XZ,public: class Toshi::TNodeTree<class Toshi::TResource> * __thiscall Toshi::TRenderInterface::GetResourceTree(void)
+0x739fc4,Toshi::TRenderAdapter::GetModeList,(void),?GetModeList@TRenderAdapter@Toshi@@QAEPAV?$TNodeList@VMode@TRenderAdapter@Toshi@@@2@XZ,public: class Toshi::TNodeList<class Toshi::TRenderAdapter::Mode> * __thiscall Toshi::TRenderAdapter::GetModeList(void)
+0x739fc8,Toshi::TRenderInterface::GetAdapterList,(void),?GetAdapterList@TRenderInterface@Toshi@@QAEPAV?$TNodeList@VTRenderAdapter@Toshi@@@2@XZ,public: class Toshi::TNodeList<class Toshi::TRenderAdapter> * __thiscall Toshi::TRenderInterface::GetAdapterList(void)
+0x739fcc,*Toshi::TRenderInterface::s_Interface,,?s_Interface@TRenderInterface@Toshi@@0PAV12@A,private: static class Toshi::TRenderInterface *Toshi::TRenderInterface::s_Interface
+0x739fd0,Toshi::TRenderInterface::FindOrphanedResource,"(char const *, class Toshi::TResource *)",?FindOrphanedResource@TRenderInterface@Toshi@@QAEPAVTResource@2@PBDPAV32@@Z,"public: class Toshi::TResource * __thiscall Toshi::TRenderInterface::FindOrphanedResource(char const *, class Toshi::TResource *)"
+0x739fd4,Toshi::TRenderInterface::FlushDyingResources,(void),?FlushDyingResources@TRenderInterface@Toshi@@QAEXXZ,public: void __thiscall Toshi::TRenderInterface::FlushDyingResources(void)
+0x739fd8,Toshi::TRenderInterface::GetSystemResource,(enum Toshi::TRenderInterface::SYSRESOURCES),?GetSystemResource@TRenderInterface@Toshi@@QAEPAVTResource@2@W4SYSRESOURCES@12@@Z,public: class Toshi::TResource * __thiscall Toshi::TRenderInterface::GetSystemResource(enum Toshi::TRenderInterface::SYSRESOURCES)
+0x739fdc,Toshi::TSceneObject::SetFlags,(unsigned int),?SetFlags@TSceneObject@Toshi@@QAEII@Z,public: unsigned int __thiscall Toshi::TSceneObject::SetFlags(unsigned int)
+0x739fe0,Toshi::TRenderInterface::CreateResource,"(class Toshi::TClass const *, char const *, class Toshi::TResource *)",?CreateResource@TRenderInterface@Toshi@@QAEPAVTResource@2@PBVTClass@2@PBDPAV32@@Z,"public: class Toshi::TResource * __thiscall Toshi::TRenderInterface::CreateResource(class Toshi::TClass const *, char const *, class Toshi::TResource *)"
+0x739fe4,Toshi::TTransformObject::TTransformObject,(void),??0TTransformObject@Toshi@@QAE@XZ,public: __thiscall Toshi::TTransformObject::TTransformObject(void)
+0x739fe8,Toshi::TLightingNode::m_sClass,,?m_sClass@TLightingNode@Toshi@@2VTClass@2@A,public: static class Toshi::TClass Toshi::TLightingNode::m_sClass
+0x739fec,Toshi::TJPShadowFudgeNode::m_sClass,,?m_sClass@TJPShadowFudgeNode@Toshi@@2VTClass@2@A,public: static class Toshi::TClass Toshi::TJPShadowFudgeNode::m_sClass
+0x739ff0,Toshi::TMaterialLibraryManager::GetMaterial,(char const *),?GetMaterial@TMaterialLibraryManager@Toshi@@QAEPAVTMaterial@2@PBD@Z,public: class Toshi::TMaterial * __thiscall Toshi::TMaterialLibraryManager::GetMaterial(char const *)
+0x739ff4,Toshi::TTransformObject::operator=,(class Toshi::TTransformObject const &),??4TTransformObject@Toshi@@QAEAAV01@ABV01@@Z,public: class Toshi::TTransformObject & __thiscall Toshi::TTransformObject::operator=(class Toshi::TTransformObject const &)
+0x739ff8,Toshi::TTransformObject::m_sClass,,?m_sClass@TTransformObject@Toshi@@2VTClass@2@A,public: static class Toshi::TClass Toshi::TTransformObject::m_sClass
+0x739ffc,Toshi::TGFXFileObject::m_sClass,,?m_sClass@TGFXFileObject@Toshi@@2VTClass@2@A,public: static class Toshi::TClass Toshi::TGFXFileObject::m_sClass
+0x73a000,Toshi::TResource::IsDying,(void),?IsDying@TResource@Toshi@@QAE_NXZ,public: bool __thiscall Toshi::TResource::IsDying(void)
+0x73a004,Toshi::TScene::CreateCamera,"(char const *, class Toshi::TResource *)",?CreateCamera@TScene@Toshi@@QAEPAVTCameraObject@2@PBDPAVTResource@2@@Z,"public: class Toshi::TCameraObject * __thiscall Toshi::TScene::CreateCamera(char const *, class Toshi::TResource *)"
+0x73a00c,Toshi::TTerrainInterface::SafeGetHeightPositionSet,(class Toshi::TVector3 &) const,?SafeGetHeightPositionSet@TTerrainInterface@Toshi@@QBEXAAVTVector3@2@@Z,public: void __thiscall Toshi::TTerrainInterface::SafeGetHeightPositionSet(class Toshi::TVector3 &) const
+0x73a010,Toshi::TTerrainSection::TickLODCounter,(class Toshi::TTerrainInterface &),?TickLODCounter@TTerrainSection@Toshi@@SGXAAVTTerrainInterface@2@@Z,public: static void __stdcall Toshi::TTerrainSection::TickLODCounter(class Toshi::TTerrainInterface &)
+0x73a014,Toshi::TTerrainSection::SetFlags,(unsigned int),?SetFlags@TTerrainSection@Toshi@@QAEXI@Z,public: void __thiscall Toshi::TTerrainSection::SetFlags(unsigned int)
+0x73a018,Toshi::TTerrainInterface::SetLODDetail,(enum Toshi::TTerrainInterface::TERRAINLOD),?SetLODDetail@TTerrainInterface@Toshi@@SGXW4TERRAINLOD@12@@Z,public: static void __stdcall Toshi::TTerrainInterface::SetLODDetail(enum Toshi::TTerrainInterface::TERRAINLOD)
+0x73a01c,Toshi::TTerrainInterface::CompileUVMatrices,(void),?CompileUVMatrices@TTerrainInterface@Toshi@@QAEXXZ,public: void __thiscall Toshi::TTerrainInterface::CompileUVMatrices(void)
+0x73a020,Toshi::TTerrainInterface::SetUVMatrix,"(class Toshi::TMatrix44 *, int)",?SetUVMatrix@TTerrainInterface@Toshi@@QAEXPAVTMatrix44@2@H@Z,"public: void __thiscall Toshi::TTerrainInterface::SetUVMatrix(class Toshi::TMatrix44 *, int)"
+0x73a024,Toshi::THeightField::s_fSectionHRangeOn128,,?s_fSectionHRangeOn128@THeightField@Toshi@@2MB,public: static float const Toshi::THeightField::s_fSectionHRangeOn128
+0x73a028,Toshi::TTerrainInterface::GetLODHeight,"(float, float) const",?GetLODHeight@TTerrainInterface@Toshi@@QBEMMM@Z,"public: float __thiscall Toshi::TTerrainInterface::GetLODHeight(float, float) const"
+0x73a02c,Toshi::THeightField::GetHeight,"(unsigned int, unsigned int) const",?GetHeight@THeightField@Toshi@@QBEMII@Z,"public: float __thiscall Toshi::THeightField::GetHeight(unsigned int, unsigned int) const"
+0x73a030,Toshi::TTerrainInterface::CreateDecal,"(int, class Toshi::TVector2 *, class Toshi::TVector2 *, unsigned int, class Toshi::TMaterial *, int, float, class Toshi::TLightingNode *)",?CreateDecal@TTerrainInterface@Toshi@@QAEPAVTTerrainDecal@2@HPAVTVector2@2@0IPAVTMaterial@2@HMPAVTLightingNode@2@@Z,"public: class Toshi::TTerrainDecal * __thiscall Toshi::TTerrainInterface::CreateDecal(int, class Toshi::TVector2 *, class Toshi::TVector2 *, unsigned int, class Toshi::TMaterial *, int, float, class Toshi::TLightingNode *)"
+0x73a034,Toshi::TTerrainDecal::Invalidate,(void),?Invalidate@TTerrainDecal@Toshi@@QAEXXZ,public: void __thiscall Toshi::TTerrainDecal::Invalidate(void)
+0x73a038,Toshi::TTerrainInterface::DestroyDecal,(class Toshi::TTerrainDecal *),?DestroyDecal@TTerrainInterface@Toshi@@QAEXPAVTTerrainDecal@2@@Z,public: void __thiscall Toshi::TTerrainInterface::DestroyDecal(class Toshi::TTerrainDecal *)
+0x73a03c,Toshi::TTerrainInterface::SafeGetHeight,(class Toshi::TVector3 &) const,?SafeGetHeight@TTerrainInterface@Toshi@@QBE_NAAVTVector3@2@@Z,public: bool __thiscall Toshi::TTerrainInterface::SafeGetHeight(class Toshi::TVector3 &) const
+0x73a040,Toshi::TTerrainDecal::AddTriangeToPolyList,"(class Toshi::TVector2 &, class Toshi::TVector2 &, class Toshi::TVector2 &, class Toshi::TVector2 &, class Toshi::TVector2 &, class Toshi::TVector2 &, unsigned int, unsigned int, unsigned int)",?AddTriangeToPolyList@TTerrainDecal@Toshi@@QAEXAAVTVector2@2@00000III@Z,"public: void __thiscall Toshi::TTerrainDecal::AddTriangeToPolyList(class Toshi::TVector2 &, class Toshi::TVector2 &, class Toshi::TVector2 &, class Toshi::TVector2 &, class Toshi::TVector2 &, class Toshi::TVector2 &, unsigned int, unsigned int, unsigned int)"
+0x73a044,Toshi::THeightField::GetHeight,"(float, float) const",?GetHeight@THeightField@Toshi@@QBEMMM@Z,"public: float __thiscall Toshi::THeightField::GetHeight(float, float) const"
+0x73a048,Toshi::TTerrainInterface::GetSectionFlags,"(unsigned int, unsigned int) const",?GetSectionFlags@TTerrainInterface@Toshi@@QBEIII@Z,"public: unsigned int __thiscall Toshi::TTerrainInterface::GetSectionFlags(unsigned int, unsigned int) const"
+0x73a04c,Toshi::THeightField::GetSection,"(unsigned int, unsigned int) const",?GetSection@THeightField@Toshi@@QBEPAVTHeightFieldSection@2@II@Z,"public: class Toshi::THeightFieldSection * __thiscall Toshi::THeightField::GetSection(unsigned int, unsigned int) const"
+0x73a050,Toshi::TTerrainInterface::CreateDecal,"(int, class Toshi::TVector2 *, class Toshi::TVector2 *, unsigned int, class Toshi::TMaterial *, class Toshi::TVector3 const &, int, float, class Toshi::TLightingNode *)",?CreateDecal@TTerrainInterface@Toshi@@QAEPAVTTerrainDecal@2@HPAVTVector2@2@0IPAVTMaterial@2@ABVTVector3@2@HMPAVTLightingNode@2@@Z,"public: class Toshi::TTerrainDecal * __thiscall Toshi::TTerrainInterface::CreateDecal(int, class Toshi::TVector2 *, class Toshi::TVector2 *, unsigned int, class Toshi::TMaterial *, class Toshi::TVector3 const &, int, float, class Toshi::TLightingNode *)"
+0x73a054,Toshi::TTerrainDecal::ClearPolyFreeList,(void),?ClearPolyFreeList@TTerrainDecal@Toshi@@SGXXZ,public: static void __stdcall Toshi::TTerrainDecal::ClearPolyFreeList(void)
+0x73a058,Toshi::TTerrainInterface::ResetSections,(void),?ResetSections@TTerrainInterface@Toshi@@QAEXXZ,public: void __thiscall Toshi::TTerrainInterface::ResetSections(void)
+0x73a05c,Toshi::TTerrainInterface::SetSectionFlags,"(unsigned int, unsigned int, unsigned int)",?SetSectionFlags@TTerrainInterface@Toshi@@QAEXIII@Z,"public: void __thiscall Toshi::TTerrainInterface::SetSectionFlags(unsigned int, unsigned int, unsigned int)"
+0x73a060,Toshi::TTerrainSection::SetDirty,(bool),?SetDirty@TTerrainSection@Toshi@@QAEX_N@Z,public: void __thiscall Toshi::TTerrainSection::SetDirty(bool)
+0x73a064,Toshi::TTerrainInterface::SetGrassModulateScale,(float),?SetGrassModulateScale@TTerrainInterface@Toshi@@QAEXM@Z,public: void __thiscall Toshi::TTerrainInterface::SetGrassModulateScale(float)
+0x73a068,Toshi::TTerrainInterface::SetLightColours,"(class Toshi::TVector3 const &, class Toshi::TVector3 const &)",?SetLightColours@TTerrainInterface@Toshi@@QAEXABVTVector3@2@0@Z,"public: void __thiscall Toshi::TTerrainInterface::SetLightColours(class Toshi::TVector3 const &, class Toshi::TVector3 const &)"
+0x73a06c,Toshi::TTerrainDecal::RemoveTrisWithMatchingPos2,(class Toshi::TVector2 &),?RemoveTrisWithMatchingPos2@TTerrainDecal@Toshi@@QAEXAAVTVector2@2@@Z,public: void __thiscall Toshi::TTerrainDecal::RemoveTrisWithMatchingPos2(class Toshi::TVector2 &)
+0x73a070,Toshi::TTerrainDecalMesh::SetMasks,"(unsigned int, unsigned char)",?SetMasks@TTerrainDecalMesh@Toshi@@QAEXIE@Z,"public: void __thiscall Toshi::TTerrainDecalMesh::SetMasks(unsigned int, unsigned char)"
+0x73a074,Toshi::TTerrainDecalMesh::SetMaterials,"(class Toshi::TMaterial *, class Toshi::TMaterial *)",?SetMaterials@TTerrainDecalMesh@Toshi@@SGXPAVTMaterial@2@0@Z,"public: static void __stdcall Toshi::TTerrainDecalMesh::SetMaterials(class Toshi::TMaterial *, class Toshi::TMaterial *)"
+0x73a078,Toshi::TTerrainInterface::EnableRenderEnvMap,(bool),?EnableRenderEnvMap@TTerrainInterface@Toshi@@QAEX_N@Z,public: void __thiscall Toshi::TTerrainInterface::EnableRenderEnvMap(bool)
+0x73a07c,Toshi::TTerrainInterface::SetWaterHeight,(float),?SetWaterHeight@TTerrainInterface@Toshi@@QAEXM@Z,public: void __thiscall Toshi::TTerrainInterface::SetWaterHeight(float)
+0x73a084,wsprintfA,,wsprintfA,
+0x73a088,MessageBoxA,,MessageBoxA,
+0x73a090,timeSetEvent,,timeSetEvent,
+0x73a094,timeKillEvent,,timeKillEvent,
+0x73a09c,BinkWait,,_BinkWait@4,
+0x73a0a0,BinkOpenDirectSound,,_BinkOpenDirectSound@4,
+0x73a0a4,BinkDoFrame,,_BinkDoFrame@4,
+0x73a0a8,BinkNextFrame,,_BinkNextFrame@4,
+0x73a0ac,BinkCopyToBuffer,,_BinkCopyToBuffer@28,
+0x73a0b0,BinkCopyToBufferRect,,_BinkCopyToBufferRect@44,
+0x73a0b4,BinkClose,,_BinkClose@4,
+0x73a0b8,BinkOpen,,_BinkOpen@8,
+0x73a0bc,BinkSetSoundOnOff,,_BinkSetSoundOnOff@8,
+0x73a0c0,BinkSetSoundTrack,,_BinkSetSoundTrack@8,
+0x73a0c4,RADSetMemory,,_RADSetMemory@8,
+0x73a0c8,BinkService,,_BinkService@4,
+0x73a0cc,BinkSetSoundSystem,,_BinkSetSoundSystem@8,
+0x73a0d4,FSOUND_GetPan,,_FSOUND_GetPan@4,
+0x73a0d8,FSOUND_SetPanSeperation,,_FSOUND_SetPanSeperation@4,
+0x73a0dc,FSOUND_SetPan,,_FSOUND_SetPan@8,
+0x73a0e0,FSOUND_3D_SetAttributes,,_FSOUND_3D_SetAttributes@12,
+0x73a0e4,FSOUND_GetMemoryStats,,_FSOUND_GetMemoryStats@8,
+0x73a0e8,FSOUND_SetSpeakerMode,,_FSOUND_SetSpeakerMode@4,
+0x73a0ec,FSOUND_Sample_GetDefaults,,_FSOUND_Sample_GetDefaults@20,
+0x73a0f0,FSOUND_GetCurrentSample,,_FSOUND_GetCurrentSample@4,
+0x73a0f4,FSOUND_3D_Listener_SetAttributes,,_FSOUND_3D_Listener_SetAttributes@32,
+0x73a0f8,FSOUND_SetFrequency,,_FSOUND_SetFrequency@8,
+0x73a0fc,FSOUND_SetSFXMasterVolume,,_FSOUND_SetSFXMasterVolume@4,
+0x73a100,FSOUND_SetHWND,,_FSOUND_SetHWND@4,
+0x73a104,FSOUND_GetFrequency,,_FSOUND_GetFrequency@4,
+0x73a108,FSOUND_Stream_SetEndCallback,,_FSOUND_Stream_SetEndCallback@12,
+0x73a10c,FSOUND_Init,,_FSOUND_Init@12,
+0x73a110,FSOUND_GetVolume,,_FSOUND_GetVolume@4,
+0x73a114,FSOUND_Sample_SetMinMaxDistance,,_FSOUND_Sample_SetMinMaxDistance@12,
+0x73a118,FSOUND_StopSound,,_FSOUND_StopSound@4,
+0x73a11c,FSOUND_Stream_GetOpenState,,_FSOUND_Stream_GetOpenState@4,
+0x73a120,FSOUND_Stream_GetSample,,_FSOUND_Stream_GetSample@4,
+0x73a124,FSOUND_PlaySoundEx,,_FSOUND_PlaySoundEx@16,
+0x73a128,FSOUND_Sample_SetMode,,_FSOUND_Sample_SetMode@8,
+0x73a12c,FSOUND_Sample_SetMaxPlaybacks,,_FSOUND_Sample_SetMaxPlaybacks@8,
+0x73a130,FSOUND_Sample_SetDefaults,,_FSOUND_Sample_SetDefaults@20,
+0x73a134,FSOUND_Sample_Load,,_FSOUND_Sample_Load@16,
+0x73a138,FSOUND_GetMaxChannels,,_FSOUND_GetMaxChannels@0,
+0x73a13c,FSOUND_GetChannelsPlaying,,_FSOUND_GetChannelsPlaying@0,
+0x73a140,FSOUND_Update,,_FSOUND_Update@0,
+0x73a144,FSOUND_SetVolume,,_FSOUND_SetVolume@8,
+0x73a148,FSOUND_Stream_OpenFile,,_FSOUND_Stream_OpenFile@12,
+0x73a14c,FSOUND_Stream_GetTime,,_FSOUND_Stream_GetTime@4,
+0x73a150,FSOUND_Stream_GetLengthMs,,_FSOUND_Stream_GetLengthMs@4,
+0x73a154,FSOUND_SetPaused,,_FSOUND_SetPaused@8,
+0x73a158,FSOUND_Stream_Close,,_FSOUND_Stream_Close@4,
+0x73a15c,FSOUND_Stream_PlayEx,,_FSOUND_Stream_PlayEx@16,
+0x73a160,FSOUND_Sample_Free,,_FSOUND_Sample_Free@4,
+0x73a164,FSOUND_SetBufferSize,,_FSOUND_SetBufferSize@4,
+0x73a168,FSOUND_GetPaused,,_FSOUND_GetPaused@4,
+0x73a16c,FSOUND_Stream_SetBufferSize,,_FSOUND_Stream_SetBufferSize@4,
+0x73a170,FSOUND_Close,,_FSOUND_Close@0,
+0x73a174,FSOUND_SetMaxHardwareChannels,,_FSOUND_SetMaxHardwareChannels@4,
+0x73a17c,tan,,tan,
+0x73a180,floor,,floor,
+0x73a184,exp,,exp,
+0x73a188,fmod,,fmod,
+0x73a18c,atan2,,atan2,
+0x73a190,fabs,,fabs,
+0x73a194,sqrt,,sqrt,
+0x73a198,cos,,cos,
+0x73a19c,sin,,sin,

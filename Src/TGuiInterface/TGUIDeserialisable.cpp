@@ -2,10 +2,13 @@
 // Deserialise, Serialise, Create, GetRequiredProperty, GetOptionalProperty and
 // FindPropertyInfo are still to do.
 #define TGUIINTERFACE_EXPORTS
+#define TOSHI_STRING_DTOR_INLINED
 #include "TNewDelete.h"
+#include "TGUIPropertySpecSimple.h"
 #include "TGUIDeserialisable.h"
 #include "TGUIPropertySpec.h"
 #include "PPropertyValue.h"
+#include "PPropertyName.h"
 
 namespace Toshi {
 
@@ -115,4 +118,53 @@ TObject* __stdcall TGUIDeserialisable::CreateObject()
     return 0;
 }
 
+const PPropertyValue* TGUIDeserialisable::GetRequiredProperty(const PProperties* properties, const TPCString& name, const TClass* type)
+{
+    return GetRequiredProperty(properties, PPropertyName(name), type);
+}
+
+const PPropertyValue* TGUIDeserialisable::GetRequiredProperty(const PProperties* properties, const TPCString& name, const TPCString& subName,
+                                                              const TClass* type)
+{
+    return GetRequiredProperty(properties, PPropertyName(name, subName), type);
+}
+
+const PPropertyValue* TGUIDeserialisable::GetOptionalProperty(const PProperties* properties, const TPCString& name, const TClass* type)
+{
+    return GetOptionalProperty(properties, PPropertyName(name), type);
+}
+
+const PPropertyValue* TGUIDeserialisable::GetOptionalProperty(const PProperties* properties, const TPCString& name, const TPCString& subName,
+                                                              const TClass* type)
+{
+    return GetOptionalProperty(properties, PPropertyName(name, subName), type);
+}
+
+// Looks the property up by its name in the sorted set
+const TGUIPropertySpec* TGUIDeserialisable::FindPropertyInfo(const TPCString& name) const
+{
+    TGUIPropertySpecSimple key(name);
+    TArray<TGUIPropertySpec*>::Iterator it =
+        const_cast<TSortedArray<TGUIPropertySpec*, TGUIPropertySpec::Comparator>*>(GetPropertyInfoOrderedSet())->Find(&key);
+    if (it != const_cast<TArray<TGUIPropertySpec*>*>(GetPropertyInfoSet())->End()) {
+        return *it;
+    }
+    return 0;
+}
+
 } // namespace Toshi
+
+bool TGUIDeserialisable::SetProperty(const PPropertyName& name, const PPropertyValue& value)
+{
+    return SetProperty(name.GetName(), value);
+}
+
+bool TGUIDeserialisable::ValidateProperty(const PPropertyName& name, const PPropertyValue& value) const
+{
+    return ValidateProperty(name.GetName(), value);
+}
+
+PPropertyValue TGUIDeserialisable::GetProperty(const PPropertyName& name, bool& found) const
+{
+    return GetProperty(name.GetName(), found);
+}

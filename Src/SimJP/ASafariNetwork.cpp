@@ -2,7 +2,7 @@
 #include "ASafariNetwork.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ASafariNetwork)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ASafariNetwork)
 
 int ASafariNetwork::GetPathLength()
 {
@@ -33,7 +33,7 @@ void ASafariNetwork::Recompute()
 
 int ASafariNetwork::GetWaypointCount()
 {
-    return m_iWaypointCount;
+    return m_oPoints.Count();
 }
 
 void ASafariNetwork::BuildBaseZone()
@@ -55,12 +55,35 @@ void ASafariNetwork::RemoveTrees(Toshi::TVector2& from, Toshi::TVector2& to)
 ASafariPoint* ASafariNetwork::GetStartPoint()
 {
     m_iIteratorIndex = 0;
-    m_pCurrentPoint = m_pStartPoint;
-    return m_pCurrentPoint;
+    m_oCurrentPoint = m_oPoints.Head();
+    return m_oCurrentPoint.Get();
 }
 
 ASafariPoint* ASafariNetwork::GetSafariPoint(int index)
 {
     bool found;
     return GetSafariPoint(index, found);
+}
+
+// The point is checked first, but it is added whatever the check says.
+void ASafariNetwork::AddPoint(Toshi::TVector2& point)
+{
+    ValidatePoint(point);
+    CreateRoadPoint(point, false);
+}
+
+ASafariNetwork::ASafariUndoNode* ASafariNetwork::GetFreeUndoNode()
+{
+    ASafariUndoNode* node;
+    if (!m_oFreeUndoNodes.IsEmpty())
+    {
+        node = m_oFreeUndoNodes.RemoveTail();
+    }
+    else
+    {
+        node = new ASafariUndoNode;
+    }
+    node->m_unk10 = 0;
+    node->m_iNumGates = 0;
+    return node;
 }

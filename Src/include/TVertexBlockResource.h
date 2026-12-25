@@ -17,7 +17,20 @@ class TRENDERD3D_API TVertexBlockResource : public TResource
     TOSHI_DECLARE_CLASS(TVertexBlockResource)
     TOSHI_FREELIST_DECLARE()
 public:
-    class HALBuffer;
+    // What the renderer needs to draw from a block: the Direct3D buffer of each stream and the first vertex of the pool.
+    class HALBuffer
+    {
+    public:
+        HALBuffer() : m_uiNumStreams(0), m_usVertexOffset(0)
+        {
+            for (int i = 0; i < 8; i++)
+                m_apD3DBuffers[i] = 0;
+        }
+
+        /* 0x00 */ unsigned int            m_uiNumStreams;
+        /* 0x04 */ unsigned short          m_usVertexOffset;    // name: guess (set by TVertexPoolResource::GetHAL)
+        /* 0x08 */ IDirect3DVertexBuffer8* m_apD3DBuffers[8];
+    };
 
     TVertexBlockResource();
     virtual ~TVertexBlockResource();
@@ -61,9 +74,7 @@ private:
     /* 0x40 */ unsigned int            m_uiVerticesUsed;
     /* 0x44 */ unsigned int            m_uiLockCount;
     /* 0x48 */ int                     m_unk48;
-    /* 0x4C */ unsigned int            m_uiNumStreams;
-    /* 0x50 */ unsigned short          m_unk50;
-    /* 0x54 */ IDirect3DVertexBuffer8* m_apD3DBuffers[8];
+    /* 0x4C */ HALBuffer               m_oHAL;
 };
 
 } // namespace Toshi

@@ -21,6 +21,8 @@ public:
         unsigned int m_uFlags;          // +0x04
     };
 
+    class MemBlock;
+
     // Table entry owned by the manager: a list node with the memory block it belongs to.
     class __declspec(dllexport) MemBlockSlot : public TNodeList<MemBlockSlot>::TNode
     {
@@ -29,7 +31,7 @@ public:
         ~MemBlockSlot() {}
         // operator= is the implicit member-wise copy (exported through the class).
 
-        class MemBlock* m_pBlock;       // +0x0C
+        MemBlock* m_pBlock;       // +0x0C
     };
 
     // Memory block header, found right behind its MemNode; carries the "#MB_uID" signature at +0x38.
@@ -63,6 +65,7 @@ public:
     static void __stdcall SysFree(void* address);
     static TMemory& __stdcall GetMemManager();
     static MemBlock* __stdcall GetGlobalBlock();
+    static MemBlock* __stdcall GetProcessMemBlock(MemNode* node);
     static unsigned int __stdcall GetMarkedHALPhysical();
     static void __stdcall MarkHALPhysical();
     static void __stdcall GetHALMemInfo(HALMemInfo& info);

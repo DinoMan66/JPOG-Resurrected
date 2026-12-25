@@ -11,3 +11,8 @@ Toshi::TObject* __stdcall ADinopediaSecurityMeasuresDialog::CreateObjectInPlace(
 {
     return new (memory) ADinopediaSecurityMeasuresDialog;
 }
+
+Toshi::TObject* __stdcall ADinopediaSecurityMeasuresDialog::CreateObject()
+{
+    return new ADinopediaSecurityMeasuresDialog;
+}

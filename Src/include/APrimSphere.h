@@ -13,7 +13,10 @@ class APrimSphere : public APrim
     TOSHI_DECLARE_CLASS(APrimSphere)
 
 public:
-    float GetRadius() const;
+    APrimSphere();
+    APrimSphere(float radius);
+    APrimSphere(const APrimSphere& other);
+    __declspec(dllexport) float GetRadius() const { return m_fRadius; }
     void Set(float radius);
 
 private:

@@ -3,7 +3,7 @@
 #include "ABuildPreviewPopup.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ABuildPreviewPopup)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ABuildPreviewPopup)
 
 Toshi::TGUIWidget* ABuildPreviewPopup::GetFootprint()
 {

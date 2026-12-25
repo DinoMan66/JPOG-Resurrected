@@ -1,4 +1,5 @@
 // AVisitorTypeInfo
+#define AVISITORTYPEINFO_FLAGS_NOT_INLINED
 #include "AVisitorInterface.h"
 
 bool AVisitorTypeInfo::GetFlagConstant(AVisitorTypeInfo::FlagConstants flag) const

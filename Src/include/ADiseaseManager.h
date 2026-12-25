@@ -11,9 +11,21 @@ class TGUITextureSection;
 using Toshi::TClass;
 using Toshi::TObject;
 
+struct AVaccineData
+{
+    /* 0x00 */ float m_fCost;
+    /* 0x04 */ unsigned char m_unk04[0x18];
+};
+
+// the values of each disease
+extern const AVaccineData g_d0e3d4[];
+
 class ADiseaseManager : public Toshi::TObject
 {
     TOSHI_DECLARE_CLASS(ADiseaseManager)
+
+public:
+    ADiseaseManager();
 
 public:
     bool IsVaccineFound(DISEASE_TYPES type) const;
@@ -25,7 +37,16 @@ public:
     int NumDiseasesFound() const;
 
 private:
-    /* 0x04 */ unsigned char m_unk04[0x14];
+    /* 0x04 */ float m_fLastCheck;               // name: string "LastCheck"
+    // The id of a unit that carries a disease. name: function AddDiseasedUnit
+    struct DiseasedUnit : public Toshi::TNodeList<DiseasedUnit>::TNode
+    {
+        DiseasedUnit(unsigned int unitId);
+
+        /* 0x0C */ Toshi::TManagedPtr<AUnitProxy> m_oUnit;
+    };
+
+    /* 0x08 */ Toshi::TNodeList<DiseasedUnit> m_oDiseasedUnits;
     /* 0x18 */ bool m_abDiseaseFound[7];
     /* 0x1F */ bool m_abVaccineFound[7];
     /* 0x26 */ unsigned char m_unk26[2];
@@ -35,6 +56,23 @@ private:
 
 public:
     float GetVaccineCost(DISEASE_TYPES type) const;
+
+public:
+    bool AddDiseasedUnit(unsigned int);
+
+public:
+    void Update(float deltaTime);
+    bool Serialise(ASaveData& data);
+    bool Deserialise(ASaveData &);
+
+public:
+    bool InArray(const int* array, int count, int value);
+
+public:
+    bool Create();
+
+private:
+    static const Toshi::TCString m_aoIconName[];
 };
 
 #endif

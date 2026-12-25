@@ -2,6 +2,7 @@
 #ifndef AGAMECONTROLLER_H
 #define AGAMECONTROLLER_H
 #include "TObject.h"
+#include "TTask.h"
 
 using Toshi::TClass;
 using Toshi::TObject;
@@ -9,7 +10,9 @@ using Toshi::TObject;
 class ACheatActivator;
 class ARootState;
 class AParkManager;
+class ASaveData;
 class ATarget;
+class ATargetController;
 class AUnitManager;
 
 namespace Toshi
@@ -20,15 +23,40 @@ class TMaterial;
 class TTextureResource;
 }
 
-extern bool g_83d564;
 extern Toshi::TTextureResource* g_8c4880[];
 
-class AGameController : public Toshi::TObject
+class AParticleSystem;
+
+class AGameController : public Toshi::TTask
 {
     TOSHI_DECLARE_CLASS(AGameController)
 
 public:
+    AGameController();
+    virtual ~AGameController();
+    virtual bool OnCreate();
+    virtual bool OnUpdate(float deltaTime);
+    virtual void OnDestroy();
+    virtual void OnActivate();
+    virtual void OnDeactivate();
+
+public:
+    enum SCENEGRAPHMODELGROUPS { };
     enum MOVIE { };
+    enum GAME_EVENT_POPUP { };
+    // The parts of the game a mission can switch off; names from the texts of AMissionParser::GameSystemToString
+    enum GAMESYSTEMS
+    {
+        GAMESYSTEM_NONE = 0,
+        GAMESYSTEM_DNA = 0x1,
+        GAMESYSTEM_ECONOMY = 0x2,
+        GAMESYSTEM_VISITORPOOL = 0x4,
+        GAMESYSTEM_CORPORATE = 0x8,
+        GAMESYSTEM_BUILDMENU = 0x10,
+        GAMESYSTEM_ENCLOSUREANALYSER = 0x20,
+        GAMESYSTEM_UNK40 = 0x40,    // its text is "DNA Acquisition" too
+        GAMESYSTEM_MAIL = 0x80
+    };
     class FlushDinosaurModelsEvent { };
     class MovieFinishedEvent
     {
@@ -39,33 +67,89 @@ public:
     };
 
 public:
-    ACheatActivator* GetCheatActivator();
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) ACheatActivator* GetCheatActivator()
+    {
+        return m_pCheatActivator;
+    }
     Toshi::TEmitter<AGameController, FlushDinosaurModelsEvent>& GetFlushDinosaurModelsEmitter();
     Toshi::TEmitter<AGameController, MovieFinishedEvent>& GetMovieFinishedEmitter();
-    static bool IsInitialisePark();
-    Toshi::TJPShadowFudgeNode* GetShadowingSceneGraphGroup(unsigned int group);
-    Toshi::TLightingNode* GetSceneGraphGroup(unsigned int group);
+    void ResetForNewGame();
+    // In-class inline: the original never calls these two, other classes contain their code. The flag itself is private there
+    // (its exported name says so).
+    __declspec(dllexport) static bool IsInitialisePark()
+    {
+        return sm_bInitializePark;
+    }
+    __declspec(dllexport) static void SetInitialisePark(bool initialise)
+    {
+        sm_bInitializePark = initialise;
+    }
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) Toshi::TJPShadowFudgeNode* GetShadowingSceneGraphGroup(unsigned int group)
+    {
+        return m_apShadowingGroups[group];
+    }
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) Toshi::TLightingNode* GetSceneGraphGroup(unsigned int group)
+    {
+        return m_apSceneGroups[group];
+    }
     Toshi::TMaterial* GetInvalidRoadMat();
-    bool IsParkVisible() const;
-    bool AreGameSystemsDisabled(unsigned int systems) const;
-    void DisableGameSystems(unsigned int systems);
-    void EnableGameSystems(unsigned int systems);
-    ATarget* GetTarget();
-    AUnitManager* GetUnitManager();
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) bool IsParkVisible() const
+    {
+        return m_bParkVisible;
+    }
+    void SetParkVisible(bool visible);
+    void UseCameraManagerAsTarget(bool use);
+    AParticleSystem* GetParticleSystem() const;
+    // inline export (its copy sits in the inline export block; APlayerInfo::CanCost inlines it)
+    __declspec(dllexport) bool AreGameSystemsDisabled(unsigned int systems) const
+    {
+        if ((m_uiDisabledSystems & systems) != 0)
+        {
+            return true;
+        }
+        return false;
+    }
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) void DisableGameSystems(unsigned int systems)
+    {
+        m_uiDisabledSystems |= systems;
+    }
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) void EnableGameSystems(unsigned int systems)
+    {
+        m_uiDisabledSystems &= ~systems;
+    }
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) ATarget* GetTarget()
+    {
+        return m_pTarget;
+    }
+    // In-class inline: the original never calls it out of line (ARootTask::GetUnitManager reads the pointer directly).
+    __declspec(dllexport) AUnitManager* GetUnitManager()
+    {
+        return m_pUnitManager;
+    }
+    void QueueGameEventPopup(GAME_EVENT_POPUP popup, bool unk);
     void QueueMovie(MOVIE movie, float a, bool b, float c);
     void UpdateMipTweaks();
     bool PlayMovie(MOVIE movie, ARootState* returnState);
     Toshi::TTextureResource* GetTexture(unsigned int index);
     AParkManager* GetParkManager();
+    bool Serialise(ASaveData& data);
     const AParkManager* GetParkManagerConst() const;
     float GetWaterHeight();
     Toshi::TMaterial* GetMaterial(unsigned int index);
 
 private:
-    /* 0x04 */ unsigned char m_unk04[0x20];
+    static bool sm_bInitializePark;     // true while a park is being set up
     /* 0x24 */ AUnitManager* m_pUnitManager;
     /* 0x28 */ AParkManager* m_pParkManager;
     /* 0x2C */ ATarget* m_pTarget;
+    friend class AUnitDinosaur;
     /* 0x30 */ Toshi::TLightingNode* m_apSceneGroups[11];
     /* 0x5C */ Toshi::TJPShadowFudgeNode* m_apShadowingGroups[11];
     /* 0x88 */ Toshi::TMaterial* m_apMaterials[17];
@@ -73,7 +157,12 @@ private:
     /* 0xD0 */ float m_fWaterHeight;
     /* 0xD4 */ unsigned int m_uiDisabledSystems;
     /* 0xD8 */ bool m_bParkVisible;
-    /* 0xD9 */ unsigned char m_unkD9[0x17];
+    /* 0xD9 */ unsigned char m_unkD9[3];
+    /* 0xDC */ ATargetController* m_pTargetController;    // name: guess (OnCreate passes it to ATarget::SetTargetController)
+    /* 0xE0 */ int m_unkE0;
+    /* 0xE4 */ AGameController* m_unkE4;
+    /* 0xE8 */ AGameController* m_unkE8;
+    /* 0xEC */ int m_unkEC;
     /* 0xF0 */ Toshi::TEmitter<AGameController, MovieFinishedEvent> m_oMovieFinishedEmitter;
     /* 0xFC */ Toshi::TEmitter<AGameController, FlushDinosaurModelsEvent> m_oFlushDinosaurModelsEmitter;
     /* 0x108 */ ACheatActivator* m_pCheatActivator;
@@ -87,8 +176,13 @@ private:
     static bool __stdcall PlayMovieAux(MOVIE movie, const char* name, ARootState* returnState, bool inGame);
 
 public:
-    static void __stdcall SetInitialisePark(bool initialise);
-    static bool ms_bInitialisePark;
+    void SetWaterHeight(float);
+
+private:
+    void UnloadTextures();
+
+public:
+    void SetAlphaUnitAmbient(float, float, float);
 };
 
 #endif

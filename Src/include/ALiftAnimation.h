@@ -20,6 +20,10 @@ public:
     TOSHI_DECLARE_CLASS(ALiftAnimation)
 
 public:
+    ALiftAnimation();
+    virtual ~ALiftAnimation();
+
+public:
     virtual void PathUserExit(AUnit& unit, int exit);
 
 private:
@@ -27,6 +31,12 @@ private:
     bool IsFinishedRaising() const;
 
 private:
+    enum
+    {
+        STATE_RAISING = 2,      // names: callers (RaiseLift, LowerLift)
+        STATE_LOWERING = 3
+    };
+
     /* 0x0C */ unsigned int m_uiState : 3;
     unsigned int m_bAnimJustStarted : 1;
     /* 0x10 */ float m_fArrivalLockTime;
@@ -39,6 +49,35 @@ public:
 
 public:
     virtual bool DoesMatchAnimationName(const Toshi::TCString& name);
+
+private:
+    /* 0x20 */ float m_unk20;
+    /* 0x24 */ float m_unk24;
+    /* 0x28 */ float m_unk28;
+    /* 0x2C */ unsigned char m_unk2C;
+public:
+    virtual void Update(float);
+
+public:
+    virtual int GetPathCodeForName(Toshi::TPCString &);
+
+public:
+    virtual bool CanPathUserEnter(AUnit &, int);
+
+public:
+    virtual bool CanPathUserExit(AUnit &, int);
+
+public:
+    virtual void PathUserEnter(AUnit &, int);
+
+protected:
+    virtual void Create(AUnitBuilding &, int, PProperties const *);
+
+private:
+    void RaiseLift();
+
+private:
+    void LowerLift();
 };
 
 #endif

@@ -1,6 +1,15 @@
 // AMiniRgrAttackState: the mini game of attacking from the helicopter.
 #include "AMiniRgrAttackState.h"
 #include "TNewDelete.h"
+#include "AFollowCamera.h"
+#include "AMiniGameFollowCamera.h"
+#include "AApplication.h"
+#include "AGameController.h"
+#include "AParticles.h"
+#include "AParticleSystem.h"
+#include "ARootTask.h"
+
+extern AApplication g_oTheApp;
 
 TOSHI_DEFINE_CLASS_FUNCTIONS(AMiniRgrAttackState)
 
@@ -54,5 +63,121 @@ AUnitHelicopterCommon* AMiniRgrAttackState::GetCopter() const
 
 bool AMiniRgrAttackState::IsCameraMoveRunning() const
 {
-    return m_pCameraMove->m_bRunning || m_unk908 == 5;
+    return m_pCameraMove->m_bRunning || m_eCameraPosition == 5;
+}
+
+bool __stdcall AMiniRgrAttackState::OnCopterMiniGameEventHandler(AMiniRgrAttackState* state, AUnitHelicopterCommon* copter, AUnitHelicopterCommon::MiniGameEvent* event)
+{
+    return state->OnCopterMiniGameEvent(copter, event);
+}
+
+bool __stdcall AMiniRgrAttackState::OnCameraUpdateHandler(AMiniRgrAttackState* state, ACameraMove::DynamicCameraTransition* transition, ACameraMove::DynamicCameraUpdateEvent* event)
+{
+    return state->OnCameraUpdate(transition, event);
+}
+
+bool __stdcall AMiniRgrAttackState::OnPreRenderEventHandler(AMiniRgrAttackState* state, ARenderer* renderer, ARenderer::PreRenderEvent* event)
+{
+    return state->OnPreRenderEvent(renderer, event);
+}
+
+bool AMiniRgrAttackState::IsValidTarget(AUnit* unit) const
+{
+    return IsPossibleTarget(unit, m_eMode);
+}
+
+// the helicopter item that each attack mode uses
+AUnitHelicopterCommon::ItemType AMiniRgrAttackState::GetItemType(Mode mode) const
+{
+    AUnitHelicopterCommon::ItemType type = static_cast<AUnitHelicopterCommon::ItemType>(0);
+    switch (mode)
+    {
+    case 3:
+        type = static_cast<AUnitHelicopterCommon::ItemType>(1);
+        break;
+    case 4:
+        type = static_cast<AUnitHelicopterCommon::ItemType>(2);
+        break;
+    case 5:
+        type = static_cast<AUnitHelicopterCommon::ItemType>(3);
+        break;
+    case 6:
+        type = static_cast<AUnitHelicopterCommon::ItemType>(4);
+        break;
+    case 9:
+        type = static_cast<AUnitHelicopterCommon::ItemType>(5);
+        break;
+    case 10:
+        type = static_cast<AUnitHelicopterCommon::ItemType>(6);
+        break;
+    }
+    return type;
+}
+
+void AMiniRgrAttackState::SetState_UserDriveVehicle()
+{
+    AMiniGameState::SetState_UserDriveVehicle();
+    m_unk780 = 0;
+    GetFollowCamera()->SetFlag(static_cast<ACamera::FLAGS>(10), false);
+    if (m_eCameraPosition == 0)
+    {
+        GetFollowCamera()->SetForwardsOffsetHack(8.0f);
+    }
+    else
+    {
+        GetFollowCamera()->SetForwardsOffsetHack(0.0f);
+    }
+}
+
+AMiniRgrAttackState::Mode AMiniRgrAttackState::GetNextMode(int direction, bool (__stdcall* filter)(Mode)) const
+{
+    int current;
+    for (current = 0; current < NUM_MODES; current++)
+    {
+        if (sm_ceModeOrder[current] == m_eMode)
+        {
+            break;
+        }
+    }
+    Mode mode;
+    int next = current + direction;
+    do
+    {
+        if (next >= NUM_MODES)
+        {
+            next = 0;
+        }
+        else if (next < 0)
+        {
+            next = NUM_MODES - 1;
+        }
+        if (next == current)
+        {
+            return m_eMode;
+        }
+        mode = sm_ceModeOrder[next];
+        next += direction;
+    } while (!filter(mode) || !m_abModeEnabled[mode]);
+    return mode;
+}
+
+void AMiniRgrAttackState::CreateBloodParticles(const Toshi::TVector3& position, const Toshi::TVector3& direction)
+{
+    ASplashParticles* particles = g_oTheApp.GetRootTask()->GetGameController()->GetParticleSystem()->CreateSplashParticles(
+        position, direction, m_pBloodSetting->m_unk78, m_pBloodSetting->m_unk7C, m_pBloodSetting->m_unk74, m_pBloodSetting->m_unk6C,
+        m_pBloodSetting->m_unk70, 1.0f);
+    if (particles != 0)
+    {
+        particles->SetMaterial(AParticleSystem::MATERIAL_SMOKE2);
+        particles->SetNumParticles(m_pBloodSetting->m_iNumParticles);
+        particles->vf22(m_pBloodSetting->m_afStartColour);
+        particles->vf24(m_pBloodSetting->m_afEndColour);
+        particles->m_unk4C = m_pBloodSetting->m_unk80;
+        particles->vf20(m_pBloodSetting->m_unkB0, m_pBloodSetting->m_unk84);
+        particles->m_unkC8 = m_pBloodSetting->m_unk48;
+        particles->m_unkC4 = m_pBloodSetting->m_unk44;
+        particles->m_unkC0 = m_pBloodSetting->m_unk40;
+        particles->m_unkBC = m_pBloodSetting->m_unk80;
+        particles->m_unkBC = m_pBloodSetting->m_unk80;
+    }
 }

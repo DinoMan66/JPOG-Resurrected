@@ -15,33 +15,31 @@ class TLString;
 class TPCString;
 }
 
-struct ADinoConstants
-{
-    enum DinoClass { };
-    enum DinoClassEatGroup { };
-    enum DinoClassSizeGroup { };
-    enum DinoWorth { };
-    enum ItemType { };
-    enum Location { };
-    enum Period { };
-    enum Rarity { };
+#include "ADinoConstants.h"
 
-    static Toshi::TLString __stdcall GetLocationName(Location location);
+class ASaveData;
 
-public:
-    ADinoConstants& operator=(ADinoConstants const&);
-};
+extern int g_8c552c; // the research points of a complete set of DNA
 
 class AGeneticMod
 {
 public:
+    ~AGeneticMod();
     /* 0x00 */ unsigned char m_unk00[5];
     /* 0x05 */ signed char m_cLethalGene;
     /* 0x06 */ unsigned char m_unk06[2];
+
+    void Serialise(ASaveData& save);          // name: caller (ADinoInfo::Serialise)
+    void Deserialise(ASaveData& save);        // name: caller (ADinoInfo::Deserialise)
 };
 
-class ADinoInfo : public Toshi::TObject
+struct AModel;
+
+class __declspec(dllexport) ADinoInfo : public Toshi::TObject
 {
+public:
+    void UnloadModel();
+private:
     TOSHI_DECLARE_CLASS(ADinoInfo)
 
 public:
@@ -50,53 +48,115 @@ public:
     const Toshi::TLString& GetScreenName() const;
     float GetLifeSpan(signed char dna) const;
 public:
-    bool BeenInPark() const;
-    void SetExposed();
-    bool IsExposed() const;
-    bool IsSelectedSet() const;
-    int GetCreationVO() const;
-    void SetCreationVO(int creationVO);
-    int GetBatchPopulation() const;
-    __declspec(dllexport) bool IsSpecial() const
+    bool BeenInPark() const
+    {
+        return m_bBeenInPark;
+    }
+    void SetExposed()
+    {
+        m_uiExposed = 1;
+    }
+    bool IsExposed() const
+    {
+        return m_uiExposed != 0;
+    }
+    bool IsSelectedSet() const
+    {
+        return m_uiSelectedSet != 0;
+    }
+    int GetCreationVO() const
+    {
+        return m_iCreationVO;
+    }
+    void SetCreationVO(int creationVO)
+    {
+        m_iCreationVO = creationVO;
+    }
+    int GetBatchPopulation() const
+    {
+        return m_cBatchPopulation;
+    }
+    bool IsSpecial() const
     {
         return m_uiSpecial != 0;
     }
-    ADinoConstants::DinoClass GetDinoClass() const;
-    int GetPopulation() const;
+    ADinoConstants::DinoClass GetDinoClass() const
+    {
+        return static_cast<ADinoConstants::DinoClass>(m_uiDinoClass);
+    }
+    int GetPopulation() const
+    {
+        return m_ucPopulation;
+    }
     const AGeneticMod& GetDefaultDNAMod() const;
     AGeneticMod& GetDefaultDNAMod();
     const AGeneticMod& GetDNAMod() const;
     AGeneticMod& GetDNAMod();
-    signed char GetDNALevel() const;
-    int GetCRP() const;
+    signed char GetDNALevel() const
+    {
+        return m_cAmountDNA;
+    }
+    int GetCRP() const
+    {
+        return m_iCRP;
+    }
     void AddCRP(int crp);
-    int GetAmountDNA() const;
-    bool IsRequired() const;
-    ADinoConstants::Rarity GetRarity() const;
-    ADinoConstants::Period GetPeriod() const;
-    ADinoConstants::DinoWorth GetWorth() const;
+    int GetAmountDNA() const
+    {
+        return m_cAmountDNA;
+    }
+    bool IsRequired() const
+    {
+        return m_uiRequired != 0;
+    }
+    ADinoConstants::Rarity GetRarity() const
+    {
+        return static_cast<ADinoConstants::Rarity>(m_uiRarity);
+    }
+    ADinoConstants::Period GetPeriod() const
+    {
+        return static_cast<ADinoConstants::Period>(m_uiPeriod);
+    }
+    ADinoConstants::DinoWorth GetWorth() const
+    {
+        return static_cast<ADinoConstants::DinoWorth>(m_uiRating);
+    }
     float GetCommonRatingFromWorth() const;
     void SetDNA(int dna);
-    const AUnitFactoryUnitType* GetUnitTypeInfo() const;
-    void SetIndex(int index);
+    const AUnitFactoryUnitType* GetUnitTypeInfo() const
+    {
+        return m_pUnitTypeInfo;
+    }
+    void SetIndex(int index)
+    {
+        m_cIndex = index;
+    }
     void IncreasePopulation(int count);
     void DecreasePopulation(int count);
     float GetLifeSpan() const;
-    ADinoConstants::DinoClassEatGroup GetFoodGroup() const;
+    // In-class inline: the original never calls it out of line.
+    ADinoConstants::DinoClassEatGroup GetFoodGroup() const
+    {
+        if (m_uiDinoClass == 3 || m_uiDinoClass == 2)
+        {
+            return static_cast<ADinoConstants::DinoClassEatGroup>(1);
+        }
+        return static_cast<ADinoConstants::DinoClassEatGroup>(0);
+    }
     ADinoConstants::DinoClassSizeGroup GetSizeGroup() const;
 
     /* 0x04 */ Toshi::TPCString m_oTypeName;
     /* 0x08 */ AUnitFactoryUnitType* m_pUnitTypeInfo;
-    /* 0x0C */ unsigned char m_uiRarity : 2;
-    unsigned char m_uiPeriod : 1;
-    unsigned char m_uiRating : 3;
-    unsigned char m_uiRequired : 1;
-    unsigned char m_uiUnk0C : 1;
-    /* 0x0D */ unsigned char m_unk0D[2];
-    /* 0x0F */ unsigned char m_uiUnk0F : 4;
-    unsigned char m_uiDinoClass : 2;
-    unsigned char m_uiSpecial : 1;
-    unsigned char m_uiSelectedSet : 1;
+    /* 0x0C */ unsigned int m_uiRarity : 2;
+    unsigned int m_uiPeriod : 1;
+    unsigned int m_uiRating : 3;
+    unsigned int m_uiRequired : 1;
+    unsigned int m_uiChanceLocation0 : 7;            // percent; the fourth location gets the rest. names: caller (GetRandAcqLocation)
+    unsigned int m_uiChanceLocation1 : 7;
+    unsigned int m_uiChanceLocation2 : 7;
+    unsigned int m_uiDinoClass : 2;
+    unsigned int m_uiSpecial : 1;
+    unsigned int m_uiSelectedSet : 1;
     /* 0x10 */ unsigned char m_uiExposed : 1;
     unsigned char m_uiUnk10 : 7;
     /* 0x11 */ unsigned char m_unk11[3];
@@ -112,16 +172,52 @@ public:
     /* 0x2E */ AGeneticMod m_oDefaultDNAMod;
     /* 0x36 */ unsigned char m_unk36[2];
     /* 0x38 */ int m_iCreationVO;
-    /* 0x3C */ unsigned char m_unk3C[4];
+    /* 0x3C */ AModel* m_unk3C;
 
 public:
-    const Toshi::TPCString& GetTypeName() const;
+    const Toshi::TPCString& GetTypeName() const
+    {
+        return m_oTypeName;
+    }
 
 public:
     void RemoveFromSelectedSet();
 
 public:
     void SetCRP(int);
+
+    // The research points of a complete set of DNA; name: guess
+    static int GetMaxCRP()
+    {
+        return g_8c552c;
+    }
+
+public:
+    float GetIncubationPeriod(bool) const;
+    int GetProductionCost(bool) const;
+
+public:
+    Toshi::TLString GetPeriodName() const;
+
+public:
+    void PutInSelectedSet();
+    void PreCacheModel();
+    bool Serialise(ASaveData& save);
+    bool Deserialise(ASaveData& save);
+    bool LoadData(const Toshi::TPCString& name);
+
+private:
+    void UpdateDNAPercent();
+
+public:
+    ADinoConstants::Location GetRandAcqLocation() const;
+
+public:
+    Toshi::TLString GetDietName() const;
+
+private:
+    ADinoInfo(const ADinoInfo& other);
+    ADinoInfo& operator=(const ADinoInfo& other);
 };
 
 #endif

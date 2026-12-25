@@ -12,19 +12,22 @@ namespace Toshi {
 class TGUI_API TGUITextureFactory : public TObject
 {
 public:
+    enum TextureFlag { };
+
     TGUITextureFactory();
     virtual ~TGUITextureFactory();
 
     virtual TClass& GetClass() const;
-    virtual short vf3(const TPCString& name) = 0;   // looked up by TGUIInterface::FindTexture
-    virtual void vf4() = 0;
-    virtual void vf5() = 0;
-    virtual void vf6() = 0;
-    virtual void vf7() = 0;
-    virtual void vf8() = 0;
-    virtual void vf9() = 0;
-    virtual void vf10() = 0;
-    virtual void vf11() = 0;
+    // Slot names and signatures from the overrides in PGUIRenderer.dll's PGUITRTextureFactory
+    virtual short GetTextureID(const TPCString& name) = 0;     // looked up by TGUIInterface::FindTexture
+    virtual short FindTextureID(const TPCString& name) = 0;     // signature from PGUITRTextureFactory's export
+    virtual const TPCString& GetTextureName(short id) const = 0;
+    virtual short GetTextureWidth(short id) const = 0;
+    virtual short GetTextureHeight(short id) const = 0;
+    virtual bool GetTextureFlag(short id, TextureFlag flag) const = 0;
+    virtual void SetTextureFlag(short id, TextureFlag flag, bool enable) = 0;
+    virtual short GetFirstTextureID() const = 0;
+    virtual short GetNextTextureID(short id) const = 0;
 
     static TClass m_sClass;
 

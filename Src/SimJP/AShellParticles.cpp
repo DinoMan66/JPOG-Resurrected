@@ -1,5 +1,6 @@
 // AShellParticles: the shell casings thrown out by a gun.
 #include "AShellParticles.h"
+#include "AAnimatableObject.h"
 
 AParticleSystem::MESH AShellParticles::GetMeshType()
 {
@@ -16,7 +17,15 @@ void AShellParticles::SetModel(AParticleSystem::MESH mesh)
     m_eMesh = mesh;
 }
 
-void AShellParticles::SetForceDir(const Toshi::TVector3& direction)
+void AShellParticles::Render()
 {
-    m_vecForceDir = direction;
+    AAnimatableObject* mesh = g_853840->GetAnimatableMesh(m_eMesh);
+    if (!mesh)
+    {
+        return;
+    }
+    mesh->SetTranslateDirect(m_oMeshPosition);
+    Toshi::TQuaternion rotation = Toshi::TQuaternion::IDENTITY;
+    rotation.SetRotation(m_oRotationAxis, m_fRotationAngle);
+    mesh->SetQuatDirect(rotation);
 }

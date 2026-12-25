@@ -2,7 +2,10 @@
 #ifndef AMINISAFARISTATE_H
 #define AMINISAFARISTATE_H
 #include "AMiniGameState.h"
+#include "AJeepsLeftHUDElement.h"
 #include "TObject.h"
+
+#include "AMessagePopupState.h"
 
 class AUnit;
 
@@ -21,16 +24,85 @@ private:
     void SetFlag(const unsigned short& flag, bool enable);
 
 private:
-    /* 0x780 */ unsigned char m_unk780[0x18];
+    /* 0x780 */ Toshi::TManagedPtr<AUnitProxy> m_oUnk780;
+    /* 0x784 */ float m_unk784;
+    /* 0x788 */ int m_unk788;
+    /* 0x78C */ int m_unk78C;
+    /* 0x790 */ int m_unk790;
+    /* 0x794 */ int m_unk794;
     /* 0x798 */ unsigned short m_usFlags;
+    /* 0x79C */ AJeepsLeftHUDElement m_oJeepsLeftHud;       // name: caller (constructor)
+
+    static const Toshi::TCString sm_sCameraLocatorName;
+
+    void ReturnToGame();
+    void PushOutOfGeometry();
 
 public:
+    AMiniSafariState(Toshi::TManagedPtr<AUnitProxy> unit);
+    AMiniSafariState(AUnit* unit);
+    virtual ~AMiniSafariState();
+
+private:
+    /* 0x7EC */ Toshi::TListener<AMiniSafariState, AMessagePopupState, AMessagePopupState::ResponseEvent> m_oAbandonListener;   // name: caller (OnAbandonMessage)
+
+public:
+    void CheatEnableShootMode(const bool& enable);
     virtual void OnDeactivate();
 
 private:
     virtual void ClearState_TakePhoto();
     virtual void ClearState_UserDriveVehicle();
-    void f554e70();
+public:
+    virtual bool ProcessCommand(AGUICommands::eSimJPCommandEnum, Toshi::TGUIWidget *);
+
+public:
+    virtual bool OnUpdate(float);
+
+public:
+    virtual void OnInsertion();
+
+public:
+    virtual void OnRemoval();
+
+public:
+    virtual void OnActivate();
+
+public:
+    virtual AParam SetMiniGameParam(Toshi::TCString const &, AParams const &, AParams &);
+
+private:
+    virtual void SetState_Shoot();
+
+private:
+    virtual void ClearState_Shoot();
+
+private:
+    virtual void SetState_UserDriveVehicle();
+
+private:
+    virtual void SetState_TakePhoto();
+
+protected:
+    virtual bool ProcessInput_UserDriveVehicle(Toshi::TInputInterface::InputEvent const *, AInputMap *);
+
+private:
+    virtual void UpdateRadar();
+
+private:
+    void HideAllHUDElements();
+
+protected:
+    void UpdateShootStateContextButtons();
+
+private:
+    void SetCameraToReverseAngle(const Toshi::TInputInterface::EventType& event);
+
+private:
+    static bool __stdcall OnAbandonMessage(AMiniSafariState* safari, AMessagePopupState* state, AMessagePopupState::ResponseEvent* event);
+
+private:
+    bool IsJeepStationary();
 };
 
 #endif

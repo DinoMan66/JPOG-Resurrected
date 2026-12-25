@@ -1,7 +1,7 @@
 // AResearchUpgradeUnitEffect (SimJP.exe): the effect of a research item that upgrades a unit type.
 #ifndef ARESEARCHUPGRADEUNITEFFECT_H
 #define ARESEARCHUPGRADEUNITEFFECT_H
-#include "TObject.h"
+#include "AResearchEffect.h"
 #include "TPString.h"
 
 class AUnitFactoryUnitType;
@@ -13,26 +13,43 @@ class TGUITextureSection;
 using Toshi::TClass;
 using Toshi::TObject;
 
-class AResearchUpgradeUnitEffect : public Toshi::TObject
+class AResearchUpgradeUnitEffect : public AResearchEffect
 {
     TOSHI_DECLARE_CLASS(AResearchUpgradeUnitEffect)
 
 public:
-    Toshi::TGUITextureSection* GetIcon() const;
-    AUnitFactoryUnitType* GetUnitType() const;
-    virtual void OnRetract(class AResearchItem* item, bool silent);
+    __declspec(dllexport) AResearchUpgradeUnitEffect() {}
+    __declspec(dllexport) virtual ~AResearchUpgradeUnitEffect() {}
+    __declspec(dllexport) Toshi::TGUITextureSection* GetIcon() const
+    {
+        return m_pIcon;
+    }
+    __declspec(dllexport) AUnitFactoryUnitType* GetUnitType() const
+    {
+        return m_pUnitType;
+    }
 
 private:
     void SendUnitMessages(class AResearchItem* item, bool unlocked);
 
 private:
-    /* 0x04 */ unsigned char m_unk04[0xC];
     /* 0x10 */ AUnitFactoryUnitType* m_pUnitType;
     /* 0x14 */ Toshi::TPCString m_oAccessorName;
     /* 0x18 */ Toshi::TGUITextureSection* m_pIcon;
+    /* 0x1C */ bool m_bSendMail;        // name: caller (OnAvailable)
 
 public:
-    Toshi::TPCString GetAccessorName() const;
+    __declspec(dllexport) Toshi::TPCString GetAccessorName() const
+    {
+        return m_oAccessorName;
+    }
+
+    // virtual functions in the original vtable order
+public:
+    virtual void OnAvailable(class AResearchItem* item, bool immediate);
+    virtual void OnReceive(class AResearchItem* item, bool immediate);
+    virtual void OnRetract(class AResearchItem* item, bool silent);
+    virtual void OnApplyToUnit(class AResearchItem* item, class AUnit* unit);
 };
 
 #endif

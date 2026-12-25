@@ -71,7 +71,7 @@ protected:
 public:
     TModelInstance* CreateInstance();
     const char* GetDebugName();
-    float GetCoarseBoundingRadius();
+    float GetCoarseBoundingRadius() { return m_fCoarseBoundingRadius; }      // inline: SimJP reads the member directly
     TSphere& GetVisSphere();
     TModelLOD& GetLOD(int index);
     int GetLODCount();
@@ -102,6 +102,19 @@ private:
     TModel(const TModel&);
     TModel& operator=(const TModel&);
 };
+
+#ifndef TRENDERINTERFACE_EXPORTS
+// The game has these functions inline, so the original header holds them.
+inline TSkeletonInstance* TModelInstance::GetSkeletonInstance()
+{
+    return m_pSkeletonInstance;
+}
+
+inline TSkeleton* TModel::GetSkeleton()
+{
+    return m_pSkeleton;
+}
+#endif
 
 } // namespace Toshi
 #endif

@@ -16,6 +16,11 @@ void AVisitorTemptation::DebugPrint() const
 {
 }
 
+AVisitorTemptation::AVisitorTemptation()
+{
+    Clear();
+}
+
 void AVisitorTemptation::Clear()
 {
     for (int i = 0; i < 9; i++)
@@ -41,8 +46,40 @@ void AVisitorTemptation::SetValue(TYPES type, int value)
     m_aucValues[type] = value;
 }
 
-AVisitorTemptation& AVisitorTemptation::operator=(const AVisitorTemptation& other)
+bool AVisitorTemptation::Set(const AVisitorTemptation& other, bool& urgent)
 {
-    Assign(other);
-    return *this;
+    bool changed = false;
+    urgent = false;
+    for (int i = 0; i < 9; i++)
+    {
+        if (m_aucValues[i] != other.m_aucValues[i])
+        {
+            changed = true;
+            if (other.m_aucValues[i] < m_aucValues[i] && (i == 6 || i == 7))
+            {
+                urgent = true;
+            }
+            m_aucValues[i] = other.m_aucValues[i];
+        }
+    }
+    return changed;
+}
+
+bool AVisitorTemptation::AddEffect(const AVisitorTemptation& other, int distance, bool onlyBasicNeeds)
+{
+    bool changed = false;
+    for (unsigned int i = 0; i < NUM_TYPES; i++)
+    {
+        int value = other.m_aucValues[i] - distance;
+        if (value < 0)
+        {
+            value = 0;
+        }
+        if (value > m_aucValues[i] && (!onlyBasicNeeds || (i != 6 && i != 7)))
+        {
+            changed = true;
+            m_aucValues[i] = value;
+        }
+    }
+    return changed;
 }

@@ -62,6 +62,12 @@ public:
         return old;
     }
     TModelInstance* GetModelInstance() { return m_pModelInstance; }
+    // Name: caller (AFadeDist::SetFadeData)
+    void SetFadeDistances(float start, float end)
+    {
+        m_fFadeStart = start;
+        m_fFadeEnd = end;
+    }
     TGFXFileObject* GetGFXFile() { return m_pGFXFile; }
     static void __stdcall ForceLowLOD(bool force) { sm_bForceLowLOD = force; }
 

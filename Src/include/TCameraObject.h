@@ -20,7 +20,7 @@ public:
     ~TCameraViewportHandler() {}                                        // inline (0xf400)
 
     TRenderInterface* GetRenderer();
-    TCameraObject& GetCamera() { return *m_pCamera; }                   // inline (0xf3d0)
+    TCameraObject& GetCamera();
 
     static bool __stdcall OnBeginRenderEvent(TCameraViewportHandler* handler, TViewport* viewport,
                                              TViewport::BeginRenderEvent* event);

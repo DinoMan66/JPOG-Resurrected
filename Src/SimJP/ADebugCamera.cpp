@@ -8,7 +8,7 @@ extern float g_d0f87c;
 extern float g_d0f880;
 extern float g_d0f884;
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ADebugCamera)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ADebugCamera)
 
 bool ADebugCamera::OnCreate()
 {
@@ -62,32 +62,32 @@ float ADebugCamera::ConstMinDistance() const
 
 void ADebugCamera::InputZoomOut(float amount)
 {
-    f50c560(amount * g_d0f880);
+    IncreaseDistance(amount * g_d0f880);
 }
 
 void ADebugCamera::InputZoomIn(float amount)
 {
-    f50c560(-amount * g_d0f880);
+    IncreaseDistance(-amount * g_d0f880);
 }
 
 void ADebugCamera::InputRotateDown(float amount)
 {
-    f50c580(-amount * g_d0f87c);
+    RotateVPUp(-amount * g_d0f87c);
 }
 
 void ADebugCamera::InputRotateUp(float amount)
 {
-    f50c580(amount * g_d0f87c);
+    RotateVPUp(amount * g_d0f87c);
 }
 
 void ADebugCamera::InputRotateRight(float amount)
 {
-    f50c5b0(amount * g_d0f87c);
+    RotateVPRight(amount * g_d0f87c);
 }
 
 void ADebugCamera::InputRotateLeft(float amount)
 {
-    f50c5b0(-amount * g_d0f87c);
+    RotateVPRight(-amount * g_d0f87c);
 }
 
 float ADebugCamera::ConstMaxAltitude() const

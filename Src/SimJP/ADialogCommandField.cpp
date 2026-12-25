@@ -2,7 +2,7 @@
 #include "ADialogCommandField.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ADialogCommandField)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ADialogCommandField)
 
 void ADialogCommandField::UpdateImpl(const PPropertyValue& value, bool visible, bool enabled)
 {

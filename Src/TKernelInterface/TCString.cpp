@@ -191,13 +191,6 @@ bool TWString::IsEmpty() const
     return false;
 }
 
-// Debug helper: converts the text into the shared scratch buffer so a debugger can show it as plain characters.
-const TWString& TWString::Print() const
-{
-    TSystem::StringUnicodeToChar(TSystem::GetTempCString(), GetString(0), 0x400);
-    return *this;
-}
-
 bool TWString::IsIndexValid(int i) const
 {
     if (i > (int)m_iStrLen || i < 0) {
@@ -508,7 +501,7 @@ void TWString::Truncate(int len)
 
 void TWString::Copy(const TWString& s, int len)
 {
-    if (len < 0 || len > (int)s.m_iStrLen) {
+    if (len < 0 || (unsigned int)len > s.m_iStrLen) {
         len = s.m_iStrLen;
     }
     AllocBuffer(len, true);
@@ -554,8 +547,8 @@ TCString& TCString::Concat(const TCString& s, int len)
     if (len > (int)s.m_iStrLen || len == -1) {
         len = s.m_iStrLen;
     }
+    int newLen = m_iStrLen + len;
     int oldLen = m_iStrLen;
-    int newLen = len + oldLen;
     char* oldBuffer = m_pBuffer;
     bool reallocated = AllocBuffer(newLen, false);
     if (reallocated == true) {
@@ -575,8 +568,8 @@ TCString& TCString::Concat(const char* s, int len)
     if (len > srcLen || len == -1) {
         len = srcLen;
     }
+    int newLen = m_iStrLen + len;
     int oldLen = m_iStrLen;
-    int newLen = len + oldLen;
     char* oldBuffer = m_pBuffer;
     bool reallocated = AllocBuffer(newLen, false);
     if (reallocated == true) {
@@ -631,8 +624,8 @@ TWString& TWString::Concat(const TWString& s, int len)
     if (len > (int)s.m_iStrLen || len == -1) {
         len = s.m_iStrLen;
     }
+    int newLen = m_iStrLen + len;
     int oldLen = m_iStrLen;
-    int newLen = len + oldLen;
     TWChar* oldBuffer = m_pBuffer;
     bool reallocated = AllocBuffer(newLen, false);
     if (reallocated == true) {
@@ -652,8 +645,8 @@ TWString& TWString::Concat(const TWChar* s, int len)
     if (len > srcLen || len == -1) {
         len = srcLen;
     }
+    int newLen = m_iStrLen + len;
     int oldLen = m_iStrLen;
-    int newLen = len + oldLen;
     TWChar* oldBuffer = m_pBuffer;
     bool reallocated = AllocBuffer(newLen, false);
     if (reallocated == true) {
@@ -687,12 +680,10 @@ TWString& __cdecl TWString::Format(const TWChar* fmt, ...)
 
 int TWString::FindReverse(TWChar c, int start) const
 {
-    if (start != -1) {
-        if (!IsIndexValid(start)) {
-            return -1;
-        }
-    } else {
+    if (start == -1) {
         start = m_iStrLen;
+    } else if (!IsIndexValid(start)) {
+        return -1;
     }
     const TWChar* str = GetString(0);
     for (; start >= 0; start--) {

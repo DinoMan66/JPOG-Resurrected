@@ -2,7 +2,7 @@
 #include "AStressDrive.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AStressDrive)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AStressDrive)
 
 float AStressDrive::Avail(const AActiveUnit& unit)
 {

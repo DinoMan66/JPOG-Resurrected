@@ -36,16 +36,6 @@ TLString::~TLString()
     }
 }
 
-void TLString::Release()
-{
-    if (m_pData) {
-        if (--m_pData->m_iRefCount == 0) {
-            m_pData->Delete();
-        }
-    }
-    m_pData = 0;
-}
-
 TLString& TLString::operator=(const TLString& other)
 {
     TLocalisedString* data = other.m_pData;
@@ -85,12 +75,12 @@ int TLString::Compare(const TLString& other) const
 
 bool TLString::IsTemporary() const
 {
-    return m_pData ? m_pData->IsTemporary() : false;
+    return m_pData == 0 ? 0 : m_pData->IsTemporary();
 }
 
 TLocale* TLString::GetLocale() const
 {
-    return m_pData ? m_pData->m_pLocale : 0;
+    return IsNull() ? 0 : m_pData->m_pLocale;
 }
 
 TLocalisedString::TLocalisedString()

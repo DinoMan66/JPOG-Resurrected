@@ -5,10 +5,6 @@ AEQualities::AEQualities()
 {
 }
 
-AEQualities::~AEQualities()
-{
-}
-
 float AEQualities::GetDinosaurExperience(const AExperienceModifiers& modifiers) const
 {
     ExpQualityComments comment;

@@ -4,9 +4,9 @@
 
 bool AResearchItem::AreRequirementsSatisfied() const
 {
-    for (AResearchRequirement* node = m_oRequirements.Head(); node != m_oRequirements.End(); node = node->Next())
+    for (Toshi::TNodeList<AResearchRequirement>::Iterator it = m_oRequirements.Begin(); it != m_oRequirements.End(); ++it)
     {
-        if (!node->IsSatisfied())
+        if (!it->IsSatisfied())
             return false;
     }
     return true;

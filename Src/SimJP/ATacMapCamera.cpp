@@ -2,7 +2,7 @@
 #include "ATacMapCamera.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ATacMapCamera)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ATacMapCamera)
 
 void ATacMapCamera::BackupVariables()
 {
@@ -99,7 +99,7 @@ void ATacMapCamera::InputRotateDown(float amount)
 {
     if (amount != 0.0f)
     {
-        RotateVPUp(-amount * 2.0f);
+        RotateVPUp(-amount * scm_fRotateSpeed);
     }
 }
 
@@ -107,7 +107,7 @@ void ATacMapCamera::InputRotateUp(float amount)
 {
     if (amount != 0.0f)
     {
-        RotateVPUp(amount * 2.0f);
+        RotateVPUp(amount * scm_fRotateSpeed);
     }
 }
 
@@ -115,7 +115,7 @@ void ATacMapCamera::InputRotateRight(float amount)
 {
     if (amount != 0.0f)
     {
-        RotateVPRight(amount * 2.0f);
+        RotateVPRight(amount * scm_fRotateSpeed);
     }
 }
 
@@ -123,10 +123,25 @@ void ATacMapCamera::InputRotateLeft(float amount)
 {
     if (amount != 0.0f)
     {
-        RotateVPRight(-amount * 2.0f);
+        RotateVPRight(-amount * scm_fRotateSpeed);
     }
 }
 
 ATacMapCamera::~ATacMapCamera()
 {
+}
+
+bool ATacMapCamera::HasFinished()
+{
+    if (GetFlag(static_cast<FLAGS>(0)))
+    {
+        return m_unk3E4;
+    }
+    if (GetFlag(static_cast<FLAGS>(1)))
+    {
+        return m_unk3E4;
+    }
+    m_unk3E4 = true;
+    m_bZoomingOut = false;
+    return m_unk3E4;
 }

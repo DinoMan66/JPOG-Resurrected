@@ -25,16 +25,6 @@ TViewport::TViewport()                                                  // 0x121
     m_bEnabled = true;
 }
 
-TViewport::~TViewport()                                                 // 0x12250
-{
-    DeleteHandlers();
-    if (m_pRenderContext)
-    {
-        delete m_pRenderContext;
-        m_pRenderContext = 0;
-    }
-}
-
 bool TViewport::Create(bool connectDefaultHandlers)                     // 0x12340
 {
     m_pRenderContext = GetRenderer()->CreateRenderContext();

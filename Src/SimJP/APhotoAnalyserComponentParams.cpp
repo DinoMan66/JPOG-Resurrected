@@ -4,3 +4,8 @@
 void APhotoAnalyserComponent::SetParam(const AParams& params, AParam& result)
 {
 }
+
+void APhotoAnalyserComponent::Initialise()
+{
+    LoadAnalyserSettings();
+}

@@ -12,10 +12,15 @@ class ADinopediaSecurityDialog : public ADinopediaTextDialog
     TOSHI_DECLARE_CLASS(ADinopediaSecurityDialog)
 
 public:
+    ADinopediaSecurityDialog();
+
+public:
     virtual ADinopediaDialog::DINOPEDIA_TYPE GetType() const;
 
 public:
     virtual ~ADinopediaSecurityDialog();
+public:
+    virtual void UpdatePage();
 };
 
 #endif

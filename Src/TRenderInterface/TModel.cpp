@@ -11,22 +11,6 @@
 
 namespace Toshi {
 
-TModelInstance* TModel::CreateInstance()                                // 0x9670
-{
-    TModelInstance* instance = new TModelInstance(this);
-    if (instance)
-    {
-        instance->m_pSkeletonInstance = m_pSkeleton->CreateInstance(true);
-        if (instance->m_pSkeletonInstance)
-        {
-            m_iInstanceCount++;
-            return instance;
-        }
-        delete instance;
-    }
-    return 0;
-}
-
 TModel::TModel()                                                        // 0x96d0
     : m_uiFlags(0), m_iInstanceCount(0), m_iLODCount(0), m_pSkeleton(0)
 {
@@ -140,11 +124,6 @@ void TModel::SetDebugName(const char* name)                             // 0x9a1
 const char* TModel::GetDebugName()                                      // 0x9a20
 {
     return "";
-}
-
-float TModel::GetCoarseBoundingRadius()                                 // 0x9a30
-{
-    return m_fCoarseBoundingRadius;
 }
 
 TSphere& TModel::GetVisSphere()                                         // 0x9a40

@@ -3,7 +3,6 @@
 #define TOSHI_API __declspec(dllexport)
 #include "TKernelMisc.h"
 #include "TKernelMemory.h"
-#include "TMemory.h"
 #include "TKernelPile.h"
 
 using namespace Toshi;

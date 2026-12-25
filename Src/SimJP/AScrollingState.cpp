@@ -2,22 +2,10 @@
 #include "AScrollingState.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AScrollingState)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AScrollingState)
 
-void AScrollingState::SetAllowRotate(bool allow)
-{
-    m_bAllowRotate = allow;
-}
 
-void AScrollingState::SetAllowZoom(bool allow)
-{
-    m_bAllowZoom = allow;
-}
 
-void AScrollingState::SetAllowTranslate(bool allow)
-{
-    m_bAllowTranslate = allow;
-}
 
 void AScrollingState::DisableLockToCenter()
 {

@@ -1,6 +1,7 @@
 // AEnclosureAnalyser (SimJP.exe): how a dinosaur judges its enclosure.
 #ifndef AENCLOSUREANALYSER_H
 #define AENCLOSUREANALYSER_H
+#include "TManagedPtr.h"
 #include "TVector.h"
 #include "AUnitManager.h"
 #include "AActionValues.h"
@@ -14,19 +15,32 @@ private:
     /* 0x20 */ int m_iSpecialisedQuality;
 
 public:
-    int GetSpecialisedQuality() const;
+    __declspec(dllexport) int GetSpecialisedQuality() const
+    {
+        return m_iSpecialisedQuality;
+    }
     void SetSpecialisedQuality(int quality);
-    void SetVisibleDinosaurs(unsigned int flags);
+    __declspec(dllexport) void SetVisibleDinosaurs(unsigned int flags)
+    {
+        m_uiDinoSeenMask = flags;
+    }
 
 public:
     AHQualities();
-    virtual ~AHQualities();
+    // In-class inline: AEnclosureAnalyser's destructor has it pasted in.
+    __declspec(dllexport) virtual ~AHQualities()
+    {
+    }
 
 public:
     void SetHabitatFinalLevel(AQualities::QualityTypes type, float level);
+
+public:
+    void Smooth(float, float);
 };
 
 class ASaveData;
+class AVisitorInterface;
 
 using Toshi::TClass;
 using Toshi::TObject;
@@ -36,14 +50,30 @@ class AEnclosureAnalyser : public Toshi::TObject
     TOSHI_DECLARE_CLASS(AEnclosureAnalyser)
 
 public:
+    AEnclosureAnalyser();
+    virtual ~AEnclosureAnalyser();
+
+public:
     bool Serialise(ASaveData& data);
-    const unsigned int GetPerceivedDinosaurs() const;
-    const AHQualities& GetCurrentQualities() const;
-    float GetPerceptionRadius();
+    __declspec(dllexport) const unsigned int GetPerceivedDinosaurs() const
+    {
+        return m_oQualities.GetDinoSeenMask();
+    }
+    __declspec(dllexport) const AHQualities& GetCurrentQualities() const
+    {
+        return m_oQualities;
+    }
+    __declspec(dllexport) float GetPerceptionRadius()
+    {
+        return m_fPerceptionRadius;
+    }
     int GetTotalNumDinosaursDetected();
     bool DetectedAnyDinosaurs();
     void SetPerceptionDirection(const Toshi::TVector3& direction);
-    void SetPerceptionRadius(float radius);
+    __declspec(dllexport) void SetPerceptionRadius(float radius)
+    {
+        m_fPerceptionRadius = radius;
+    }
     int GetClassIndividualCountSingle(int dinoClass);
     void GetClassIndividualCount(int* const counts);
 
@@ -51,9 +81,15 @@ private:
     virtual bool Create();
     AUnit& GetOwner() const;
 
+public:
+    bool Create(AUnit& unit, float perceptionRadius, float refreshTime);
+    void SetOwner(AUnit* owner);
+
+private:
+
 private:
     /* 0x04 */ AHQualities m_oQualities;
-    /* 0x28 */ AUnitProxy* m_pOwnerProxy;
+    /* 0x28 */ Toshi::TManagedPtr<AUnitProxy> m_oOwnerProxy;
     /* 0x2C */ float m_fPerceptionRadius;
     /* 0x30 */ unsigned char m_aucClassCounts[4];
     /* 0x34 */ float m_fPerceptionRefreshTime;
@@ -73,7 +109,10 @@ public:
 
 private:
     void SetFlag(AEnclosureAnalyser::Flags flag, bool enable);
-    bool GetFlag(AEnclosureAnalyser::Flags flag) const;
+    __declspec(dllexport) bool GetFlag(AEnclosureAnalyser::Flags flag) const
+    {
+        return (m_ucFlags & flag) != 0;
+    }
 
 public:
     Toshi::TLString GetLastDinosaurEvent();
@@ -82,7 +121,44 @@ private:
     float GetVisibility(const AUnitManager::AUnitActionEvent& event) const;
 
 public:
-    void SetOnlyDetectActiveDinos(bool enable);
+    __declspec(dllexport) void SetOnlyDetectActiveDinos(bool enable)
+    {
+        SetFlag(FLAG_ONLY_DETECT_ACTIVE_DINOS, enable);
+    }
+
+private:
+    /* 0x5C */ int m_unk5C;
+    /* 0x60 */ float m_unk60;
+    /* 0x64 */ Toshi::TLString m_oLastEventText;                 // names: caller (GetLastDinosaurEvent fills the text with the tags)
+    /* 0x68 */ Toshi::TLString m_aEventTags[3];
+    /* 0x74 */ int m_iNumEventTexts;
+    /* 0x78 */ float m_unk78;
+    /* 0x7C */ Toshi::TListener<AEnclosureAnalyser, AUnitManager, AUnitManager::AUnitActionEvent> m_oActionListener;
+
+public:
+    void FixQualities(bool);
+    bool OnUpdate(float);
+    void UpdateVisitorExperience(AVisitorInterface &, float) const;
+
+public:
+    bool Deserialise(ASaveData &);
+
+public:
+    static bool __stdcall OnAUnitActionEvent(AEnclosureAnalyser *, AUnitManager *, AUnitManager::AUnitActionEvent *);
+
+public:
+    void GetClassSpeciesCount(int *const);
+    int GetTotalWorthDinosaursDetected();
+    void FindPerceivedUnits(AProxUnit *&, unsigned int &);
+
+private:
+    static int __stdcall GetBestDinoScore(unsigned int);
+
+private:
+    float GetEventUnitSize(const AUnitManager::AUnitActionEvent&) const;
+
+private:
+    bool IsValidDirection(const Toshi::TVector3&) const;
 };
 
 #endif

@@ -1,7 +1,10 @@
 // Z:\Toshi\Source\TGUI - TGUITextureSectionBlock. The original file name is not in the binary's strings.
 // The constructor, Load and Save are still to do.
 #define TGUIINTERFACE_EXPORTS
+#define TOSHI_STRING_DTOR_INLINED
+#include "TNewDelete.h"
 #include "TGUITextureSectionBlock.h"
+#include "TSystem.h"
 
 namespace Toshi {
 
@@ -37,6 +40,11 @@ TObject* __stdcall TGUITextureSectionBlock::CreateObjectInPlace(void* memory)
 TObject* __stdcall TGUITextureSectionBlock::CreateObject()
 {
     return 0;
+}
+
+TGUITextureSectionBlock::TGUITextureSectionBlock(TGUIInterface* gui)
+    : PPropertyBlock(TSystem::GetCStringPool()->Get("texturesections"), PRIORITY_1), m_pInterface(gui)
+{
 }
 
 } // namespace Toshi

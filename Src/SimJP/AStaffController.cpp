@@ -1,9 +1,21 @@
 // AStaffController: hires, fires and pays one kind of park staff.
+#include "AAccessorTable.h"
+#include "ABaseAccessor.h"
 #include "AStaffController.h"
 #include "PPropertyValue.h"
 #include "TNewDelete.h"
+#include "AUnitBuilding.h"
+#include "ASoundManager.h"
+#include "ARootStateController.h"
+#include "AStateClasses.h"
+#include "AMessagePopupState.h"
+#include "TSystem.h"
+#include "AApplication.h"
+#include "ARootTask.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AStaffController)
+extern AApplication g_oTheApp;
+
+TOSHI_DEFINE_CLASS_FACTORY_CONCRETE(AStaffController)
 
 int AStaffController::GetWagesPerMonth()
 {
@@ -33,11 +45,6 @@ void AStaffController::StaffHire()
     }
 }
 
-int AStaffController::GetNumStaff()
-{
-    return m_iNumStaff;
-}
-
 int AStaffController::GetMaxStaff()
 {
     return m_iMaxStaff;
@@ -45,7 +52,7 @@ int AStaffController::GetMaxStaff()
 
 AAccessorTable* AStaffController::GetAccessorTable()
 {
-    return reinterpret_cast<AAccessorTable*>(g_8b72d0);
+    return &g_8b72d0;
 }
 
 bool AStaffController::CanFireStaff()
@@ -74,17 +81,17 @@ void AStaffController::JumpToButton(const PPropertyValue& value)
 
 void AStaffController::CanJumpToButton(bool& visible, bool& enabled)
 {
-    enabled = visible = CanJumpToStaff();
+    visible = enabled = CanJumpToStaff();
 }
 
 void AStaffController::CanFireStaffButton(bool& visible, bool& enabled)
 {
-    enabled = visible = CanFireStaff();
+    visible = enabled = CanFireStaff();
 }
 
 void AStaffController::CanHireStaffButton(bool& visible, bool& enabled)
 {
-    enabled = visible = CanHireStaff();
+    visible = enabled = CanHireStaff();
 }
 
 void AStaffController::StaffFireAux(int staff, int remaining)
@@ -148,4 +155,77 @@ void AStaffController::GetMonthlyCost(PPropertyValue& value)
 int AStaffController::GetMinStaff()
 {
     return m_iMinStaff;
+}
+
+// The named properties that the dialogs read and change.
+void __stdcall AStaffController::InitialiseStatic()
+{
+    g_8b72d0.Initialise(0);
+    g_8b72d0.AddAccessor("NumStaff",
+        static_cast<AAccessor::GetFunction>(&AStaffController::GetNumStaffAc));
+    g_8b72d0.AddAccessor("MinStaff",
+        static_cast<AAccessor::GetFunction>(&AStaffController::GetMinStaffAc));
+    g_8b72d0.AddAccessor("MaxStaff",
+        static_cast<AAccessor::GetFunction>(&AStaffController::GetMaxStaffAc));
+    g_8b72d0.AddAccessor("LastMonthProfit",
+        static_cast<AAccessor::GetFunction>(&AStaffController::GetLastMonthProfit));
+    g_8b72d0.AddAccessor("NewMonthProfit",
+        static_cast<AAccessor::GetFunction>(&AStaffController::GetNewMonthProfit));
+    g_8b72d0.AddAccessor("TotalProfit",
+        static_cast<AAccessor::GetFunction>(&AStaffController::GetTotalProfit));
+    g_8b72d0.AddAccessor("LastMonthCost",
+        static_cast<AAccessor::GetFunction>(&AStaffController::GetLastMonthCost));
+    g_8b72d0.AddAccessor("NewMonthCost",
+        static_cast<AAccessor::GetFunction>(&AStaffController::GetNewMonthCost));
+    g_8b72d0.AddAccessor("TotalCost",
+        static_cast<AAccessor::GetFunction>(&AStaffController::GetTotalCost));
+    g_8b72d0.AddAccessor("MonthlyCost",
+        static_cast<AAccessor::GetFunction>(&AStaffController::GetMonthlyCost));
+    g_8b72d0.AddAccessor("HireStaff",
+        0,
+        0,
+        static_cast<AAccessor::CanModifyFunction>(&AStaffController::CanHireStaffButton),
+        static_cast<AAccessor::SetFunction>(&AStaffController::HireStaffButton));
+    g_8b72d0.AddAccessor("FireStaff",
+        0,
+        0,
+        static_cast<AAccessor::CanModifyFunction>(&AStaffController::CanFireStaffButton),
+        static_cast<AAccessor::SetFunction>(&AStaffController::FireStaffButton));
+    g_8b72d0.AddAccessor("JumpToUnit",
+        0,
+        0,
+        static_cast<AAccessor::CanModifyFunction>(&AStaffController::CanJumpToButton),
+        static_cast<AAccessor::SetFunction>(&AStaffController::JumpToButton));
+}
+
+void AStaffController::DebugCreateAllSlaveUnits()
+{
+    // hire up to the maximum
+    int count = m_iMaxStaff - m_iNumStaff;
+    for (int i = 0; i < count; i++)
+    {
+        if (m_iNumStaff < m_iMaxStaff)
+        {
+            StaffHireAux(m_iNumStaff);
+            m_iNumStaff++;
+        }
+    }
+}
+
+// A damaged building can't take on more staff: the player is told why instead
+void AStaffController::HireStaffButton(const PPropertyValue&)
+{
+    if (!static_cast<AUnitBuilding*>(m_pOwner->m_pUnit)->IsDamagedStopWorking())
+    {
+        if (m_iNumStaff < m_iMaxStaff)
+        {
+            StaffHireAux(m_iNumStaff);
+            m_iNumStaff++;
+        }
+        ASoundManager::GetInstance()->PlayVoice(static_cast<ASoundManager::VOICE>(5), static_cast<ASoundManager::VOICETYPE>(6));
+    }
+    else
+    {
+        AUnitBuilding::TriggerDamagedStopWorkingPopup();
+    }
 }

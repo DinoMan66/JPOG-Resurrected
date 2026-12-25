@@ -6,26 +6,6 @@ bool ACommonBuildingData::IsDelayedThroughput() const
     return m_bDelayedThroughput;
 }
 
-int ACommonBuildingData::GetStaffAnimPlayCower() const
-{
-    return m_iStaffAnimPlayCower;
-}
-
-int ACommonBuildingData::GetStaffAnimPlayNormal() const
-{
-    return m_iStaffAnimPlayNormal;
-}
-
-int ACommonBuildingData::GetStaffAnimNum() const
-{
-    return m_iStaffAnimNum;
-}
-
-int ACommonBuildingData::GetCowerCapacity() const
-{
-    return m_iCowerCapacity;
-}
-
 float ACommonBuildingData::GetCrowdingEffect() const
 {
     return m_fCrowdingEffect;

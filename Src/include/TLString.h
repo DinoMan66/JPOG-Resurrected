@@ -27,6 +27,7 @@ public:
     int       m_iIndex;                         // +4 numbered string index
     TPCString m_oIdentifier;                    // +8 named string identifier
     TPWString m_oString;                        // +0xC
+    int       m_unk10;                          // +0x10 the size is 20: TLString::Compare in SimJP divides by it
 private:
     TOSHI_API void Delete();
 };
@@ -37,14 +38,12 @@ public:
     TOSHI_EXPORT TLString() { m_pData = 0; }
     TLString(const TLString& o)
     {
-        // the binary re-tests the pointer after storing it (see MATCHING_NOTES #6)
-        if (o.m_pData)
-        {
+        m_pData = 0;
+        if (o.m_pData) {
             m_pData = o.m_pData;
-            if (m_pData) m_pData->m_iRefCount++;
+            if (m_pData)
+                m_pData->m_iRefCount++;
         }
-        else
-            m_pData = 0;
     }
     ~TLString();
     TLString& operator=(const TLString& o);
@@ -53,32 +52,33 @@ public:
     // GetLocalisedString with this same body: an empty string when there is no data.
     const TWString& operator*() const
     {
-        if (!m_pData) return ms_wsEmpty;
-        return *m_pData->m_oString;
+        return m_pData == 0 ? ms_wsEmpty : m_pData->m_oString.GetWString();
     }
     const TWString* operator->() const
     {
-        if (!m_pData) return &ms_wsEmpty;
-        return m_pData->m_oString;
+        return m_pData == 0 ? &ms_wsEmpty : &m_pData->m_oString.GetWString();
     }
     operator const TWString*() const
     {
-        if (!m_pData) return &ms_wsEmpty;
-        return m_pData->m_oString;
+        return m_pData == 0 ? &ms_wsEmpty : &m_pData->m_oString.GetWString();
     }
     const TWString& GetLocalisedString() const
     {
-        if (!m_pData) return ms_wsEmpty;
-        return *m_pData->m_oString;
+        return m_pData == 0 ? ms_wsEmpty : m_pData->m_oString.GetWString();
     }
-    bool IsTemporary() const { return m_pData ? m_pData->IsTemporary() : false; }
+    // The text itself, which the caller fills in; no test for an empty string. name: guess (as TPCString::GetVolatileCString)
+    TWString& GetVolatileString() const { return m_pData->m_oString.GetVolatileWString(); }
+    // no test for an empty string: ASaveData::PutValue reads the data directly. name: guess
+    const TPCString& GetIdentifier() const { return m_pData->m_oIdentifier; }
+    bool IsTemporary() const { return m_pData == 0 ? 0 : m_pData->IsTemporary(); }
     const TCString& GetIdentifierString() const
     {
-        if (!m_pData) return ms_csEmpty;
-        return *m_pData->m_oIdentifier;
+        return m_pData == 0 ? ms_csEmpty : m_pData->m_oIdentifier.GetCString();
     }
     int GetIndex() const { return m_pData->m_iIndex; }
     bool operator==(const TLString& o) const { return m_pData == o.m_pData; }
+    // The kernel's own copy (TKernelLString.h) has the same body; it is inline here (AMissionController::FindMissionForName)
+    int Compare(const TLString& o) const { return m_pData - o.m_pData; }
 
     TOSHI_API static const TWString ms_wsEmpty;
     TOSHI_API static const TCString ms_csEmpty;
@@ -95,11 +95,24 @@ private:
     }
     TLocalisedString* m_pData;
 };
-TPWSTRING_INLINE TLString::~TLString()
+// Some of the original translation units inline the assignment but call the destructor; their .cpp files define
+// TOSHI_LSTRING_DTOR_NOT_INLINED before the includes.
+#ifdef TOSHI_LSTRING_DTOR_NOT_INLINED
+#define TLSTRING_DTOR_INLINE
+#else
+#define TLSTRING_DTOR_INLINE TPWSTRING_INLINE
+#endif
+TLSTRING_DTOR_INLINE TLString::~TLString()
 {
     if (m_pData) Release();
 }
-TPWSTRING_INLINE TLString& TLString::operator=(const TLString& o)
+// The same for the files that call the assignment: they define TOSHI_LSTRING_ASSIGN_NOT_INLINED.
+#ifdef TOSHI_LSTRING_ASSIGN_NOT_INLINED
+#define TLSTRING_ASSIGN_INLINE
+#else
+#define TLSTRING_ASSIGN_INLINE TPWSTRING_INLINE
+#endif
+TLSTRING_ASSIGN_INLINE TLString& TLString::operator=(const TLString& o)
 {
     TLocalisedString* p = o.m_pData;
     if (m_pData != p)
@@ -116,10 +129,34 @@ TPWSTRING_INLINE TLString& TLString::operator=(const TLString& o)
 }
 
 
+class TLocaleInfo
+{
+public:
+    // The values are the cases of TGUIFont::BreakString
+    enum LineBreakRule
+    {
+        LINEBREAK_EUROPEAN,
+        LINEBREAK_JAPANESE
+    };
+
+    TPCString GetName() const { return m_oName; }
+    LineBreakRule GetLineBreakRule() const { return m_eLineBreakRule; }
+
+private:
+    /* 0x00 */ int m_iIndex;
+    /* 0x04 */ TPCString m_oName;
+    /* 0x08 */ TPCString m_oFileName;
+    /* 0x0C */ LineBreakRule m_eLineBreakRule;     // name: caller (TGUIFont::BreakString)
+};
+
 class TLocale
 {
 public:
     TOSHI_API TLString GetTemporary(const TWString& s);
+    TOSHI_API TLString GetTemporary(const TWChar* s);
+    TOSHI_API TLString GetVolatile(const TWString& s);
+    TOSHI_API TLString GetVolatile(int index);
+    TOSHI_API TLString GetVolatile(const TWChar* s);
     TOSHI_API TLString Get(const TPCString& name);
     TOSHI_API TLString Get(int index);
     TOSHI_API TLString Get(const char* name);
@@ -128,6 +165,11 @@ public:
     TOSHI_API bool IsValid(const TPCString& name);
     TOSHI_API bool IsValid(int index);
     TOSHI_API bool IsValid(const char* name);
+    TLocaleInfo* GetCurrentLocaleInfo() { return m_pCurrentLocaleInfo; }
+
+private:
+    /* 0x00 */ unsigned char m_unk00[0x48];     // the base class and the tables: TKernelLocale.h
+    /* 0x48 */ TLocaleInfo* m_pCurrentLocaleInfo;
 };
 
 } // namespace Toshi

@@ -15,6 +15,10 @@ class AResearchEffect : public Toshi::TObject, public Toshi::TNodeList<AResearch
     TOSHI_DECLARE_CLASS(AResearchEffect)
 
 public:
+    __declspec(dllexport) AResearchEffect() {}
+    virtual void OnAvailable(AResearchItem* item, bool immediate) = 0;
+    virtual void OnReceive(AResearchItem* item, bool immediate) = 0;
+    virtual void OnRetract(AResearchItem* item, bool immediate) = 0;
     virtual void OnApplyToUnit(AResearchItem* item, AUnit* unit);
     __declspec(dllexport) virtual ~AResearchEffect() {}
 };

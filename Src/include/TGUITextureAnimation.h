@@ -17,6 +17,8 @@ public:
     class Frame
     {
     public:
+        Frame() {}
+
         // the frame's bounding box, as GetBBox and SetBBox read and write it
         unsigned short m_usX;           // +0x00
         unsigned short m_usY;           // +0x02
@@ -25,6 +27,8 @@ public:
     };
 
     TGUITextureAnimation();
+    TGUITextureAnimation(short texture, const TPCString& name, int frameCount, float frequency, int x, int y, int width, int height, int rotation,
+                         bool wrap, bool mirrorX, bool mirrorY);
     virtual ~TGUITextureAnimation();
 
     virtual TClass& GetClass() const;

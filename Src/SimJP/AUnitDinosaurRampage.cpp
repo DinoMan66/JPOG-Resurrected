@@ -12,3 +12,23 @@ bool AUnitDinosaur::DecreaseRampageTime(float time)
     m_fRampageTime = remaining;
     return true;
 }
+
+bool AUnitDinosaur::IsComatose() const
+{
+    if (m_uiActiveFlags & 0x20)
+    {
+        if (m_fRampageTime > 0.0f)
+        {
+            return false;
+        }
+        if (!(m_uiActiveFlags & 0x1000000))
+        {
+            return true;
+        }
+    }
+    else if (m_uiActiveFlags & 0x1000000)
+    {
+        return true;
+    }
+    return false;
+}

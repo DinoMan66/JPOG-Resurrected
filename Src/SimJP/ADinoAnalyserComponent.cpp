@@ -4,7 +4,7 @@
 #include "AAnimatableObject.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ADinoAnalyserComponent)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ADinoAnalyserComponent)
 
 const Toshi::TArray<ADinoAnalyserComponent::DinoInfo>& ADinoAnalyserComponent::GetDinoScoreArray() const
 {

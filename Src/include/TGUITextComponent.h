@@ -8,6 +8,8 @@
 
 namespace Toshi {
 
+class TGUIFormattedText;
+
 class TGUI_API TGUITextComponent : public TGUIComponent
 {
 public:
@@ -29,6 +31,8 @@ protected:
     virtual void Paint(TGUIDisplayContext* context, PPropertyValue* value, const TGUIRectangle& rect,
                        TGUIComponentCache* cache) const;
 
+    TGUIFormattedText* BuildCache(PPropertyValue* value, const TGUIRectangle& rect) const;
+
 private:
     static TObject* __stdcall CreateObject();
     static TObject* __stdcall CreateObjectInPlace(void* memory);
@@ -38,6 +42,9 @@ private:
     static TGUIComponentInfo ms_component_info;
 
     TGUIElement m_oText;    // +0x1C
+
+public:
+    virtual void DestroyCache(void*) const;
 };
 
 } // namespace Toshi

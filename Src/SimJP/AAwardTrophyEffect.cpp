@@ -2,7 +2,7 @@
 #include "AAwardTrophyEffect.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AAwardTrophyEffect)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AAwardTrophyEffect)
 
 void AAwardTrophyEffect::OnRetract(AAwardItem* item)
 {

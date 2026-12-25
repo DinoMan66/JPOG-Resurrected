@@ -19,6 +19,7 @@ public:
     };
 
 protected:
+    TGenericPool(int unitSize, int alignment, int blockSize, int maxSize);
     ~TGenericPool();
     void Reinit();
     void Reset();

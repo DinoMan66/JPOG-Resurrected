@@ -1,13 +1,49 @@
 // AUnit: accessors, flag tests and the empty defaults derived units override.
+#include "AAccessorTable.h"
 #include "AUnitManager.h"
 #include "AStationarySteer.h"
 #include "AUnit.h"
+#include "AUnitTraits.h"
+#include "AUnitFactoryUnitType.h"
 #include "AUnitSelection.h"
+#include "ADefaultState.h"
+#include "ARootStateController.h"
+#include "ARootTask.h"
+#include "AApplication.h"
+#include "AParkManager.h"
 #include "ASteer.h"
+
+void AUnit::SetPosition(const Toshi::TVector3& position)
+{
+    m_pSteer->SetPosition(position);
+}
+
+void AUnit::SetFacing(const Toshi::TVector3& facing)
+{
+    m_pSteer->SetFacing(facing);
+}
+
+bool AUnit::SetTargetPoint(const Toshi::TVector3& point, const Toshi::TVector3* facing)
+{
+    return m_pSteer->Command_SetTargetPoint(point, facing);
+}
+
+void AUnit::SetAnimatableTranslateDirect(const Toshi::TVector3& translation)
+{
+    m_pSteer->SetPosition(translation);
+}
+
+void AUnit::RoadPointInvalidated(ARoadPoint* roadPoint)
+{
+    if (m_pSteer != 0)
+    {
+        m_pSteer->RoadPointInvalidated(roadPoint);
+    }
+}
 
 void AUnit::SetUnitManagerPtr(AUnitManager* unitManager)
 {
-    ms_pUnitManager = unitManager;
+    m_pUnitManager = unitManager;
 }
 
 void AUnit::SetUID(unsigned int uid)
@@ -136,16 +172,6 @@ const AGeom* AUnit::GetCollisionGeom()
     return ms_pCollisionGeom;
 }
 
-void AUnit::SetSelectable(bool selectable)
-{
-    m_bSelectable = selectable;
-}
-
-bool AUnit::IsUnitInBuilding()
-{
-    return GetCurrentlyInsideBuilding() != 0;
-}
-
 float AUnit::GetTrait(unsigned int trait) const
 {
     return m_pfTraits[trait];
@@ -204,11 +230,6 @@ AFlock* AUnit::GetFlock() const
     return 0;
 }
 
-bool AUnit::IsSameSpecies(const AUnit& other) const
-{
-    return m_pTypeInfo == other.m_pTypeInfo;
-}
-
 APerception* AUnit::GetPerception() const
 {
     return 0;
@@ -217,25 +238,6 @@ APerception* AUnit::GetPerception() const
 bool AUnit::EatUnit(float)
 {
     return false;
-}
-
-ASteer& AUnit::GetSteer()
-{
-    return *m_pSteer;
-}
-
-AUnit* __stdcall AUnit::GetUnitFromProxy(const Toshi::TManagedPtr<AUnitProxy>& proxy)
-{
-    if (proxy.Get() != 0)
-    {
-        return proxy.Get()->m_pUnit;
-    }
-    return 0;
-}
-
-AUnitManager* AUnit::GetUnitManager() const
-{
-    return ms_pUnitManager;
 }
 
 bool AUnit::FlattenAtTerrainHeight() const
@@ -247,140 +249,20 @@ bool AUnit::FlattenAtTerrainHeight() const
     return false;
 }
 
-bool AUnit::IsWetWeatherBiased() const
-{
-    if (m_uiUnitFlags & UNITFLAG_WETWEATHERBIASED)
-    {
-        return true;
-    }
-    return false;
-}
 
-bool AUnit::IsDryWeatherBiased() const
-{
-    if (m_uiUnitFlags & UNITFLAG_DRYWEATHERBIASED)
-    {
-        return true;
-    }
-    return false;
-}
 
-bool AUnit::IsLure() const
-{
-    if (m_uiUnitFlags & UNITFLAG_LURE)
-    {
-        return true;
-    }
-    return false;
-}
 
-bool AUnit::IsVisitor() const
-{
-    if (m_uiUnitFlags & UNITFLAG_VISITOR)
-    {
-        return true;
-    }
-    return false;
-}
 
-bool AUnit::IsStaff() const
-{
-    if (m_uiUnitFlags & UNITFLAG_STAFF)
-    {
-        return true;
-    }
-    return false;
-}
 
-bool AUnit::IsHuman() const
-{
-    if (m_uiUnitFlags & UNITFLAG_HUMAN)
-    {
-        return true;
-    }
-    return false;
-}
 
-bool AUnit::IsTree() const
-{
-    if (m_uiUnitFlags & UNITFLAG_TREE)
-    {
-        return true;
-    }
-    return false;
-}
 
-bool AUnit::IsDying() const
-{
-    if (m_uiUnitFlags & UNITFLAG_DYING)
-    {
-        return true;
-    }
-    return false;
-}
 
-bool AUnit::IsSelectable() const
-{
-    if ((m_uiUnitFlags & UNITFLAG_SELECTABLE) && m_bSelectable)
-    {
-        return true;
-    }
-    return false;
-}
 
-bool AUnit::IsWaste() const
-{
-    if (m_uiUnitFlags & UNITFLAG_WASTE)
-    {
-        return true;
-    }
-    return false;
-}
 
-bool AUnit::IsDrinkableWater() const
-{
-    if (m_uiUnitFlags & UNITFLAG_DRINKABLEWATER)
-    {
-        return true;
-    }
-    return false;
-}
 
-bool AUnit::IsAesthetics() const
-{
-    if (m_uiUnitFlags & UNITFLAG_AESTHETICS)
-    {
-        return true;
-    }
-    return false;
-}
 
-bool AUnit::IsMovement() const
-{
-    if (m_uiUnitFlags & UNITFLAG_MOVEMENT)
-    {
-        return true;
-    }
-    return false;
-}
 
-bool AUnit::IsControl() const
-{
-    if (m_uiUnitFlags & UNITFLAG_CONTROL)
-    {
-        return true;
-    }
-    return false;
-}
 
-bool AUnit::IsHashing() const
-{
-    if (m_uiUnitFlags & UNITFLAG_HASHING)
-    {
-        return true;
-    }
-    return false;
-}
 
 void AUnit::SetTypeInfo(AUnitFactoryUnitType* typeInfo)
 {
@@ -551,6 +433,14 @@ bool AUnit::IsOrderAllowed_Maintenance()
     return true;
 }
 
+// The named properties that the dialogs read.
+void __stdcall AUnit::InitialiseStatic()
+{
+    ms_oAccessorTable.Initialise(0);
+    ms_oAccessorTable.AddAccessor("Identifier",
+        static_cast<AAccessor::GetFunction>(&AUnit::GetUnitCountIdentifierString));
+}
+
 void __stdcall AUnit::DeinitialiseStatic()
 {
 }
@@ -558,6 +448,11 @@ void __stdcall AUnit::DeinitialiseStatic()
 Toshi::TObject* __stdcall AUnit::CreateObjectInPlace(void*)
 {
     return 0;
+}
+
+Toshi::TClass& AUnit::GetClass() const
+{
+    return m_sClass;
 }
 
 Toshi::TObject* __stdcall AUnit::CreateObject()
@@ -585,9 +480,22 @@ const float AUnit::GetVar(unsigned int index) const
     return 0.0f;
 }
 
-Toshi::TLString AUnit::GetScreenName() const
+bool AUnit::UpdateMovement(float deltaTime)
 {
-    return Imp_GetScreenName();
+    return Imp_UpdateMovement(deltaTime);
+}
+
+void AUnit::GetSteeringEffect(float deltaTime, Toshi::TVector3& force, Toshi::TVector3& torque)
+{
+    Imp_GetSteeringEffect(deltaTime, force, torque);
+}
+
+// A unit is shown by its type's name
+Toshi::TLString AUnit::Imp_GetScreenName() const
+{
+    Toshi::TLString screenName;
+    screenName = GetTypeInfo()->m_oScreenName;
+    return screenName;
 }
 
 void AUnit::UpdateControl(float deltaTime)
@@ -607,5 +515,43 @@ void AUnit::UnitHasExitedBuilding(AUnit& building, AUnit::LeaveBuildingReason re
 
 void AUnit::UnitExitPark()
 {
-    ms_pUnitManager->DestroyUnit(this);
+    AUnitManager::GetUnitManager()->DestroyUnit(this);
+}
+
+bool AUnit::OnCreate()
+{
+    LoadTraits();
+    LoadUnitVariables();
+    return true;
+}
+
+AUnitBuilding* AUnit::GetCurrentlyInsideBuilding()
+{
+    return m_pSteer->GetCurrentlyInsideBuilding();
+}
+
+int AUnit::GetTraitIndex(const Toshi::TCString& name)
+{
+    for (int i = 0; i < 9; i++)
+    {
+        if (name.CompareNoCase(AUnitTraits::GetTraitStringDirect(static_cast<ETRAIT_TYPES>(0), i), -1) == 0)
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+
+// Selects this unit and hands control from the default state to the unit's jump-to state
+bool AUnit::TransferControlJumpToUnit()
+{
+    if (!(GetUnitFlags() & UNITFLAG_DYING))
+    {
+        AUnitSelection* selection = AParkManager::GetUnitSelection();
+        ARootState* defaultState = g_oApplication.GetRootTask()->GetRootStateController()->FindExistingState(ADefaultState::m_sClass);
+        selection->SetSelectedUnit(this);
+        defaultState->TransferControl(CreateJumpToUnitState());
+        return true;
+    }
+    return false;
 }

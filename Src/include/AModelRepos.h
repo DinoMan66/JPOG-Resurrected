@@ -4,18 +4,26 @@
 #include "TObject.h"
 #include "TNodeList.h"
 #include "TVector.h"
+#include "TCString.h"
+#include "AInstanceNode.h"
+
+namespace Toshi
+{
+class TGFXFileObject;
+class TResource;
+}
 
 struct AModelReposInitData;
 
-struct AModel : public Toshi::TNodeList<AModel>::TNode
+struct __declspec(dllexport) AModel : public Toshi::TNodeList<AModel>::TNode
 {
-    /* 0x0C */ unsigned char m_unk0C[0x14];
-    /* 0x20 */ int m_iNumVisible;
-    /* 0x24 */ unsigned char m_unk24[0xC];
-    /* 0x30 */ int m_iNumFree;
-    /* 0x34 */ unsigned char m_unk34[0x4];
+    /* 0x0C */ Toshi::TGFXFileObject* m_pGFXFile;                      // name: caller (CreateNewModelInstanceDirect)
+    /* 0x10 */ AInstanceNodeModel* m_pMainInstance;                    // name: caller (GetNumMainInstances)
+    /* 0x14 */ Toshi::TNodeList<AInstanceNodeModel> m_oVisibleInstances;
+    /* 0x24 */ Toshi::TNodeList<AInstanceNodeModel> m_oFreeInstances;
+    /* 0x34 */ int m_iNumUsers;                                        // name: caller (UnloadAllUnusedModels)
     /* 0x38 */ unsigned int m_uiUID;
-    /* 0x3C */ unsigned char m_unk3C[0x8];
+    /* 0x3C */ Toshi::TCString m_oName;                                // name: caller (GetModel)
     /* 0x44 */ Toshi::TVector3* m_pRootNodeOffset;
     /* 0x48 */ Toshi::TVector3 m_oRootNodeRotOffset;
 };
@@ -26,6 +34,26 @@ using Toshi::TObject;
 class AModelRepos : public Toshi::TObject
 {
     TOSHI_DECLARE_CLASS(AModelRepos)
+
+public:
+    AModelRepos();
+    virtual ~AModelRepos();
+    AModel* LoadModel(const Toshi::TCString& name);
+    const AModel* GetModel(const Toshi::TCString& name);
+    bool UnloadAllModels();
+    bool UnloadAllUnusedModels();
+    bool SetRootNodeOffset(AModel* model, const Toshi::TVector3& offset);
+    bool SetRootNodeRotOffset(AModel* model, const Toshi::TVector3& offset);
+    bool IsRootNodeSetup(AModel* model);
+    AInstanceNode* InstantiateModel(AModel* model, Toshi::TResource* parent);
+    void DeInstantiateModel(AInstanceNode* node, bool main);
+    AInstanceNode* InstantiateVisibleModel(AInstanceNode* node);
+    AInstanceNode* RemoveInvisibleModel(AInstanceNode* node);
+    Toshi::TGFXFileInstanceObject* CreateNewModelInstanceDirect(unsigned int uid, Toshi::TResource* parent);
+    void DestroyModelInstanceDirect(Toshi::TGFXFileInstanceObject* instance);
+    void PurgeInvisibleModels();
+    void SetMainInstanceVisibilty();
+    int GetNumMainInstances();
 
 public:
     bool UnloadModel(unsigned int uid);
@@ -41,6 +69,16 @@ private:
 public:
     void PreCacheModels();
     bool Create(const AModelReposInitData& data);
+
+private:
+    Toshi::TCString GetUniqueName(AModel* model);
+
+    /* 0x14 */ int m_unk14;
+    /* 0x18 */ int m_unk18;
+    /* 0x1C */ Toshi::TResource* m_pSystemResource;                    // name: caller (the constructor asks the renderer for it)
+
+private:
+    bool GetBaseName(Toshi::TCString const&, Toshi::TCString&);
 };
 
 #endif

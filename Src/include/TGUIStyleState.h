@@ -20,7 +20,7 @@ public:
     TGUIStyleState(const TGUIStyleState& other);
 
     void AddComponent(TGUIComponent* component) { m_oComponents.InsertTail(component); }
-    TNodeList<TGUIComponent>& GetComponents();
+    TNodeList<TGUIComponent>& GetComponents() { return m_oComponents; }
     void SetStateRule(const TGUIStateRule& rule);
     void GetStateRule(TGUIStateRule& rule) const;
     bool AppliesTo(unsigned int stateBits) const

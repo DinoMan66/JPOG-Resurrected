@@ -2,6 +2,17 @@
 #include "AMessagePopup.h"
 #include "AStateClasses.h"
 #include "TNewDelete.h"
+#include "PGUIButton.h"
+#include "AGameState.h"
+#include "AUnitBuilding.h"
+#include "AParkManager.h"
+#include "ATurretComponent.h"
+#include "ARootTask.h"
+#include "AGameController.h"
+#include "AGameDialog.h"
+#include "ADialogClasses.h"
+#include "AUnit.h"
+#include "AHeadOfficeDialogState.h"
 
 TOSHI_DEFINE_CLASS_FUNCTIONS(ABalloonWaypointState)
 
@@ -334,12 +345,12 @@ Toshi::TObject* __stdcall ACreditsState::CreateObjectInPlace(void* memory)
 
 void AMessagePopupState::SetMessage(Toshi::TLString const& message)
 {
-    m_pPopup->SetMessage(message);
+    static_cast<AMessagePopup*>(m_pDialog)->SetMessage(message);
 }
 
 void AMessagePopupState::SetHeading(Toshi::TLString const& heading)
 {
-    m_pPopup->SetHeading(heading);
+    static_cast<AMessagePopup*>(m_pDialog)->SetHeading(heading);
 }
 
 bool __stdcall ALoadSaveStateWin::OnSelectButton(ALoadSaveStateWin* self, PGUIPushButton* button, Toshi::TGUIActionEvent* event)
@@ -365,6 +376,12 @@ bool ABalloonWaypointState::OnPreRenderEventHandler(ABalloonWaypointState* state
 
 AFrontEndState::AFrontEndState()
 {
+}
+
+// A front end screen cannot sit on top of the game
+bool AFrontEndState::ParentAllowed(ARootState& parent)
+{
+    return !parent.IsA(AGameState::m_sClass);
 }
 
 AFrontEndState::~AFrontEndState()
@@ -394,8 +411,8 @@ AGameLoaderState::~AGameLoaderState()
 ABuildingCamState::ABuildingCamState(AUnit* unit)
     : AMiniGameState(unit)
 {
-    m_unk780 = 0;
-    m_unk784 = 1;
+    m_iCamera = 0;
+    m_iNumCameras = 1;
 }
 
 ABuildingCamState::~ABuildingCamState()
@@ -447,4 +464,109 @@ AMiniBalloonState::AMiniBalloonState(AUnit* unit)
 
 AMiniBalloonState::~AMiniBalloonState()
 {
+}
+
+int AFrontEndState::sm_iFERefCount;
+
+void AFrontEndState::OnRemoval()
+{
+    sm_iFERefCount--;
+    if (sm_iFERefCount == 0)
+    {
+        g_oApplication.GetRootTask()->UnloadFrontEndController();
+    }
+    ARootState::OnRemoval();
+}
+
+void AFrontEndState::OnInsertion()
+{
+    ARootState::OnInsertion();
+    if (sm_iFERefCount != 0)
+    {
+        sm_iFERefCount++;
+        return;
+    }
+    g_oApplication.GetRootTask()->LoadFrontEndController();
+    sm_iFERefCount = 1;
+}
+
+bool __stdcall AMailReadingState::OnGotoButton(AMailReadingState* state, PGUIButton* button, Toshi::TGUIActionEvent* event)
+{
+    state->ProcessCommand((AGUICommands::eSimJPCommandEnum)0x84, button);
+    return true;
+}
+
+bool __stdcall AMailReadingState::OnDeleteButton(AMailReadingState* state, PGUIButton* button, Toshi::TGUIActionEvent* event)
+{
+    state->ProcessCommand((AGUICommands::eSimJPCommandEnum)0x83, button);
+    return true;
+}
+
+// The building the camera looked into opens again when the state ends.
+void ABuildingCamState::OnDeactivate()
+{
+    static_cast<AUnitBuilding*>(GetOwner())->SetBuildingClosed(false);
+    AMiniGameState::OnDeactivate();
+}
+
+void AHeadOfficeDialogState::OnRemoval()
+{
+    AParkManager::SafePause(false);
+    AModalDialogState::OnRemoval();
+}
+
+// The lost-controller screen draws whatever state it covers.
+void ALostControllerState::Render()
+{
+    m_pParent->Render();
+}
+
+void ATurretControlState::OnRemoval()
+{
+    ASecurityCameraState::OnRemoval();
+    ATurretComponent* turret = static_cast<ATurretComponent*>(GetCameraComponent());
+    if (turret != 0)
+    {
+        turret->ShowCameraAttachment();
+        turret->LowerTurret();
+        turret->SetState_AutoControlled();
+        turret->StopServoMotorSounds();
+    }
+}
+
+bool ATurretControlState::ProcessCommand(AGUICommands::eSimJPCommandEnum command, Toshi::TGUIWidget* widget)
+{
+    return command == 0x87 || ASecurityCameraState::ProcessCommand(command, widget);
+}
+
+void ATurretControlState::OnDeactivate()
+{
+    ASecurityCameraState::OnDeactivate();
+    g_oApplication.GetRootTask()->GetGameController()->UseCameraManagerAsTarget(false);
+}
+
+void ATurretControlState::OnInsertion()
+{
+    ASecurityCameraState::OnInsertion();
+    SetCameraViewState((CameraViewState)0);
+    static_cast<ATurretComponent*>(GetCameraComponent())->RaiseTurret();
+}
+
+void AHeadOfficeDialogState::OnActivate()
+{
+    AModalDialogState::OnActivate();
+    if (&m_pDialog->GetClass() == &AHeadOfficeGameEventDialog::m_sClass)
+    {
+        static_cast<AHeadOfficeGameEventDialog*>(m_pDialog)->ActivateSoundEvent();
+    }
+}
+
+void AUnitMaintenanceState::OnActivate()
+{
+    if (m_pSelectedUnit->GetUnit())
+    {
+        AFollowState::OnActivate();
+        return;
+    }
+    RemoveSelf();
 }

@@ -1,17 +1,14 @@
 // ASafariPoint: one node of the safari tour route.
 #include "ASafariPoint.h"
+#include "ASimJPTerrain.h"
+#include "AParkManager.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ASafariPoint)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ASafariPoint)
 
 bool ASafariPoint::IsLinkedToGate()
 {
     return (m_ucFlags & 0x20) == 0x20;
-}
-
-const Toshi::TVector2& ASafariPoint::GetPosition() const
-{
-    return m_oPosition;
 }
 
 bool ASafariPoint::VehicleShouldReduceSpeed()
@@ -71,7 +68,13 @@ void ASafariPoint::SetVehicleShouldReduceSpeed(bool reduce)
     }
 }
 
-bool ASafariPoint::IsFlag(unsigned char flag)
+void ASafariPoint::SetFlag(unsigned char flag)
 {
-    return (m_ucFlags & flag) == flag;
+    m_ucFlags |= flag;
+}
+
+bool ASafariPoint::HasExistingFlag(const unsigned int& x, const unsigned int& z)
+{
+    ASimJPTerrain* terrain = AParkManager::GetTerrain();
+    return terrain->IsRoad(x, z) == true || terrain->IsFence(x, z) == true || terrain->IsBuilding(x, z) == true;
 }

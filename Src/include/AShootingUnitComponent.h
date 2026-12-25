@@ -15,6 +15,7 @@ enum eFloatConstants { };
 extern const AConstantTypes::eFloatConstants g_d084c8[];
 extern const AConstantTypes::eFloatConstants g_d084b0[];
 extern const AConstantTypes::eFloatConstants g_d08528[];
+extern const AConstantTypes::eFloatConstants g_d084f8[];
 extern const AConstantTypes::eFloatConstants g_d08510[];
 extern const AConstantTypes::eFloatConstants g_d084f8[];
 extern const AConstantTypes::eFloatConstants g_d08540[];
@@ -22,41 +23,93 @@ extern const AConstantTypes::eIntConstants g_d08558[];
 
 class AShootingUnitComponent : public AUnitComponent
 {
+    friend class AMiniGameState;
+
     TOSHI_DECLARE_CLASS(AShootingUnitComponent)
 
 public:
+    AShootingUnitComponent();
+    virtual ~AShootingUnitComponent();
+
+public:
     enum Weapon { };
+    enum ShootType { };
+
+    void SetWeaponOwner(AUnit& unit);
+    void SetWeaponOwner(AUnit& unit, Toshi::TPCString& locatorName);
 
     __declspec(dllexport) AUnit* GetTarget() const
     {
-        if (m_pTargetProxy != 0)
-        {
-            return m_pTargetProxy->m_pUnit;
-        }
-        return 0;
+        return m_pTargetProxy == 0 ? 0 : m_pTargetProxy->GetUnit();
     }
 
 private:
-    void SetTargetShot(bool shot);
+    __declspec(dllexport) void SetTargetShot(bool shot)
+    {
+        m_bTargetShot = shot;
+    }
 public:
-    static float GetMaxRange(Weapon weapon);
-    static float GetMinRange(Weapon weapon);
-    static float GetRecoilTime(Weapon weapon);
-    static float GetRecoilMagnitude(Weapon weapon);
-    static float GetTimeToLoadRound(Weapon weapon);
-    static float GetReloadWait(Weapon weapon);
-    static int GetShotsPerClip(Weapon weapon);
-    void SetTurnToAim(bool enable);
-    void SetPlayRecoilAnimation(bool enable);
-    void SetPlayAnimations(bool enable);
-    bool IsPlayingRecoilAnim() const;
-    bool HasTarget() const;
-    bool IsTargetShot() const;
-    Weapon GetWeapon() const;
+    __declspec(dllexport) static float GetMaxRange(Weapon weapon)
+    {
+        return GetWeaponConstant(weapon, g_d084c8);
+    }
+    __declspec(dllexport) static float GetMinRange(Weapon weapon)
+    {
+        return GetWeaponConstant(weapon, g_d084b0);
+    }
+    __declspec(dllexport) static float GetRecoilTime(Weapon weapon)
+    {
+        return GetWeaponConstant(weapon, g_d08528);
+    }
+    __declspec(dllexport) static float GetRecoilMagnitude(Weapon weapon)
+    {
+        return GetWeaponConstant(weapon, g_d08510);
+    }
+    __declspec(dllexport) static float GetTimeToLoadRound(Weapon weapon)
+    {
+        return GetWeaponConstant(weapon, g_d084f8);
+    }
+    __declspec(dllexport) static float GetReloadWait(Weapon weapon)
+    {
+        return GetWeaponConstant(weapon, g_d08540);
+    }
+    __declspec(dllexport) static int GetShotsPerClip(Weapon weapon)
+    {
+        return GetWeaponConstant(weapon, g_d08558);
+    }
+    __declspec(dllexport) void SetTurnToAim(bool enable)
+    {
+        m_bTurnToAim = enable;
+    }
+    __declspec(dllexport) void SetPlayRecoilAnimation(bool enable)
+    {
+        m_bPlayRecoilAnimation = enable;
+    }
+    __declspec(dllexport) void SetPlayAnimations(bool enable)
+    {
+        m_bPlayAnimations = enable;
+    }
+    __declspec(dllexport) bool IsPlayingRecoilAnim() const
+    {
+        return m_bPlayingRecoilAnim;
+    }
+    __declspec(dllexport) bool HasTarget() const
+    {
+        return GetTarget() != 0;
+    }
+    __declspec(dllexport) bool IsTargetShot() const
+    {
+        return m_bTargetShot;
+    }
+    __declspec(dllexport) Weapon GetWeapon() const
+    {
+        return m_eWeapon;
+    }
 private:
     AVisibleUnit* GetShooterUnit();
 public:
     void SetAttackType(AUnit::UnitHurtType type);
+    void RemoveWeaponOwner();
     void SetShootDistance(float a, float b);
     void SetShootRange(float a, float b, float c);
 
@@ -67,20 +120,27 @@ private:
     int GetWeaponConstant(const AConstantTypes::eIntConstants* const table);
 
     /* 0x10 */ Toshi::TManagedPtr<AUnitProxy> m_pTargetProxy;
-    /* 0x14 */ AUnitProxy* m_pShooterProxy;
-    /* 0x18 */ unsigned char m_unk18[4];
+    /* 0x14 */ Toshi::TManagedPtr<AUnitProxy> m_pShooterProxy;
+    /* 0x18 */ AAnimatableObject* m_pWeaponObject; // name: guess (attached to the shooter, detached by RemoveWeaponOwner)
     /* 0x1C */ Weapon m_eWeapon;
     /* 0x20 */ AUnit::UnitHurtType m_eAttackType;
     /* 0x24 */ bool m_bPlayingRecoilAnim;
-    /* 0x28 */ unsigned char m_unk28[8];
+    /* 0x28 */ float m_fRecoilAnimAngle;         // name: string "RecoilAnimAngle"
+    /* 0x2C */ float m_fRecoilAnimTime;          // name: string "RecoilAnimTime"
     /* 0x30 */ float m_fShootDistanceA;
     /* 0x34 */ float m_fShootDistanceB;
     /* 0x38 */ float m_fShootRangeA;
-    /* 0x3C */ float m_fShootRangeB;
-    /* 0x40 */ float m_fShootRangeC;
-    /* 0x44 */ unsigned char m_unk44[0x18];
+    /* 0x3C */ float m_fShootRangeC;
+    /* 0x40 */ float m_fShootRangeB;
+    /* 0x44 */ int m_iBulletsLeftInMag;          // name: string "BulletsLeftInMag"
+    /* 0x48 */ float m_fReloadWait;              // name: string "ReloadWait"
+    /* 0x4C */ bool m_bAiming;                   // name: string "Aiming"
+    /* 0x4D */ unsigned char m_unk4D[3];
+    /* 0x50 */ float m_fAimWait;                 // name: string "AimWait"
+    /* 0x54 */ bool m_bHitTarget;                // name: string "HitTarget"
+    /* 0x58 */ int m_eShootType;                 // name: string "ShootType"
     /* 0x5C */ bool m_bTargetShot;
-    /* 0x5D */ unsigned char m_unk5D;
+    /* 0x5D */ bool m_bTargetInvalid;            // name: string "TargetInvalid"
     /* 0x5E */ bool m_bPlayAnimations;
     /* 0x5F */ bool m_bPlayRecoilAnimation;
     /* 0x60 */ bool m_bTurnToAim;
@@ -91,6 +151,58 @@ public:
     static ASound::SFXID __stdcall GetLoadRoundSound(Weapon weapon);
     void ResetTargetShot();
     static ASound::SFXID GetFireRoundSound(AShootingUnitComponent::Weapon weapon);
+
+private:
+    static const Toshi::TCString m_scoShooterBaseAnim;
+    static const Toshi::TCString m_scoShooterLeftAnim;
+    static const Toshi::TCString m_scoShooterRightAnim;
+    static const Toshi::TCString m_scoShooterRelaxAnim;
+    static const Toshi::TCString m_scoShooterRecoilAnim;
+    static const Toshi::TCString m_scoShooterHandLocatorName;
+
+protected:
+    void SetAnimName(const Toshi::TCString& name);
+
+private:
+    /* 0x64 */ Toshi::TCString m_oShootAnimName;    // name: string "ShootAnimName"
+    /* 0x6C */ float m_unk6C;
+    /* 0x70 */ Toshi::TCString m_oBaseAnimName;     // names: caller (SetAnimName adds m_scoShooterBaseAnim ... m_scoShooterRecoilAnim)
+    /* 0x78 */ Toshi::TCString m_oLeftAnimName;
+    /* 0x80 */ Toshi::TCString m_oRightAnimName;
+    /* 0x88 */ Toshi::TCString m_oRelaxAnimName;
+    /* 0x90 */ Toshi::TCString m_oRecoilAnimName;
+    /* 0x98 */ Toshi::TPCString m_oShooterHandLocatorName; // name: string "ShooterHandLocatorName"
+public:
+    virtual void Initialise(AUnit &, PProperties const *);
+
+public:
+    virtual bool Serialise(ASaveData &);
+
+public:
+    virtual bool Deserialise(ASaveData &);
+
+public:
+    virtual void PostDeserialiseLink();
+
+protected:
+    virtual void Imp_UpdateControl(float);
+
+public:
+    void SetWeapon(Weapon);
+
+private:
+    void Update(float);
+
+public:
+    void CmdShootUnit(AUnit *, Weapon, ShootType);
+
+private:
+    void PlaySound(ASound::SFXID);
+    void ReloadWeapon();
+    void AttachWeaponToUnit();
+
+private:
+    float GetWeaponDamage(float, AUnit&, Weapon);
 };
 
 #endif

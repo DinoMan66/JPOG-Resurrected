@@ -16,6 +16,8 @@ class TGUI_API TGUITextureSection : public TObject, public TNodeList<TGUITexture
 public:
     TGUITextureSection();
     TGUITextureSection(const TGUITextureSection& other);
+    bool operator==(const TGUITextureSection& other);
+    TGUITextureSection(short textureID, const TPCString& name, int x, int y, int width, int height, int border, bool mirrorX, bool mirrorY, bool rotate);
     virtual ~TGUITextureSection();
 
     virtual TClass& GetClass() const;                           // slot 0
@@ -60,6 +62,7 @@ public:
     bool GetMirrorY() const { return m_bMirrorY; }
     bool GetMirrorX() const { return m_bMirrorX; }
     bool GetWrap() const { return m_bWrap; }
+    short GetTexture() const { return m_sTexture; }
     unsigned short GetRotation() const { return m_ucRotation; }
     unsigned short GetHeight() const { return m_usHeight; }
     unsigned short GetWidth() const { return m_usWidth; }
@@ -71,6 +74,7 @@ public:
     static TClass m_sClass;
 
 protected:
+    TGUITextureSection& operator=(const TGUITextureSection& other);
     void Assign(const TGUITextureSection& other);
 
 private:

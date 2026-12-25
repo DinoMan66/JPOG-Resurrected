@@ -2,7 +2,7 @@
 #include "ABehavoirSimLOD.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ABehavoirSimLOD)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ABehavoirSimLOD)
 
 void ABehavoirSimLOD::UpdateBehaviour(AActiveUnit* unit, ADrivesEnumeration::DRIVES_ENUMERATION drive, float deltaTime)
 {

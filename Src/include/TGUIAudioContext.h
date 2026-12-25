@@ -1,5 +1,5 @@
 // Toshi::TGUIAudioContext (TGuiInterface.dll): abstract interface the GUI uses to play sounds.
-// Slot 4 is pure virtual and has no exported name, so it stays an unnamed placeholder.
+// Slot 4 is pure virtual; its name comes from SimJP's override AGUITempAudioContext::PlaySound(short).
 #ifndef TGUIAUDIOCONTEXT_H
 #define TGUIAUDIOCONTEXT_H
 #include "TGUIAPI.h"
@@ -14,7 +14,7 @@ public:
     virtual ~TGUIAudioContext();
 
     virtual TClass& GetClass() const;
-    virtual void vf4() = 0;
+    virtual void PlaySound(short sound) = 0;           // name: ?PlaySound@AGUITempAudioContext@@UAEXF@Z
 
     static TClass m_sClass;
 

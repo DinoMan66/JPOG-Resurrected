@@ -14,13 +14,9 @@
 #ifndef TPSTRING_H
 #define TPSTRING_H
 #include "TMemory.h"
+#include "TArray.h"
 #include "TCString.h"
 #include "TFreeList.h"
-#ifdef TOSHI_KERNEL_BUILD
-#define TOSHI_EXPORT __declspec(dllexport)
-#else
-#define TOSHI_EXPORT
-#endif
 
 namespace Toshi {
 
@@ -93,12 +89,11 @@ public:
     bool operator==(const TPCString& o) const { return m_pPooled == o.m_pPooled; }
     bool operator!=(const TPCString& o) const { return m_pPooled != o.m_pPooled; }
     bool operator<(const TPCString& o) const { return Compare(o) < 0; }
+    TCString& GetVolatileCString() const { return m_pPooled->m_oString; }
     const TCString& GetCString() const
     {
-        if (m_pPooled) return m_pPooled->m_oString;
-        return ms_sEmpty;
+        return m_pPooled == 0 ? ms_sEmpty : GetVolatileCString();
     }
-    TCString& GetVolatileCString() const { return m_pPooled->m_oString; }
     TCStringPool* GetStringPool() const { return m_pPooled->m_pStringPool; }
     // the kernel also exports operator* and operator const TCString* (??D / ??B)
     const TCString& operator*() const
@@ -118,9 +113,14 @@ public:
     }
     bool IsEmpty() const
     {
-        if (m_pPooled) return m_pPooled->m_oString.IsEmpty();
-        return true;
+        return m_pPooled == 0 ? true : m_pPooled->m_oString.IsEmpty();
     }
+
+    // The order of the maps whose keys are names (recorded in the decorated name of TLocale::GetNamedStrings)
+    struct Comparator
+    {
+        static int Compare(const TPCString& a, const TPCString& b) { return a.Compare(b); }
+    };
 
     TOSHI_API int Compare(const TPCString& o) const;
     TOSHI_API static const TCString ms_sEmpty;
@@ -146,7 +146,8 @@ private:
 // out-of-line copy of them in each translation unit, which ICC only produces for non-inline
 // functions (MATCHING_NOTES #21). Each .cpp is compiled and compared on its own; a linkable
 // build will need these turned into per-file (static) copies - still to do.
-// TPCString's destructor is never inlined. The assignments (and the TPWString/TLString
+// TPCString's destructor is inlined only in the translation units that define TOSHI_STRING_DTOR_INLINED
+// (the original code of TFileLexerUTF8, PPropertyBlock and TGUIFont has it inline). The assignments (and the TPWString/TLString
 // destructors) were inlined in some of the original translation units and not in others; a
 // .cpp that needs the out-of-line form defines TOSHI_STRING_ASSIGN_NOT_INLINED before its
 // includes (PPropertyName, PPropertyReader and PPropertyValue do).
@@ -157,7 +158,12 @@ private:
 #define TPCSTRING_ASSIGN_INLINE inline
 #define TPWSTRING_INLINE inline
 #endif
-TPCString::~TPCString()
+#ifdef TOSHI_STRING_DTOR_INLINED
+#define TPCSTRING_DTOR_INLINE inline
+#else
+#define TPCSTRING_DTOR_INLINE
+#endif
+TPCSTRING_DTOR_INLINE TPCString::~TPCString()
 {
     if (m_pPooled) Release();
 }
@@ -197,11 +203,11 @@ public:
     bool operator==(const TPWString& o) const { return m_pPooled == o.m_pPooled; }
     bool operator!=(const TPWString& o) const { return m_pPooled != o.m_pPooled; }
     bool operator<(const TPWString& o) const { return Compare(o) < 0; }
+    TWString& GetVolatileWString() const { return m_pPooled->m_oString; }
     const TWString& GetWString() const
     {
-        return m_pPooled == 0 ? ms_sEmpty : m_pPooled->m_oString;
+        return m_pPooled == 0 ? ms_sEmpty : GetVolatileWString();
     }
-    TWString& GetVolatileWString() const { return m_pPooled->m_oString; }
     TWStringPool* GetStringPool() const { return m_pPooled->m_pStringPool; }
     // the kernel also exports operator* and operator const TWString* (??D / ??B)
     const TWString& operator*() const
@@ -265,11 +271,12 @@ TPWSTRING_INLINE TPWString& TPWString::operator=(const TPWString& o)
 
 TOSHI_API TCString __stdcall operator+(const TCString& a, const TPCString& b);
 
-class TCStringPool
+class TOSHI_EXPORT TCStringPool
 {
 public:
-    TOSHI_API TCStringPool(const char* name, int a, int b);
-    TOSHI_API TCStringPool(int a, int b);
+    TOSHI_API TCStringPool(const char* name, int grow, int capacity);
+    TOSHI_API TCStringPool(int grow = 1024, int capacity = 0);
+    TOSHI_API ~TCStringPool();
     TOSHI_API TPCString Get(const TCString& s);
     TOSHI_API TPCString Get(int i);
     TOSHI_API TPCString Get(const char* s);
@@ -291,22 +298,25 @@ protected:
 
 private:
     friend class TPooledCString;
+
+    // a string and the pooled object that holds it (the destructor gives the array its element count)
     struct Entry
     {
-        int m_unk0;
-        int m_unk4;
+        Entry() {}
+        ~Entry() {}
+
+        /* 0x00 */ const char* m_pString;
+        /* 0x04 */ TPooledCString* m_pPooled;
     };
 
-    /* 0x00 */ int m_unk00;
-    /* 0x04 */ int m_unk04;
-    /* 0x08 */ int m_unk08;
-    /* 0x0C */ Entry* m_unk0C;
+    /* 0x00 */ TArray<Entry> m_oEntries;
 };
 
-class TWStringPool
+class TOSHI_EXPORT TWStringPool
 {
 public:
     TOSHI_API TWStringPool();
+    TOSHI_API ~TWStringPool();
     TOSHI_API TPWString Get(const TWString& s);
     TOSHI_API TPWString Get(const TWChar* s);
     TOSHI_API TPWString Get(int i);
@@ -319,16 +329,18 @@ protected:
 
 private:
     friend class TPooledWString;
+
+    // a string and the pooled object that holds it (the destructor gives the array its element count)
     struct Entry
     {
-        int m_unk0;
-        int m_unk4;
+        Entry() {}
+        ~Entry() {}
+
+        /* 0x00 */ const TWChar* m_pString;
+        /* 0x04 */ TPooledWString* m_pPooled;
     };
 
-    /* 0x00 */ int m_unk00;
-    /* 0x04 */ int m_unk04;
-    /* 0x08 */ int m_unk08;
-    /* 0x0C */ Entry* m_unk0C;
+    /* 0x00 */ TArray<Entry> m_oEntries;
 };
 
 // A pooled string unregisters itself from the pool that created it.

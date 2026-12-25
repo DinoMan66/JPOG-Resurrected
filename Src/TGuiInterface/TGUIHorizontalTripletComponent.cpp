@@ -1,8 +1,12 @@
 // Z:\Toshi\Source\TGUI - TGUIHorizontalTripletComponent. The original file name is not in the binary's strings.
 // CalculateDimensions, Paint and InitialiseStatic (which fills in ms_component_info) are still to do.
 #define TGUIINTERFACE_EXPORTS
+#define TOSHI_STRING_DTOR_INLINED
+#include "TNewDelete.h"
 #include "TGUIHorizontalTripletComponent.h"
 #include "TGUIComponentInfo.h"
+#include "TSystem.h"
+#include "TGUIInterface.h"
 
 namespace Toshi {
 
@@ -31,10 +35,8 @@ bool TGUIHorizontalTripletComponent::GetPreferredSize(PPropertyValue* value, int
     int middleWidth = 0;
     int rightWidth = 0;
     CalculateDimensions(value, contentHeight, leftWidth, middleWidth, rightWidth);
-    int totalWidth = leftWidth + middleWidth + rightWidth + GetMarginLeft() + GetMarginRight();
-    int totalHeight = contentHeight + GetMarginTop() + GetMarginBottom();
-    width = totalWidth;
-    height = totalHeight;
+    width = leftWidth + middleWidth + rightWidth + GetMarginLeft() + GetMarginRight();
+    height = contentHeight + GetMarginTop() + GetMarginBottom();
     return true;
 }
 
@@ -71,6 +73,33 @@ TObject* __stdcall TGUIHorizontalTripletComponent::CreateObjectInPlace(void* mem
 TObject* __stdcall TGUIHorizontalTripletComponent::CreateObject()
 {
     return new TGUIHorizontalTripletComponent;
+}
+
+void __stdcall TGUIHorizontalTripletComponent::InitialiseStatic()
+{
+    ms_component_info.AddElementName(TSystem::GetCStringPool()->Get("left"));
+    ms_component_info.AddElementName(TSystem::GetCStringPool()->Get("middle"));
+    ms_component_info.AddElementName(TSystem::GetCStringPool()->Get("right"));
+    ms_component_info.SetComponentName(TSystem::GetCStringPool()->Get("TGUIHorizontalTripletComponent"));
+    ms_component_info.SetComponentLabel(TSystem::GetCStringPool()->Get("1x3 Horizontal Stretch"));
+    TGUIInterface::AddComponentClass(&ms_component_info);
+}
+
+static inline const int& Max(const int& a, const int& b)
+{
+    return (a < b) ? b : a;
+}
+
+void TGUIHorizontalTripletComponent::CalculateDimensions(PPropertyValue* value, int& height, int& leftWidth, int& middleWidth, int& rightWidth) const
+{
+    int sizes[ELEMENT_COUNT][2];
+    for (int i = 0; i < ELEMENT_COUNT; i++) {
+        m_aElements[i].GetPreferredSize(value, sizes[i][0], sizes[i][1]);
+    }
+    height = Max(sizes[0][1], Max(sizes[2][1], sizes[1][1]));
+    leftWidth = sizes[0][0];
+    middleWidth = sizes[1][0];
+    rightWidth = sizes[2][0];
 }
 
 } // namespace Toshi

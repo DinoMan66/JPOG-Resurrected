@@ -5,6 +5,8 @@
 #include "TGUIElement.h"
 #include "TGUITextureSection.h"
 #include "PPropertyValue.h"
+#include "TGUIFont.h"
+#include "TGUIFormattedText.h"
 
 namespace Toshi {
 
@@ -46,6 +48,12 @@ TGUIElement::~TGUIElement()
     ChangeType(ELEMENT_NONE);
 }
 
+TGUIElement::TGUIElement(const TGUIElement& other)
+    : m_oColour(COLOUR_FULL, COLOUR_FULL, COLOUR_FULL, COLOUR_FULL)
+{
+    Assign(other);
+}
+
 TGUIElement& TGUIElement::operator=(const TGUIElement& other)
 {
     Assign(other);
@@ -70,24 +78,31 @@ void TGUIElement::ChangeType(ElementType type)
     if (type == m_eType) {
         return;
     }
-    if (m_eType == ELEMENT_TEXT) {
+    switch (m_eType) {
+    case ELEMENT_TEXTURE:
+        break;
+    case ELEMENT_TEXT:
         Label().~TLString();
+        break;
     }
-    if (type == ELEMENT_TEXTURE) {
+    switch (type) {
+    case ELEMENT_TEXTURE:
         m_pTextureSection = 0;
-    } else if (type == ELEMENT_TEXT) {
+        break;
+    case ELEMENT_TEXT:
         m_pFont = 0;
         new (&Label()) TLString;
+        break;
     }
     m_eType = type;
 }
 
 bool TGUIElement::IsDefined() const
 {
-    if (m_eType == ELEMENT_TEXTURE) {
+    switch (m_eType) {
+    case ELEMENT_TEXTURE:
         return m_iParameter > 0 || m_pTextureSection != 0;
-    }
-    if (m_eType == ELEMENT_TEXT) {
+    case ELEMENT_TEXT:
         return m_iParameter > 0 || m_pFont != 0;
     }
     return false;
@@ -107,11 +122,14 @@ void TGUIElement::Assign(const TGUIElement& other)
     m_eAlignY = other.m_eAlignY;
     m_eFillX = other.m_eFillX;
     m_eFillY = other.m_eFillY;
-    if (m_eType == ELEMENT_TEXTURE) {
+    switch (m_eType) {
+    case ELEMENT_TEXTURE:
         m_pTextureSection = other.m_pTextureSection;
-    } else if (m_eType == ELEMENT_TEXT) {
-        SetLabel(other.Label());
+        break;
+    case ELEMENT_TEXT:
+        Label() = other.Label();
         m_pFont = other.m_pFont;
+        break;
     }
 }
 
@@ -123,16 +141,14 @@ TLString& TGUIElement::GetLabelInternal()
 // The kind of value a parameter of this element takes: a texture section or a text
 const TClass* TGUIElement::GetParameterType() const
 {
-    const TClass* type;
-
-    if (m_eType == ELEMENT_TEXTURE) {
-        type = &TGUITextureSection::m_sClass;
-    } else if (m_eType == ELEMENT_TEXT) {
-        type = PPropertyValue::TYPE_TLSTRING;
-    } else {
-        type = PPropertyValue::TYPE_UNDEF;
+    switch (m_eType) {
+    case ELEMENT_TEXTURE:
+        return &TGUITextureSection::m_sClass;
+    case ELEMENT_TEXT:
+        return PPropertyValue::TYPE_TLSTRING;
+    default:
+        return PPropertyValue::TYPE_UNDEF;
     }
-    return type;
 }
 
 int TGUIElement::GetParameterID() const
@@ -239,6 +255,64 @@ TGUIElement& TGUIElement::SetTextureSection(const TGUITextureSection* section)
     ChangeType(ELEMENT_TEXTURE);
     m_pTextureSection = section;
     return *this;
+}
+
+inline TLString TGUIElement::GetText(PPropertyValue* values) const
+{
+    if (m_iParameter > 0 && values[m_iParameter - 1].IsDefined()) {
+        return values[m_iParameter - 1].GetTLString();
+    }
+    return Label();
+}
+
+// The size of the texture section or of the text; a parameter of the widget can replace either of them
+void TGUIElement::GetPreferredSize(PPropertyValue* value, int& width, int& height) const
+{
+    switch (m_eType) {
+    case ELEMENT_TEXTURE:
+        {
+            const TGUITextureSection* section;
+            if (m_iParameter > 0 && value[m_iParameter - 1].IsDefined()) {
+                section = static_cast<TGUITextureSection*>(value[m_iParameter - 1].GetTObject());
+            } else {
+                section = m_pTextureSection;
+            }
+            if (section != 0) {
+                width = section->GetWidth();
+                height = section->GetHeight();
+            } else {
+                width = 0;
+                height = 0;
+            }
+        }
+        break;
+    case ELEMENT_TEXT:
+        if (m_pFont != 0) {
+            TLString text = GetText(value);
+            m_pFont->GetStringDimensions(*text, width, height);
+        } else {
+            width = 0;
+            height = 0;
+        }
+        break;
+    case ELEMENT_NONE:
+        width = 0;
+        height = 0;
+        break;
+    }
+}
+
+void TGUIElement::FormatText(PPropertyValue* value, int& width, int& height, int maxWidth, int maxHeight, TGUIFormattedText* text) const
+{
+    if (m_eType == ELEMENT_TEXT) {
+        TLString label = GetText(value);
+        if (m_pFont != 0) {
+            m_pFont->BreakString(*label, text, m_eAlignX, m_oColour, width, height, maxWidth, maxHeight);
+            if (text != 0) {
+                text->SetTemporaryString(label.IsTemporary());
+            }
+        }
+    }
 }
 
 TGUIElement& TGUIElement::SetLabel(const TLString& label)

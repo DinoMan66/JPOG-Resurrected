@@ -118,18 +118,6 @@ void TRandom::RandInit()
     m_iCount = 16;
 }
 
-unsigned int TRandom::RandRaw()
-{
-    int index = m_iCount;
-    m_iCount = index - 1;
-    if (index == 0) {
-        Isaac();
-        m_iCount = 15;
-        return m_aResult[15];
-    }
-    return m_aResult[index - 1];
-}
-
 int TRandom::GetInt()
 {
     return RandRaw();
@@ -145,7 +133,6 @@ void TRandom::SetSeed(unsigned int seed)
     m_uSeed = seed;
     RandInit();
 }
-
 
 int TRandom::GetInt(int range)
 {
@@ -176,12 +163,12 @@ float TRandom::GetFloat2()
 
 float TRandom::GetFloatMinMax(float minimum, float maximum)
 {
-    return (float)(RandRaw() >> 1) * (1.0f / 2147483648.0f) * (maximum - minimum) + minimum;
+    return (maximum - minimum) * GetFloat() + minimum;
 }
 
 float TRandom::GetFloatMinRange(float minimum, float range)
 {
-    return (float)(RandRaw() >> 1) * (1.0f / 2147483648.0f) * range + minimum;
+    return range * ((float)(RandRaw() >> 1) * (1.0f / 2147483648.0f)) + minimum;
 }
 
 TRandom::~TRandom()

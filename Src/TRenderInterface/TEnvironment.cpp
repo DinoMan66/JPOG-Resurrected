@@ -21,25 +21,7 @@ TAtmosphere::TAtmosphere()                                              // 0x186
 void TAtmosphere::SetAtmHGg(float g)                                    // 0x186f0
 {
     m_fHGg = g;
-#if !defined(TENV_HG) || TENV_HG == 1   // round 42: closest
     m_vVSC_HG.Set((1.0f - g) * (1.0f - g), 1.0f + g * g, 2.0f * g, 0.0f);
-#elif TENV_HG == 4
-    m_vVSC_HG.Set((1.0f - g) * (1.0f - g), 1.0f + g * g, 2.0 * g, 0.0f);
-#elif TENV_HG == 5
-    m_vVSC_HG.Set((1.0f - g) * (1.0f - g), 1.0f + g * g, g * 2.0f, 0.0f);
-#elif TENV_HG == 6
-    m_vVSC_HG.Set((1.0 - g) * (1.0 - g), 1.0 + g * g, 2.0 * g, 0.0f);
-#elif TENV_HG == 2
-    m_vVSC_HG = TVector4((1.0f - g) * (1.0f - g), 1.0f + g * g, 2.0f * g, 0.0f);
-#elif TENV_HG == 3
-    float g2 = g * g;
-    m_vVSC_HG.Set((1.0f - g) * (1.0f - g), 1.0f + g2, g * 2.0f, 0.0f);
-#else
-    m_vVSC_HG.x = (1.0f - g) * (1.0f - g);
-    m_vVSC_HG.y = 1.0f + g * g;
-    m_vVSC_HG.z = 2.0f * g;
-    m_vVSC_HG.w = 0.0f;
-#endif
 }
 
 void TAtmosphere::SetAll(float betaRayMult, float betaMieMult, const TVector3& rayleighColour, const TVector3& mieColour,
@@ -72,7 +54,7 @@ void TAtmosphere::CalculateScatteringConstants()                        // 0x187
     TVector3 vLambda4(fLambda4[0], fLambda4[1], fLambda4[2]);
 
     // Rayleigh scattering constants
-    const float n = 1.0003f;
+    const float n = 1.003f;
     const float N = 2.545e25f;
     const float pn = 0.035f;
     const float fPI = 3.1415927f;
@@ -145,21 +127,15 @@ TSun::TSun()                                                            // 0x18b
 
 void TSun::SetTheta(float theta)                                        // 0x18b60
 {
-#ifdef TENV_ST
-    if (m_fTheta == theta)
-        return;
-    {
-#else
     if (m_fTheta != theta)
     {
-#endif
         m_fTheta = theta;
         ComputeAttenuation(theta, m_vAttenuation, 2);
         m_vColor.Lerp3(m_vAttenuation, *(TVector4*)&m_vBiasColour, m_fBiasInterp);
         m_vColor.w = m_vAttenuation.w;
-        m_vColorWithIntensity.x = m_vColor.x * m_fIntensity;
-        m_vColorWithIntensity.y = m_vColor.y * m_fIntensity;
-        m_vColorWithIntensity.z = m_vColor.z * m_fIntensity;
+        m_vColorWithIntensity.x = m_fIntensity * m_vColor.x;
+        m_vColorWithIntensity.y = m_fIntensity * m_vColor.y;
+        m_vColorWithIntensity.z = m_fIntensity * m_vColor.z;
         m_vColorWithIntensity.w = m_vColor.w;
         m_vDirection.Set(0.0f, cos(m_fTheta), sin(m_fTheta));
         static float s_fRotation = TMath::PI / 180.0f * 61.9657f;
@@ -187,9 +163,9 @@ void TSun::Set(float theta, float intensity, const TVector3& biasColour, float b
     ComputeAttenuation(theta, m_vAttenuation, 2);
     m_vColor.Lerp3(m_vAttenuation, *(TVector4*)&m_vBiasColour, m_fBiasInterp);
     m_vColor.w = m_vAttenuation.w;
-    m_vColorWithIntensity.x = m_vColor.x * m_fIntensity;
-    m_vColorWithIntensity.y = m_vColor.y * m_fIntensity;
-    m_vColorWithIntensity.z = m_vColor.z * m_fIntensity;
+    m_vColorWithIntensity.x = m_fIntensity * m_vColor.x;
+    m_vColorWithIntensity.y = m_fIntensity * m_vColor.y;
+    m_vColorWithIntensity.z = m_fIntensity * m_vColor.z;
     m_vColorWithIntensity.w = m_vColor.w;
     m_vDirection.Set(0.0f, cos(m_fTheta), sin(m_fTheta));
     static float s_fRotation = TMath::PI / 180.0f * 61.9657f;
@@ -200,15 +176,11 @@ void TSun::SetBiasColour(const TVector3& colour, float interp)          // 0x18d
 {
     m_vBiasColour = colour;
     m_fBiasInterp = interp;
-#ifdef TENV_SB
-    m_vColor.Lerp3(m_vAttenuation, *(TVector4*)&m_vBiasColour, m_fBiasInterp);
-#else
     m_vColor.Lerp3(m_vAttenuation, *(TVector4*)&m_vBiasColour, interp);
-#endif
     m_vColor.w = m_vAttenuation.w;
-    m_vColorWithIntensity.x = m_vColor.x * m_fIntensity;
-    m_vColorWithIntensity.y = m_vColor.y * m_fIntensity;
-    m_vColorWithIntensity.z = m_vColor.z * m_fIntensity;
+    m_vColorWithIntensity.x = m_fIntensity * m_vColor.x;
+    m_vColorWithIntensity.y = m_fIntensity * m_vColor.y;
+    m_vColorWithIntensity.z = m_fIntensity * m_vColor.z;
     m_vColorWithIntensity.w = m_vColor.w;
 }
 
@@ -216,13 +188,7 @@ void TSun::ComputeAttenuation(float theta, TVector4& out, int turbidity) // 0x18
 {
     float fBeta = 0.04608365822050f * turbidity - 0.04586025928522f;
     float fTauR, fTauA, fTau[3];
-#if TENV_CA == 1
-    float m = 1.0f / (cos(theta) + 0.15f * (float)pow(93.885f - theta / TMath::PI * 180.0f, -1.253f));
-#elif TENV_CA == 2
-    float m = 1.0f / ((float)cos(theta) + 0.15f * (float)pow(93.885f - theta / TMath::PI * 180.0f, -1.253f));
-#else
     float m = 1.0f / (cos(theta) + 0.15f * pow(93.885f - theta / TMath::PI * 180.0f, -1.253f)); // relative optical mass
-#endif
     float fLambda[3];
     fLambda[0] = 0.65f;     // red (um)
     fLambda[1] = 0.57f;     // green

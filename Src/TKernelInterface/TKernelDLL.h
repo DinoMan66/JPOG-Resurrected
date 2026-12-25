@@ -8,13 +8,12 @@
 
 namespace Toshi {
 
+// The copy constructor and the assignment are the implicit ones: the ones of TKernelInterfaceDLL have them inlined.
 class __declspec(dllexport) TDLL
 {
 public:
     TDLL();
-    TDLL(const TDLL& other);
     virtual ~TDLL();
-    TDLL& operator=(TDLL& other);
 
     bool Load(const TCString& filename);
     void Unload();

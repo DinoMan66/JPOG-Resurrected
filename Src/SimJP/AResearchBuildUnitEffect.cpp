@@ -1,5 +1,5 @@
 // AResearchBuildUnitEffect (SimJP.exe)
-#include "ARegisteredClasses.h"
+#include "AResearchEffects.h"
 
 AResearchBuildUnitEffect::~AResearchBuildUnitEffect()
 {

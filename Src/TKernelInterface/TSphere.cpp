@@ -11,15 +11,9 @@ TPlane::PlaneComparison TSphere::ComparePlane(TPlane& plane)
     float distance = TVector3::DotProduct(plane.GetNormal(), GetOrigin()) - plane.GetD();
 
     // Signs as the binary has them: a sphere in front of the plane reports PLANE_NEGATIVE.
-    if (distance > GetRadius())
-    {
-        return TPlane::PLANE_NEGATIVE;
-    }
-    if (distance < -GetRadius())
-    {
-        return TPlane::PLANE_POSITIVE;
-    }
-    return TPlane::PLANE_CROSSING;
+    return distance <= GetRadius()
+        ? (distance < -GetRadius() ? TPlane::PLANE_POSITIVE : TPlane::PLANE_CROSSING)
+        : TPlane::PLANE_NEGATIVE;
 }
 
 } // namespace Toshi

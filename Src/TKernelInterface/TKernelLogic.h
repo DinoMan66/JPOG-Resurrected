@@ -47,6 +47,7 @@ public:
     TSumOfMinterms& operator=(const TSumOfMinterms& other);
     TSumOfMinterms& operator+(const TMinterm& term);    // appends the term to this sum and returns it
     bool GetTruth(unsigned int input);
+    bool ParseFunctionString(const TCString& text, const char** const symbols, const TArray<TPCString>& variableNames);
     TPCString MakeFunctionString(const char** const symbols, const TArray<TPCString>& variableNames) const;
     void MakeFunctionString(TCString& result, const char** const symbols, const TArray<TPCString>& variableNames) const;
 

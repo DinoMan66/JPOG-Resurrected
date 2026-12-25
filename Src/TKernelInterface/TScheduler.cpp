@@ -10,18 +10,15 @@ TClass TScheduler::m_sClass("TScheduler", &TObject::m_sClass, TScheduler::Create
                             TScheduler::InitialiseStatic, TScheduler::DeinitialiseStatic, 0x10000);
 
 TScheduler::TScheduler(TKernelInterface* kernelInterface)
-    : m_refCount(0),
-      m_pKernelInterface(kernelInterface),
-      m_unk0C(0),
-      m_unk10(&m_refCount),
-      m_unk14(&m_refCount),
-      m_unk18(0),
-      m_pRootTask(0),
-      m_unk20(0),
+    : m_pKernelInterface(kernelInterface),
       m_fTimeDelta(0.0f),
       m_fTotalTime(0.0f),
       m_fDebugSlowTime(1.0f),
       m_iFrameCount(0)
+{
+}
+
+TScheduler::~TScheduler()
 {
 }
 
@@ -38,30 +35,27 @@ void TScheduler::Update()
     } else {
         m_fTimeDelta = delta;
     }
-    DestroyDyingTasks(m_pRootTask);
-    UpdateActiveTasks(m_pRootTask);
+    DestroyDyingTasks(m_oTree.m_oRoot.m_pChild);
+    UpdateActiveTasks(m_oTree.m_oRoot.m_pChild);
 }
 
 void TScheduler::DestroyTask(TTask& task)
 {
     if (!(task.m_uFlags & 4)) {
         task.m_uFlags |= 4;
-        DestroyTaskRecurse(task.m_unk18);
-    }
-}
-
-void TScheduler::DestroyAllTasks()
-{
-    if (m_pRootTask) {
-        DestroyTask(*m_pRootTask);
-        DestroyDyingTasks(m_pRootTask);
+        DestroyTaskRecurse(task.m_pChild);
     }
 }
 
 void TScheduler::DeleteTask(TTask* task)
 {
-    DeleteTaskRecurse(task->m_unk18);
+    DeleteTaskRecurse(task->m_pChild);
     DeleteTaskAtomic(task);
+}
+
+TNodeTree<TTask>* TScheduler::GetTree()
+{
+    return &m_oTree;
 }
 
 void TScheduler::Debug_PrintTaskTree() const
@@ -75,7 +69,7 @@ void TScheduler::SetDebugSlowTime(bool slow)
 
 void TScheduler::UpdateKernelPaused()
 {
-    UpdateActiveTasksKernelPaused(m_pRootTask);
+    UpdateActiveTasksKernelPaused(m_oTree.m_oRoot.m_pChild);
 }
 
 void __stdcall TScheduler::DeinitialiseStatic()

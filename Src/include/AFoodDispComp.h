@@ -13,7 +13,7 @@ class TPCString;
 class TLString;
 }
 
-extern unsigned char g_8b6bd0[];
+extern AAccessorTable g_8b6bd0;
 extern unsigned char g_8b6e00[];
 
 
@@ -29,6 +29,9 @@ public:
     TOSHI_DECLARE_CLASS(AFoodDispComp)
 
 public:
+    AFoodDispComp();
+
+public:
     enum Flags { };
 
 protected:
@@ -40,7 +43,11 @@ public:
     virtual void UnitExitedPath(AUnit& unit, int path);
     virtual bool IsPathAllowed(const AUnit& unit, int path);
     const AVisFoodData* GetFoodDispData() const;
-    AVisFoodData* GetFoodDispData();
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) AVisFoodData* GetFoodDispData()
+    {
+        return reinterpret_cast<AVisFoodData*>(GetUnitStaticData());
+    }
     float GetCurrentFoodQuality() const;
     int GetCurrentFoodCost() const;
     float GetCurrentFoodDelay() const;
@@ -51,6 +58,7 @@ public:
     void SpawnedUnitHasDied();
     void CanModifyDispenseMode(bool& canIncrease, bool& canDecrease);
     void ResetReleaseTime();
+    void UpdateReleaseTime();
 
 private:
     /* 0x10 */ int m_iFoodType;
@@ -59,7 +67,15 @@ private:
     /* 0x1C */ float m_fNextReleaseTime;
     /* 0x20 */ unsigned char m_unk20[4];
     /* 0x24 */ int m_iDispenseMode;
-    /* 0x28 */ unsigned char m_unk28[0x20];
+    /* 0x28 */ int m_iDoorAnimation;           // name: caller (SetDoorsOpen)
+    /* 0x2C */ float m_unk2C;
+    /* 0x30 */ bool m_unk30;
+    /* 0x31 */ bool m_unk31;
+    /* 0x34 */ float m_unk34;
+    /* 0x38 */ float m_unk38;
+    /* 0x3C */ float m_unk3C;
+    /* 0x40 */ float m_unk40;
+    /* 0x44 */ float m_unk44;
     /* 0x48 */ unsigned char m_ucFlags;
     /* 0x4C */ float m_fDelayForNextRelease;
     /* 0x50 */ float m_fDelayForDoorClosed;
@@ -77,6 +93,40 @@ public:
 
 public:
     virtual ~AFoodDispComp();
+
+public:
+    void CanModifyFoodType(bool&, bool&);
+    void ModifyFoodType(const PPropertyValue&);
+    void SetFrequency(const PPropertyValue&);
+    void CanModifyFrequency(bool&, bool&);
+    void GetDispenseMode(PPropertyValue&);
+    void CanDispenseNow(bool&, bool&);
+    void DispenseNow(const PPropertyValue&);
+public:
+    virtual void Initialise(AUnit &, PProperties const *);
+
+public:
+    virtual int GetPathCodeForName(Toshi::TPCString const &);
+
+public:
+    virtual void DebugCreateAllSlaveUnits();
+
+protected:
+    virtual void Imp_UpdateControl(float);
+
+private:
+    void SetDoorsOpen(bool);
+
+private:
+    bool IsDoorFinishedOpening();
+
+public:
+    void ReleaseFood();
+
+private:
+    void StartReleaseFood();
+    void WaitForDoor();
+    bool IsChuteObstructed();
 };
 
 #endif

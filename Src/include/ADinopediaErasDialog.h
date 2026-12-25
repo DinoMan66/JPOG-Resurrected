@@ -12,10 +12,15 @@ class ADinopediaErasDialog : public ADinopediaTextDialog
     TOSHI_DECLARE_CLASS(ADinopediaErasDialog)
 
 public:
+    ADinopediaErasDialog();
+
+public:
     virtual ADinopediaDialog::DINOPEDIA_TYPE GetType() const;
 
 public:
     virtual ~ADinopediaErasDialog();
+public:
+    virtual void UpdatePage();
 };
 
 #endif

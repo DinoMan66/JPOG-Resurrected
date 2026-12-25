@@ -2,7 +2,7 @@
 #include "ADeadDrive.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ADeadDrive)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ADeadDrive)
 
 float ADeadDrive::Need(const AActiveUnit& unit)
 {

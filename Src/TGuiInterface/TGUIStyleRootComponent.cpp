@@ -5,22 +5,9 @@
 
 namespace Toshi {
 
-TGUIStyleRootComponent::TGUIStyleRootComponent()
-    : m_iMarginLeft(0)
-    , m_iMarginRight(0)
-    , m_iMarginTop(0)
-    , m_iMarginBottom(0)
-{
-}
-
 void TGUIStyleRootComponent::AddState(TGUIStyleState* state)
 {
     InsertTail(state);
-}
-
-TNodeList<TGUIStyleState>& TGUIStyleRootComponent::GetStates()
-{
-    return *this;
 }
 
 TGUIStyleState* TGUIStyleRootComponent::CreateState(const TGUIStateRule& rule)
@@ -59,26 +46,6 @@ void TGUIStyleRootComponent::SetMargins(int left, int right, int top, int bottom
     m_iMarginBottom = bottom;
 }
 
-int TGUIStyleRootComponent::GetMarginLeft() const
-{
-    return m_iMarginLeft;
-}
-
-int TGUIStyleRootComponent::GetMarginRight() const
-{
-    return m_iMarginRight;
-}
-
-int TGUIStyleRootComponent::GetMarginTop() const
-{
-    return m_iMarginTop;
-}
-
-int TGUIStyleRootComponent::GetMarginBottom() const
-{
-    return m_iMarginBottom;
-}
-
 void TGUIStyleRootComponent::SetMarginLeft(int margin)
 {
     m_iMarginLeft = margin;
@@ -97,6 +64,19 @@ void TGUIStyleRootComponent::SetMarginTop(int margin)
 void TGUIStyleRootComponent::SetMarginBottom(int margin)
 {
     m_iMarginBottom = margin;
+}
+
+// Adds copies of the other one's states
+TGUIStyleRootComponent& TGUIStyleRootComponent::operator=(const TGUIStyleRootComponent& other)
+{
+    m_iMarginLeft = other.m_iMarginLeft;
+    m_iMarginRight = other.m_iMarginRight;
+    m_iMarginTop = other.m_iMarginTop;
+    m_iMarginBottom = other.m_iMarginBottom;
+    for (Iterator it = other.Begin(); it != other.End(); ++it) {
+        InsertTail(new TGUIStyleState(*it.Get()));
+    }
+    return *this;
 }
 
 } // namespace Toshi

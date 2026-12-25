@@ -23,7 +23,7 @@ protected:
 private:
     /* 0x04 */ unsigned char m_unk04[0x4];
     /* 0x08 */ Toshi::TVector3 m_oPosition;
-    /* 0x18 */ unsigned char m_unk18[0x8];
+    /* 0x14 */ unsigned char m_unk14[0xC];
     /* 0x20 */ float m_fSpeed;
     /* 0x24 */ bool m_bLockToGround;
 };

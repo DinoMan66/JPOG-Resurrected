@@ -76,11 +76,6 @@ TMaterial* TRegMaterial::GetMaterial()                              // 0x64a0
     return m_pMaterial;
 }
 
-TOrderTable* TRegMaterial::GetOrderTable()                          // 0x64b0
-{
-    return m_pOrderTable;
-}
-
 unsigned int TRegMaterial::GetFlags()                               // 0x64c0
 {
     return m_uiFlags;

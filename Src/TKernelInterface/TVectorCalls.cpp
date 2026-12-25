@@ -57,6 +57,20 @@ TVector3 TVector3::operator*(float scalar) const
     return result;
 }
 
+TVector3 TVector3::operator/(float scalar) const
+{
+    TVector3 result;
+    result.Divide(*this, scalar);
+    return result;
+}
+
+TVector3 TVector3::operator*(const TVector3& other) const
+{
+    TVector3 result;
+    result.Multiply(*this, other);
+    return result;
+}
+
 TMatrix44 TMatrix44::operator/(float s) const
 {
     TMatrix44 result;
@@ -67,7 +81,7 @@ TMatrix44 TMatrix44::operator/(float s) const
 void TVector3::SetUnitVectorProjection(TVector3& onto)
 {
     float scalar = GetScalarProjectionOnUnit(onto);
-    TVector3 projection(onto.x * scalar, onto.y * scalar, scalar * onto.z);
+    TVector3 projection(onto.x * scalar, onto.y * scalar, onto.z * scalar);
     *this = projection;
 }
 

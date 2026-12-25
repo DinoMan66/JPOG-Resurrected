@@ -1,21 +1,16 @@
 // AUnitDialog: a dialog about one unit.
 #include "AUnitDialog.h"
 #include "TNewDelete.h"
+#include "ADialogField.h"
+#include "AUnit.h"
+#include "TSystem.h"
+#include "PPropertyValue.h"
 
 TOSHI_DEFINE_CLASS_FUNCTIONS(AUnitDialog)
 
 AUnitFactoryUnitType* AUnitDialog::GetUnitType()
 {
     return m_pUnitType;
-}
-
-AUnit* AUnitDialog::GetAttachedUnit()
-{
-    if (m_pAttachedUnit != 0)
-    {
-        return m_pAttachedUnit->m_pUnit;
-    ;}
-    return 0;
 }
 
 bool AUnitDialog::OnDeactivate()
@@ -36,4 +31,14 @@ bool AUnitDialog::OnUpdate(float deltaTime)
 void AUnitDialog::DetachUnit()
 {
     m_pAttachedUnit = 0;
+}
+
+bool AUnitDialog::ProcessCommand(AGUICommands::eSimJPCommandEnum command, Toshi::TGUIWidget* widget)
+{
+    switch (command)
+    {
+    case 0x87:
+        return true;
+    }
+    return AGameDialog::ProcessCommand(command, widget);
 }

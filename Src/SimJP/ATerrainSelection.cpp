@@ -1,8 +1,10 @@
 // ATerrainSelection: the area of terrain the player is pointing at.
 #include "ATerrainSelection.h"
 #include "TNewDelete.h"
+#include "AParkManager.h"
+#include "ASimJPTerrain.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ATerrainSelection)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ATerrainSelection)
 
 const Toshi::TVector2& ATerrainSelection::GetCenter()
 {
@@ -24,9 +26,27 @@ void ATerrainSelection::SetSelectionType(eTerrainSelectTypeEnum type)
     m_eSelectionType = type;
 }
 
+void ATerrainSelection::SetSelectionType(eTerrainSelectTypeEnum type, const Toshi::TVector2& center, unsigned int width, unsigned int height)
+{
+    m_eSelectionType = type;
+    m_oCenter = center;
+    m_uiWidth = width;
+    m_uiHeight = height;
+    BuildCursor();
+}
+
+void ATerrainSelection::SetSquareSelection(const Toshi::TVector2& center, unsigned int width, unsigned int height)
+{
+    m_eSelectionType = TERRAIN_SELECT_SQUARE;
+    m_oCenter = center;
+    m_uiWidth = width;
+    m_uiHeight = height;
+    BuildCursor();
+}
+
 void ATerrainSelection::ClearTerraformObstructions()
 {
-    m_iNumTerraformObstructions = 0;
+    m_uiNumTerraformObstructions = 0;
 }
 
 unsigned int ATerrainSelection::GetHeight()
@@ -83,4 +103,17 @@ void ATerrainSelection::SetSquareSelection(unsigned int width, unsigned int heig
 bool ATerrainSelection::Lower(float delta)
 {
     return Raise(-delta);
+}
+
+void ATerrainSelection::OnActivate()
+{
+    m_fUnk40 = 1.0f;
+    m_ucFlags = 0;
+    BuildCursor();
+    TTask::OnActivate();
+}
+
+float ATerrainSelection::GetSelectedHeight()
+{
+    return AParkManager::GetTerrain()->GetHeightField()->GetHeight(m_oCenter.x, m_oCenter.y);
 }

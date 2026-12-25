@@ -4,10 +4,13 @@
 #define TKERNELLOCALE_H
 
 #include "TPString.h"
+#include "TMap.h"
+#include "TKernelEmitter.h"
 
 namespace Toshi {
 
 class TLocalisedString;
+class TLString;
 
 // One available language: its number, name and file name, and how its text is wrapped.
 class TLocaleInfo
@@ -36,34 +39,44 @@ private:
 };
 
 // The active locale (only the constructor so far).
-class TLocale
+class TLocaleChangeEvent;
+
+class __declspec(dllexport) TLocale : public TEmitter<TLocale, TLocaleChangeEvent>
 {
 public:
     TOSHI_API TLocale();
     TOSHI_API TLocaleInfo* GetCurrentLocaleInfo();
+    TOSHI_API TLocaleInfo* FindLocaleInfo(const char* name);
+    TOSHI_API TLocaleInfo* FindLocaleInfo(const TPCString& name);
+    TOSHI_API void ChangeLocale(const TPCString& name);
+    TOSHI_API void ChangeLocale(TLocaleInfo* info);
+    TOSHI_API bool IsValid(const TPCString& name);
+    TOSHI_API bool IsValid(int index);
+    TOSHI_API TLString Get(const char* name);
+    TOSHI_API TLString Get(const TPCString& name);
+    TOSHI_API TLocalisedString* Insert(const char* name, const TPWString& text);
+    TOSHI_API TLocalisedString* Insert(const TPCString& name, const TPWString& text);
+    TOSHI_API TLString GetVolatile(int number);
+    TOSHI_API TLString GetTemporary(int number);
+    TOSHI_API TLString GetVolatile(const TWChar* name);
+    TOSHI_API TLString GetVolatile(const TWString& name);
+    TOSHI_API TLString GetTemporary(const TWChar* name);
+    TOSHI_API TLString GetTemporary(const TWString& name);
+
+
+    TOSHI_API const TMap<int, TLocalisedString*, TComparator<int> >& GetNumberedStrings();
+    TOSHI_API const TMap<TPCString, TLocalisedString*, TPCString::Comparator>& GetNamedStrings();
+    TOSHI_API const TMap<TPCString, TLocaleInfo*, TPCString::Comparator>& GetAvailLocaleInfo();
 
 private:
     friend class TLocalisedString;
     void Remove(TLocalisedString& string);
 
-    /* 0x00 */ int m_unk00;
-    /* 0x04 */ int m_unk04;
-    /* 0x08 */ int m_unk08;
     /* 0x0C */ int m_unk0C;
-    /* 0x10 */ int m_unk10;
-    /* 0x14 */ int m_unk14;
-    /* 0x18 */ int m_unk18;
-    /* 0x1C */ int m_unk1C;
-    /* 0x20 */ int m_unk20;
-    /* 0x24 */ int m_unk24;
-    /* 0x28 */ int m_unk28;
-    /* 0x2C */ int m_unk2C;
-    /* 0x30 */ int m_unk30;
-    /* 0x34 */ int m_unk34;
-    /* 0x38 */ int m_unk38;
-    /* 0x3C */ int m_unk3C;
-    /* 0x40 */ int m_unk40;
-    /* 0x44 */ int m_unk44;
+    /* 0x10 */ TMap<TPCString, TLocalisedString*, TPCString::Comparator> m_oNamedStrings;
+    /* 0x20 */ TMap<int, TLocalisedString*, TComparator<int> > m_oNumberedStrings;
+    /* 0x30 */ TMap<TPCString, TLocaleInfo*, TPCString::Comparator> m_oAvailLocaleInfo;
+    /* 0x40 */ TCString m_unk40;
     /* 0x48 */ TLocaleInfo* m_pCurrentLocaleInfo;
 };
 

@@ -20,10 +20,12 @@ class AActualStaffController : public AStaffController
     TOSHI_DECLARE_CLASS(AActualStaffController)
 
 public:
-    virtual bool HaveSeparatePriorities();
+    virtual ~AActualStaffController();
 
 public:
-    virtual float GetPriorityModifier(AUnit* unit);
+    AActualStaffController();
+
+
 
 public:
     virtual bool CanFireStaff();
@@ -34,16 +36,47 @@ public:
 public:
     bool StaffRequestTask(AUnit& unit);
     AUnitStaff* GetStaff(int index);
+    bool StaffFireRef(AUnitStaff* staff);
 
 private:
-    /* 0x2C */ unsigned char m_unk2C[0x18];
     /* 0x44 */ AActualStaffControllerList* m_pList;
     /* 0x48 */ Toshi::TManagedPtr<AUnitProxy>* m_aoStaff;
     /* 0x4C */ int m_iStaffType;
-    /* 0x50 */ bool m_unk50;
+    /* 0x50 */ unsigned char m_unk50;
 
 public:
     virtual bool Serialise(ASaveData& data);
+public:
+    virtual void Initialise(AUnit &, PProperties const *);
+
+public:
+    virtual void OnPostCreate();
+
+public:
+    virtual bool Deserialise(ASaveData &);
+
+protected:
+    virtual void Imp_UpdateControl(float);
+
+protected:
+    virtual bool CanJumpToStaff();
+
+protected:
+    virtual void JumpToStaff();
+
+private:
+    virtual void StaffHireAux(int);
+
+private:
+    virtual void StaffFireAux(int, int);
+
+    // virtual functions in the original vtable order
+public:
+    virtual float GetPriorityModifier(AUnit* unit);
+    virtual bool HaveSeparatePriorities();
+
+public:
+    void StaffDestroyed(AUnitStaff*);
 };
 
 #endif

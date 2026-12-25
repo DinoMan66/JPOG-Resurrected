@@ -18,6 +18,8 @@ protected:
 public:
     AStressDrive();
     virtual ~AStressDrive();
+protected:
+    virtual float Need(AActiveUnit const &);
 };
 
 #endif

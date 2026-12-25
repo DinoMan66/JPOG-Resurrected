@@ -1,5 +1,6 @@
 // AAvoidBeaconComponent: saving.
 #include "AAvoidBeaconComponent.h"
+#include "AUnitManager.h"
 #include "ASaveData.h"
 
 bool AAvoidBeaconComponent::Serialise(ASaveData& data)

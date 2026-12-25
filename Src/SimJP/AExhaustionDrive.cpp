@@ -2,7 +2,7 @@
 #include "AExhaustionDrive.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AExhaustionDrive)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AExhaustionDrive)
 
 float AExhaustionDrive::Avail(const AActiveUnit& unit)
 {

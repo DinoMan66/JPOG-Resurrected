@@ -618,16 +618,17 @@ bool TDImp::TDImpMaterial::FileRead(TDImp* imp)                         // 0x16f
         {
             unsigned int type;
             imp->m_pFile->Read(&type, 4);
-            if (type == 0x80000000)
+            switch (type)
             {
+            case 0x80000000:
                 m_uiFlags = 0;
                 imp->m_pFile->Read(&m_uiImageFormat, 4);
                 imp->m_pFile->Read(&m_uiWidth, 4);
                 imp->m_pFile->Read(&m_uiHeight, 4);
                 imp->m_pFile->Read(&m_uiCodebookFormat, 4);
                 imp->m_pFile->Read(&m_uiCodebookSize, 4);
-            }
-            else if (type == 0x80000001)
+                break;
+            case 0x80000001:
             {
                 TRenderInterface* renderer = TRenderInterface::GetRenderer();
                 m_uiFlags = 1;
@@ -639,15 +640,16 @@ bool TDImp::TDImpMaterial::FileRead(TDImp* imp)                         // 0x16f
                 imp->m_pFile->Read(m_szName, 32);
                 if (renderer)
                     m_pToshiMaterial = TRenderInterface::GetRenderer()->GetMaterialLibraryManager()->GetMaterial(m_szName);
+                break;
             }
-            else
-            {
+            default:
                 m_uiFlags = 0;
                 m_uiImageFormat = 2;
                 m_uiWidth = type;
                 imp->m_pFile->Read(&m_uiHeight, 4);
                 m_uiCodebookFormat = 0;
                 m_uiCodebookSize = 0;
+                break;
             }
 
             unsigned int imageBytes = 0;
@@ -768,10 +770,7 @@ bool TDImp::TSubMesh::FileRead(TDImp* imp)                              // 0x172
             imp->m_pFile->Read(&m_uiNumBones, 4);
             m_puiBones = (unsigned int*)tmalloc(m_uiNumBones * 4, 0, -1);
             imp->m_pFile->Read(m_puiBones, m_uiNumBones * 4);
-            if (m_uiNumVertices == 0)
-                m_pVertices = 0;
-            else
-                m_pVertices = new SkinVertexP[m_uiNumVertices];
+            m_pVertices = m_uiNumVertices == 0 ? 0 : new SkinVertexP[m_uiNumVertices];
             m_pusIndices = (unsigned short*)tmalloc(m_uiNumIndices * 2, 0, -1);
             if (m_pusIndices)
             {
@@ -785,7 +784,7 @@ bool TDImp::TSubMesh::FileRead(TDImp* imp)                              // 0x172
         m_uiMaxIndex = 1;
         for (unsigned int i = 0; i < m_uiNumIndices; i++)
         {
-            if (m_pusIndices[i] >= m_uiMaxIndex)
+            if (m_uiMaxIndex <= m_pusIndices[i])
                 m_uiMaxIndex = m_pusIndices[i] + 1;
         }
     }

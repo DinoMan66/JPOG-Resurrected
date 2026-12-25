@@ -17,17 +17,27 @@ using Toshi::TObject;
 class AConstants
 {
 public:
+    static void __stdcall Initialise();
     static int ms_aiIntConstants[];
     static float ms_afFloatConstants[];
 
-    static int GetIntConstant(AConstantTypes::eIntConstants constant);
-    static float GetFloatConstant(AConstantTypes::eFloatConstants constant);
+    __declspec(dllexport) static int GetIntConstant(AConstantTypes::eIntConstants constant)
+    {
+        return ms_aiIntConstants[constant];
+    }
+    __declspec(dllexport) static float GetFloatConstant(AConstantTypes::eFloatConstants constant)
+    {
+        return ms_afFloatConstants[constant];
+    }
 
 private:
     static Toshi::TVector3 m_aVector3Constants[];
 
 public:
-    static const Toshi::TVector3& __stdcall GetVector3Constant(AConstantTypes::eVector3Constants constant);
+    __declspec(dllexport) static const Toshi::TVector3& __stdcall GetVector3Constant(AConstantTypes::eVector3Constants constant)
+    {
+        return m_aVector3Constants[constant];
+    }
 
 public:
     ~AConstants();

@@ -15,7 +15,7 @@ bool AEnclosureAnalyser::Serialise(ASaveData& data)
     data.PutValue("PerceptionRefreshTime", m_fPerceptionRefreshTime);
     data.PutValue("LocalTerrainScore", m_fLocalTerrainScore);
     data.PutValue("m_fMinQualityValue", m_fMinQualityValue);
-    g_84c3e0->SerialiseUnitProxy(data, reinterpret_cast<Toshi::TManagedPtr<AUnitProxy>&>(m_pOwnerProxy));
+    g_84c3e0->SerialiseUnitProxy(data, m_oOwnerProxy);
     data.PutValue("DinoEraCount", m_aiDinoEraCounts, 2);
     data.PutValue("PerceptionDirection", m_oPerceptionDirection);
     data.PutValue("NameModifier", m_iNameModifier);

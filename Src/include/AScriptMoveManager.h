@@ -1,6 +1,7 @@
 // AScriptMoveManager (SimJP.exe): the manager of the scripted camera moves.
 #ifndef ASCRIPTMOVEMANAGER_H
 #define ASCRIPTMOVEMANAGER_H
+#include "TArray.h"
 #include "TObject.h"
 
 namespace ACameraMove
@@ -11,19 +12,23 @@ namespace ACameraMove
 using Toshi::TClass;
 using Toshi::TObject;
 
+class ASaveData;
+
 class AScriptMoveManager : public Toshi::TObject
 {
     TOSHI_DECLARE_CLASS(AScriptMoveManager)
 
 public:
+    virtual ~AScriptMoveManager();
+
+public:
+    AScriptMoveManager();
     ACameraMove::Transition* GetTransition(const int& index);
     void AddTransition(ACameraMove::Transition* transition);
+    bool Serialise(ASaveData& data);
 
 private:
-    /* 0x04 */ unsigned char m_unk04[0x4];
-    /* 0x08 */ int m_iNumTransitions;
-    /* 0x0C */ int m_unk0C;
-    /* 0x10 */ ACameraMove::Transition** m_ppTransitions;
+    /* 0x04 */ Toshi::TArray<ACameraMove::Transition*> m_oTransitions;
 
 public:
     int GetNumTransitions() const;

@@ -12,12 +12,8 @@ namespace Toshi {
 bool TGUIWidget::ValidatePropertyInfo(const TGUIPropertySpec* info) const
 {
     if (info != 0) {
-        if (GetClass().IsA(*info->GetSourceClass())) {
-            return true;
-        }
-        if (info->GetSourceClass()->IsA(TGUIStyle::m_sClass)) {
-            return true;
-        }
+        return GetClass().IsA(*info->GetSourceClass()) ? true
+            : info->GetSourceClass()->IsA(TGUIStyle::m_sClass) ? true : false;
     }
     return false;
 }

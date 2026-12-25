@@ -1,13 +1,20 @@
 // AUnitIcons: the icon textures of the unit types.
 #include "AUnitIcons.h"
+#include "AApplication.h"
+#include "AGUISystem.h"
+#include "ARootTask.h"
+#include "TGUIInterface.h"
+#include "TGUIScreen.h"
+#include "TSystem.h"
 #include "TNewDelete.h"
 
-extern bool g_8b7d58;
-extern int g_8b7d5c;
+extern AUnitIconAnim g_8b7d58[];                                    // the animations
 
-extern unsigned int g_84c3c0;
+extern const char* g_83da60[AUnitIcons::NUM_ICONS];                  // the names of the icon textures
+extern Toshi::TGUITextureSection* g_8b7ce0[AUnitIcons::NUM_ICONS];   // the icon textures
+extern Toshi::TListener<AUnitIcons, Toshi::TGUIScreen, Toshi::TGUIScreenPaintEvent> g_8b7d40;
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AUnitIcons)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AUnitIcons)
 
 bool AUnitIcons::Serialise(ASaveData& saveData)
 {
@@ -20,19 +27,30 @@ bool AUnitIcons::Create()
     return true;
 }
 
+// Looks up the texture of every icon by name (an empty name has none) and draws the icons whenever the screen is painted
 void AUnitIcons::CreateIcons()
 {
-}
-
-bool __stdcall AUnitIcons::GetShowInfoMode()
-{
-    return (g_84c3c0 & 1) != 0;
+    Toshi::TGUIInterface* guiInterface = g_oApplication.GetRootTask()->GetGUISystem()->GetGUIInterface();
+    Toshi::TCStringPool* pool = Toshi::TSystem::GetCStringPool();
+    for (int i = 0; i < NUM_ICONS; i++)
+    {
+        const char* name = g_83da60[i];
+        if (*name == 0)
+        {
+            g_8b7ce0[i] = 0;
+        }
+        else
+        {
+            g_8b7ce0[i] = guiInterface->FindTextureSection(pool->Get(name));
+        }
+    }
+    g_8b7d40.Connect(g_oApplication.GetRootTask()->GetGUISystem()->GetScreen()->GetPaintEmitter(), 0, RenderIcons, 0);
 }
 
 bool AUnitIcons::SetupDefaultAnims()
 {
-    g_8b7d58 = false;
-    g_8b7d5c = 0;
+    g_8b7d58[0].m_ucNumFrames = 0;
+    g_8b7d58[0].m_piIconIDs = 0;
     return true;
 }
 
@@ -65,9 +83,9 @@ bool AUnitIcons::SetIconShowInfoMode(AUnitIconNode& node, bool show)
 void AUnitIcons::SetShowInfoMode(bool show)
 {
     if (show == true)
-        g_84c3c0 |= 1;
+        sm_fFlags |= 1;
     else
-        g_84c3c0 &= ~1;
+        sm_fFlags &= ~1;
 }
 
 bool AUnitIcons::SetAnimColor(AUnitAnimIconNode& node, Toshi::TGUIColour& colour)

@@ -20,6 +20,9 @@ public:
 
 private:
     /* 0x10 */ int m_unk10;
+
+public:
+    virtual bool IsSatisfied();
 };
 
 #endif

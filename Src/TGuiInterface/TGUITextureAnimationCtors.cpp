@@ -21,4 +21,11 @@ TGUITextureAnimation::~TGUITextureAnimation()
 {
 }
 
+TGUITextureAnimation::TGUITextureAnimation(short texture, const TPCString& name, int frameCount, float frequency, int x, int y, int width,
+                                           int height, int rotation, bool wrap, bool mirrorX, bool mirrorY)
+    : TGUITextureSection(texture, name, x, y, width, height, rotation, wrap, mirrorX, mirrorY), m_fFrequency(frequency), m_oFrames(10)
+{
+    m_oFrames.SetCount(frameCount);
+}
+
 } // namespace Toshi

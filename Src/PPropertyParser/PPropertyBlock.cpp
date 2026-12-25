@@ -2,6 +2,7 @@
 // Range in PPropertyParser.dll: 0x2a60-0x2c6f (??_E, ctor, class object, dtor, class
 // statics, then the inline SetName/GetPriority/GetName).
 #define PPROPERTYPARSER_EXPORTS
+#define TOSHI_STRING_DTOR_INLINED
 #include "TNewDelete.h"
 #include "PPropertyBlock.h"
 

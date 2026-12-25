@@ -1,10 +1,11 @@
 // Toshi::TGUISoundFactory (TGuiInterface.dll): abstract factory that creates the sounds the GUI plays.
-// The 3 pure virtual slots (vtable slots 3-5) have no recovered name or signature yet;
-// the renderer's implementation overrides them.
+// The names of the pure virtual slots 3-5 come from the exported overrides of AGUITempSoundFactory (SimJP.exe).
 #ifndef TGUISOUNDFACTORY_H
 #define TGUISOUNDFACTORY_H
 #include "TGUIAPI.h"
 #include "TObject.h"
+
+class PPropertyName;
 
 namespace Toshi {
 
@@ -15,9 +16,9 @@ public:
     virtual ~TGUISoundFactory();
 
     virtual TClass& GetClass() const;
-    virtual void vf3() = 0;
-    virtual void vf4() = 0;
-    virtual void vf5() = 0;
+    virtual short GetSoundID(const PPropertyName& name) = 0;
+    virtual short FindSoundID(const PPropertyName& name) = 0;
+    virtual PPropertyName GetSoundName(short id) const = 0;
 
     static TClass m_sClass;
 

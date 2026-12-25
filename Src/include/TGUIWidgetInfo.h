@@ -13,6 +13,7 @@
 #include "TPString.h"
 #include "TGUIStateVarInfo.h"
 #include "TGUIPropertySpec.h"
+#include "TGUIStateRule.h"
 
 namespace Toshi {
 
@@ -30,12 +31,11 @@ public:
     const TPCString& GetWidgetLabel() const { return m_oWidgetLabel; }
     bool IsConcrete() const { return m_bConcrete; }
     void SetWidgetName(const TPCString& name);
+    void SetWidgetLabel(const TPCString& label);
+    void AddStateVars(const TSortedArray<TGUIStateVarInfo, TGUIStateVarInfo::Comparator>& stateVars);
     int GetComponentIndex(const TPCString& name) const;
-    void SetConcrete(bool concrete) { m_bConcrete = concrete; }
-    void SetProperties(TSortedArray<TGUIPropertySpec*, TGUIPropertySpec::Comparator>* properties)
-    {
-        m_pProperties = properties;
-    }
+    void SetConcrete(bool concrete);
+    void SetProperties(TSortedArray<TGUIPropertySpec*, TGUIPropertySpec::Comparator>* properties);
 
     // components a style has to define for this widget class
     TArray<TPCString>& GetComponentNameSet() { return m_oComponentNames; }
@@ -48,6 +48,8 @@ public:
     const TGUIStateVarInfo* GetStateVarInfo(int index) const { return &m_oStateVars[index]; }
     const TGUIStateVarInfo* GetStateVarInfo(const TPCString& name) const;
     unsigned int GetStateVarMask(const TPCString& name) const;
+    TPCString GetStateExpression(TGUIStateRule rule) const;
+    TPCString GetStateExpression(unsigned int mask, unsigned int value) const;
 
     // input actions, a bit set
     unsigned int GetInputActions() const { return m_uiInputActions; }
@@ -62,6 +64,7 @@ protected:
     friend class TGUIWidget;
 
     int GetPropertyCount() const { return m_pProperties->Count(); }
+    const TGUIPropertySpec* GetPropertyInfo(const TPCString& name) const;
     const TGUIPropertySpec* GetPropertyInfo(int index) const { return (*m_pProperties)[index]; }
 
 private:

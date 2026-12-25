@@ -4,10 +4,10 @@
 #define TVERTEXPOOLRESOURCE_H
 #include "TRenderD3DAPI.h"
 #include "TVertexPoolResourceInterface.h"
+#include "TVertexBlockResource.h"
 
 namespace Toshi {
 
-class TVertexBlockResource;
 class TVertexFactoryResource;
 
 class TRENDERD3D_API TVertexPoolResource : public TVertexPoolResourceInterface
@@ -22,6 +22,7 @@ public:
 
     TVertexFactoryResource* GetFactory();
     TVertexBlockResource* GetVertexBlock();
+    bool GetHAL(TVertexBlockResource::HALBuffer* buffer);
     unsigned char* GetManagedStream(unsigned int stream);
 
 protected:
@@ -29,7 +30,7 @@ protected:
     virtual bool Create(TVertexFactoryResourceInterface* factory, unsigned int maxVertices, unsigned int flags);
 
 private:
-    /* 0x3C */ unsigned short m_usUnk3C;
+    /* 0x3C */ unsigned short m_usVertexOffset;
     /* 0x40 */ unsigned char* m_apManagedStreams[8];    // CPU copy of each vertex stream, only when the flags ask for it
     /* 0x60 */ int            m_unk60;
 };

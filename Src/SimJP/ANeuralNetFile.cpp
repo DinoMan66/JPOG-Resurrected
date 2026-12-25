@@ -2,7 +2,16 @@
 #include "ANeuralNetFile.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ANeuralNetFile)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ANeuralNetFile)
+
+ANeuralNetFile::ANeuralNetFile()
+    : m_iLayerCount(0),
+      m_pLayerSizes(0),
+      m_pWeights(0),
+      m_iWeightCount(0),
+      m_iLearningIterations(0)
+{
+}
 
 bool ANeuralNetFile::ContainsWeights()
 {

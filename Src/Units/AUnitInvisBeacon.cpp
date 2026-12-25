@@ -1,8 +1,9 @@
 // An invisible unit used as a marker: it has no drives, no level of detail and cannot die.
 #include "UnitsClasses.h"
+#include "TMath.h"
 
 AUnitInvisBeacon::AUnitInvisBeacon()
-    : m_unk30(0.0f),
+    : m_fLifeTime(0.0f),
       m_eHashException(AUnit::AUnitHashException_1),
       m_pUnitHashRef(0),
       m_uiHashTimeStamp(0),
@@ -112,3 +113,13 @@ bool AUnitInvisBeacon::IsUnitDead() const
 }
 
 TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AUnitInvisBeacon)
+
+void AUnitInvisBeacon::Imp_UpdateControl(float deltaTime)
+{
+    if (m_fLifeTime > 0.0f)
+    {
+        m_fLifeTime = Toshi::TMath::DecrMinf(m_fLifeTime, deltaTime, 0.0f);
+        return;
+    }
+    m_pUnitManager->DestroyUnit(this);
+}

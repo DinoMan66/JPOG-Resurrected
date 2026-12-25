@@ -6,9 +6,13 @@
 using Toshi::TClass;
 using Toshi::TObject;
 
-class ATacMapCamera : public AWorldCamera
+class __declspec(dllexport) ATacMapCamera : public AWorldCamera
 {
     TOSHI_DECLARE_CLASS(ATacMapCamera)
+
+public:
+    virtual const ACamera& operator=(const ACamera& other);
+    ATacMapCamera();
 
 private:
     void BackupVariables();
@@ -37,6 +41,9 @@ public:
     int GetDirection();
     void SetUpdateModifier(float modifier);
 
+protected:
+    static const float scm_fRotateSpeed;
+
 private:
     /* 0x3CC */ float m_fMaxDistance;
     /* 0x3D0 */ float m_fUpdateModifier;
@@ -51,6 +58,26 @@ public:
 
 public:
     virtual void InputPushUp(float amount);
+
+private:
+    /* 0x3E8 */ int m_unk3E8[18]; // not recovered yet
+public:
+    virtual bool OnUpdate(float);
+
+public:
+    virtual void InputPushForwards(float);
+
+public:
+    virtual void InputPushBackwards(float);
+
+public:
+    virtual void InputPushRight(float);
+
+public:
+    virtual void InputPushLeft(float);
+
+public:
+    bool HasFinished();
 };
 
 #endif

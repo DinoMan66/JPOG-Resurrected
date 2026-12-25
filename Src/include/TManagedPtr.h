@@ -13,6 +13,10 @@ class TRefCountBase
 {
 public:
     TRefCountBase() { m_iRefCount = 0; }
+
+    // Returns the new count. A call, because the originals read the pointer again before Delete (round 958).
+    int DecRefCount() { return --m_iRefCount; }     // name: guess
+
     int m_iRefCount;
 };
 
@@ -33,13 +37,8 @@ public:
     }
     TManagedPtr(const TManagedPtr& o)
     {
-        if (o.m_pObject)
-        {
-            m_pObject = o.m_pObject;
-            if (m_pObject) m_pObject->m_iRefCount++;
-        }
-        else
-            m_pObject = 0;
+        m_pObject = 0;
+        operator=(o);
     }
     ~TManagedPtr()
     {
@@ -49,23 +48,35 @@ public:
     {
         if (m_pObject != p)
         {
-            if (m_pObject && --m_pObject->m_iRefCount == 0)
+            if (m_pObject && m_pObject->DecRefCount() == 0)
                 m_pObject->Delete();
             m_pObject = p;
             if (m_pObject) m_pObject->m_iRefCount++;
         }
         return *this;
     }
-    TManagedPtr& operator=(const TManagedPtr& o) { return operator=(o.m_pObject); }
+    TManagedPtr& operator=(const TManagedPtr& o)
+    {
+        // Get(): the original loads the source pointer before its own one
+        if (m_pObject != o.Get())
+        {
+            if (m_pObject && m_pObject->DecRefCount() == 0)
+                m_pObject->Delete();
+            m_pObject = o.Get();
+            if (m_pObject) m_pObject->m_iRefCount++;
+        }
+        return *this;
+    }
     T* operator->() const { return m_pObject; }
     T& operator*() const { return *m_pObject; }
     operator T*() const { return m_pObject; }
     T* Get() const { return m_pObject; }
+    bool IsValid() const { return m_pObject != 0; }     // name: guess
 
 private:
     void Release()
     {
-        if (m_pObject && --m_pObject->m_iRefCount == 0)
+        if (m_pObject && m_pObject->DecRefCount() == 0)
             m_pObject->Delete();
         m_pObject = 0;
     }

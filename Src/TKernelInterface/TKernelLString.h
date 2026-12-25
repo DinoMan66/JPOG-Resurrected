@@ -29,7 +29,7 @@ public:
 private:
     TOSHI_API TLocalisedString();
     TOSHI_API TLocalisedString(int index, TPCString identifier, TLocale* locale);
-    ~TLocalisedString();
+    TOSHI_API ~TLocalisedString();
     TOSHI_API void Delete();
 
     /* 0x00 */ int m_iRefCount;
@@ -53,32 +53,28 @@ public:
     TOSHI_API int Compare(const TLString& other) const;
     TOSHI_API bool IsTemporary() const;
     TOSHI_API TLocale* GetLocale() const;
+    bool IsNull() const { return m_pData == 0; }
 
     // An empty string when there is no data (the statics ms_wsEmpty / ms_csEmpty are kernel exports).
     const TWString& operator*() const
     {
-        if (!m_pData) return ms_wsEmpty;
-        return *m_pData->m_oString;
+        return m_pData == 0 ? ms_wsEmpty : m_pData->m_oString.GetWString();
     }
     const TWString* operator->() const
     {
-        if (!m_pData) return &ms_wsEmpty;
-        return m_pData->m_oString;
+        return m_pData == 0 ? &ms_wsEmpty : &m_pData->m_oString.GetWString();
     }
     operator const TWString*() const
     {
-        if (!m_pData) return &ms_wsEmpty;
-        return m_pData->m_oString;
+        return m_pData == 0 ? &ms_wsEmpty : &m_pData->m_oString.GetWString();
     }
     const TWString& GetLocalisedString() const
     {
-        if (!m_pData) return ms_wsEmpty;
-        return *m_pData->m_oString;
+        return m_pData == 0 ? ms_wsEmpty : m_pData->m_oString.GetWString();
     }
     const TCString& GetIdentifierString() const
     {
-        if (!m_pData) return ms_csEmpty;
-        return *m_pData->m_oIdentifier;
+        return m_pData == 0 ? ms_csEmpty : m_pData->m_oIdentifier.GetCString();
     }
     TWString& GetVolatileString() const { return m_pData->m_oString.GetVolatileWString(); }
 
@@ -86,7 +82,15 @@ public:
     TOSHI_API static const TCString ms_csEmpty;
 
 private:
-    void Release();
+    void Release()
+    {
+        if (m_pData) {
+            if (--m_pData->m_iRefCount == 0) {
+                m_pData->Delete();
+            }
+        }
+        m_pData = 0;
+    }
 
     TLocalisedString* m_pData;
 };

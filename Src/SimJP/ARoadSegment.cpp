@@ -1,18 +1,10 @@
 // ARoadSegment: a stretch of road between two road points.
 #include "ARoadSegment.h"
 #include "TNewDelete.h"
+#include "AUnit.h"
+#include "TNodeWrapper.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ARoadSegment)
-
-int ARoadSegment::GetUserCount() const
-{
-    return m_ucUserCount;
-}
-
-bool ARoadSegment::IsEmpty() const
-{
-    return m_ucUserCount == 0;
-}
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ARoadSegment)
 
 void ARoadSegment::DecrementUserCount()
 {
@@ -53,25 +45,30 @@ bool ARoadSegment::IsOneEnded()
 
 ARoadPoint* ARoadSegment::GetOtherEnd(const ARoadPoint* roadPoint) const
 {
-    if (roadPoint != m_apEnds[0])
-    {
-        return m_apEnds[0];
-    }
-    return m_apEnds[1];
+    return roadPoint == m_apEnds[0] ? m_apEnds[1] : m_apEnds[0];
 }
 
 float ARoadSegment::GetUserRatio() const
 {
-    return (float)m_ucUserCount / (float)ms_ucMaxUsers;
-}
-
-bool ARoadSegment::IsFull() const
-{
-    return ms_ucMaxUsers == m_ucUserCount;
+    return (float)m_ucUserCount / (float)MAX_USERS;
 }
 
 ARoadPoint* ARoadSegment::GetOtherIntersection(const ARoadPoint& roadPoint) const
 {
     int end;
     return GetOtherIntersection(roadPoint, end);
+}
+
+void ARoadSegment::CullNonVisitorsFromList(Toshi::TNodeList<Toshi::TNodeWrapper<AUnit> >& units) const
+{
+    Toshi::TNodeList<Toshi::TNodeWrapper<AUnit> >::Iterator it = units.Begin();
+    while (it != units.End())
+    {
+        Toshi::TNodeWrapper<AUnit>* node = it.operator->();
+        ++it;
+        if (!node->GetObject()->IsVisitor())
+        {
+            units.Remove(node);
+        }
+    }
 }

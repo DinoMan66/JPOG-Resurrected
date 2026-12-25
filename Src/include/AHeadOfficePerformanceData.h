@@ -2,6 +2,7 @@
 #ifndef AHEADOFFICEPERFORMANCEDATA_H
 #define AHEADOFFICEPERFORMANCEDATA_H
 #include "TObject.h"
+#include "TLString.h"
 
 using Toshi::TClass;
 using Toshi::TObject;
@@ -9,6 +10,8 @@ using Toshi::TObject;
 class ASaveData;
 class AHeadOfficePerformanceData : public Toshi::TObject
 {
+    friend class AHeadOfficePerformanceDialog;
+    friend class AParkInfo;
 public:
     bool Serialise(ASaveData& data);
     bool Deserialise(ASaveData& data);
@@ -49,7 +52,15 @@ private:
     /* 0x20 */ bool m_bHadHerbSlaughter;
 
 public:
+    AHeadOfficePerformanceData();
+    virtual ~AHeadOfficePerformanceData();
     void Clear();
+
+public:
+    Toshi::TLString GetCurrentMessage();
+
+public:
+    void RecalculateMessage();
 };
 
 #endif

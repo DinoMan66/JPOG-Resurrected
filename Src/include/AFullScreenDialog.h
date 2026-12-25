@@ -16,6 +16,9 @@ public:
 public:
     AFullScreenDialog(const char* name);
     virtual ~AFullScreenDialog();
+
+protected:
+    /* 0x64 */ bool m_bVibrationWasActive;     // name: caller (OnActivate)
 };
 
 #endif

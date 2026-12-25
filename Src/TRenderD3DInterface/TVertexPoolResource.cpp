@@ -11,7 +11,7 @@ namespace Toshi {
 
 TVertexPoolResource::TVertexPoolResource()
 {
-    m_usUnk3C = 0;
+    m_usVertexOffset = 0;
     m_unk60 = 0;
     for (int stream = 0; stream < 8; stream++)
         m_apManagedStreams[stream] = 0;

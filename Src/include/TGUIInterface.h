@@ -9,7 +9,14 @@
 #include "TObject.h"
 #include "TArray.h"
 #include "TNodeList.h"
+#include "TManagedPtr.h"
 #include "TPString.h"
+#include "TCString.h"
+#include "TGUIActionMap.h"
+
+class PPropertyBlock;
+class PPropertyReader;
+class PPropertyWriter;
 
 namespace Toshi {
 
@@ -26,10 +33,33 @@ class TGUILayoutInfo;
 class TGUIComponentInfo;
 class TGUITextureSection;
 
-class TGUI_API TGUIInterface : public TObject
+class TGUI_API TGUIInterface : public TObject, public TRefCountBase
 {
+private:
+    static TObject* __stdcall CreateObject();
+    static TObject* __stdcall CreateObjectInPlace(void* memory);
+    static void __stdcall InitialiseStatic();
+    static void __stdcall DeinitialiseStatic();
+
 public:
     struct TopLevelInfo;
+
+    void Error(const TCString& message);
+    void Error(const TCString& first, const TCString& second);
+    void Error(const TWString& message);
+    void Error(const TWString& first, const TWString& second);
+
+    // an error object carrying two strings; what each string holds is not known yet (nothing in the
+    // binary constructs one). Its copy constructor, assignment and destructor are the implicit ones.
+    // exported as a class: the implicit copy constructor, assignment and destructor are in the DLL
+    class TGUI_API RuntimeError
+    {
+    public:
+        RuntimeError(const TWString& first, const TWString& second) : m_oFirst(first), m_oSecond(second) {}
+
+        TWString m_oFirst;
+        TWString m_oSecond;
+    };
 
     TGUIInterface();
     virtual ~TGUIInterface();
@@ -38,6 +68,7 @@ public:
     TKernelInterface* GetKernelInterface() const;
     void SetKernelInterface(TKernelInterface* kernel);
     TGUIScreen* GetDefaultScreen() const;
+    TGUIActionMap* GetActionMap() { return &m_oActionMap; }     // inline: TGUIScreen::NotifyInputEvent has it expanded
     void SetDefaultScreen(TGUIScreen* screen);
 
     TGUITextureFactory* GetTextureFactory() const;
@@ -54,14 +85,30 @@ public:
     TGUILayoutInfo* FindLayoutClass(const TPCString& name);
     TGUIComponentInfo* FindComponentClass(const TPCString& name);
     short FindTexture(const TPCString& name) const;
+    TGUITextureSection* FindTextureSection(const TPCString& name) const;
+    TGUIWidget* FindTopLevelInstance(const TPCString& name, unsigned int index) const;
+    TGUIStyle* FindStyleInstance(const TPCString& name) const;
     const TNodeList<TGUIFont>& GetFontList() const;
     const TNodeList<TGUITextureSection>& GetTextureSectionList() const;
     const TNodeList<TGUIWidget>& GetScreenInstanceList() const;
     const TNodeList<TopLevelInfo>& GetTopLevelInstanceList() const;
     const TNodeList<TGUIStyle>& GetStyleInstanceList() const;
 
+    TGUITextureSection* AddTextureSection(TGUITextureSection* section);
+    void AddStyleInstance(TGUIStyle* style);
     void DeleteFont(TGUIFont* font);
     void DeleteStyleInstance(TGUIStyle* style);
+    void DeleteTextureSection(TGUITextureSection* section);
+    void AddDefinitionBlock(TManagedPtr<PPropertyBlock> block);
+    bool LoadDefinitionFile(const TCString& fileName);
+    bool SaveDefinitionFile(const TCString& fileName);
+    TGUIStyle* NewStyleInstance(const TGUIWidgetInfo* info, const TPCString& name, const TClass* type);
+    void AddScreenInstance(TGUIScreen* screen);
+    void AddFont(TGUIFont* font);
+    void DeleteScreenInstance(TGUIScreen* screen);
+    void DeleteAllFonts();
+    void DeleteAllTextureSections();
+    void DeleteAllStyleInstances();
 
     static TClass m_sClass;
 
@@ -76,10 +123,11 @@ private:
     static TNodeList<TGUIComponentInfo> ms_oComponentClasses;
     static TNodeList<TGUILayoutInfo> ms_oLayoutClasses;
     static TNodeList<TGUIWidgetInfo> ms_oWidgetClasses;
+    static bool ms_bStaticInitialised;
 
-    int m_unk04;                                        // +0x04
     TKernelInterface* m_pKernelInterface;               // +0x08
-    unsigned char m_unk0C[8];                           // +0x0C
+    PPropertyReader* m_pPropertyReader;                 // +0x0C
+    PPropertyWriter* m_pPropertyWriter;                 // +0x10
     TGUITextureFactory* m_pTextureFactory;              // +0x14
     TGUIFontFactory* m_pFontFactory;                    // +0x18
     TGUISoundFactory* m_pSoundFactory;                  // +0x1C
@@ -90,6 +138,9 @@ private:
     TNodeList<TGUIFont> m_oFonts;                       // +0x60
     TArray<TPCString> m_oSkus;                          // +0x70
     TGUIScreen* m_pDefaultScreen;                       // +0x80
+    TGUIActionMap m_oActionMap;                         // +0x84
+    unsigned char m_unk118[0x14];                       // +0x118
+    TEmitter<TGUIInterface, RuntimeError> m_oErrorEmitter;      // +0x12C name: caller (Error)
 };
 
 } // namespace Toshi

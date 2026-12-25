@@ -8,6 +8,8 @@
 
 namespace Toshi {
 
+class TPCString;
+
 class TGUI_API TGUIFontFactory : public TObject
 {
 public:
@@ -15,9 +17,10 @@ public:
     virtual ~TGUIFontFactory();
 
     virtual TClass& GetClass() const;
-    virtual void vf3() = 0;
-    virtual void vf4() = 0;
-    virtual void vf5() = 0;
+    // Slots 3-5: names and signatures from PGUITRFontFactory's exports.
+    virtual int GetFontID(const TPCString& name) = 0;               // slot 3
+    virtual int FindFontID(const TPCString& name) = 0;              // slot 4
+    virtual const TPCString& GetFontName(int id) const = 0;         // slot 5
 
     static TClass m_sClass;
 

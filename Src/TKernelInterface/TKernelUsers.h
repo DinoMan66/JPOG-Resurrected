@@ -1,6 +1,7 @@
 // TUser / TUserHandler / TRefCounted - kernel-internal declarations.
 #ifndef TKERNELUSERS_H
 #define TKERNELUSERS_H
+#include "TRefCounted.h"
 
 namespace Toshi {
 
@@ -49,23 +50,6 @@ private:
     int m_iUserCount;                   // +0x00
     TUser* m_apUsers[MAX_USERS];        // +0x04
     static TUserHandler ms_oSingleton;
-};
-
-// Reference count only (no vtable): the count is the first and only member.
-class __declspec(dllexport) TRefCounted
-{
-public:
-    TRefCounted();
-    ~TRefCounted();
-    int IncRefCount(void* owner);
-    int DecRefCount(void* owner);
-    int GetRefCount() const;
-
-private:
-    TRefCounted(const TRefCounted& other);
-    TRefCounted& operator=(const TRefCounted& other);
-
-    int m_iRefCount;                    // +0x00
 };
 
 } // namespace Toshi

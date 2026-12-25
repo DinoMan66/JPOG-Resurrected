@@ -2,6 +2,7 @@
 #ifndef APOSITIONARROW_H
 #define APOSITIONARROW_H
 #include "TObject.h"
+#include "AGameController.h"
 #include "TVector.h"
 
 using Toshi::TClass;
@@ -12,11 +13,30 @@ class APositionArrow : public Toshi::TObject
     TOSHI_DECLARE_CLASS(APositionArrow)
 
 public:
-    void SetWaveFreq(const float& frequency);
+    virtual ~APositionArrow();
+
+public:
+    APositionArrow();
+
+public:
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) void SetWaveFreq(const float& frequency)
+    {
+        m_fWaveFreq = frequency;
+    }
+    void Render();
     void SetVisible(const bool& visible);
     void SetPosition(const Toshi::TVector3& position);
-    void SetWaveAmplitude(const float& amplitude);
-    void SetTerrainHeightOffset(const float& offset);
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) void SetWaveAmplitude(const float& amplitude)
+    {
+        m_fWaveAmplitude = amplitude;
+    }
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) void SetTerrainHeightOffset(const float& offset)
+    {
+        m_fTerrainHeightOffset = offset;
+    }
     const Toshi::TVector2& GetPosition();
 
 private:
@@ -26,6 +46,10 @@ private:
     /* 0x14 */ unsigned char m_unk14[0x8];
     /* 0x1C */ float m_fWaveFreq;
     /* 0x20 */ float m_fWaveAmplitude;
+
+public:
+    bool IsVisible();
+    void SetSceneGraphGroup(const AGameController::SCENEGRAPHMODELGROUPS& group);
 };
 
 #endif

@@ -4,14 +4,14 @@
 
 extern bool g_83f2e0;
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ADefaultState)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ADefaultState)
 
 void ADefaultState::ChangeCameraOnActivate(bool change)
 {
-    ms_bChangeCameraOnActivate = change;
+    sm_bChangeCameraOnActivate = change;
 }
 
-bool ADefaultState::ms_bChangeCameraOnActivate;
+bool ADefaultState::sm_bChangeCameraOnActivate;
 
 bool __stdcall ADefaultState::GetChangeCameraOnActivate()
 {

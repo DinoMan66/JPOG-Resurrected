@@ -13,6 +13,7 @@ class AAxon : public Toshi::TObject
     TOSHI_DECLARE_CLASS(AAxon)
 
 public:
+    AAxon();
     float GetWeight();
     float SetWeight(float weight);
     ASoma* Target();
@@ -22,6 +23,7 @@ public:
     void Init(float weight);
 
 private:
+    friend class ASoma;
     /* 0x04 */ float m_fWeight;
     /* 0x08 */ unsigned char m_unk08[0x4];
     /* 0x0C */ ASoma* m_pSource;

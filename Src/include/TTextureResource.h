@@ -15,7 +15,12 @@ class TRENDER_API TTextureResource : public TResource                   // 0x3c
     friend class TTextureFactoryHAL;
 public:
     enum ADDRESSMODE { };
-    struct LOCKSTATE;
+    struct LOCKSTATE
+    {
+        /* 0x00 */ int m_iPitch;               // name: guess
+        /* 0x04 */ void* m_pBits;              // name: caller (ATacMapState::LockTexture)
+        /* 0x08 */ int m_unk08;
+    };
 
     TTextureResource();
     virtual ~TTextureResource();

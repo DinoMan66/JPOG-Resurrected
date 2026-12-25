@@ -1,7 +1,11 @@
 // ACreatureSteer: ground steering of dinosaurs.
 #include "ASteerManager.h"
+#include "TMath.h"
 #include "ACreatureSteer.h"
 #include "TNewDelete.h"
+#include "AUnitManager.h"
+#include "AUnitHash.h"
+#include "AUnit.h"
 
 TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ACreatureSteer)
 
@@ -83,12 +87,11 @@ void ACreatureSteer::SetLevel(unsigned int level)
 
 float ACreatureSteer::GetRadius()
 {
-    if (m_eVehicleType == 0)
+    switch (m_eVehicleType)
     {
+    case 0:
         return m_pTraits->m_unk04;
-    }
-    if (m_eVehicleType == 1)
-    {
+    case 1:
         return m_pTraits->m_unk04 + m_pTraits->m_unk08;
     }
     return 0.0f;
@@ -175,8 +178,7 @@ void ACreatureSteer::SetFacingDir(Toshi::TVector3& direction)
 
 void ACreatureSteer::SetPosition(Toshi::TVector3& position)
 {
-    m_oPreviousPosition = position;
-    m_oPosition = position;
+    m_oPosition = m_oPreviousPosition = position;
 }
 
 void ACreatureSteer::GetFacingDir(Toshi::TVector3& direction)
@@ -271,18 +273,13 @@ void ACreatureSteer::Imp_StartSteeringEffect()
 void ACreatureSteer::Imp_SetFacing(const Toshi::TVector3& direction)
 {
     Toshi::TVector2 facing(direction.x, direction.z);
-    m_oDesiredFacing = facing;
     m_oFacing = facing;
+    m_oDesiredFacing = facing;
 }
 
 void ACreatureSteer::Imp_ClearTarget()
 {
     m_uiSteerFlags |= 0x4;
-}
-
-float ACreatureSteer::Imp_GetCollisionRadius()
-{
-    return GetRadius();
 }
 
 void ACreatureSteer::Imp_Draw()
@@ -371,4 +368,39 @@ void ACreatureSteer::SetFlags(unsigned int flags)
 void ACreatureSteer::DiscardCurrentPath()
 {
     ASteerManager::GetSteerManager()->DiscardPath(&m_oPath);
+}
+
+void __stdcall ACreatureSteer::ClearCreaturePaths(const Toshi::TVector3& position, float radius)
+{
+    unsigned int count;
+    AProxUnit* units = AUnitManager::GetUnitManager()->VicinityHashCompare(position, radius, count, false, 0x3C, false, 0);
+    for (int i = 0; i < static_cast<int>(count); i++)
+    {
+        AUnit* unit = units[i].m_pUnit;
+        if (unit && unit->IsDying() != true && unit->GetSteer().IsA(ACreatureSteer::m_sClass) == true)
+        {
+            ACreatureSteer* steer = static_cast<ACreatureSteer*>(&units[i].m_pUnit->GetSteer());
+            ASteerManager::GetSteerManager()->DiscardPath(&steer->m_oPath);
+        }
+    }
+}
+
+bool ACreatureSteer::Imp_Create(const ASteerTraits& traits, const Toshi::TVector3& position, int lod)
+{
+    m_iSteerState = 3;
+    m_unkD0 = 15.0f;
+    m_uiSteerFlags |= 5;
+    m_oPreviousPosition = position;
+    m_oPosition = m_oPreviousPosition;
+    m_oFacing = Toshi::TVector2(0.0f, 1.0f);
+    m_oDesiredFacing = m_oFacing;
+    m_fSpeed = 0.0f;
+    m_fAngularVelocity = 0.0f;
+    m_fDesiredSpeed = 0.0f;
+    m_unk90 = 0.0f;
+    m_unk8C = traits.m_unk10;
+    m_unk94 = Toshi::TMath::MINFLOAT;
+    m_unk98 = m_unk94;
+    m_pTraits = const_cast<ASteerTraits*>(&traits);
+    return true;
 }

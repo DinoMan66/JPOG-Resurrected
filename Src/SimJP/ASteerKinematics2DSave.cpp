@@ -31,3 +31,8 @@ bool ASteerKinematics2D::Deserialise(ASaveData& data, const ASteerTraits& traits
     data.GetValue("SeekTarget", m_oSeekTarget);
     return true;
 }
+
+bool ASteerKinematics2D::IsFacingAtDesiredFacing()
+{
+    return Toshi::TVector3::DotProduct(m_oDesiredMovementDir, m_oFacing) > 0.95f;
+}

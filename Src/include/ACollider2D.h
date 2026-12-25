@@ -4,11 +4,12 @@
 #include "TObject.h"
 #include "TVector.h"
 
-class ACollider2DPoint
+// One side of the box (name: guess, from CreateBoundingBox)
+class ACollider2DLine
 {
 public:
-    /* 0x00 */ Toshi::TVector2 m_oPosition;
-    /* 0x08 */ unsigned char m_unk08[8];
+    /* 0x00 */ Toshi::TVector2 m_oStart;
+    /* 0x08 */ Toshi::TVector2 m_oEnd;
 };
 
 using Toshi::TClass;
@@ -19,9 +20,12 @@ class ACollider2D : public Toshi::TObject
     TOSHI_DECLARE_CLASS(ACollider2D)
 
 public:
-    /* 0x04 */ ACollider2DPoint m_aPoints[4];
+    void CreateBoundingBox(Toshi::TVector2* points);
+    bool IsInsideBox(const Toshi::TVector2& position, const float& margin, const Toshi::TVector2& offset);
 
-    const Toshi::TVector2& GetPosition(const int& index);
+    /* 0x04 */ ACollider2DLine m_aLines[4];
+
+    __declspec(dllexport) const Toshi::TVector2& GetPosition(const int& index) { return m_aLines[index].m_oStart; }
     void Debug_DrawCollisionObject(const Toshi::TVector3& offset);
 
 public:

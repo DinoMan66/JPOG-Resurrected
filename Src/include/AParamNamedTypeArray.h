@@ -1,29 +1,41 @@
 // AParamNamedTypeArray (SimJP.exe): the types of a set of named parameters.
 #ifndef APARAMNAMEDTYPEARRAY_H
 #define APARAMNAMEDTYPEARRAY_H
+#include "AParamNamedType.h"
+#include "TSortedArray.h"
 #include "TObject.h"
 
-class AParamNamedType;
+namespace Toshi { class TPCString; }
 
 using Toshi::TClass;
 using Toshi::TObject;
 
-class AParamNamedTypeArray : public Toshi::TObject
+class AParamNamedTypeArray
 {
-    TOSHI_DECLARE_CLASS(AParamNamedTypeArray)
-
 public:
+    typedef Toshi::TSortedArray<AParamNamedType*, AParamNamedType::Comparator> TypeArray;
+
+    AParamNamedTypeArray();
+    ~AParamNamedTypeArray();
+    void Initialise(int numRealVariables);
+    void Initialise(AParamNamedTypeArray& other, int numRealVariables);
+    void AddFake(AParamNamedType* type);
+    void AddReal(int index, AParamNamedType* type);
     AParamNamedType* GetRealType(int index);
+    AParamNamedType* FindType(const Toshi::TPCString& name);
     int GetTotalNumVariableTypes() const;
     int GetNumFakeVariables() const;
     int GetNumRealVariables() const;
 
 private:
-    /* 0x04 */ int m_iNumRealVariables;
-    /* 0x08 */ unsigned char m_unk08[0x4];
-    /* 0x0C */ AParamNamedType** m_ppRealTypes;
-    /* 0x10 */ unsigned char m_unk10[0x4];
-    /* 0x14 */ int m_iNumFakeVariables;
+    friend class AAutoLoadingData;     // Initialise reads the array of real types directly
+
+    AParamNamedType* FindTypeInArray(AParamNamedType* type, TypeArray& types);
+    void ClearArray(TypeArray& types);
+    void CopyArray(TypeArray& types, const TypeArray& other);
+
+    /* 0x00 */ TypeArray m_apRealTypes;
+    /* 0x10 */ TypeArray m_apFakeTypes;
 };
 
 #endif

@@ -2,7 +2,7 @@
 #include "ASafariNetworkManager.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ASafariNetworkManager)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ASafariNetworkManager)
 
 bool ASafariNetworkManager::Create()
 {

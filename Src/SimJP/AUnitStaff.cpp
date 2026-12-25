@@ -44,11 +44,7 @@ bool AUnitStaff::CmdCrashBalloon()
 
 AUnit* AUnitStaff::GetDepot()
 {
-    if (m_pDepotProxy != 0)
-    {
-        return m_pDepotProxy->m_pUnit;
-    }
-    return 0;
+    return !m_oDepotProxy.IsValid() ? 0 : m_oDepotProxy->GetUnit();
 }
 
 void AUnitStaff::GetSceneGraphType(bool& shadowing, int& group)
@@ -77,7 +73,20 @@ void AUnitStaff::CmdIncomingVisitors()
 {
 }
 
-AUnitOrders* __stdcall AUnitStaff::StaticGetOrders()
+
+void AUnitStaff::OnDestroy()
 {
-    return AUnit::StaticGetOrders();
+    AVisibleUnit::OnDestroy();
+}
+
+void AUnitStaff::JumpToDepot()
+{
+    if (m_oDepotProxy.IsValid() && m_oDepotProxy->m_pUnit)
+    {
+        AUnit* depot = AUnit::GetUnitFromProxy(m_oDepotProxy);
+        if (depot)
+        {
+            depot->TransferControlJumpToUnit();
+        }
+    }
 }

@@ -1,38 +1,16 @@
 // APhotoAlbum: the photographs taken in the park and their scores.
 #include "APhotoAlbum.h"
+#include "ASaveData.h"
 #include "TNewDelete.h"
+#include "AParkStatistics.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(APhotoAlbum)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(APhotoAlbum)
 
-void APhotoAlbum::SetEnablePhotoAlbumDialog(bool enable)
-{
-    m_bDialogEnabled = enable;
-}
 
-bool APhotoAlbum::IsPhotoAlbumDialogEnabled()
-{
-    return m_bDialogEnabled;
-}
 
-bool APhotoAlbum::TexturesAreCached()
-{
-    return (m_ucFlags & 1) == 0;
-}
 
-APhotoAnalyser* APhotoAlbum::GetPhotoAnalyser()
-{
-    return m_pAnalyser;
-}
 
-const int& APhotoAlbum::GetObjectiveScore()
-{
-    return m_iObjectiveScore;
-}
 
-const float& APhotoAlbum::GetPenalty()
-{
-    return m_fPenalty;
-}
 
 void APhotoAlbum::ResetPenalty()
 {
@@ -40,25 +18,17 @@ void APhotoAlbum::ResetPenalty()
     m_ucFlags |= 2;
 }
 
-void APhotoAlbum::SetMaxPhotoCount(const int& count)
-{
-    m_iMaxPhotoCount = count;
-}
 
-int APhotoAlbum::MaxPhotoCount()
-{
-    return m_iMaxPhotoCount;
-}
 
 void APhotoAlbum::AdjustPenalty(const float& amount, bool subtract)
 {
-    if (!subtract)
+    if (subtract)
     {
-        m_fPenalty += amount;
+        m_fPenalty += -amount;
     }
     else
     {
-        m_fPenalty += -amount;
+        m_fPenalty += amount;
     }
     m_ucFlags |= 2;
 }
@@ -96,5 +66,47 @@ void APhotoAlbum::SetObjectiveScore(const int& score)
 
 int APhotoAlbum::PhotoCount()
 {
-    return m_iPhotoCount;
+    return m_oPhotos.Count();
+}
+
+bool __stdcall APhotoAlbum::OnQuarterlyUpdate(APhotoAlbum* album, AParkStatistics* statistics, AParkStatistics::ParkStatisticsEvent* event)
+{
+    if (event->m_iType == 0)
+    {
+        album->CheckPhotoReward();
+    }
+    return true;
+}
+
+void APhotoAlbum::ResetAlbum(bool reset)
+{
+    if (!reset)
+    {
+        while (!m_oPhotos.IsEmpty())
+        {
+            m_oDeletedPhotos.InsertTail(m_oPhotos.RemoveTail());
+        }
+    }
+    else
+    {
+        m_oPhotos.DeleteAll();
+    }
+}
+
+bool APhotoAlbum::Serialise(ASaveData& data)
+{
+    data.StartSubSection("RewardScores");
+    Toshi::TArray<int>::Iterator it = m_aiRewardScores.Begin();
+    data.PutValue("NumElements", m_aiRewardScores.Count());
+    for (; it.IsValid(); ++it)
+    {
+        data.PutValue("Score", *it);
+    }
+    data.EndSubSection("RewardScores");
+    return true;
+}
+
+void APhotoAlbum::AddPlayerRewardScore(const int& score)
+{
+    m_aiRewardScores.Add(score);
 }

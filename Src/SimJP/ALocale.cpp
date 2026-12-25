@@ -18,6 +18,7 @@ Toshi::TLString __stdcall ALocale::FormatTags(const Toshi::TLString& text)
 }
 
 extern ALocale::MeasurementSystem g_8b64a0;
+extern Toshi::TPCString g_8b64a4[2];         // the names of the measurement systems
 
 ALocale::MeasurementSystem __stdcall ALocale::GetMeasurementSystem()
 {
@@ -27,4 +28,21 @@ ALocale::MeasurementSystem __stdcall ALocale::GetMeasurementSystem()
 void __stdcall ALocale::SetMeasurementSystem(MeasurementSystem system)
 {
     g_8b64a0 = system;
+}
+
+ALocale::MeasurementSystem __stdcall ALocale::FindMeasurementSystem(const Toshi::TPCString& name)
+{
+    for (int i = 0; i < 2; i++)
+    {
+        if (name == g_8b64a4[i])
+        {
+            return static_cast<MeasurementSystem>(i);
+        }
+    }
+    return static_cast<MeasurementSystem>(-1);
+}
+
+Toshi::TPCString __stdcall ALocale::GetMeasurementSystemName(MeasurementSystem system)
+{
+    return g_8b64a4[system];
 }

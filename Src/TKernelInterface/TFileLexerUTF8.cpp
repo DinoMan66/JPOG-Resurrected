@@ -2,6 +2,7 @@
 // Everything but assign() is inline in TKernelLexer.h; the class is exported, so the compiler emits it here.
 #define TOSHI_KERNEL_BUILD
 #define TOSHI_API __declspec(dllexport)
+#define TOSHI_STRING_DTOR_INLINED
 #include "TNewDelete.h"
 #include "TKernelLexer.h"
 

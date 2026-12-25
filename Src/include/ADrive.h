@@ -17,15 +17,20 @@ struct ADriveValue
 
 class ADrive : public Toshi::TObject
 {
+    friend class AHumanBioDriveGroup;
     TOSHI_DECLARE_CLASS(ADrive)
 
 public:
     ADrive();
     virtual ~ADrive();
-    virtual bool Create(const AActiveUnit& unit);
-    virtual void vf4();
+    virtual bool Create(unsigned int index, const AActiveUnit& unit);
+    virtual void Update(const AActiveUnit& unit);
     virtual bool Serialise(ASaveData& data);
     virtual bool Deserialise(ASaveData& data);
+protected:
+    virtual float Need(const AActiveUnit& unit) = 0;
+    virtual float Avail(const AActiveUnit& unit) = 0;
+public:
     void SetLastDriveValue(float value);
     float GetA();
     float GetN();

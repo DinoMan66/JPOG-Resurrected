@@ -2,7 +2,7 @@
 #include "ASteerInteractionNode.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ASteerInteractionNode)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ASteerInteractionNode)
 
 void ASteerInteractionNode::InteractionDestroyed(ASteerInteraction* interaction)
 {

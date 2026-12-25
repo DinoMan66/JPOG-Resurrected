@@ -8,26 +8,149 @@ using Toshi::TClass;
 using Toshi::TObject;
 
 #include "TVector.h"
+#include "PProperties.h"
+#include "TCString.h"
+#include "TLString.h"
+#include "TNodeList.h"
+#include "TQList.h"
+#include "TDateTime.h"
+#include "PPropertyValue.h"
 
+class AUnitComponent;
+class AEnclosureAnalyser;
 class PProperties;
+class PPropertyReader;
+class PPropertyWriter;
 namespace Toshi
 {
 class TFile;
 class TCString;
+class TWString;
 }
 
-class ASaveData : public Toshi::TObject
+class ASafariAnimationLink;
+class ADinoInfo;
+class AGameController;
+class AMissionController;
+class ASafariPoint;
+class AMusterDinoType;
+class AServiceTarget;
+class AUnitIcons;
+class ATrigger;
+
+class ACamera;
+class ACameraManager;
+class AParkManager;
+class AUnitManager;
+
+class ARoadPath;
+class MiniGameParamListNode;
+class AHeadOfficePerformanceData;
+namespace ACameraMove
+{
+class HermiteKey;
+class Transition;
+}
+
+class AFossilHuntGroundSet;
+class AFossilHuntRegion;
+
+class __declspec(dllexport) ASaveData : public Toshi::TObject
 {
     TOSHI_DECLARE_CLASS(ASaveData)
+
+public:
+    virtual ~ASaveData();
+
+public:
+    ASaveData(bool unk = false);   // CreateObject passes 0
+
+    // Copies of the object templates for the animation links of a safari point. Not exported, names unknown.
+    bool f61ed30(ASafariPoint* point);            // writes a point of the network
+    bool f61f9c0(ASafariAnimationLink* link);     // reads the link
+    bool f61fa70(ASafariAnimationLink* link);     // writes the link
+
+    // Copies of the object templates for the game and mission controllers. Not exported, names unknown.
+    bool f47d860(AGameController* controller);    // writes the game controller
+    bool f47d7d0(AMissionController* controller); // writes the mission controller
+
+    // Copies of the object templates for an enclosure analyser. Not exported, names unknown.
+    bool f4f7820(AEnclosureAnalyser& analyser);
+    bool f512840(Toshi::TArray<ACameraMove::Transition*>& transitions);
+    bool f4f78b0(AEnclosureAnalyser& analyser);
+    // Copies of the object templates for a unit component. Not exported, names unknown.
+    bool f4e1240(AUnitComponent* component);
+    bool f4e12d0(AUnitComponent* component);
+    // A copy of the object template for the unit icons. Not exported, name unknown.
+    bool f4a29f0(AUnitIcons* icons);              // writes the icons
+
+    // Copies of the object templates for the parts of the game controller and the active camera. Not exported, names unknown.
+    bool f472d90(AParkManager* parkManager);      // write the object
+    bool f472d00(ACameraManager* cameraManager);
+    // An object of any class in a section that has the name of its class. names: guess
+    template <class T>
+    void PutObject(T& object)
+    {
+        StartSubSection(Toshi::TCString(object.GetClass().GetName()).GetString(0));
+        object.Serialise(*this);
+        EndSubSection(Toshi::TCString(object.GetClass().GetName()).GetString(0));
+    }
+    template <class T>
+    void GetObject(T& object)
+    {
+        StartSubSection(Toshi::TCString(object.GetClass().GetName()).GetString(0));
+        object.Deserialise(*this);
+        EndSubSection(Toshi::TCString(object.GetClass().GetName()).GetString(0));
+    }
+    bool f692220(Toshi::TNodeList<MiniGameParamListNode>& lists);
+    bool f691f40(Toshi::TNodeList<MiniGameParamListNode>& lists);
+    void f635440(ARoadPath* path);
+    bool f472c70(AUnitManager* unitManager);
+    void f5983d0(AFossilHuntRegion* region);                                 // write the object (AFossilHuntManager::Serialise)
+    void f598340(AFossilHuntGroundSet* groundSet);
+    void f5127b0(ACameraMove::Transition* transition);                        // write the object
+    void f512720(ACameraMove::Transition* transition);                        // read the object
+    void f512c60(Toshi::TNodeList<ACameraMove::HermiteKey>& keys);
+    void f512980(Toshi::TNodeList<ACameraMove::HermiteKey>& keys);
+    void f5cbdb0(AHeadOfficePerformanceData* data);
+    void f5cbd20(AHeadOfficePerformanceData* data);
+    bool f50d1a0(ACamera* camera);
+    bool f50d110(ACamera* camera);                // reads the camera
+
+    // Copies of the object templates for a dinosaur species. Not exported, names unknown.
+    bool f600100(ADinoInfo* info);                // reads the species
+    bool f600190(ADinoInfo* info);                // writes the species
+
+    // Copies of the list templates for triggers and the dinosaurs they want. Not exported, names unknown.
+    bool f6ad1f0(Toshi::TNodeList<ATrigger>& list);            // reads the list
+    bool f6ad4e0(Toshi::TNodeList<ATrigger>& list);            // writes the list
+    bool f6ac380(Toshi::TNodeList<AMusterDinoType>& list);     // reads the list
+    bool f6ac670(Toshi::TNodeList<AMusterDinoType>& list);     // writes the list
+
+    // Copies of the list templates for service targets. Not exported, names unknown.
+    bool f4e9050(Toshi::TNodeList<AServiceTarget>& list);     // reads the list
+    bool f4e9330(Toshi::TNodeList<AServiceTarget>& list);     // writes the list
 
 public:
     enum SAVEDATA_ERROR { };
     enum SAVEFILE_TYPE { };
 
-    bool IsClassVersionsAvailable() const;
-    bool IsASCII() const;
-    SAVEDATA_ERROR GetLastError();
-    SAVEFILE_TYPE GetFileType() const;
+    bool IsClassVersionsAvailable() const
+    {
+        return m_bClassVersionsAvailable;
+    }
+    bool IsASCII() const
+    {
+        return m_eFileType == 0;
+    }
+    SAVEDATA_ERROR GetLastError()
+    {
+        return m_eLastError;
+    }
+    SAVEFILE_TYPE GetFileType() const
+    {
+        return m_eFileType;
+    }
     int GetSaveSize() const;
     bool GetValue(const char* name, unsigned int& value);
     void PutValue(const char* name, const unsigned int& value);
@@ -47,18 +170,110 @@ public:
     unsigned short GetClassVersionMajor(const Toshi::TClass& c);
     unsigned short GetClassVersionMinor(const Toshi::TClass& c);
     unsigned int GetClassVersion(const Toshi::TClass& c);
+    bool IsEndOfSubSection();
+
+private:
+    // Where the reading goes on after a sub section
+    class OuterSection : public Toshi::TNodeList<OuterSection>::TNode
+    {
+    public:
+        OuterSection() {}
+        ~OuterSection() {}
+
+        /* 0x0C */ Toshi::TQList<PProperties::PProperty>::Iterator m_itCurValue;
+    };
+
+    void TestCurValueLabel(const char* name);
+    void TestCurValueLabel(const char* name, unsigned int& index);
+    PProperties* CreateSubProperty(PProperties* properties, const char* name);
+    PProperties* CreateSubProperty(PProperties* properties, const char* name, unsigned int index);
+    PProperties* GetSubProperty(PProperties* properties, const char* name);
+    PProperties* GetSubProperty(PProperties* properties, const char* name, unsigned int& index);
+    const PPropertyValue* GetCurPropertyValue(const char* name);
+    void PostFixFileName(Toshi::TCString& name, int index);
+    Toshi::TCString CreateFullFileName(const Toshi::TCString& directory, const Toshi::TCString& fileName, int index);
+
+    static Toshi::TPCString sm_psHeaderBlockName;
+    static Toshi::TPCString sm_psClassBlockName;
+    static Toshi::TPCString sm_psDataBlockName;
+    static Toshi::TPCString sm_psOurHeader;
+    static Toshi::TPCString sm_psOurVersion;
+    static Toshi::TPCString sm_psName;
+    static Toshi::TPCString sm_psVersion;
+    static Toshi::TPCString sm_psPlayerMoney;
+    static Toshi::TPCString sm_psGameYear;
+    static Toshi::TPCString sm_psGameMonth;
+    static Toshi::TPCString sm_psParkRating;
+    static Toshi::TPCString sm_psSaveName;
+    static Toshi::TPCString sm_psLocalTime1;
+    static Toshi::TPCString sm_psLocalTime2;
+    static Toshi::TPCString sm_psFreePlay;
+    static Toshi::TPCString sm_psNumBinarySubFiles;
+
+public:
+    bool CreateNull(int unk1, int unk2, const Toshi::TCString& name);
+    bool WriteHeaderBlock();
+    bool ReadHeaderBlock();
+    bool WriteClassBlock();
+    bool ReadClassBlock();
+    void Destroy();
+    Toshi::TFile* CreateBinarySubFile(Toshi::TCString& name);
+    Toshi::TFile* OpenBinarySubFile(Toshi::TCString& name);
+    void StartSubSection(const char* name, unsigned int& index);
+    int GetHeaderPlayerMoney() const;
+    int GetHeaderGameYear() const;
+    int GetHeaderGameMonth() const;
+    float GetHeaderParkRating() const;
+    Toshi::TPWString GetHeaderDisplayName() const;
+    Toshi::TLString GetHeaderSaveType() const;
+    bool GetHeaderSaveDate(Toshi::TDateTime& date) const;
+    void AddSaveSize(Toshi::TFile* file);
+    bool GetValue(const char* name, PPropertyValue& value);
+    void PutValue(const char* name, const PPropertyValue& value);
+    bool GetValue(const char* name, Toshi::TLString& value);
+    void PutValue(const char* name, const Toshi::TLString& value);
+    bool GetValue(const char* name, Toshi::TPWString& value);
+    void PutValue(const char* name, const Toshi::TPWString& value);
+    bool GetValue(const char* name, int* values, int maxCount, int& count);
+    bool GetValue(const char* name, unsigned int* values, int count);
+    void PutValue(const char* name, const unsigned int* values, int count);
+    bool GetValue(const char* name, Toshi::TPCString* values, int count);
+    void PutValue(const char* name, const Toshi::TPCString* values, int count);
 
 private:
     /* 0x04 */ SAVEFILE_TYPE m_eFileType;
-    /* 0x08 */ unsigned char m_unk08[4];
+    /* 0x08 */ int m_iMode;                                     // 0 while writing, -1 when closed; name: guess
     /* 0x0C */ bool m_bClassVersionsAvailable;
-    /* 0x0D */ unsigned char m_unk0D[0x4B];
+    /* 0x10 */ Toshi::TWString m_oName;                         // name: string "Name"
+    /* 0x18 */ Toshi::TCString m_oFileName;                     // name: caller (CreateFullFileName)
+    /* 0x20 */ Toshi::TCString m_oDirectory;                    // name: caller (CreateFullFileName)
+    /* 0x28 */ int m_unk28;
+    /* 0x2C */ int m_unk2C;
+    /* 0x30 */ int m_iNumBinarySubFiles;                        // name: sm_psNumBinarySubFiles
+    /* 0x34 */ PPropertyWriter* m_pWriter;
+    /* 0x38 */ PPropertyReader* m_pReader;
+    /* 0x3C */ PProperties* m_pHeaderBlock;                     // name: sm_psHeaderBlockName
+    /* 0x40 */ PProperties* m_pClassBlock;                      // name: sm_psClassBlockName
+    /* 0x44 */ PProperties* m_pDataBlock;                       // name: sm_psDataBlockName
+    /* 0x48 */ Toshi::TNodeList<OuterSection> m_oOuterSections; // name: caller (StartSubSection)
     /* 0x58 */ PProperties* m_pProperties;
-    /* 0x5C */ unsigned char m_unk5C[0x1C];
+    /* 0x5C */ Toshi::TQList<PProperties::PProperty>::Iterator m_itCurValue;
+    /* 0x60 */ unsigned char m_unk60[0x14];                     // the versions of the classes, by class name
+    /* 0x74 */ Toshi::TFile* m_pNullFile;                       // measures the save; name: caller (CreateNull)
     /* 0x78 */ Toshi::TFile* m_pFile;
-    /* 0x7C */ unsigned char m_unk7C[0x24];
+    /* 0x7C */ int m_iGameYear;                                 // name: string "GameYear"
+    /* 0x80 */ int m_iGameMonth;                                // name: string "GameMonth"
+    /* 0x84 */ int m_iPlayerMoney;                              // name: string "PlayerMoney"
+    /* 0x88 */ float m_fParkRating;                             // name: string "ParkRating"
+    /* 0x8C */ Toshi::TWString m_oDisplayName;                  // name: caller (GetHeaderDisplayName)
+    /* 0x94 */ Toshi::TPCString m_oSaveName;                    // name: string "SaveName"
+    /* 0x98 */ Toshi::TDateTime m_oSaveDate;                    // name: caller (GetHeaderSaveDate)
     /* 0xA0 */ int m_iSaveSize;
-    /* 0xA4 */ unsigned char m_unkA4[0x10];
+    /* 0xA4 */ int m_unkA4;
+    /* 0xA8 */ int m_unkA8;
+    /* 0xAC */ int m_unkAC;
+    /* 0xB0 */ unsigned char m_unkB0;
+    /* 0xB1 */ unsigned char m_unkB1[0x3];
     /* 0xB4 */ SAVEDATA_ERROR m_eLastError;
 
 public:
@@ -82,45 +297,58 @@ public:
         if (!m_eFileType) {
             if (IsLabelValid(name)) {
                 GetValue(name, value);
-            } else {
-                value = defaultValue;
+                return;
             }
-        } else {
-            GetValue(name, value);
+            value = defaultValue;
+            return;
         }
+        GetValue(name, value);
     }
     void GetValue(const char* name, bool& value, bool defaultValue)
     {
         // Text save files may lack a label: keep the default then.
         if (!m_eFileType) {
-            if (!IsLabelValid(name)) {
-                value = defaultValue;
-            } else {
+            if (IsLabelValid(name)) {
                 GetValue(name, value);
+                return;
             }
-        } else {
-            GetValue(name, value);
+            value = defaultValue;
+            return;
         }
+        GetValue(name, value);
     }
     void GetValue(const char* name, float& value, float defaultValue)
     {
         // Text save files may lack a label: keep the default then.
         if (!m_eFileType) {
-            if (!IsLabelValid(name)) {
-                value = defaultValue;
-            } else {
+            if (IsLabelValid(name)) {
                 GetValue(name, value);
+                return;
             }
-        } else {
-            GetValue(name, value);
+            value = defaultValue;
+            return;
         }
+        GetValue(name, value);
     }
     void StartSubSection(const char* name);
     void EndSubSection(const char* name);
     void PutValue(const char* name, const Toshi::TVector3& value);
     void PutValue(const char* name, const Toshi::TVector2& value);
     void PutValue(const char* name, const Toshi::TPCString& value);
+    bool GetValue(const char* name, Toshi::TPCString& value);
     void PutValue(const char* name, const int* values, int count);
+    bool GetValue(const char* name, int* values, int count);
+    bool GetValue(const char* name, Toshi::TWString& value);
+    void PutValue(const char* name, const Toshi::TWString& value);
+
+private:
+    bool TransferFile(Toshi::TFile* source, Toshi::TFile* destination, int size, unsigned char* buffer);
+
+public:
+    bool Serialise();
+
+public:
+    bool CreateNew(const Toshi::TCString& directory, const Toshi::TCString& name, const Toshi::TWString& displayName, SAVEFILE_TYPE type);
 };
 
 #endif

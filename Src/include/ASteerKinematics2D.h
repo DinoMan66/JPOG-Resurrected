@@ -15,6 +15,9 @@ public:
     TOSHI_DECLARE_CLASS(ASteerKinematics2D)
 
 public:
+    ASteerKinematics2D();
+
+public:
     virtual const Toshi::TVector3& GetPosition();
     virtual const Toshi::TVector3& GetFacingDir();
     virtual const Toshi::TVector3& GetMovementDir();
@@ -52,6 +55,26 @@ public:
 
 public:
     virtual ~ASteerKinematics2D();
+public:
+    virtual bool Create(Toshi::TVector3 const &, Toshi::TVector3 const &, ASteerTraits const &, float);
+
+public:
+    virtual bool Create(ASteer &);
+
+public:
+    virtual bool IsFacingAtDesiredFacing();
+
+public:
+    virtual void Update(float, AKinematicsObstructionArray *);
+
+public:
+    virtual bool Seek(Toshi::TVector3 const &);
+
+public:
+    virtual bool SeekFacing(Toshi::TVector3 const &, Toshi::TVector3 const &, float, float);
+
+public:
+    virtual void SetSeekConstant(Toshi::TVector3 const &);
 };
 
 #endif

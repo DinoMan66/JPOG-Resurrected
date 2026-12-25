@@ -2,7 +2,7 @@
 #include "AVibrationManager.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AVibrationManager)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AVibrationManager)
 
 AVibrationManager* AVibrationManager::GetVibrationManager()
 {

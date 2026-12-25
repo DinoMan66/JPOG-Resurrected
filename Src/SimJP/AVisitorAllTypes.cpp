@@ -2,10 +2,6 @@
 #include "AVisitorInterface.h"
 #include "TNewDelete.h"
 
-unsigned char AVisitorAllTypes::GetNumTypes()
-{
-    return m_iNumTypes;
-}
 
 void __stdcall AVisitorAllTypes::DeinitialiseStatic()
 {
@@ -27,7 +23,7 @@ AAttachmentObjectTypeData* AVisitorAllTypes::GetAttachmentTypeData(int index)
 
 AVisitorTypeInfo& AVisitorAllTypes::GetTypeInfo(unsigned char type)
 {
-    return *m_ppTypeInfo[type];
+    return *m_apTypeInfo.m_data[type];
 }
 
 Toshi::TObject* __stdcall AVisitorAllTypes::CreateObjectInPlace(void* memory)
@@ -40,13 +36,23 @@ Toshi::TObject* __stdcall AVisitorAllTypes::CreateObject()
     return new AVisitorAllTypes;
 }
 
-void AVisitorAllTypes::CreateIfNeeded()
-{
-    if (!m_iNumTypes)
-        Create();
-}
-
 const AExperienceModifiers* AVisitorAllTypes::GetExperienceModifiersForType(int type)
 {
-    return m_aExperienceModifiers + m_ppTypeInfo[(unsigned char)type]->m_eExperienceType;
+    return &m_aExperienceModifiers[GetTypeInfo(type).m_eExperienceType];
+}
+
+// The index of the visitor type with the experience type and flags, or -1
+int AVisitorAllTypes::FindType(int experienceType, unsigned int flags)
+{
+    int found = -1;
+    for (int i = 0; i < GetNumTypes(); i++)
+    {
+        AVisitorTypeInfo* info = m_apTypeInfo.m_data[static_cast<unsigned char>(i)];
+        if (info->m_eExperienceType == experienceType && info->m_ucFlags == flags)
+        {
+            found = i;
+            break;
+        }
+    }
+    return found;
 }

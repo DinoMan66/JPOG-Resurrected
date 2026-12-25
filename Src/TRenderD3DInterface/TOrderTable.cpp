@@ -9,8 +9,8 @@ namespace Toshi {
 
 void TOrderTable::DeregisterAllMaterials()                          // 0x5f60
 {
-    for (TRegMaterial* material = m_oRegisteredMaterials.Head(); material != m_oRegisteredMaterials.End(); material = m_oRegisteredMaterials.Head())
-        DeregisterMaterial(material);
+    while (!m_oRegisteredMaterials.IsEmpty())
+        DeregisterMaterial(m_oRegisteredMaterials.Head());
 }
 
 void TOrderTable::UseMaterial(TRegMaterial* regMaterial)            // 0x5f90
@@ -29,19 +29,6 @@ void TOrderTable::UseMaterial(TRegMaterial* regMaterial)            // 0x5f90
             m_pUsedMaterialsSorted = regMaterial;
         }
     }
-}
-
-TRenderPacket* TOrderTable::AllocRenderPacket()                     // 0x62f0
-{
-    TRenderPacket* packet = &m_pRenderPacketPool[m_uiNumRenderPackets++];
-    if (m_uiNumRenderPackets == m_uiMaxRenderPackets)
-        return 0;
-    return packet;
-}
-
-unsigned int TOrderTable::GetNumRendPackets()                       // 0x64d0
-{
-    return m_uiNumRenderPackets;
 }
 
 unsigned int TOrderTable::GetMaxRendPackets()                       // 0x64e0

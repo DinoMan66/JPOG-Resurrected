@@ -2,7 +2,7 @@
 #include "ADoorAnimation.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ADoorAnimation)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ADoorAnimation)
 
 bool ADoorAnimation::CanPathUserExit(AUnit& unit, int exit)
 {
@@ -72,5 +72,19 @@ void ADoorAnimation::PathUserEnter(AUnit& unit, int entrance)
 
 bool ADoorAnimation::DoesSerialise()
 {
+    return true;
+}
+
+bool ADoorAnimation::CanPathUserEnter(AUnit& unit, int path)
+{
+    if (m_bBlocksUsers)
+    {
+        if (m_uiState == 0)
+        {
+            m_bHoldOpen = true;
+            RaiseDoor();
+        }
+        return m_uiState == 1;
+    }
     return true;
 }

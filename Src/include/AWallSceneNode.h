@@ -13,6 +13,8 @@ class AWallSceneNode : public TSceneObject
 public:
     AWallSceneNode();
     virtual ~AWallSceneNode();
+    virtual bool Render(TScene& scene);
+    virtual bool Update(TScene& scene);
 };
 }
 

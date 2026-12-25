@@ -1,0 +1,27 @@
+// The functions of the FMOD 3 sound library that ASoundManager (SimJP.exe) calls.
+// name: guess (the game's import thunks are encrypted; the names follow from the arguments and the results)
+#ifndef FMODSOUND_H
+#define FMODSOUND_H
+
+struct FSOUND_SAMPLE;
+struct FSOUND_STREAM;
+
+const int FSOUND_ALL = -3;      // every playing channel
+
+void __stdcall FSOUND_Close();
+void __stdcall FSOUND_Update();
+int __stdcall FSOUND_GetMaxChannels();
+void __stdcall FSOUND_GetMemoryStats(unsigned int* current, unsigned int* maximum);
+signed char __stdcall FSOUND_StopSound(int channel);
+signed char __stdcall FSOUND_SetPaused(int channel, signed char paused);
+signed char __stdcall FSOUND_GetPaused(int channel);
+int __stdcall FSOUND_GetFrequency(int channel);
+FSOUND_SAMPLE* __stdcall FSOUND_GetCurrentSample(int channel);
+signed char __stdcall FSOUND_Sample_GetDefaults(FSOUND_SAMPLE* sample, int* frequency, int* volume, int* pan, int* priority);
+signed char __stdcall FSOUND_3D_SetAttributes(int channel, const float* position, const float* velocity);
+void __stdcall FSOUND_3D_Listener_SetAttributes(const float* position, const float* velocity, float forwardX, float forwardY, float forwardZ, float topX, float topY, float topZ);
+signed char __stdcall FSOUND_Stream_Close(FSOUND_STREAM* stream);
+void __stdcall f72fb96(int channel, int level);     // sets the surround level of a channel
+void __stdcall f72fb9c();                           // called when all music stops
+
+#endif

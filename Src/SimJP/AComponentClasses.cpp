@@ -221,3 +221,15 @@ AVisitorInterface::VisitorDrive AVisWasteComponent::GetPrimaryVisitorDrive() con
 {
     return (AVisitorInterface::VisitorDrive)1;
 }
+
+ATerrainAnalyserComponent::ATerrainAnalyserComponent(float range, APhotoAnalyser* analyser) : APhotoAnalyserComponent(range, analyser)
+{
+}
+
+ATreeAnalyserComponent::ATreeAnalyserComponent(float range, APhotoAnalyser* analyser) : APhotoAnalyserComponent(range, analyser)
+{
+}
+
+AWildLifeAnalyserComponent::AWildLifeAnalyserComponent(float range, APhotoAnalyser* analyser) : APhotoAnalyserComponent(range, analyser)
+{
+}

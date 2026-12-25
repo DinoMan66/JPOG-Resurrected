@@ -2,7 +2,7 @@
 #include "ADialogToggleField.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ADialogToggleField)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ADialogToggleField)
 
 void ADialogToggleField::Update(AUnit* unit)
 {

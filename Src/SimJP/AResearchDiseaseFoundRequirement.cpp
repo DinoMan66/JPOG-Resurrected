@@ -1,4 +1,4 @@
-// AResearchDiseaseFoundRequirement (SimJP.exe)
+// AResearchDiseaseFoundRequirement: destruction.
 #include "AResearchDiseaseFoundRequirement.h"
 
 AResearchDiseaseFoundRequirement::~AResearchDiseaseFoundRequirement()

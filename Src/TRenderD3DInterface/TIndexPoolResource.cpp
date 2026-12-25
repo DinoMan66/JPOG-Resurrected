@@ -10,7 +10,7 @@ namespace Toshi {
 
 TIndexPoolResource::TIndexPoolResource()
 {
-    m_usUnk3C = 0;
+    m_usIndexOffset = 0;
     m_pManagedBuffer = 0;
     m_unk44 = 0;
 }

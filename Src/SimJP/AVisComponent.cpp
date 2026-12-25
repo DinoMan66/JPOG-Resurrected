@@ -1,14 +1,25 @@
 // AVisComponent: an attraction that visitors use and pay for.
+#include "AAccessorTable.h"
+#include "ABaseAccessor.h"
 #include "AVisComponent.h"
 #include "AVisData.h"
 #include "PPropertyValue.h"
 #include "TNewDelete.h"
+#include "AEnclosureAnalyser.h"
+#include "ASoundManager.h"
+#include "ARootStateController.h"
+#include "AStateClasses.h"
+#include "ADefaultState.h"
+#include "AApplication.h"
+#include "ARootTask.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AVisComponent)
+extern AApplication g_oTheApp;
+
+TOSHI_DEFINE_CLASS_FACTORY(AVisComponent)
 
 AAccessorTable* AVisComponent::StaticGetAccessorTable()
 {
-    return reinterpret_cast<AAccessorTable*>(g_8b6f10);
+    return &g_8b6f10;
 }
 
 AUnitBuilding* AVisComponent::GetOwnerBuilding() const
@@ -31,35 +42,15 @@ AEnclosureAnalyser* AVisComponent::GetEnclosureAnalyser()
     return 0;
 }
 
-const AVisData* AVisComponent::GetVisData() const
-{
-    return reinterpret_cast<const AVisData*>(GetUnitStaticData());
-}
-
-AVisData* AVisComponent::GetVisData()
-{
-    return reinterpret_cast<AVisData*>(GetUnitStaticData());
-}
-
-int AVisComponent::GetVisitorFee() const
-{
-    return m_iVisitorFee;
-}
-
 AAccessorTable* AVisComponent::GetAccessorTable()
 {
-    return reinterpret_cast<AAccessorTable*>(g_8b6f10);
+    return &g_8b6f10;
 }
 
 void AVisComponent::CanModifyAttractionName(bool& canIncrease, bool& canDecrease)
 {
     canIncrease = m_iAttractionName != 3;
     canDecrease = m_iAttractionName != 2;
-}
-
-ACommonBuildingComponent* AVisComponent::GetCommonBuildingComponent()
-{
-    return const_cast<ACommonBuildingComponent*>(GetOwnerBuilding()->GetCommonBuildingComponent());
 }
 
 int AVisComponent::GetCapacity() const
@@ -74,7 +65,7 @@ int AVisComponent::GetPopulation() const
 
 AVisitorInterface::VisitorAttractionTypes AVisComponent::GetVisitorAttractionType(int index)
 {
-    return vf34();
+    return static_cast<AVisitorInterface::VisitorAttractionTypes>(GetPrimaryVisitorDrive());
 }
 
 int AVisComponent::GetNumAttractionTypes() const
@@ -137,17 +128,19 @@ void AVisComponent::ModifyPerUseFee(const PPropertyValue& value)
     if (value.GetInteger() >= 0)
     {
         m_iVisitorFee += GetVisData()->GetVisitorFeeStep();
-        if (GetVisData()->GetMaxVisitorFee() < m_iVisitorFee)
+        int maxFee = GetVisData()->GetMaxVisitorFee();
+        if (maxFee < m_iVisitorFee)
         {
-            m_iVisitorFee = GetVisData()->GetMaxVisitorFee();
+            m_iVisitorFee = maxFee;
         }
     }
     else
     {
         m_iVisitorFee -= GetVisData()->GetVisitorFeeStep();
-        if (GetVisData()->GetMinVisitorFee() > m_iVisitorFee)
+        int minFee = GetVisData()->GetMinVisitorFee();
+        if (minFee > m_iVisitorFee)
         {
-            m_iVisitorFee = GetVisData()->GetMinVisitorFee();
+            m_iVisitorFee = minFee;
         }
     }
 }
@@ -159,4 +152,77 @@ float AVisComponent::GetVisitorNeedManual() const
 
 AVisComponent::~AVisComponent()
 {
+}
+
+// The named properties that the dialogs read and change.
+void __stdcall AVisComponent::InitialiseStatic()
+{
+    g_8b6f10.Initialise(0);
+    g_8b6f10.AddAccessor("PerUseCost",
+        static_cast<AAccessor::GetFunction>(&AVisComponent::GetPerUseCost));
+    g_8b6f10.AddAccessor("PerUseFee",
+        static_cast<AAccessor::GetFunction>(&AVisComponent::GetPerUseFee),
+        0,
+        static_cast<AAccessor::CanModifyFunction>(&AVisComponent::CanModifyPerUseFee),
+        static_cast<AAccessor::SetFunction>(&AVisComponent::ModifyPerUseFee));
+    g_8b6f10.AddAccessor("VisCapacity",
+        static_cast<AAccessor::GetFunction>(&AVisComponent::GetVisitorCapacity));
+    g_8b6f10.AddAccessor("VisPopulation",
+        static_cast<AAccessor::GetFunction>(&AVisComponent::GetVisitorPopulation));
+    g_8b6f10.AddAccessor("AttractionName",
+        static_cast<AAccessor::GetFunction>(&AVisComponent::GetAttractionName),
+        0,
+        static_cast<AAccessor::CanModifyFunction>(&AVisComponent::CanModifyAttractionName),
+        static_cast<AAccessor::SetFunction>(&AVisComponent::ModifyAttractionName));
+    g_8b6f10.AddAccessor("View",
+        0,
+        0,
+        0,
+        static_cast<AAccessor::SetFunction>(&AVisComponent::EnterCamera));
+}
+
+void AVisComponent::CanModifyPerUseFee(bool& canDecrease, bool& canIncrease)
+{
+    canDecrease = m_iVisitorFee > GetVisData()->GetMinVisitorFee();
+    canIncrease = m_iVisitorFee < GetVisData()->GetMaxVisitorFee();
+}
+
+void AVisComponent::ModifyAttractionName(const PPropertyValue& value)
+{
+    if (value.GetInteger() >= 0)
+    {
+        if (m_iAttractionName == 3)
+        {
+            m_iAttractionName = 0;
+        }
+        else
+        {
+            m_iAttractionName++;
+        }
+    }
+    else
+    {
+        if (m_iAttractionName == 0)
+        {
+            m_iAttractionName = 3;
+        }
+        else
+        {
+            m_iAttractionName--;
+        }
+    }
+    AHQualities* qualities = const_cast<AHQualities*>(GetDinoHabitatQualities());
+    if (qualities)
+    {
+        qualities->SetSpecialisedQuality(m_iAttractionName);
+    }
+}
+
+void AVisComponent::EnterCamera(const PPropertyValue& value)
+{
+    ASoundManager::GetInstance()->PlayVoice(static_cast<ASoundManager::VOICE>(7), static_cast<ASoundManager::VOICETYPE>(6));
+    ARootStateController* controller = g_oTheApp.GetRootTask()->GetRootStateController();
+    ABuildingCamState* state = new ABuildingCamState(m_pOwner->GetUnit());
+    controller->ReturnToState(ADefaultState::m_sClass);
+    controller->GetCurrentGameState().TransferControl(state);
 }

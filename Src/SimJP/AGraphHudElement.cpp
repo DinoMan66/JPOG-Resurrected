@@ -2,7 +2,7 @@
 #include "AGraphHudElement.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AGraphHudElement)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AGraphHudElement)
 
 void AGraphHudElement::SetSize(int width, int height)
 {

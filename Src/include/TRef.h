@@ -18,7 +18,7 @@ public:
     {
         if (o.m_p) {
             m_p = o.m_p;
-            if (m_p) m_p->m_refCount++;     // original re-checks here (extra 'je' after the store)
+            if (m_p) m_p->m_iRefCount++;     // original re-checks here (extra 'je' after the store)
         }
     }
 
@@ -35,7 +35,7 @@ public:
         if (m_p != p) {
             Release();
             m_p = p;
-            if (p) p->m_refCount++;
+            if (p) p->m_iRefCount++;
         }
         return *this;
     }
@@ -45,7 +45,7 @@ public:
         if (m_p != o.m_p) {
             Release();
             m_p = o.m_p;
-            if (m_p) m_p->m_refCount++;
+            if (m_p) m_p->m_iRefCount++;
         }
         return *this;
     }
@@ -57,7 +57,7 @@ private:
     void Release()
     {
         if (m_p) {
-            if (--m_p->m_refCount == 0)
+            if (--m_p->m_iRefCount == 0)
                 m_p->Delete();
         }
     }

@@ -6,19 +6,9 @@
 #include "TMemory.h"
 // Round 33: the original copies these with the implicit (block) copy, so no user-defined copy
 // operators by default; define TVECTOR_USER_COPY to bring the old explicit ones back.
-#ifndef TVECTOR_USER_COPY
 #define TVECTOR_IMPLICIT_COPY
-#endif
 // Rule used here: kernel functions that no JPOG module imports are inline in the original headers
 // (their bodies come from the kernel itself); everything else is an import.
-
-// Inside TKernelInterface.dll (TOSHI_KERNEL_BUILD) these classes are exported as a whole, so the compiler
-// also emits the members that are written inline in the class body. Every other module sees plain inline code.
-#ifdef TOSHI_KERNEL_BUILD
-#define TOSHI_EXPORT __declspec(dllexport)
-#else
-#define TOSHI_EXPORT
-#endif
 
 namespace Toshi {
 
@@ -31,7 +21,7 @@ class TSphere;
 class TAABox;
 class TMatrix44;
 
-class TVector2
+class TOSHI_EXPORT TVector2
 {
 public:
 #ifndef TVECTOR_IMPLICIT_COPY
@@ -39,7 +29,7 @@ public:
 #endif
     TOSHI_API float CrossProduct(const TVector2&) const;
     TOSHI_API float DotProduct(const TVector2&) const;
-    TOSHI_EXPORT void Set(float _x, float _y) { x = _x; y = _y; }
+    void Set(float _x, float _y) { x = _x; y = _y; }
     TOSHI_API bool operator!=(const TVector2&) const;
     TOSHI_API bool operator==(const TVector2&) const;
     TOSHI_API TVector2& operator/=(float);
@@ -51,11 +41,11 @@ public:
     TOSHI_API const float& operator()(unsigned int) const;
     TOSHI_API float& operator()(unsigned int);
     TOSHI_API TVector2(const float*const);
-    TVector2(float _x, float _y) { x = _x; y = _y; }
+    TVector2(float _x, float _y) { Set(_x, _y); }
 #ifndef TVECTOR_IMPLICIT_COPY
     TVector2(const TVector2& o) { x = o.x; y = o.y; }
 #endif
-    TOSHI_EXPORT TVector2() {}
+    TVector2() {}
     TOSHI_API void Normalise();
     TOSHI_API bool IsNormalised(float) const;
     TOSHI_API static float __stdcall Distance(const TVector2&, const TVector2&);
@@ -103,17 +93,21 @@ public:
     TOSHI_API static TVector2 const VEC_NEGX;
     TOSHI_API static TVector2 const VEC_NEGY;
 public:
-    float x, y;
+    union
+    {
+        struct { float x, y; };
+        float m_afElements[2];
+    };
 };
 
-class TVector3
+class TOSHI_EXPORT TVector3
 {
 public:
 #ifndef TVECTOR_IMPLICIT_COPY
     TVector3& operator=(const TVector3& o) { x = o.x; y = o.y; z = o.z; return *this; }
 #endif
     TOSHI_API float DotProduct(const TVector3&) const;
-    TOSHI_EXPORT void Set(float _x, float _y, float _z) { x = _x; y = _y; z = _z; }
+    void Set(float _x, float _y, float _z) { x = _x; y = _y; z = _z; }
     TOSHI_API bool operator!=(const TVector3&) const;
     TOSHI_API bool operator==(const TVector3&) const;
     TOSHI_API TVector3& operator/=(float);
@@ -125,11 +119,11 @@ public:
     TOSHI_API const float& operator()(unsigned int) const;
     TOSHI_API float& operator()(unsigned int);
     TOSHI_API TVector3(const float*const);
-    TVector3(float _x, float _y, float _z) { x = _x; y = _y; z = _z; }
+    TVector3(float _x, float _y, float _z) { Set(_x, _y, _z); }
 #ifndef TVECTOR_IMPLICIT_COPY
     TVector3(const TVector3& o) { x = o.x; y = o.y; z = o.z; }
 #endif
-    TOSHI_EXPORT TVector3() {}
+    TVector3() {}
     TOSHI_API void Abs(const TVector3&);
     TOSHI_API void Add(const TVector3&, const TVector3&);
     TOSHI_API void Subtract(const TVector3&, const TVector3&);
@@ -185,10 +179,14 @@ public:
     TOSHI_API static TVector3 const VEC_NEGXPOSZ;
     TOSHI_API static TVector3 const VEC_NEGXNEGZ;
 public:
-    float x, y, z;
+    union
+    {
+        struct { float x, y, z; };
+        float m_afElements[3];
+    };
 };
 
-class TVector4
+class TOSHI_EXPORT TVector4
 {
 public:
 #ifndef TVECTOR_IMPLICIT_COPY
@@ -205,7 +203,7 @@ public:
     TOSHI_API void Negate();
     TOSHI_API void Negate(const TVector4&);
     TOSHI_API void Set(const TVector3&);
-    TOSHI_EXPORT void Set(float _x, float _y, float _z, float _w) { x = _x; y = _y; z = _z; w = _w; }
+    void Set(float _x, float _y, float _z, float _w) { x = _x; y = _y; z = _z; w = _w; }
     TOSHI_API bool operator!=(const TVector4&) const;
     TOSHI_API bool operator==(const TVector4&) const;
     TOSHI_API TVector4& operator/=(float);
@@ -217,11 +215,11 @@ public:
     TOSHI_API const float& operator()(unsigned int) const;
     TOSHI_API float& operator()(unsigned int);
     TOSHI_API TVector4(const float*const);
-    TVector4(float _x, float _y, float _z, float _w) { x = _x; y = _y; z = _z; w = _w; }
+    TVector4(float _x, float _y, float _z, float _w) { Set(_x, _y, _z, _w); }
 #ifndef TVECTOR_IMPLICIT_COPY
     TVector4(const TVector4& o) { x = o.x; y = o.y; z = o.z; w = o.w; }
 #endif
-    TOSHI_EXPORT TVector4() {}
+    TVector4() {}
     TOSHI_API void Set(const float*const);
     TOSHI_API void Abs(const TVector4&);
     TOSHI_API void Negate4(const TVector4&);
@@ -281,33 +279,43 @@ public:
     TOSHI_API static TVector4 const VEC_NEGY;
     TOSHI_API static TVector4 const VEC_NEGZ;
 public:
-    float x, y, z, w;
+    union
+    {
+        struct { float x, y, z, w; };
+        float m_afElements[4];
+    };
 };
 
-class TQuaternion
+class TOSHI_EXPORT TQuaternion
 {
 public:
 #ifndef TVECTOR_IMPLICIT_COPY
     TQuaternion& operator=(const TQuaternion& o) { x = o.x; y = o.y; z = o.z; w = o.w; return *this; }
 #endif
     TOSHI_API void DebugPrint(const char*) const;
+#ifdef TOSHI_KERNEL_BUILD
     TOSHI_API const TVector4& AsVector4() const;
     TOSHI_API TVector4& AsVector4();
+#else
+    // inline: no other module imports them
+    const TVector4& AsVector4() const { return reinterpret_cast<const TVector4&>(*this); }
+    TVector4& AsVector4() { return reinterpret_cast<TVector4&>(*this); }
+#endif
     TOSHI_API void GetVectorDirection(TVector3&) const;
     TOSHI_API void Slerp(const TQuaternion&, float);
-    TOSHI_EXPORT void SetInverse() { AsVector4().Negate3(); }
-    TOSHI_EXPORT void SetConjugate() { AsVector4().Negate3(); }
+    void SetInverse() { AsVector4().Negate3(); }
+    void SetConjugate() { AsVector4().Negate3(); }
     TOSHI_API void Normalise();
     TOSHI_API float Magnitude() const;
     TOSHI_API float MagnitudeSq() const;
     TOSHI_API void SetIdentity();
-    TOSHI_EXPORT void Set(float _x, float _y, float _z, float _w) { x = _x; y = _y; z = _z; w = _w; }
+    void Set(float _x, float _y, float _z, float _w) { x = _x; y = _y; z = _z; w = _w; }
 #ifndef TVECTOR_IMPLICIT_COPY
     TQuaternion(const TQuaternion& o) { x = o.x; y = o.y; z = o.z; w = o.w; }
 #endif
     TOSHI_API TQuaternion(const TVector3&, float);
     TQuaternion(float _x, float _y, float _z, float _w) { x = _x; y = _y; z = _z; w = _w; }
-    TOSHI_EXPORT TQuaternion() {}
+    TQuaternion() {}
     TOSHI_API TQuaternion& operator*=(const TQuaternion&);
     TOSHI_API TQuaternion& operator*=(float);
     TOSHI_API TQuaternion& operator/=(const TQuaternion&);
@@ -491,11 +499,11 @@ public:
     // operator= and the copy constructor are inline memberwise copies (implicit)
     TOSHI_API void DebugPrint(const char*) const;
     // Row 'index' of the matrix (4 floats per row).
-    TOSHI_API const TVector4& AsBasisVector4(int index) const { return ((const TVector4*)&m_f11)[index]; }
-    TOSHI_API TVector4& AsBasisVector4(int index) { return ((TVector4*)&m_f11)[index]; }
+    TOSHI_API const TVector4& AsBasisVector4(int index) const { return *(const TVector4*)&m_aafRows[index]; }
+    TOSHI_API TVector4& AsBasisVector4(int index) { return *(TVector4*)&m_aafRows[index]; }
     // The first three floats of row 'index'.
-    TOSHI_API const TVector3& AsBasisVector3(int index) const { return *(const TVector3*)(&m_f11 + index * 4); }
-    TOSHI_API TVector3& AsBasisVector3(int index) { return *(TVector3*)(&m_f11 + index * 4); }
+    TOSHI_API const TVector3& AsBasisVector3(int index) const { return *(const TVector3*)&m_aafRows[index]; }
+    TOSHI_API TVector3& AsBasisVector3(int index) { return *(TVector3*)&m_aafRows[index]; }
     TOSHI_API void SetBasisVector4(int index, const TVector4& v)
     {
         TVector4& d = AsBasisVector4(index);
@@ -527,13 +535,7 @@ public:
         v.z = s.z;
     }
     TOSHI_API void Set(float f11, float f12, float f13, float f14, float f21, float f22, float f23, float f24,
-                       float f31, float f32, float f33, float f34, float f41, float f42, float f43, float f44)
-    {
-        m_f11 = f11; m_f12 = f12; m_f13 = f13; m_f14 = f14;
-        m_f21 = f21; m_f22 = f22; m_f23 = f23; m_f24 = f24;
-        m_f31 = f31; m_f32 = f32; m_f33 = f33; m_f34 = f34;
-        m_f41 = f41; m_f42 = f42; m_f43 = f43; m_f44 = f44;
-    }
+                       float f31, float f32, float f33, float f34, float f41, float f42, float f43, float f44);
     TOSHI_API bool operator!=(const TMatrix44& other) const { return !IsEqual(other); }
     TOSHI_API bool operator==(const TMatrix44& other) const { return IsEqual(other); }
     TOSHI_API TMatrix44& operator/=(float s) { Divide(s); return *this; }
@@ -546,29 +548,35 @@ public:
     // The original calls the out-of-line Set from here.
     TMatrix44(float f11, float f12, float f13, float f14, float f21, float f22, float f23, float f24,
               float f31, float f32, float f33, float f34, float f41, float f42, float f43, float f44)
+#ifdef TOSHI_MATRIX_SET_INLINED
+        // some of SimJP's translation units have Set inlined here; their .cpp files define this before the includes
+        : m_f11(f11), m_f12(f12), m_f13(f13), m_f14(f14), m_f21(f21), m_f22(f22), m_f23(f23), m_f24(f24),
+          m_f31(f31), m_f32(f32), m_f33(f33), m_f34(f34), m_f41(f41), m_f42(f42), m_f43(f43), m_f44(f44)
+    {
+    }
+#else
     {
         Set(f11, f12, f13, f14, f21, f22, f23, f24, f31, f32, f33, f34, f41, f42, f43, f44);
     }
+#endif
 
     TMatrix44() {}
     const TVector3& GetTranslation3() const { return *(const TVector3*)&m_f41; }
-#ifdef TMAT_USER_COPY
-    TMatrix44(const TMatrix44& m)
-    {
-        m_f11 = m.m_f11; m_f12 = m.m_f12; m_f13 = m.m_f13; m_f14 = m.m_f14;
-        m_f21 = m.m_f21; m_f22 = m.m_f22; m_f23 = m.m_f23; m_f24 = m.m_f24;
-        m_f31 = m.m_f31; m_f32 = m.m_f32; m_f33 = m.m_f33; m_f34 = m.m_f34;
-        m_f41 = m.m_f41; m_f42 = m.m_f42; m_f43 = m.m_f43; m_f44 = m.m_f44;
-    }
-#endif
     TOSHI_API static TMatrix44 const IDENTITY;
     TOSHI_API static float const MAX_ORTHODEVIATION;
     TOSHI_API static float const QUATSCALAR;
 public:
-    float m_f11, m_f12, m_f13, m_f14;
-    float m_f21, m_f22, m_f23, m_f24;
-    float m_f31, m_f32, m_f33, m_f34;
-    float m_f41, m_f42, m_f43, m_f44;
+    union
+    {
+        struct
+        {
+            float m_f11, m_f12, m_f13, m_f14;
+            float m_f21, m_f22, m_f23, m_f24;
+            float m_f31, m_f32, m_f33, m_f34;
+            float m_f41, m_f42, m_f43, m_f44;
+        };
+        float m_aafRows[4][4];
+    };
 };
 
 } // namespace Toshi

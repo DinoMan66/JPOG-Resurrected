@@ -104,25 +104,8 @@ const TPlane* TRenderContext::GetWorldPlanes()                          // 0xa15
     if (!(m_eFlags & FLAG_HAS_WORLDPLANES))
     {
         const TMatrix44& viewWorld = GetViewWorldMatrix();
-#if TRC_WP == 1
-        TPlane* out = m_aWorldPlanes;
-        const TPlane* in = m_aViewPlanes;
-        for (int i = 0; i < 6; i++)
-        {
-            TMatrix44::TransformPlaneOrthogonal(*out, viewWorld, *in);
-            out++;
-            in++;
-        }
-#elif TRC_WP == 2
-        for (unsigned int i = 0; i < 6; i++)
-            TMatrix44::TransformPlaneOrthogonal(m_aWorldPlanes[i], viewWorld, m_aViewPlanes[i]);
-#elif TRC_WP == 3
-        for (const TPlane* in = m_aViewPlanes; in < m_aViewPlanes + 6; in++)
-            TMatrix44::TransformPlaneOrthogonal(m_aWorldPlanes[in - m_aViewPlanes], viewWorld, *in);
-#else
         for (int i = 0; i < 6; i++)
             TMatrix44::TransformPlaneOrthogonal(m_aWorldPlanes[i], viewWorld, m_aViewPlanes[i]);
-#endif
         m_eFlags |= FLAG_HAS_WORLDPLANES;
     }
     return m_aWorldPlanes;
@@ -142,14 +125,16 @@ const TPlane* TRenderContext::GetWorldGuardPlanes()                     // 0xa1d
 
 void TRenderContext::GetViewPlanes(TPlane* planes, int count) const     // 0xa250
 {
+    const TPlane* source = m_aViewPlanes;
     for (int i = 0; i < count; i++)
-        planes[i] = m_aViewPlanes[i];
+        planes[i] = source[i];
 }
 
 void TRenderContext::GetGuardPlanes(TPlane* planes, int count) const    // 0xa360
 {
+    const TPlane* source = m_aGuardPlanes;
     for (int i = 0; i < count; i++)
-        planes[i] = m_aGuardPlanes[i];
+        planes[i] = source[i];
 }
 
 void TRenderContext::GetWorldPlanes(TPlane* planes, int count)          // 0xa470
@@ -235,14 +220,9 @@ bool __stdcall TRenderContext::CullSphereToFrustumSimple(const TSphere& sphere, 
 {
     for (int i = 0; i < 6; i++)
     {
-#ifdef TRC_CS_B
-        if (sphere.GetRadius() < TVector4::DotProduct3(sphere.AsVector4(), planes->AsVector4()) - planes->GetD())
-            return false;
-#else
         float dist = TVector4::DotProduct3(sphere.AsVector4(), planes->AsVector4()) - planes->GetD();
         if (dist > sphere.GetRadius())
             return false;
-#endif
         planes++;
     }
     return true;

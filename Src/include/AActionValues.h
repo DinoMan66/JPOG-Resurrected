@@ -21,9 +21,16 @@ public:
     bool Deserialise(ASaveData& data);
     AQualities();
     static float __stdcall GetOONumTypes();
-    float GetValueCapped(int type) const;
-    float GetValueCapped(QualityTypes type) const;
+    __declspec(dllexport) float GetValueCapped(int type) const
+    {
+        return Toshi::TMath::Min(GetValue(static_cast<QualityTypes>(type)), 1.0f);
+    }
+    __declspec(dllexport) float GetValueCapped(QualityTypes type) const
+    {
+        return Toshi::TMath::Min(GetValue(type), 1.0f);
+    }
     unsigned int GetDinoSeenMask() const;
+    int GetBestDinoSeenWorth() const;
 
 protected:
 public:
@@ -36,7 +43,7 @@ protected:
     /* 0x10 */ unsigned int m_uiDinoSeenMask;
 };
 
-class AActionValues
+class __declspec(dllexport) AActionValues
 {
 public:
     enum AActionTypes
@@ -49,6 +56,7 @@ public:
     };
 
     static const Toshi::TCString& __stdcall GetName(AActionTypes action);
+    static int __stdcall GetID(const char* name);
     static AActionValues& __stdcall GetActionValues();
     int GetMessageId(AActionTypes action);
     AActionStyle GetStyle(AActionTypes action);

@@ -3,47 +3,15 @@
 #include "AResearchManager.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AResearchManager)
-
-Toshi::TNodeList<AResearchItem>& AResearchManager::GetCompletedItems()
-{
-    return m_oCompletedItems;
-}
-
-Toshi::TNodeList<AResearchItem>& AResearchManager::GetAvailableItems()
-{
-    return m_oAvailableItems;
-}
-
-Toshi::TNodeList<AResearchItem>& AResearchManager::GetNotAvailableItems()
-{
-    return m_oNotAvailableItems;
-}
-
-int AResearchManager::GetTeamSize() const
-{
-    return m_iTeamSize;
-}
-
-int AResearchManager::GetMaxTeamSize() const
-{
-    return m_iMaxTeamSize;
-}
-
-int AResearchManager::GetMinTeamSize() const
-{
-    return m_iMinTeamSize;
-}
-
-float AResearchManager::GetResearchRate() const
-{
-    return m_fResearchRate;
-}
-
-AResearchItem* AResearchManager::GetCurrentResearch()
-{
-    return m_pCurrentResearch;
-}
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AResearchManager)
+
+
+
+
+
+
+
+
 
 const Toshi::TLString& AResearchManager::GetCategoryHelp(Category category) const
 {

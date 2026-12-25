@@ -8,48 +8,27 @@
 #include "AParkTime.h"
 #include "AUnit.h"
 #include "TMath.h"
+#include "ACamera.h"
+#include "AShootingUnitComponent.h"
+#include "ASoundManager.h"
+#include "AApplication.h"
+#include "ARootTask.h"
+
+extern AApplication g_oTheApp;
 
 TOSHI_DEFINE_CLASS_FUNCTIONS(AMiniGameState)
 
-AMiniGameStatsHudElement* AMiniGameState::GetMiniGameStatsHud()
-{
-    return &m_oStatsHud;
-}
 
-AMiniGameMouseHudElement* AMiniGameState::GetMouseContextHud()
-{
-    return &m_oMouseHud;
-}
 
-ARadarHudElement* AMiniGameState::GetRadarHud()
-{
-    return &m_oRadarHud;
-}
 
-ATimeLeftHudElement* AMiniGameState::GetTimeLeftHud()
-{
-    return &m_oTimeLeftHud;
-}
 
-AScoreHudElement* AMiniGameState::GetScoreHud()
-{
-    return &m_oScoreHud;
-}
 
 AMiniGameMsgHudElement* AMiniGameState::GetMessageHUD()
 {
     return &m_oMessageHud;
 }
 
-void AMiniGameState::EnableTargettingRectical(bool enable)
-{
-    m_bTargettingRectical = enable;
-}
 
-void AMiniGameState::SetScopeZoomScale(float scale)
-{
-    m_fScopeZoomScale = scale;
-}
 
 void AMiniGameState::SetExtraBulletsLeft(int bullets)
 {
@@ -91,11 +70,6 @@ int AMiniGameState::GetTotalBulletsLeft() const
     return GetTotalBulletsLeft(m_eWeapon);
 }
 
-int AMiniGameState::GetTotalBulletsLeft(AShootingUnitComponent::Weapon weapon) const
-{
-    return (m_abBulletLoaded[weapon] ? 1 : 0) + m_aiBulletsLeftInMag[weapon] + m_aiExtraBulletsLeft[weapon];
-}
-
 int AMiniGameState::GetExtraBulletsLeft(AShootingUnitComponent::Weapon weapon) const
 {
     return m_aiExtraBulletsLeft[weapon];
@@ -120,15 +94,7 @@ bool AMiniGameState::IsBulletLoaded(AShootingUnitComponent::Weapon weapon) const
     return m_abBulletLoaded[weapon];
 }
 
-bool AMiniGameState::IsScenario() const
-{
-    return m_bScenario;
-}
 
-AMiniGameState::State AMiniGameState::GetState() const
-{
-    return m_eState;
-}
 
 void AMiniGameState::SetWeapon(AShootingUnitComponent::Weapon weapon)
 {
@@ -205,20 +171,8 @@ void AMiniGameState::SetIsScenario(bool scenario)
     m_bScenario = scenario;
 }
 
-void AMiniGameState::EnableDinoPhotoScores(bool enable)
-{
-    m_bDinoPhotoScores = enable;
-}
 
-bool AMiniGameState::IsShooting()
-{
-    return m_eState == 1;
-}
 
-bool AMiniGameState::IsTakingPhoto()
-{
-    return m_eState == 7;
-}
 
 void AMiniGameState::RemoveGenericDestinationTarget()
 {
@@ -227,7 +181,7 @@ void AMiniGameState::RemoveGenericDestinationTarget()
 
 AUnit* AMiniGameState::GetOwner() const
 {
-    return m_pOwner != 0 ? m_pOwner->m_pUnit : 0;
+    return m_pOwner == 0 ? 0 : m_pOwner->GetUnit();
 }
 
 bool AMiniGameState::IsHintMessageShowing() const
@@ -266,7 +220,7 @@ void AMiniGameState::SetCurrTargetDrawDist(float distance)
 
 int AMiniGameState::NumTargets() const
 {
-    return m_iNumTargets;
+    return m_oTargets.Count();
 }
 
 float AMiniGameState::GetProxRange() const
@@ -291,7 +245,7 @@ bool AMiniGameState::ShowShootAimHud(AUnit* unit)
 
 AUnit* AMiniGameState::GetShootAimUnit()
 {
-    return m_pShootAim != 0 ? m_pShootAim->m_pUnit : 0;
+    return m_pShootAim == 0 ? 0 : m_pShootAim->GetUnit();
 }
 
 void AMiniGameState::SetFollowCameraAngle_Vertical(const float& angle)
@@ -330,14 +284,10 @@ AShootingUnitComponent::Weapon AMiniGameState::GetWeapon() const
     return m_eWeapon;
 }
 
-bool AMiniGameState::IsCapturingPhoto()
-{
-    return m_unk734 > 0.0f ? true : false;
-}
 
 bool __stdcall AMiniGameState::GetScreenBBox(const Toshi::TManagedPtr<AUnitProxy>& unit, Toshi::TGUIRectangle& rect)
 {
-    AUnit* pUnit = unit != 0 ? unit->m_pUnit : 0;
+    AUnit* pUnit = unit == 0 ? 0 : unit->m_pUnit;
     bool result = false;
     if (pUnit != 0)
     {
@@ -381,21 +331,9 @@ float AMiniGameState::GetCurTime() const
     return g_850054->m_fTotalParkTime;
 }
 
-void AMiniGameState::SetTimeLeft(float time)
-{
-    SetEndTime(GetCurTime() + time);
-}
-
 void AMiniGameState::SetArrowTargetCurrTarget()
 {
     m_iArrowTarget = 1;
-}
-
-void AMiniGameState::SetState_View()
-{
-    SetCameraType(static_cast<CameraType>(2));
-    GetScopeCamera();
-    m_eState = static_cast<State>(6);
 }
 
 void AMiniGameState::SetState_EndGame()
@@ -430,12 +368,6 @@ void AMiniGameMsgHudElement::SetHideDelay(float delay)
     m_fHideDelay = delay;
 }
 
-AUnitStaff* AMiniGameState::GetVehicle() const
-{
-    AUnit* owner = GetOwner();
-    return (owner->m_uiUnitFlags & 0x4000) ? reinterpret_cast<AUnitStaff*>(owner) : 0;
-}
-
 void AMiniGameState::RemoveTarget(const Toshi::TManagedPtr<AUnitProxy>& proxy)
 {
     AUnit* unit = proxy == 0 ? 0 : proxy->m_pUnit;
@@ -443,11 +375,90 @@ void AMiniGameState::RemoveTarget(const Toshi::TManagedPtr<AUnitProxy>& proxy)
     {
         Target* target = FindTarget(unit);
         if (target)
-            target->m_unk1C = 0;
+            target->m_iFrame = 0;
     }
 }
 
 Toshi::TEmitter<AMiniGameState, AMiniGameState::MiniGameEvent>& AMiniGameState::GetMiniGameEvent()
 {
     return m_oMiniGameEmitter;
+}
+
+void AMiniGameState::SetState(State state)
+{
+    Imp_ClearState(m_eState);
+    if (!Imp_SetState(state))
+    {
+        m_eState = (State)0;
+    }
+}
+
+bool __stdcall AMiniGameState::OnGUIPaintHandler(AMiniGameState* state, Toshi::TGUIScreen* screen, Toshi::TGUIScreenPaintEvent* event)
+{
+    return state->OnGUIPaint(screen, event);
+}
+
+bool AMiniGameState::CanShootUnit(AUnit* unit) const
+{
+    return IsValidTarget(unit);
+}
+
+void AMiniGameState::ClearState_Shoot()
+{
+    g_oApplication.GetRootTask()->GetGameController()->UseCameraManagerAsTarget(false);
+}
+
+void ACameraManager::OnActivate()
+{
+    if (m_pActiveCamera != 0)
+    {
+        m_pActiveCamera->Activate(true);
+    }
+    Toshi::TTask::OnActivate();
+}
+
+// The current target, unless its unit no longer counts as a valid target
+AMiniGameState::Target* AMiniGameState::GetCurrentTarget()
+{
+    if (m_pCurrentTarget == 0)
+    {
+        return 0;
+    }
+    AUnit* unit = m_pCurrentTarget->m_oUnit.Get() == 0 ? 0 : m_pCurrentTarget->m_oUnit.Get()->m_pUnit;
+    if (unit != 0 && !IsValidTarget(unit))
+    {
+        return 0;
+    }
+    return m_pCurrentTarget;
+}
+
+void AMiniGameState::LoadNextRound()
+{
+    if (!m_abBulletLoaded[m_eWeapon])
+    {
+        if (m_aiBulletsLeftInMag[m_eWeapon] == 0)
+        {
+            ReloadWeapon();
+            return;
+        }
+        m_aiBulletsLeftInMag[m_eWeapon]--;
+        m_abBulletLoaded[m_eWeapon] = true;
+        SetWaitToShoot(AShootingUnitComponent::GetWeaponConstant(m_eWeapon, g_d084f8));
+        g_oTheApp.GetRootTask()->GetSoundSystem()->PlaySound(AShootingUnitComponent::GetLoadRoundSound(m_eWeapon), 0, 1.0f);
+    }
+}
+
+bool AMiniGameState::ClipArrowTargetPos(Toshi::TVector2& position, const Toshi::TVector2& centre, const Toshi::TVector2& start, const Toshi::TVector2& end)
+{
+    Toshi::TVector2 crossing;
+    if (Toshi::TMath::LineSegmentVsLine2D(position, centre, start, end, crossing))
+    {
+        position = crossing;
+    }
+}
+
+void AMiniGameState::SetBulletsLeftInMag(int bullets)
+{
+    bullets = Toshi::TMath::Min(bullets, m_aiBulletsPerMag[m_eWeapon]);
+    m_aiBulletsLeftInMag[m_eWeapon] = bullets;
 }

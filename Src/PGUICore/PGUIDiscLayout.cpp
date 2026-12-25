@@ -1,8 +1,14 @@
 // PGUIDiscLayout accessors. The original file name is not in the binary's strings.
 #define PGUICORE_EXPORTS
+#include "TGUIPropertySpecSimple.h"
 #include "PGUIDiscLayout.h"
 #include "PPropertyValue.h"
 #include "TNewDelete.h"
+#include "TMath.h"
+#include "TGUILayoutInfo.h"
+#include "TGUIPropertySpec.h"
+#include "TSystem.h"
+#include "TGUIInterface.h"
 
 PGUIDiscLayout::SlotAllocation PGUIDiscLayout::GetSlotAllocation() const
 {
@@ -92,6 +98,17 @@ bool PGUIDiscLayout::Val_slotcount_property(const PPropertyValue& value)
 bool PGUIDiscLayout::Val_offsetangle_property(const PPropertyValue& value)
 {
     return value.CanBeType(PPropertyValue::TYPE_FLOAT);
+}
+
+PPropertyValue PGUIDiscLayout::Get_offsetangle_property() const
+{
+    float degrees = 180.0f / Toshi::TMath::PI * m_fOffsetAngle;
+    return PPropertyValue(degrees);
+}
+
+void PGUIDiscLayout::Set_offsetangle_property(const PPropertyValue& value)
+{
+    m_fOffsetAngle = value.GetFloat() * (Toshi::TMath::PI / 180.0f);
 }
 
 PPropertyValue PGUIDiscLayout::Get_slotcount_property() const
@@ -233,6 +250,10 @@ PGUIDiscLayout::PGUIDiscLayout()
     m_pLayoutInfo = ms_layout_info;
 }
 
+PGUIDiscLayout::~PGUIDiscLayout()
+{
+}
+
 PGUIDiscLayout::PGUIDiscLayout(const PGUIDiscLayout& other)
     : TGUILayoutManager(other)
 {
@@ -282,28 +303,131 @@ bool PGUIDiscLayout::Deserialise(const PProperties* properties)
 
 bool PGUIDiscLayout::Val_flowdirection_property(const PPropertyValue& value)
 {
-    if (!value.CanBeType(PPropertyValue::TYPE_INT)) {
-        return false;
-    }
-    if (value.GetInteger() == 0) {
-        return true;
-    }
-    if (value.GetInteger() == 1) {
-        return true;
-    }
-    return false;
+    return value.CanBeType(PPropertyValue::TYPE_INT) && (value.GetInteger() == 0 || value.GetInteger() == 1);
 }
 
 bool PGUIDiscLayout::Val_slotallocation_property(const PPropertyValue& value)
 {
-    if (!value.CanBeType(PPropertyValue::TYPE_INT)) {
-        return false;
+    return value.CanBeType(PPropertyValue::TYPE_INT) && (value.GetInteger() == 0 || value.GetInteger() == 1);
+}
+
+Toshi::TClass PGUIDiscLayout::m_sClass("PGUIDiscLayout", &Toshi::TGUILayoutManager::m_sClass, PGUIDiscLayout::CreateObject, PGUIDiscLayout::CreateObjectInPlace,
+                                       PGUIDiscLayout::InitialiseStatic, PGUIDiscLayout::DeinitialiseStatic, 0x10000);
+
+Toshi::TObject* __stdcall PGUIDiscLayout::CreateObjectInPlace(void* memory)
+{
+    return new (memory) PGUIDiscLayout;
+}
+
+Toshi::TObject* __stdcall PGUIDiscLayout::CreateObject()
+{
+    return new PGUIDiscLayout;
+}
+
+Toshi::TClass& PGUIDiscLayout::GetClass() const
+{
+    return m_sClass;
+}
+
+// The names of the property values
+static const char* const s_apszFlowDirectionNames[] = { "clockwise", "anticlockwise" };
+static const char* const s_apszSlotAllocationNames[] = { "sequential", "distributed" };
+
+// Copies the base class's properties and adds its own, then registers the class with the GUI
+void __stdcall PGUIDiscLayout::InitialiseStatic()
+{
+    int sortHint = 0;
+    ms_oPropertySet = new Toshi::TArray<Toshi::TGUIPropertySpec*>;
+    ms_oPropertySetOrdered = new Toshi::TSortedArray<Toshi::TGUIPropertySpec*, Toshi::TGUIPropertySpec::Comparator>;
+    for (Toshi::TArray<Toshi::TGUIPropertySpec*>::Iterator it = Toshi::TGUILayoutManager::ms_oPropertySet->Begin(); it.IsValid(); ++it) {
+        Toshi::TGUIPropertySpec* property = (*it)->Clone();
+        ms_oPropertySet->Add(property);
+        ms_oPropertySetOrdered->Add(property);
     }
-    if (value.GetInteger() == 0) {
-        return true;
+
+    Toshi::TGUIPropertySpec* spec;
+    spec = new Toshi::TGUIPropertySpecSimple(Toshi::TSystem::GetCStringPool()->Get("samewidth"),
+        static_cast<Toshi::TGUIPropertySpecSimple::Setter>(&PGUIDiscLayout::Set_samewidth_property),
+        static_cast<Toshi::TGUIPropertySpecSimple::Getter>(&PGUIDiscLayout::Get_samewidth_property),
+        PPropertyValue::TYPE_BOOL, true, &m_sClass, sortHint++);
+    ms_oPropertySet->Add(spec);
+    ms_oPropertySetOrdered->Add(spec);
+
+    spec = new Toshi::TGUIPropertySpecSimple(Toshi::TSystem::GetCStringPool()->Get("sameheight"),
+        static_cast<Toshi::TGUIPropertySpecSimple::Setter>(&PGUIDiscLayout::Set_sameheight_property),
+        static_cast<Toshi::TGUIPropertySpecSimple::Getter>(&PGUIDiscLayout::Get_sameheight_property),
+        PPropertyValue::TYPE_BOOL, true, &m_sClass, sortHint++);
+    ms_oPropertySet->Add(spec);
+    ms_oPropertySetOrdered->Add(spec);
+
+    spec = new Toshi::TGUIPropertySpecSimple(Toshi::TSystem::GetCStringPool()->Get("fullwidth"),
+        static_cast<Toshi::TGUIPropertySpecSimple::Setter>(&PGUIDiscLayout::Set_fullwidth_property),
+        static_cast<Toshi::TGUIPropertySpecSimple::Getter>(&PGUIDiscLayout::Get_fullwidth_property),
+        PPropertyValue::TYPE_BOOL, true, &m_sClass, sortHint++);
+    ms_oPropertySet->Add(spec);
+    ms_oPropertySetOrdered->Add(spec);
+
+    spec = new Toshi::TGUIPropertySpecSimple(Toshi::TSystem::GetCStringPool()->Get("fullheight"),
+        static_cast<Toshi::TGUIPropertySpecSimple::Setter>(&PGUIDiscLayout::Set_fullheight_property),
+        static_cast<Toshi::TGUIPropertySpecSimple::Getter>(&PGUIDiscLayout::Get_fullheight_property),
+        PPropertyValue::TYPE_BOOL, true, &m_sClass, sortHint++);
+    ms_oPropertySet->Add(spec);
+    ms_oPropertySetOrdered->Add(spec);
+
+    spec = new Toshi::TGUIPropertySpecSimple(Toshi::TSystem::GetCStringPool()->Get("radiusx"),
+        static_cast<Toshi::TGUIPropertySpecSimple::Setter>(&PGUIDiscLayout::Set_radiusx_property),
+        static_cast<Toshi::TGUIPropertySpecSimple::Getter>(&PGUIDiscLayout::Get_radiusx_property),
+        PPropertyValue::TYPE_FLOAT, true, &m_sClass, sortHint++);
+    ms_oPropertySet->Add(spec);
+    ms_oPropertySetOrdered->Add(spec);
+
+    spec = new Toshi::TGUIPropertySpecSimple(Toshi::TSystem::GetCStringPool()->Get("radiusy"),
+        static_cast<Toshi::TGUIPropertySpecSimple::Setter>(&PGUIDiscLayout::Set_radiusy_property),
+        static_cast<Toshi::TGUIPropertySpecSimple::Getter>(&PGUIDiscLayout::Get_radiusy_property),
+        PPropertyValue::TYPE_FLOAT, true, &m_sClass, sortHint++);
+    ms_oPropertySet->Add(spec);
+    ms_oPropertySetOrdered->Add(spec);
+
+    spec = new Toshi::TGUIPropertySpecSimple(Toshi::TSystem::GetCStringPool()->Get("offsetangle"),
+        static_cast<Toshi::TGUIPropertySpecSimple::Setter>(&PGUIDiscLayout::Set_offsetangle_property),
+        static_cast<Toshi::TGUIPropertySpecSimple::Getter>(&PGUIDiscLayout::Get_offsetangle_property),
+        PPropertyValue::TYPE_FLOAT, true, &m_sClass, sortHint++);
+    ms_oPropertySet->Add(spec);
+    ms_oPropertySetOrdered->Add(spec);
+
+    spec = new Toshi::TGUIPropertySpecSimple(Toshi::TSystem::GetCStringPool()->Get("slotcount"),
+        static_cast<Toshi::TGUIPropertySpecSimple::Setter>(&PGUIDiscLayout::Set_slotcount_property),
+        static_cast<Toshi::TGUIPropertySpecSimple::Getter>(&PGUIDiscLayout::Get_slotcount_property),
+        PPropertyValue::TYPE_INT, true, &m_sClass, sortHint++);
+    ms_oPropertySet->Add(spec);
+    ms_oPropertySetOrdered->Add(spec);
+
+    spec = new Toshi::TGUIPropertySpecSimple(Toshi::TSystem::GetCStringPool()->Get("flowdirection"),
+        static_cast<Toshi::TGUIPropertySpecSimple::Setter>(&PGUIDiscLayout::Set_flowdirection_property),
+        static_cast<Toshi::TGUIPropertySpecSimple::Getter>(&PGUIDiscLayout::Get_flowdirection_property),
+        PPropertyValue::TYPE_INT, true, &m_sClass, sortHint++, 2, s_apszFlowDirectionNames);
+    ms_oPropertySet->Add(spec);
+    ms_oPropertySetOrdered->Add(spec);
+
+    spec = new Toshi::TGUIPropertySpecSimple(Toshi::TSystem::GetCStringPool()->Get("slotallocation"),
+        static_cast<Toshi::TGUIPropertySpecSimple::Setter>(&PGUIDiscLayout::Set_slotallocation_property),
+        static_cast<Toshi::TGUIPropertySpecSimple::Getter>(&PGUIDiscLayout::Get_slotallocation_property),
+        PPropertyValue::TYPE_INT, true, &m_sClass, sortHint++, 2, s_apszSlotAllocationNames);
+    ms_oPropertySet->Add(spec);
+    ms_oPropertySetOrdered->Add(spec);
+
+    Toshi::TGUIInterface::AddLayoutClass(new Toshi::TGUILayoutInfo(Toshi::TSystem::GetCStringPool()->Get("PGUIDiscLayout"), Toshi::TSystem::GetCStringPool()->Get("Disc Layout"), ms_oPropertySet));
+}
+
+// Frees the layout info and the property specs that InitialiseStatic made
+void __stdcall PGUIDiscLayout::DeinitialiseStatic()
+{
+    delete ms_layout_info;
+    for (Toshi::TArray<Toshi::TGUIPropertySpec*>::Iterator it = ms_oPropertySet->Begin(); it.IsValid(); ++it) {
+        delete *it;
     }
-    if (value.GetInteger() == 1) {
-        return true;
-    }
-    return false;
+    delete ms_oPropertySet;
+    delete ms_oPropertySetOrdered;
+    ms_oPropertySet = 0;
+    ms_oPropertySetOrdered = 0;
 }

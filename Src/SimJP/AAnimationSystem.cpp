@@ -4,6 +4,10 @@
 
 TOSHI_DEFINE_CLASS_FUNCTIONS(AAnimationSystem)
 
+AAnimationSystem::AAnimationSystem()
+{
+}
+
 bool AAnimationSystem::GetLastLockedPose(AModelInstanceData* instance, Toshi::TCString& pose)
 {
     return false;
@@ -98,4 +102,9 @@ void AAnimationSystem::OnDeactivate()
 bool AAnimationSystem::LockLastPose(bool lock, AAnimationRef* animation, AModelInstanceData* instance)
 {
     return false;
+}
+
+bool AAnimationSystem::OnCreate()
+{
+    return TTask::Create();
 }

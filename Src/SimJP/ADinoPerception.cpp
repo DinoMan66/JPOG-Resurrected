@@ -2,7 +2,7 @@
 #include "ADinoPerception.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ADinoPerception)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ADinoPerception)
 
 void ADinoPerception::ExcludeUnitTemporary(const AUnit& unit, const AUnit& other)
 {
@@ -20,5 +20,5 @@ float ADinoPerception::GetTerritoryRating(const AUnit& unit) const
 
 void ADinoPerception::ForceRefresh()
 {
-    m_bRefresh = true;
+    m_oUnitCache.m_bRefresh = true;
 }

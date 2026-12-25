@@ -1,8 +1,6 @@
 // AAnimBreakpoint: a point in an animation that calls back.
 #include "AAnimBreakpoint.h"
-#include "TNewDelete.h"
-
-TOSHI_DEFINE_CLASS_FUNCTIONS(AAnimBreakpoint)
+#include "TCString.h"
 
 const AParams& AAnimBreakpoint::GetUserData() const
 {
@@ -17,4 +15,17 @@ float AAnimBreakpoint::GetBPTime() const
 unsigned char AAnimBreakpoint::GetType() const
 {
     return m_ucType;
+}
+
+unsigned char __stdcall AAnimBreakpoint::GetTypeForName(const Toshi::TCString& name)
+{
+    unsigned int type;
+    for (type = 0; type < 3; type++)
+    {
+        if (name.CompareNoCase(s_szTypeNames[type], -1) == 0)
+        {
+            break;
+        }
+    }
+    return static_cast<unsigned char>(type);
 }

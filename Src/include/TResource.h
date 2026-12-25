@@ -8,9 +8,6 @@
 #include "TRenderAPI.h"
 #include "TObject.h"
 #include "TNodeTree.h"
-#ifndef TRES_PARENT
-#define TRES_PARENT 4   // round 37
-#endif
 
 namespace Toshi {
 
@@ -58,37 +55,14 @@ public:
     const char* GetDebugDyingInfo() { return ""; }
     const char* GetDebugInfo() { return ""; }
     TResource* Next() const { return m_pNext; }
-#ifdef TRES_CHILD_NODE
-    TResource* Child() const { return TNodeTree<TResource>::TNode::Child(); }
-#else
     TResource* Child() const { return m_pChild; }
-#endif
     TResource* Parent() const
     {
-#if TRES_PARENT == 1
-        TResource* parent = m_pParent;
-        if (parent == 0 || parent == m_pTree->GetRoot())
-            parent = 0;
-        return parent;
-#elif TRES_PARENT == 2
-        return (m_pParent == 0 || m_pParent == m_pTree->GetRoot()) ? 0 : m_pParent;
-#elif TRES_PARENT == 4
         TNodeTree<TResource>* tree = m_pTree;
         TResource* parent = m_pParent;
         if (parent == 0 || parent == tree->GetRoot())
             parent = 0;
         return parent;
-#elif TRES_PARENT == 3
-        TResource* root = m_pTree->GetRoot();
-        TResource* parent = m_pParent;
-        if (parent == 0 || parent == root)
-            parent = 0;
-        return parent;
-#else
-        if (m_pParent == 0 || m_pParent == m_pTree->GetRoot())
-            return 0;
-        return m_pParent;
-#endif
     }
     bool IsSceneObject()
     {
@@ -98,11 +72,7 @@ public:
     }
 
     TRenderInterface* m_pRenderer;          // +0x18
-#ifdef TRES_NAME_U
-    unsigned char     m_szName[15];         // +0x1C
-#else
     char              m_szName[15];         // +0x1C
-#endif
     unsigned char     m_iFlags;             // +0x2B
     unsigned int      m_uiUId;              // +0x2C
 };

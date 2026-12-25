@@ -18,6 +18,8 @@ protected:
 public:
     AExhaustionDrive();
     virtual ~AExhaustionDrive();
+protected:
+    virtual float Need(AActiveUnit const &);
 };
 
 #endif

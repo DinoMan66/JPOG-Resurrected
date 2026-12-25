@@ -4,19 +4,6 @@
 
 namespace Toshi {
 
-TFreeList::TFreeList(int blockSize, int initial, int grow, char* name)
-{
-    m_iCapacity = 0;
-    m_iBlockSize = blockSize;
-    m_pFree = 0;
-    m_pBlocks = 0;
-    if (grow < 1) {
-        grow = 8;
-    }
-    m_iGrowSize = grow;
-    SetCapacity(initial);
-}
-
 TFreeList::~TFreeList()
 {
     void* block = m_pBlocks;

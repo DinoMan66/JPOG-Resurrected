@@ -5,6 +5,8 @@
 
 #include "ARoadSegment.h"
 
+class ARoadPath;
+
 class ALODRoadSteer : public ASteer
 {
     TOSHI_DECLARE_CLASS(ALODRoadSteer)
@@ -50,22 +52,86 @@ private:
     void IncrementSegmentPopulation(ARoadSegment* segment);
 
 private:
-    void f634cd0(const ARoadPoint* roadPoint);
 
-    /* 0x18 */ const ARoadSegment* m_pRoadSegment;
+    /* 0x18 */ ARoadSegment* m_pRoadSegment;
     /* 0x1C */ const ARoadPoint* m_pRoadPoint;
     /* 0x20 */ ASteerKinematics* m_pKinematics;
-    /* 0x24 */ unsigned char m_unk24[4];
+    /* 0x24 */ ARoadPath* m_pRoadPath;                      // name: caller (ProcessFollowPathNext)
     /* 0x28 */ Toshi::TManagedPtr<AUnitProxy> m_oTargetUnit;
+    bool HasArrivedFlag() const { return (m_ucFlags & 0x1) != 0; }              // name: guess
+    bool IsFreeOfInteraction() const { return m_pSteerInteraction == 0; }       // name: guess
+
     /* 0x2C */ unsigned char m_ucFlags;
-    /* 0x30 */ ASteerInteraction* m_pSteerInteraction;
+    /* 0x30 */ Toshi::TManagedPtr<ASteerInteraction> m_pSteerInteraction;
 
     static int ms_iMaxLOD;
-    static const Toshi::TClass* ms_pNearKinematicsClass;
-    static const Toshi::TClass* ms_pFarKinematicsClass;
+    static const Toshi::TClass& scm_rKinematicsLOD_0;
+    static const Toshi::TClass& scm_rKinematicsLOD_1;
 
 public:
     virtual ASteerKinematics* GetSteerKinematics();
+public:
+    virtual bool Serialise(ASaveData &, AUnit &, int);
+
+public:
+    virtual bool Deserialise(ASaveData &, AUnit &, int);
+
+public:
+    virtual bool AssignSteerInteraction(ASteerInteraction *);
+
+public:
+    virtual bool CancelSteerInteraction();
+
+protected:
+    virtual bool Imp_Update(float);
+
+protected:
+    virtual bool Imp_Command_WanderPathfindingSpecific();
+
+protected:
+    virtual bool Imp_Command_SetAvoidUnit(AUnit &, float, bool);
+
+protected:
+    virtual bool Imp_Command_DisconnectFromRoadNetwork();
+
+protected:
+    virtual bool Imp_Command_SetTargetRoadSegment(ARoadSegment &);
+
+protected:
+    virtual bool Imp_Command_SetTargetBuilding(AUnitBuilding &, AInteriorNetworkNames::NetworkTypes);
+
+protected:
+    virtual void Imp_ChangedLOD(int);
+
+protected:
+    virtual void Imp_ClearTarget();
+
+protected:
+    virtual bool Imp_SetPosition(Toshi::TVector3 const &);
+
+protected:
+    virtual bool Imp_Create(ASteer &, int);
+
+protected:
+    virtual bool Imp_Create(ASteerTraits const &, Toshi::TVector3 const &, int);
+
+protected:
+    virtual void Imp_RoadSegmentInvalidated(ARoadSegment const *);
+
+protected:
+    virtual void Imp_RoadPointInvalidated(ARoadPoint const *);
+
+private:
+    void SeekRoadPoint(ARoadPoint const &);
+
+private:
+    void Arrive();
+    void PathBroken(bool);
+
+private:
+    void ProcessWanderNext();
+    bool ProcessFollowPathNext(bool);
+    static bool __stdcall IsDecisionPoint(ARoadPoint const &);
 };
 
 #endif

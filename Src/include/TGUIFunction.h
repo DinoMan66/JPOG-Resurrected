@@ -41,7 +41,7 @@ public:
 
     float Compute(float x) const
     {
-        return ComputeNormalised(x * m_fInputScale + m_fInputOffset) * m_fOutputScale + m_fOutputOffset;
+        return m_fOutputOffset + m_fOutputScale * ComputeNormalised(x * m_fInputScale + m_fInputOffset);
     }
 
     static TClass m_sClass;
@@ -49,11 +49,11 @@ public:
 protected:
     TGUIFunction(const TGUIFunction& other)
         : TObject(other)
-        , m_fInputScale(other.m_fInputScale)
-        , m_fInputOffset(other.m_fInputOffset)
-        , m_fOutputScale(other.m_fOutputScale)
-        , m_fOutputOffset(other.m_fOutputOffset)
     {
+        m_fInputOffset = other.m_fInputOffset;
+        m_fInputScale = other.m_fInputScale;
+        m_fOutputOffset = other.m_fOutputOffset;
+        m_fOutputScale = other.m_fOutputScale;
     }
 
     float m_fInputScale;    // +0x04
@@ -137,8 +137,8 @@ public:
     virtual TGUISawtoothFunction* Clone() const { return new TGUISawtoothFunction(*this); }
     virtual float ComputeNormalised(float x) const
     {
-        double fraction = fmod(x, 1.0);
-        return -1.0f + fraction + fraction;
+        float fraction = (float)fmod(x, 1.0);
+        return fraction * 2.0f - 1.0f;
     }
 
     static TClass m_sClass;

@@ -20,12 +20,11 @@ void AGUIGameHUD::ToggleHUD(HUDComponents components)
     SetHUD(static_cast<HUDComponents>(m_eComponents ^ components));
 }
 
-AGUIGameHUD::HUDComponents AGUIGameHUD::GetHUD()
+// Switches the HUD to another set of components and lets the GUI system rebuild it
+void AGUIGameHUD::SetHUD(HUDComponents components)
 {
-    return m_eComponents;
-}
-
-Toshi::TLString AGUIGameHUD::GetHintMessage()
-{
-    return m_oHintMessage;
+    if (components != m_eComponents) {
+        m_eComponents = components;
+        AGUISystem::GetGUISystem()->UpdateHUDComponents();
+    }
 }

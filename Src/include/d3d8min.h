@@ -75,6 +75,7 @@ enum D3DTEXTURESTAGESTATETYPE
 enum D3DRENDERSTATETYPE
 {
     D3DRS_ZENABLE = 7,
+    D3DRS_ZWRITEENABLE = 14,
     D3DRS_CULLMODE = 22,
     D3DRS_LIGHTING = 137
 };
@@ -170,6 +171,109 @@ struct IDirect3DDevice8
     virtual HRESULT __stdcall DrawIndexedPrimitive(int type, UINT minIndex, UINT numVertices, UINT startIndex, UINT primCount) = 0; // 71
     virtual HRESULT __stdcall DrawPrimitiveUP(int type, UINT count, const void* data, UINT stride) = 0; // 72
     virtual HRESULT __stdcall DrawIndexedPrimitiveUP(int type, UINT minIndex, UINT numVertices, UINT primCount, const void* indices, int indexFormat, const void* vertices, UINT stride) = 0; // 73
+    virtual HRESULT __stdcall ProcessVertices(UINT, UINT, UINT, IDirect3DVertexBuffer8*, DWORD) = 0; // 74
+    virtual HRESULT __stdcall CreateVertexShader(const DWORD* declaration, const DWORD* function, DWORD* handle, DWORD usage) = 0; // 75
+    virtual HRESULT __stdcall SetVertexShader(DWORD handle) = 0;                        // 76
+    virtual HRESULT __stdcall GetVertexShader(DWORD* handle) = 0;                       // 77
+    virtual HRESULT __stdcall DeleteVertexShader(DWORD handle) = 0;                     // 78
+    virtual HRESULT __stdcall SetVertexShaderConstant(DWORD reg, const void* data, DWORD count) = 0; // 79
+    virtual HRESULT __stdcall GetVertexShaderConstant(DWORD reg, void* data, DWORD count) = 0; // 80
+    virtual HRESULT __stdcall GetVertexShaderDeclaration(DWORD handle, void* data, DWORD* size) = 0; // 81
+    virtual HRESULT __stdcall GetVertexShaderFunction(DWORD handle, void* data, DWORD* size) = 0; // 82
+    virtual HRESULT __stdcall SetStreamSource(UINT number, IDirect3DVertexBuffer8* data, UINT stride) = 0; // 83
+    virtual HRESULT __stdcall GetStreamSource(UINT number, IDirect3DVertexBuffer8** data, UINT* stride) = 0; // 84
+    virtual HRESULT __stdcall SetIndices(IDirect3DIndexBuffer8* data, UINT baseVertex) = 0; // 85
+    virtual HRESULT __stdcall GetIndices(IDirect3DIndexBuffer8** data, UINT* baseVertex) = 0; // 86
+    virtual HRESULT __stdcall CreatePixelShader(const DWORD* function, DWORD* handle) = 0; // 87
+    virtual HRESULT __stdcall SetPixelShader(DWORD handle) = 0;                         // 88
+    virtual HRESULT __stdcall GetPixelShader(DWORD* handle) = 0;                        // 89
+    virtual HRESULT __stdcall DeletePixelShader(DWORD handle) = 0;                      // 90
+};
+
+enum D3DDEVTYPE
+{
+    D3DDEVTYPE_HAL = 1,
+    D3DDEVTYPE_REF = 2,
+    D3DDEVTYPE_SW = 3
+};
+
+// D3DCAPS8 (0xD4 bytes), field names as in the DirectX 8 SDK.
+struct D3DCAPS8
+{
+    /* 0x00 */ D3DDEVTYPE DeviceType;
+    /* 0x04 */ UINT AdapterOrdinal;
+    /* 0x08 */ DWORD Caps;
+    /* 0x0C */ DWORD Caps2;
+    /* 0x10 */ DWORD Caps3;
+    /* 0x14 */ DWORD PresentationIntervals;
+    /* 0x18 */ DWORD CursorCaps;
+    /* 0x1C */ DWORD DevCaps;
+    /* 0x20 */ DWORD PrimitiveMiscCaps;
+    /* 0x24 */ DWORD RasterCaps;
+    /* 0x28 */ DWORD ZCmpCaps;
+    /* 0x2C */ DWORD SrcBlendCaps;
+    /* 0x30 */ DWORD DestBlendCaps;
+    /* 0x34 */ DWORD AlphaCmpCaps;
+    /* 0x38 */ DWORD ShadeCaps;
+    /* 0x3C */ DWORD TextureCaps;
+    /* 0x40 */ DWORD TextureFilterCaps;
+    /* 0x44 */ DWORD CubeTextureFilterCaps;
+    /* 0x48 */ DWORD VolumeTextureFilterCaps;
+    /* 0x4C */ DWORD TextureAddressCaps;
+    /* 0x50 */ DWORD VolumeTextureAddressCaps;
+    /* 0x54 */ DWORD LineCaps;
+    /* 0x58 */ DWORD MaxTextureWidth;
+    /* 0x5C */ DWORD MaxTextureHeight;
+    /* 0x60 */ DWORD MaxVolumeExtent;
+    /* 0x64 */ DWORD MaxTextureRepeat;
+    /* 0x68 */ DWORD MaxTextureAspectRatio;
+    /* 0x6C */ DWORD MaxAnisotropy;
+    /* 0x70 */ float MaxVertexW;
+    /* 0x74 */ float GuardBandLeft;
+    /* 0x78 */ float GuardBandTop;
+    /* 0x7C */ float GuardBandRight;
+    /* 0x80 */ float GuardBandBottom;
+    /* 0x84 */ float ExtentsAdjust;
+    /* 0x88 */ DWORD StencilCaps;
+    /* 0x8C */ DWORD FVFCaps;
+    /* 0x90 */ DWORD TextureOpCaps;
+    /* 0x94 */ DWORD MaxTextureBlendStages;
+    /* 0x98 */ DWORD MaxSimultaneousTextures;
+    /* 0x9C */ DWORD VertexProcessingCaps;
+    /* 0xA0 */ DWORD MaxActiveLights;
+    /* 0xA4 */ DWORD MaxUserClipPlanes;
+    /* 0xA8 */ DWORD MaxVertexBlendMatrices;
+    /* 0xAC */ DWORD MaxVertexBlendMatrixIndex;
+    /* 0xB0 */ float MaxPointSize;
+    /* 0xB4 */ DWORD MaxPrimitiveCount;
+    /* 0xB8 */ DWORD MaxVertexIndex;
+    /* 0xBC */ DWORD MaxStreams;
+    /* 0xC0 */ DWORD MaxStreamStride;
+    /* 0xC4 */ DWORD VertexShaderVersion;
+    /* 0xC8 */ DWORD MaxVertexShaderConst;
+    /* 0xCC */ DWORD PixelShaderVersion;
+    /* 0xD0 */ float MaxPixelShaderValue;
+};
+
+// D3DCAPS8::RasterCaps
+#define D3DPRASTERCAPS_MIPMAPLODBIAS 0x00002000L
+
+struct IDirect3D8
+{
+    virtual HRESULT __stdcall QueryInterface(const void* iid, void** object) = 0;       // 0
+    virtual unsigned long __stdcall AddRef() = 0;                                       // 1
+    virtual unsigned long __stdcall Release() = 0;                                      // 2
+    virtual HRESULT __stdcall RegisterSoftwareDevice(void* initializeFunction) = 0;     // 3
+    virtual UINT __stdcall GetAdapterCount() = 0;                                       // 4
+    virtual HRESULT __stdcall GetAdapterIdentifier(UINT adapter, DWORD flags, void* identifier) = 0; // 5
+    virtual UINT __stdcall GetAdapterModeCount(UINT adapter) = 0;                       // 6
+    virtual HRESULT __stdcall EnumAdapterModes(UINT adapter, UINT mode, void* displayMode) = 0; // 7
+    virtual HRESULT __stdcall GetAdapterDisplayMode(UINT adapter, void* displayMode) = 0; // 8
+    virtual HRESULT __stdcall CheckDeviceType(UINT, D3DDEVTYPE, int, int, int) = 0;     // 9
+    virtual HRESULT __stdcall CheckDeviceFormat(UINT, D3DDEVTYPE, int, DWORD, int, int) = 0; // 10
+    virtual HRESULT __stdcall CheckDeviceMultiSampleType(UINT, D3DDEVTYPE, int, int, int) = 0; // 11
+    virtual HRESULT __stdcall CheckDepthStencilMatch(UINT, D3DDEVTYPE, int, int, int) = 0; // 12
+    virtual HRESULT __stdcall GetDeviceCaps(UINT adapter, D3DDEVTYPE deviceType, D3DCAPS8* caps) = 0; // 13
 };
 
 struct IDirect3DTexture8

@@ -2,31 +2,15 @@
 // Kept as its OWN translation unit on purpose: ThrowRepeatEvent must CALL the InputEvent
 // constructor (defined in TInputInterface.cpp), not inline it.
 #define TINPUT_EXPORTS
+#define SETCAP 6    // TArray::SetCapacity with new[]/delete[] (see include\TArray.h)
 #include "TNewDelete.h"
 #include "TInputInterface.h"
 
 namespace Toshi {
 
 // Loop-form experiments (Var*_TInputDevice.cpp builds set LOOPFORM; default 0 = form in use).
-#ifndef LOOPFORM
-#define LOOPFORM 0
-#endif
-#if LOOPFORM == 1
-#define FOR_EACH(T, arr, it) for (TArray<T>::Iterator it = arr.Begin(); it.IsValid(); ++it)
-#define AT(arr, it) (*it)
-#elif LOOPFORM == 2
-#define FOR_EACH(T, arr, it) for (TArray<T>::Iterator it = arr.Begin(); it != -1; ++it)
-#define AT(arr, it) (*it)
-#elif LOOPFORM == 3
-#define FOR_EACH(T, arr, it) for (TArray<T>::Iterator it = arr.Begin(); it.IsValid(); ++it)
-#define AT(arr, it) arr[it]
-#elif LOOPFORM == 4
 #define FOR_EACH(T, arr, it) for (TArray<T>::Iterator it(arr); it.IsValid(); ++it)
 #define AT(arr, it) (*it)
-#else
-#define FOR_EACH(T, arr, it) for (TArray<T>::Iterator it = arr.Begin(); it != arr.End(); ++it)
-#define AT(arr, it) (*it)
-#endif
 
 TOSHI_DEFINE_CLASS_FUNCTIONS(TInputDevice)
 
@@ -69,8 +53,8 @@ void TInputDevice::StopRepeat(int doodad)                                     //
     {
         if (doodad == AT(m_repeats, it).m_doodad)
         {
-            m_repeats.RemoveFast(it.m_index);
-            return;
+            m_repeats.RemoveFast(it);
+            break;
         }
     }
 }
@@ -93,8 +77,8 @@ void TInputDevice::Unlatch(int doodad)                                        //
     {
         if (AT(m_latched, it) == doodad)
         {
-            m_latched.RemoveFast(it.m_index);
-            return;
+            m_latched.RemoveFast(it);
+            break;
         }
     }
 }
@@ -112,32 +96,28 @@ bool TInputDevice::IsLatched(int doodad)                                      //
 int TInputDevice::ProcessRepeats(Emitter& emitter, float dt)                  // 0x1560
 {
     int thrown = 0;
-    if (0 < m_repeats.m_count)
+    int i = 0;
+    while (i < m_repeats.m_count)
     {
-        int i = 0;
-        do
+        RepeatInfo* r = &m_repeats.m_data[i];
+        if (!IsDown(r->m_doodad))
         {
-            RepeatInfo* r = &m_repeats.m_data[i];
-            if (!IsDown(r->m_doodad))
-            {
-                m_repeats.RemoveFast(i);
-            }
-            else
-            {
-                float t = r->m_timer - dt;
-                if (t <= 0.0f)
-                {
-                    r->m_timer = r->m_interval;
-                    ThrowRepeatEvent(emitter, r, dt);
-                    thrown = thrown + 1;
-                }
-                else
-                {
-                    r->m_timer = t;
-                }
-                i = i + 1;
-            }
-        } while (i < m_repeats.m_count);
+            // the last repeat moves into slot i, which is looked at again
+            m_repeats.RemoveFast(i);
+            continue;
+        }
+        float t = r->m_timer - dt;
+        if (t <= 0.0f)
+        {
+            r->m_timer = r->m_interval;
+            ThrowRepeatEvent(emitter, r, dt);
+            thrown++;
+        }
+        else
+        {
+            r->m_timer = t;
+        }
+        i++;
     }
     return thrown;
 }

@@ -1,48 +1,17 @@
 // AFossilHuntManager: the fossil dig sites and teams.
 #include "AFossilHuntManager.h"
+#include "ASaveData.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AFossilHuntManager)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AFossilHuntManager)
 
-float AFossilHuntManager::GetBaseDigTime() const
-{
-    return m_fBaseDigTime;
-}
 
-int AFossilHuntManager::GetBaseCRPLevel() const
-{
-    return m_iBaseCRPLevel;
-}
 
-int AFossilHuntManager::GetMaxDinos() const
-{
-    return m_iMaxDinos;
-}
 
-void AFossilHuntManager::SetAllocatedTeams(int teams)
-{
-    m_iAllocatedTeams = teams;
-}
 
-void AFossilHuntManager::SetMaxTeams(int teams)
-{
-    m_iMaxTeams = teams;
-}
 
-int AFossilHuntManager::GetAllocatedTeams() const
-{
-    return m_iAllocatedTeams;
-}
 
-int AFossilHuntManager::GetMaxTeams() const
-{
-    return m_iMaxTeams;
-}
 
-Toshi::TNodeList<AFossilHuntRegion>& AFossilHuntManager::GetHuntGroundList()
-{
-    return m_oHuntGrounds;
-}
 
 float AFossilHuntManager::GetBonusCompensationFactor() const
 {
@@ -112,4 +81,24 @@ bool AFossilHuntManager::IsAnyHuntingGroundSetsWaitingForUser() const
             return true;
     }
     return false;
+}
+
+bool AFossilHuntManager::Serialise(ASaveData& data)
+{
+    data.PutValue("MaxTeams", m_iMaxTeams);
+    data.PutValue("AllocatedTeams", m_iAllocatedTeams);
+    data.PutValue("MaxDinos", m_iMaxDinos);
+    data.PutValue("BaseCRPLevel", m_iBaseCRPLevel);
+    data.PutValue("BaseDigSiteTime", m_fBaseDigTime);
+    data.PutValue("NumGrounds", m_oHuntGrounds.Count());
+    for (Toshi::TNodeList<AFossilHuntRegion>::Iterator it = m_oHuntGrounds.Begin(); it != m_oHuntGrounds.End(); ++it)
+    {
+        data.f5983d0(it.Get());
+    }
+    data.PutValue("NumSets", m_oGroundSets.Count());
+    for (Toshi::TNodeList<AFossilHuntGroundSet>::Iterator set = m_oGroundSets.Begin(); set != m_oGroundSets.End(); ++set)
+    {
+        data.f598340(set.Get());
+    }
+    return true;
 }

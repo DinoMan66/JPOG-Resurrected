@@ -40,9 +40,7 @@ void __stdcall TQuaternion::RotateVector(TVector3& result, const TQuaternion& ro
     rotated *= pure;
     TQuaternion product(rotated);
     product *= inverse;
-    result.x = product.x;
-    result.y = product.y;
-    result.z = product.z;
+    result = TVector3(product.x, product.y, product.z);
 }
 
 float TQuaternion::Magnitude() const
@@ -226,13 +224,13 @@ void TQuaternion::MakePrincple()
 void TQuaternion::Lerp(const TQuaternion& from, const TQuaternion& to, float t)
 {
     TQuaternion target;
-    if (TVector4::DotProduct4(from.AsVector4(), to.AsVector4()) < 0.0f)
+    if (TVector4::DotProduct4(from.AsVector4(), to.AsVector4()) >= 0.0f)
     {
-        target.AsVector4().Negate4(to.AsVector4());
+        target = to;
     }
     else
     {
-        target = to;
+        target.AsVector4().Negate4(to.AsVector4());
     }
     float inverse = 1.0f - t;
     x = target.x * t + from.x * inverse;
@@ -267,6 +265,11 @@ TQuaternion& TQuaternion::operator/=(float scale)
         *this *= inverse;
     }
     return *this;
+}
+
+TQuaternion::TQuaternion(const TVector3& axis, float angle)
+{
+    SetRotation(axis, angle);
 }
 
 } // namespace Toshi

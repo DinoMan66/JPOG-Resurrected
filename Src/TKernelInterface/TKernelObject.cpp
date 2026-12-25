@@ -32,11 +32,7 @@ void TObject::Delete()
 
 bool TObject::IsExactly(const TClass& cls) const
 {
-    if (&GetClass() != &cls)
-    {
-        return false;
-    }
-    return true;
+    return &GetClass() == &cls ? true : false;
 }
 
 bool TObject::IsA(const TClass& cls) const

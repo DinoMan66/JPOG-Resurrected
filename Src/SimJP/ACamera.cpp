@@ -47,22 +47,23 @@ const Toshi::TQuaternion& ACamera::GetDesiredOrientation() const
 
 void ACamera::IncreaseDistance(float amount)
 {
-    f50b510(m_fDistance + amount, false);
+    float distance = m_fDistance + amount;
+    SetDistance(distance, false);
 }
 
 void ACamera::RotateVPUp(float amount)
 {
-    f50b640(m_fPitch + amount, false);
+    SetPitch(m_fPitch + amount, false);
+}
+
+void ACamera::RotateVPRight(float amount)
+{
+    SetRotation(m_fRotation + amount, false, false);
 }
 
 bool ACamera::GetFlag(FLAGS flag) const
 {
     return (m_uiCameraFlags & (1 << flag)) != 0;
-}
-
-float ACamera::GetFieldOfView() const
-{
-    return m_fFieldOfView;
 }
 
 void ACamera::InputZoomOut()
@@ -221,4 +222,28 @@ void ACamera::SetFieldOfViewDegrees(float degrees)
 const Toshi::TVector2& ACamera::GetAimCursorInScreenCoords() const
 {
     return Toshi::TVector2::VEC_ZERO;
+}
+
+// A shake from input is added to the shakes already running
+void ACamera::InputShake(const AShakeData& shake)
+{
+    AddShake(shake, false);
+}
+
+void ACamera::CopyFromPrevious(ACamera& previous)
+{
+    *this = previous;
+}
+
+ACamera::~ACamera()
+{
+}
+
+const Toshi::TVector3& ACamera::GetDesiredPosition() const
+{
+    Toshi::TQuaternion::RotateVector(m_oDesiredPosition, m_oDesiredOrientation, Toshi::TQuaternion::VEC3_ZERO_ROTATION);
+    m_oDesiredPosition.Negate();
+    m_oDesiredPosition.Multiply(m_fDistance);
+    m_oDesiredPosition.Add(m_oFocalPoint);
+    return m_oDesiredPosition;
 }

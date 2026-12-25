@@ -15,12 +15,40 @@ class TLightingNode;
 using Toshi::TClass;
 using Toshi::TObject;
 
+class ALocator;
+
 class ABuildingAnimation : public Toshi::TObject
 {
     TOSHI_DECLARE_CLASS(ABuildingAnimation)
 
 public:
+    ABuildingAnimation();
     ~ABuildingAnimation();
+
+protected:
+    const AUnitBuilding& GetOwnerBuilding() const;
+    AUnitBuilding& GetOwnerBuilding();
+
+private:
+    /* 0x04 */ Toshi::TManagedPtr<AUnitProxy> m_pOwnerProxy;
+    /* 0x08 */ int m_iLocatorID;
+
+protected:
+    bool IsAnimationPlaying(Toshi::TPCString const&) const;
+
+protected:
+    void PlayAnimation(Toshi::TPCString const&, bool, bool);
+
+protected:
+    void PlayAnimationInstant(const Toshi::TPCString& name);
+
+
+protected:
+    void StopAnimation(Toshi::TPCString const&);
+
+    // virtual functions in the original vtable order
+public:
+    virtual bool DoesSerialise();
     virtual bool Serialise(ASaveData& data);
     virtual bool Deserialise(ASaveData& data);
     virtual void Update(float deltaTime);
@@ -34,32 +62,15 @@ public:
     virtual void PathUserExit(AUnit& user, int path);
     virtual void SetLightingNode(Toshi::TLightingNode* node);
     virtual void OnRenderChange(bool visible);
-
 protected:
+    virtual void Create(AUnitBuilding &, int, PProperties const *);
     virtual int GetLocatorID();
-    const AUnitBuilding& GetOwnerBuilding() const;
-    AUnitBuilding& GetOwnerBuilding();
-
-private:
-    /* 0x04 */ AUnitProxy* m_pOwnerProxy;
-    /* 0x08 */ int m_iLocatorID;
-
-protected:
-    bool IsAnimationPlaying(Toshi::TPCString const&) const;
-
-protected:
-    void PlayAnimation(Toshi::TPCString const&, bool, bool);
-
-protected:
-    void PlayAnimationInstant(const Toshi::TPCString& name);
 
 public:
-
-protected:
-    void StopAnimation(Toshi::TPCString const&);
+    ALocator * GetLocator();
 
 public:
-    virtual bool DoesSerialise();
+    static ABuildingAnimation * __stdcall CreateBuildingAnimation(AUnitBuilding &, int, PProperties const *);
 };
 
 #endif

@@ -18,29 +18,46 @@ public:
     TOSHI_DECLARE_CLASS(AUnitStaff)
 
 public:
+    AUnitStaff();
+    virtual ~AUnitStaff();
+
+public:
     virtual bool IsSerialiseable();
-    virtual const AServiceTarget* GetCurrentServiceTarget();
-    virtual void CmdRemoveUserControl();
-    virtual bool CmdRequestUserControl();
-    virtual bool UserHasControl() const;
-    virtual bool IsUserControlAllowed() const;
-    virtual void AllowUserControl(bool allow);
-    virtual bool CmdCrashBalloon();
-    virtual AUnit* GetDepot();
 protected:
     virtual void GetSceneGraphType(bool& shadowing, int& group);
-public:
-    virtual void HaveCleanedBuilding(AUnitBuilding* building, float amount);
-    virtual void OrdersBroken();
-    virtual void CmdLand(const AUnitBuilding& building);
-    virtual void CmdGoTo(const Toshi::TVector3& point);
-    virtual void CmdIncomingVisitors();
 
 private:
-    /* 0x7C */ AUnitProxy* m_pDepotProxy;
+    /* 0x7C */ Toshi::TManagedPtr<AUnitProxy> m_oDepotProxy;
 
 public:
-    static AUnitOrders* __stdcall StaticGetOrders();
+    __declspec(dllexport) static AUnitOrders* __stdcall StaticGetOrders()
+    {
+        return AUnit::StaticGetOrders();
+    }
+public:
+    virtual void OnDestroy();
+
+    // virtual functions in the original vtable order
+public:
+    virtual void CmdIncomingVisitors();
+    virtual void CmdGoTo(const Toshi::TVector3& point);
+    virtual void CmdLand(const AUnitBuilding& building);
+    virtual bool CmdCrashBalloon();
+    virtual void AllowUserControl(bool allow);
+    virtual bool IsUserControlAllowed() const;
+    virtual bool UserHasControl() const;
+    virtual bool CmdRequestUserControl();
+    virtual void CmdRemoveUserControl();
+    virtual void SetDepot(AUnit *);
+    virtual AUnit* GetDepot();
+    virtual const AServiceTarget* GetCurrentServiceTarget();
+    virtual void OrdersBroken();
+    virtual void FireStaff();
+    virtual void StaffFiredByDepot();
+    virtual void HaveCleanedBuilding(AUnitBuilding* building, float amount);
+
+public:
+    void JumpToDepot();
 };
 
 #endif

@@ -1,5 +1,8 @@
 // Terrain material, mesh and shader: accessors and empty overrides.
+#define TTERRAINSHADERD3D_EXPORTS
 #include "TTerrainShaderD3D.h"
+#include "TNewDelete.h"
+#include "TRegMaterial.h"
 
 namespace Toshi {
 
@@ -250,6 +253,99 @@ void __stdcall TTerrainShaderHAL::InitialiseStatic()
 TClass& TTerrainShaderHAL::GetClass() const
 {
     return m_sClass;
+}
+
+void TTerrainShaderHAL::SetHG(float g)
+{
+    ms_oAtmosphere.SetAtmHGg(g);
+}
+
+void TTerrainShaderHAL::SetInscatteringMult(float multiplier)
+{
+    ms_oAtmosphere.SetAtmInscatteringMult(multiplier);
+}
+
+void TTerrainShaderHAL::SetBetaMieMult(float multiplier)
+{
+    ms_oAtmosphere.SetAtmBetaMieMult(multiplier);
+}
+
+void TTerrainShaderHAL::SetBetaRayMult(float multiplier)
+{
+    ms_oAtmosphere.SetAtmBetaRayMult(multiplier);
+}
+
+void TTerrainShaderHAL::SetSunIntensity(float intensity)
+{
+    ms_oSun.SetIntensity(intensity);
+}
+
+void TTerrainShaderHAL::SetSunTheta(float theta)
+{
+    ms_oSun.SetTheta(theta);
+}
+
+void TTerrainShaderHAL::SetDropletMinMaxSize(float minSize, float maxSize)
+{
+    m_fDropletMinSize = minSize;
+    m_fDropletMaxSize = maxSize;
+}
+
+void TTerrainShaderHAL::SetSkyBlend(int from, int to, float blend)
+{
+    m_iSkyBlendFrom = from;
+    m_iSkyBlendTo = to;
+    m_fSkyBlend = blend;
+}
+
+void TTerrainShaderHAL::SetSkyTex(int index, IDirect3DTexture8* texture)
+{
+    m_apSkyTextures[index] = texture;
+}
+
+void TTerrainShaderHAL::SetLightColours(TVector3& first, TVector3& second)
+{
+    m_oLightColour = first;
+    m_oSecondLightColour = second;
+}
+
+TTerrainMaterialHAL::TTerrainMaterialHAL()
+{
+}
+
+TTerrainMaterialHAL::~TTerrainMaterialHAL()
+{
+    TRegMaterial* regMaterial = GetRegMaterial();
+    if (regMaterial)
+        regMaterial->GetOrderTable()->DeregisterMaterial(regMaterial);
+}
+
+TTerrainMeshHAL::TTerrainMeshHAL()
+{
+}
+
+TTerrainMeshHAL::~TTerrainMeshHAL()
+{
+}
+
+TObject* __stdcall TTerrainMeshHAL::CreateObjectInPlace(void* p)
+{
+    return new (p) TTerrainMeshHAL;
+}
+
+TObject* __stdcall TTerrainMeshHAL::CreateObject()
+{
+    return new TTerrainMeshHAL;
+}
+
+TObject* __stdcall TTerrainMaterialHAL::CreateObjectInPlace(void* p)
+{
+    return new (p) TTerrainMaterialHAL;
+}
+
+TObject* __stdcall TTerrainMaterialHAL::CreateObject()
+{
+    return new TTerrainMaterialHAL;
 }
 
 } // namespace Toshi

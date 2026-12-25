@@ -1,7 +1,12 @@
 // Z:\Toshi\Source\TGUI - TGUITextureBlock. The original file name is not in the binary's strings.
 // The constructor, Load and Save are still to do.
 #define TGUIINTERFACE_EXPORTS
+#include "TNewDelete.h"
 #include "TGUITextureBlock.h"
+#include "TSystem.h"
+#include "TGUIInterface.h"
+#include "PProperties.h"
+#include "PPropertyReader.h"
 
 namespace Toshi {
 
@@ -35,6 +40,23 @@ TObject* __stdcall TGUITextureBlock::CreateObjectInPlace(void* memory)
 TObject* __stdcall TGUITextureBlock::CreateObject()
 {
     return 0;
+}
+
+// Textures are not written to a definition file. What the two calls return is not used.
+bool TGUITextureBlock::Save(PPropertyWriter* writer)
+{
+    m_pInterface->GetTextureFactory();
+    TSystem::GetCStringPool();
+    return true;
+}
+
+bool TGUITextureBlock::Load(PPropertyReader* reader)
+{
+    PProperties* properties = reader->LoadPropertyBlock();
+    if (properties != 0) {
+        delete properties;
+    }
+    return true;
 }
 
 } // namespace Toshi

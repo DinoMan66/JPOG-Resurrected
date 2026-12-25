@@ -1,70 +1,24 @@
 // AWallManager: builds and draws the fences and walls of the park.
+#include "TVector.h"
+#include "TLightingNode.h"
+#include "TTransformObject.h"
+#include "TGFXFileInstanceObject.h"
+#include "AInstanceNode.h"
+#include "AAnimatableObject.h"
+#include "AUnitBuilding.h"
+#include "AGameController.h"
+#include "ARootTask.h"
+#include "AApplication.h"
+#include "AWallUnitNode.h"
 #include "AWallManager.h"
 #include "TNewDelete.h"
 
+extern AApplication g_oTheApp;
+
+extern bool g_850450;           // cleared by Render
 extern bool g_850460;
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AWallManager)
-
-Toshi::TGFXFileInstanceObject* AWallManager::GetWallModel(unsigned int model)
-{
-    return m_apWallModels[model];
-}
-
-bool AWallManager::UpgradeDone()
-{
-    return g_850460;
-}
-
-Toshi::TScene* AWallManager::GetScene()
-{
-    return g_850464;
-}
-
-int AWallManager::GetNumWallsAllowed()
-{
-    return m_iNumWallsAllowed;
-}
-
-int AWallManager::GetWallCount()
-{
-    return m_iWallCount;
-}
-
-float AWallManager::GetModelYRot(eWallDirEnum direction)
-{
-    return g_8b2a00[direction];
-}
-
-const Toshi::TQList<AWallUnitNode>* AWallManager::GetPostList()
-{
-    return m_pPostList;
-}
-
-int AWallManager::GetPostListTotalLength()
-{
-    return m_iPostListTotalLength;
-}
-
-int AWallManager::GetPostListWidth()
-{
-    return m_iPostListWidth;
-}
-
-void AWallManager::SetCurWallType(WALLSIZE size)
-{
-    m_eCurWallSize = size;
-}
-
-AWallManager::WALLSIZE AWallManager::GetCurWallSize() const
-{
-    return m_eCurWallSize;
-}
-
-AWallManager* AWallManager::GetWallManager()
-{
-    return g_850468;
-}
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AWallManager)
 
 bool AWallManager::IsWallOn45DegAngle(unsigned int direction) const
 {
@@ -88,11 +42,45 @@ void AWallManager::CheckIfValid()
 {
 }
 
-void __stdcall AWallManager::ClearUpgradeFlag()
-{
-    g_850460 = false;
-}
-
 void AWallManager::RenderCollisionBox(const AWallUnitNode& node)
 {
+}
+
+void AWallManager::Render(Toshi::TPlane* planes, unsigned int count)
+{
+    if (g_850450)
+    {
+        g_850450 = false;
+    }
+    m_unk598 = count;
+}
+
+void AWallManager::SetSelectedWall(AWallUnitNode* wall, int index)
+{
+    if (wall)
+    {
+        f5f0af0(wall, index);
+    }
+    else
+    {
+        f5f0a80();
+    }
+    Toshi::TLightingNode* node = g_oTheApp.GetRootTask()->GetGameController()->GetSceneGraphGroup(0);
+    if (m_apSelectedWalls[index] && m_apSelectedWalls[index]->m_pAddonUnit)
+    {
+        Toshi::TGFXFileInstanceObject* instance = m_apSelectedWalls[index]->m_pAddonUnit->GetAnimatableObject()->GetModelInstance()->GetSequence();
+        if (instance)
+        {
+            instance->GetTransformObject()->SetParent(node);
+        }
+    }
+    m_apSelectedWalls[index] = wall;
+    if (wall && wall->m_pAddonUnit)
+    {
+        Toshi::TGFXFileInstanceObject* instance = wall->m_pAddonUnit->GetAnimatableObject()->GetModelInstance()->GetSequence();
+        if (instance)
+        {
+            instance->GetTransformObject()->SetParent(g_oTheApp.GetRootTask()->GetGameController()->GetSceneGraphGroup(4));
+        }
+    }
 }

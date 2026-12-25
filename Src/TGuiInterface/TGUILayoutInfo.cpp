@@ -7,7 +7,7 @@ namespace Toshi {
 TGUILayoutInfo::TGUILayoutInfo(const TPCString& name, const TPCString& label, TArray<TGUIPropertySpec*>* properties)
     : m_oLayoutName(name), m_oLayoutLabel(label), m_paProperties(properties)
 {
-    m_pClass = TClass::Find(m_oLayoutName.GetCString().GetString(0), 0);
+    m_pClass = TClass::Find(m_oLayoutName->GetString(0), 0);
 }
 
 TGUILayoutInfo::~TGUILayoutInfo()
@@ -15,11 +15,6 @@ TGUILayoutInfo::~TGUILayoutInfo()
     if (IsLinked() == true) {
         GetList()->Remove(this);
     }
-}
-
-const TPCString& TGUILayoutInfo::GetLayoutName() const
-{
-    return m_oLayoutName;
 }
 
 const TPCString& TGUILayoutInfo::GetLayoutLabel() const

@@ -12,6 +12,14 @@ namespace Toshi {
 class PGUI_API PGUILayoutManager : public TGUILayoutManager
 {
 public:
+    virtual Toshi::TClass& GetClass() const;      // slot 0
+    static Toshi::TClass m_sClass;
+
+private:
+    static void __stdcall InitialiseStatic();
+    static void __stdcall DeinitialiseStatic();
+
+public:
     bool GetForceSameHeight() const;
     bool GetForceSameWidth() const;
     int GetPadY() const;
@@ -41,20 +49,25 @@ public:
     PPropertyValue Get_padx_property() const;
     void Set_padx_property(const PPropertyValue& value);
 
-protected:
+public:
     PGUILayoutManager();
+    virtual ~PGUILayoutManager();
+
+protected:
     PGUILayoutManager(const PGUILayoutManager& other);
 
     virtual const TArray<TGUIPropertySpec*>* GetPropertyInfoSet() const;        // slot 11
     virtual const TSortedArray<TGUIPropertySpec*, TGUIPropertySpec::Comparator>* GetPropertyInfoOrderedSet() const;     // slot 12
+
+protected:
+    static TSortedArray<TGUIPropertySpec*, TGUIPropertySpec::Comparator>* ms_oPropertySetOrdered;
+    static TArray<TGUIPropertySpec*>* ms_oPropertySet;
 
 private:
     // PGUILayoutManager is abstract, so its factory functions create nothing
     static TObject* __stdcall CreateObject();
     static TObject* __stdcall CreateObjectInPlace(void* memory);
 
-    static TSortedArray<TGUIPropertySpec*, TGUIPropertySpec::Comparator>* ms_oPropertySetOrdered;
-    static TArray<TGUIPropertySpec*>* ms_oPropertySet;
     static TGUILayoutInfo* ms_layout_info;
 
     short m_sPadX;                      // +0x0C

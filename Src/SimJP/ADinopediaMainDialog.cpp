@@ -2,7 +2,7 @@
 #include "ADinopediaMainDialog.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ADinopediaMainDialog)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ADinopediaMainDialog)
 
 ADinopediaDialog::DINOPEDIA_TYPE ADinopediaMainDialog::GetType() const
 {

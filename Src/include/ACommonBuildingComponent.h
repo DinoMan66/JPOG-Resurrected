@@ -6,12 +6,19 @@
 #include "APlayerInfo.h"
 
 #include "ACommonBuildingData.h"
+#include "TVector.h"
 
 class PPropertyValue;
+class ASeparateAnimation;
 
 class ASaveData;
+class ANamedAnimation;
+
 class ACommonBuildingComponent : public AUnitComponent
 {
+private:
+    static const ANamedAnimation sm_oStaffCleanAnim;
+    static const ANamedAnimation sm_oStaffCowerAnim;
 public:
     virtual bool Serialise(ASaveData& data);
     virtual bool Deserialise(ASaveData& data);
@@ -21,18 +28,22 @@ public:
 
 private:
     TOSHI_DECLARE_CLASS(ACommonBuildingComponent)
+    friend class AUnitBuildingDialog;
 
 public:
     float GetHealthRatio() const;
     __declspec(dllexport) int GetMaxHealth() const
     {
-        return GetUnitStaticData()->m_iMaxHealth;
+        return static_cast<const ACommonBuildingData*>(GetUnitStaticData())->m_iMaxHealth;
     }
     __declspec(dllexport) int GetHealth() const
     {
         return m_iHealth;
     }
-    bool IsDinosaurInside() const;
+    __declspec(dllexport) bool IsDinosaurInside() const
+    {
+        return m_ucDinosaursInside != 0;
+    }
     virtual int GetCapacity() const;
     virtual int GetPopulation() const;
     const ACommonBuildingData* GetCommonData() const;
@@ -56,9 +67,8 @@ protected:
     virtual const Toshi::TClass* GetStaticDataClass();
 
 private:
-    void f4ee550(int income, int expense, APlayerInfo::MoneyType incomeType, APlayerInfo::MoneyType expenseType);
 
-    static unsigned char ms_oAccessorTable[];
+    static AAccessorTable ms_oAccessorTable;
 
     /* 0x10 */ int m_iLastMonthProfit;
     /* 0x14 */ int m_iNewMonthProfit;
@@ -95,6 +105,65 @@ public:
 
 public:
     void CleanBuilding();
+
+public:
+    virtual ~ACommonBuildingComponent();
+    virtual void Initialise(AUnit& unit, const PProperties* properties);
+    void SetCleanNowRequest(bool request);
+    void SetCleanPriority(float priority);
+    bool CanHaveScaredVisitors();
+    bool CanHaveNormalVisitors();
+    void LockScaredVisitors();
+    void SetHealth(int health);
+    void ChangeHealth(int change);
+    ASeparateAnimation* GetStaffAnim();
+    void StaffAnimPlayNormal(bool loop);
+    void StaffAnimPlayCower(bool loop);
+    void StaffAnimStopNormal();
+    void StaffAnimStopCower();
+    void StaffAnimSetAutoBlend(bool blend);
+public:
+    virtual int GetPathCodeForName(Toshi::TPCString const &);
+
+public:
+    virtual bool IsPathExitUnlocked(AUnit const &, int);
+
+public:
+    virtual float GetPathExitDelay(AUnit const &, int);
+
+public:
+    virtual void UnitExitedPath(AUnit &, int);
+
+public:
+    virtual void UnitEnqueuedPath(AUnit &, int);
+
+public:
+    virtual void UnitDequeuedPath(AUnit &, int);
+
+protected:
+    virtual void Imp_UpdateControl(float);
+
+public:
+    void ObtainProfitFromVisitor(int, int, AVisitorInterface &);
+
+public:
+    void AddDirtiness(float);
+
+public:
+    void HaveIncomeAndExpense(int, int, APlayerInfo::MoneyType, APlayerInfo::MoneyType);
+
+public:
+    void UnitEnteredBuilding(AUnit &);
+    void UnitExitedBuilding(AUnit& unit);
+
+public:
+    void HaveIncomeAndExpenseAtPosition(int income, int expense, const Toshi::TVector3& position, APlayerInfo::MoneyType incomeType, APlayerInfo::MoneyType expenseType);
+
+private:
+    void DinosaurEntered();
+
+public:
+    void SetToFullHealth();
 };
 
 #endif

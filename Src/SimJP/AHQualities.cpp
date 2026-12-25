@@ -1,15 +1,7 @@
 // AHQualities
 #include "AEnclosureAnalyser.h"
 
-int AHQualities::GetSpecialisedQuality() const
-{
-    return m_iSpecialisedQuality;
-}
 
-void AHQualities::SetVisibleDinosaurs(unsigned int flags)
-{
-    m_uiDinoSeenMask = flags;
-}
 
 AHQualities::AHQualities()
 {
@@ -19,6 +11,3 @@ AHQualities::AHQualities()
     m_unk14[2] = 0.0f;
 }
 
-AHQualities::~AHQualities()
-{
-}

@@ -16,6 +16,14 @@ class TTransformData                                                    // 0x60
 public:
     enum MODE { MODE_QUAT, MODE_EULER, MODE_MATRIX };
     enum EROT { EROT_X, EROT_Y, EROT_Z };
+    struct EulerOrder { unsigned char m_aAxes[4]; };     // EROT values
+
+    TTransformData() {}
+    TTransformData(const TTransformData& other)
+        : m_oMatrix(other.m_oMatrix), m_eMode(other.m_eMode), m_vTranslate(other.m_vTranslate), m_vScale(other.m_vScale),
+          m_oEulerOrder(other.m_oEulerOrder)
+    {
+    }
 
     // the rotation storage is shared by the three modes (quaternion / euler / matrix)
     TQuaternion& Quat() { return *(TQuaternion*)&m_oMatrix; }
@@ -25,7 +33,7 @@ public:
     MODE          m_eMode;              // +0x40
     TVector3      m_vTranslate;         // +0x44
     TVector3      m_vScale;             // +0x50
-    unsigned char m_aEulerOrder[4];     // +0x5c (EROT values; copied as one dword)
+    EulerOrder    m_oEulerOrder;        // +0x5c (copied as one dword)
 };
 
 class TRENDER_API TTransformObject : public TSceneObject, public TTransformData // 0x94

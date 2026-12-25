@@ -1,6 +1,7 @@
 // AFossilHuntGround (SimJP.exe): a place where fossils can be dug up.
 #ifndef AFOSSILHUNTGROUND_H
 #define AFOSSILHUNTGROUND_H
+#include "AFossilHuntRegion.h"
 #include "TObject.h"
 #include "TVector.h"
 #include "TNodeList.h"
@@ -13,56 +14,99 @@ namespace Toshi
 {
 class TGUITextureSection;
 }
-class AFossilHuntRegion;
 
 using Toshi::TClass;
 using Toshi::TObject;
 
-class AFossilHuntGround : public Toshi::TObject
+class AFossilHuntGround : public AFossilHuntRegion
 {
+    friend class AFossilHuntWorldMap;
     TOSHI_DECLARE_CLASS(AFossilHuntGround)
+
+public:
+    AFossilHuntGround();
 
 public:
     ~AFossilHuntGround();
     static void StartDeserialisation();
-    bool IsLinkedToGroundSet() const;
-    int GetUnlockCost() const;
-    bool IsUnlocked() const;
-    bool IsEnabled() const;
-    Toshi::TNodeList<AFossilHuntRegion>& GetDigSites();
-    Toshi::TArray<int>& GetOptionalDinos();
-    Toshi::TArray<int>& GetChosenDinos();
-    Toshi::TLString GetDescription() const;
-    const Toshi::TVector2& GetPosition() const;
-    ADinoConstants::Location GetLocation() const;
-    ADinoConstants::Period GetPeriod() const;
-    Toshi::TPCString GetName() const;
-    Toshi::TGUITextureSection* GetBackground() const;
+    __declspec(dllexport) bool IsLinkedToGroundSet() const
+    {
+        return m_bLinkedToGroundSet;
+    }
+    __declspec(dllexport) int GetUnlockCost() const
+    {
+        return m_iUnlockCost;
+    }
+    __declspec(dllexport) bool IsUnlocked() const { return m_bUnlocked; }
+    __declspec(dllexport) bool IsEnabled() const { return m_bEnabled; }
+    bool OnUpdate(float deltaTime);
+    void SetDiggingEnabled(bool enabled);
+    __declspec(dllexport) Toshi::TNodeList<AFossilHuntRegion>& GetDigSites()
+    {
+        return m_oDigSites;
+    }
+    __declspec(dllexport) Toshi::TArray<int>& GetOptionalDinos()
+    {
+        return m_aOptionalDinos;
+    }
+    __declspec(dllexport) Toshi::TArray<int>& GetChosenDinos()
+    {
+        return m_aChosenDinos;
+    }
+    __declspec(dllexport) Toshi::TLString GetDescription() const
+    {
+        return m_oDescription;
+    }
+    __declspec(dllexport) const Toshi::TVector2& GetPosition() const
+    {
+        return m_oPosition;
+    }
+    __declspec(dllexport) ADinoConstants::Location GetLocation() const
+    {
+        return m_eLocation;
+    }
+    __declspec(dllexport) ADinoConstants::Period GetPeriod() const
+    {
+        return m_ePeriod;
+    }
+    __declspec(dllexport) Toshi::TPCString GetName() const
+    {
+        return m_oName;
+    }
+    __declspec(dllexport) Toshi::TGUITextureSection* GetBackground() const
+    {
+        return m_pBackground;
+    }
 private:
     void UndoUnlockGround();
 public:
     void DisableGround();
     bool CanEnter() const;
+    int GetTotalAllocatedTeams() const;
+    void UnlockGround();
 
 private:
-    /* 0x04 */ unsigned char m_unk04[0xC];
-    /* 0x10 */ Toshi::TPCString m_oName;
-    /* 0x14 */ unsigned char m_unk14[4];
-    /* 0x18 */ Toshi::TVector2 m_oPosition;
-    /* 0x20 */ unsigned char m_unk20[4];
+    /* 0x20 */ Toshi::TPCString m_oTextureName;  // name: string "TextureName"
     /* 0x24 */ Toshi::TGUITextureSection* m_pBackground;
     /* 0x28 */ ADinoConstants::Period m_ePeriod;
     /* 0x2C */ ADinoConstants::Location m_eLocation;
     /* 0x30 */ Toshi::TLString m_oDescription;
     /* 0x34 */ Toshi::TArray<int> m_aChosenDinos;
     /* 0x44 */ Toshi::TArray<int> m_aOptionalDinos;
-    /* 0x54 */ unsigned char m_unk54[0x10];
+    /* 0x54 */ Toshi::TArray<int> m_unk54;
     /* 0x64 */ Toshi::TNodeList<AFossilHuntRegion> m_oDigSites;
     /* 0x74 */ bool m_bEnabled;
     /* 0x75 */ bool m_bUnlocked;
     /* 0x76 */ bool m_bLinkedToGroundSet;
-    /* 0x77 */ unsigned char m_unk77[5];
+    /* 0x78 */ int m_unk78;
     /* 0x7C */ int m_iUnlockCost;
+
+private:
+    /* 0x80 */ int m_iMaterialLibary;            // name: string "MaterialLibary"
+    /* 0x84 */ Toshi::TPCString m_unk84;
+
+public:
+    bool IsExhausted() const;
 };
 
 #endif

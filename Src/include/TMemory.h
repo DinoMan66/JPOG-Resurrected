@@ -12,6 +12,16 @@
 #define TOSHI_API __declspec(dllimport)     // calls go through the import table: call [__imp_...]
 #endif
 
+// Inside TKernelInterface.dll (TOSHI_KERNEL_BUILD) the kernel's classes are exported as a whole, so the compiler
+// also emits their implicit and in-class members. Every other module sees plain inline code.
+#ifndef TOSHI_EXPORT
+#ifdef TOSHI_KERNEL_BUILD
+#define TOSHI_EXPORT __declspec(dllexport)
+#else
+#define TOSHI_EXPORT
+#endif
+#endif
+
 TOSHI_API void* tmalloc(int size, char* file, int line);
 TOSHI_API void* tcalloc(int count, int size);
 TOSHI_API void  tfree(void* p);
@@ -29,7 +39,20 @@ public:
         int m_unk2C[10];
     };
 
+    // What GetMemInfo reports about the heap (0x28 bytes). No field is read by the game.
+    struct MemInfo
+    {
+        int m_unk00[10];
+    };
+
+    class MemBlock;
+
+    TOSHI_API static void __stdcall GetMemInfo(MemInfo& info, MemBlock* block);
+    TOSHI_API static void __stdcall DumpMemInfo(MemInfo& info);
+
     TOSHI_API static void __stdcall GetHALMemInfo(HALMemInfo& info);
+    TOSHI_API static void __stdcall DebugPrintHALMemInfo(const char* text);
+    TOSHI_API static bool __stdcall TestMemIntegrity(MemBlock* block);
 };
 
 }

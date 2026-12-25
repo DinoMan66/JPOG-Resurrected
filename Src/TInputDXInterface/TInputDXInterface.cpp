@@ -41,6 +41,46 @@ BOOL __stdcall TInputDXInterface::EnumerateDeviceCallback(const DIDEVICEINSTANCE
 
     switch ((BYTE)instance->dwDevType)
     {
+    case DI8DEVTYPE_KEYBOARD:
+    {
+        if (self->m_poDirectInput->CreateDevice(instance->guidInstance, &device, NULL) != DI_OK)
+            return DIENUM_CONTINUE;
+        TInputDXDeviceKeyboard* keyboard = new TInputDXDeviceKeyboard;
+        if (keyboard == 0)
+        {
+            device->Release();
+            return DIENUM_CONTINUE;
+        }
+        if (!keyboard->BindToDIDevice(self->m_hMainWindow, instance, device))
+        {
+            if (keyboard)
+                delete keyboard;
+            return DIENUM_CONTINUE;
+        }
+        DIPROPDWORD buffer;
+        buffer.diph.dwSize = sizeof(DIPROPDWORD);
+        buffer.diph.dwHeaderSize = sizeof(DIPROPHEADER);
+        buffer.diph.dwObj = 0;
+        buffer.diph.dwHow = DIPH_DEVICE;
+        buffer.dwData = TInputDXDeviceKeyboard::sm_ciKeyboardBufferSize;
+        if (device->SetProperty(DIPROP_BUFFERSIZE, &buffer.diph) < 0)
+            return DIENUM_STOP;
+        HRESULT hr;
+        if (self->GetExclusiveMode() == true)
+            hr = device->SetCooperativeLevel(self->m_hMainWindow, DISCL_FOREGROUND | DISCL_EXCLUSIVE | DISCL_NOWINKEY);
+        else
+            hr = device->SetCooperativeLevel(self->m_hMainWindow, DISCL_NONEXCLUSIVE | DISCL_BACKGROUND);
+        if (hr != DI_OK)
+        {
+            if (keyboard)
+                delete keyboard;
+            return DIENUM_CONTINUE;
+        }
+        keyboard->Initialise();
+        keyboard->Acquire();
+        self->AddDevice(keyboard);
+        return DIENUM_CONTINUE;
+    }
     case DI8DEVTYPE_MOUSE:
     {
         TInputDXDeviceMouse* mouse = self->GetDeviceByIndex<TInputDXDeviceMouse>(0);
@@ -84,46 +124,6 @@ BOOL __stdcall TInputDXInterface::EnumerateDeviceCallback(const DIDEVICEINSTANCE
             mouse->Acquire();
             self->AddDevice(mouse);
         }
-        return DIENUM_CONTINUE;
-    }
-    case DI8DEVTYPE_KEYBOARD:
-    {
-        if (self->m_poDirectInput->CreateDevice(instance->guidInstance, &device, NULL) != DI_OK)
-            return DIENUM_CONTINUE;
-        TInputDXDeviceKeyboard* keyboard = new TInputDXDeviceKeyboard;
-        if (keyboard == 0)
-        {
-            device->Release();
-            return DIENUM_CONTINUE;
-        }
-        if (!keyboard->BindToDIDevice(self->m_hMainWindow, instance, device))
-        {
-            if (keyboard)
-                delete keyboard;
-            return DIENUM_CONTINUE;
-        }
-        DIPROPDWORD buffer;
-        buffer.diph.dwSize = sizeof(DIPROPDWORD);
-        buffer.diph.dwHeaderSize = sizeof(DIPROPHEADER);
-        buffer.diph.dwObj = 0;
-        buffer.diph.dwHow = DIPH_DEVICE;
-        buffer.dwData = TInputDXDeviceKeyboard::sm_ciKeyboardBufferSize;
-        if (device->SetProperty(DIPROP_BUFFERSIZE, &buffer.diph) < 0)
-            return DIENUM_STOP;
-        HRESULT hr;
-        if (self->GetExclusiveMode() == true)
-            hr = device->SetCooperativeLevel(self->m_hMainWindow, DISCL_FOREGROUND | DISCL_EXCLUSIVE | DISCL_NOWINKEY);
-        else
-            hr = device->SetCooperativeLevel(self->m_hMainWindow, DISCL_NONEXCLUSIVE | DISCL_BACKGROUND);
-        if (hr != DI_OK)
-        {
-            if (keyboard)
-                delete keyboard;
-            return DIENUM_CONTINUE;
-        }
-        keyboard->Initialise();
-        keyboard->Acquire();
-        self->AddDevice(keyboard);
         return DIENUM_CONTINUE;
     }
     }

@@ -3,15 +3,8 @@
 #include "AResearchManager.h"
 #include "TNewDelete.h"
 
-struct AVaccineData
-{
-    /* 0x00 */ float m_fCost;
-    /* 0x04 */ unsigned char m_unk04[0x18];
-};
 
-extern const AVaccineData g_d0e3d4[];
-
-TOSHI_DEFINE_CLASS_FUNCTIONS(ADiseaseManager)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ADiseaseManager)
 
 bool ADiseaseManager::IsVaccineFound(DISEASE_TYPES type) const
 {
@@ -61,4 +54,22 @@ void ADiseaseManager::FoundVaccine(DISEASE_TYPES type)
         m_iNumVaccinesFound++;
         g_850080->UpdateItems();
     }
+}
+
+bool ADiseaseManager::AddDiseasedUnit(unsigned int unitId)
+{
+    m_oDiseasedUnits.InsertTail(new DiseasedUnit(unitId));
+    return true;
+}
+
+bool ADiseaseManager::InArray(const int* array, int count, int value)
+{
+    for (int i = 0; i < count; i++)
+    {
+        if (value == array[i])
+        {
+            return true;
+        }
+    }
+    return false;
 }

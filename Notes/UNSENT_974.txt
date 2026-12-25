@@ -1,0 +1,222 @@
+diff --git a/Src/PGUICore/PGUIItemData.cpp b/Src/PGUICore/PGUIItemData.cpp
+index 5abaa2f..1a5d155 100644
+--- a/Src/PGUICore/PGUIItemData.cpp
++++ b/Src/PGUICore/PGUIItemData.cpp
+@@ -133,17 +133,6 @@ bool PGUIMenuTreeItem::IsParentOf(PGUIMenuTreeItem* item) const
+     return false;
+ }
+ 
+-PGUIMenuTreeItemStyle::PGUIMenuTreeItemStyle(Toshi::TGUIStyle* currentItemStyle, Toshi::TGUIStyle* currentItemSelectedStyle, Toshi::TGUIStyle* nextItemStyle,
+-    Toshi::TGUIWidget* previousMenuTemplate, Toshi::TGUIWidget* currentMenuTemplate, Toshi::TGUIWidget* nextMenuTemplate)
+-{
+-    m_pCurrentItemStyle = currentItemStyle;
+-    m_pCurrentItemSelectedStyle = currentItemSelectedStyle;
+-    m_pNextItemStyle = nextItemStyle;
+-    m_pPreviousMenuTemplate = previousMenuTemplate;
+-    m_pCurrentMenuTemplate = currentMenuTemplate;
+-    m_pNextMenuTemplate = nextMenuTemplate;
+-}
+-
+ PGUIMenuTreeItemStyle::~PGUIMenuTreeItemStyle()
+ {
+ }
+diff --git a/Src/PGUICore/PGUIListBoxItems.cpp b/Src/PGUICore/PGUIListBoxItems.cpp
+index ca920a9..65b5698 100644
+--- a/Src/PGUICore/PGUIListBoxItems.cpp
++++ b/Src/PGUICore/PGUIListBoxItems.cpp
+@@ -39,7 +39,7 @@ void PGUIListBox::Pack()
+         SetComponentBBox(3, GetWidth() - forwardWidth, 0, forwardWidth, GetHeight());
+         x = backWidth;
+         y = 0;
+-        width = GetWidth() - (backWidth + forwardWidth);
++        width = GetWidth() - backWidth - forwardWidth;
+         height = GetHeight();
+     } else {
+         SetComponentBBox(2, 0, 0, GetWidth(), backHeight);
+@@ -47,7 +47,7 @@ void PGUIListBox::Pack()
+         x = 0;
+         y = backHeight;
+         width = GetWidth();
+-        height = GetHeight() - (backHeight + forwardHeight);
++        height = GetHeight() - backHeight - forwardHeight;
+     }
+     SetComponentBBox(1, x, y, width, height);
+     SetComponentBBox(0, 0, 0, GetWidth(), GetHeight());
+@@ -91,10 +91,10 @@ void PGUIListBox::HitSelectedItem()
+         Toshi::TGUIActionEvent event;
+         event.m_unk0 = 0;
+         m_oSelectEmitter.Throw(&event);
+-    } else {
+-        GetScreen()->GetAudioContext()->PlaySound(
+-            m_pInterface->GetSoundFactory()->GetSoundID(PPropertyName(pool->Get("PGUIListBox"), pool->Get("select_fail"))));
++        return;
+     }
++    GetScreen()->GetAudioContext()->PlaySound(
++        m_pInterface->GetSoundFactory()->GetSoundID(PPropertyName(pool->Get("PGUIListBox"), pool->Get("select_fail"))));
+ }
+ 
+ bool PGUIListBox::OnButtonPress(Toshi::TInputInterface::InputEvent* event, int doodad)
+diff --git a/Src/PGUICore/PGUISliderBar.cpp b/Src/PGUICore/PGUISliderBar.cpp
+index 204b66c..5123ef4 100644
+--- a/Src/PGUICore/PGUISliderBar.cpp
++++ b/Src/PGUICore/PGUISliderBar.cpp
+@@ -479,8 +479,7 @@ bool PGUISliderBar::OnButtonRepeat(Toshi::TInputInterface::InputEvent* event, in
+         SetCurrentValue(m_fCurrentValue + m_fStepValue);
+         ThrowValueChange();
+         return true;
+-    }
+-    if (event->GetDoodad() == m_unkB4 && IsState(STATE_DECREMENTING)) {
++    } else if (event->GetDoodad() == m_unkB4 && IsState(STATE_DECREMENTING)) {
+         if ((doodad & 0x4000) && IsState(STATE_DECREMENTING)) {
+             int x = 0;
+             int y = 0;
+diff --git a/Src/PGUICore/PGUITableBoxRows.cpp b/Src/PGUICore/PGUITableBoxRows.cpp
+index 44331d3..d39e782 100644
+--- a/Src/PGUICore/PGUITableBoxRows.cpp
++++ b/Src/PGUICore/PGUITableBoxRows.cpp
+@@ -41,7 +41,7 @@ void PGUITableBox::Pack()
+             SetComponentBBox(3, GetWidth() - forwardWidth, 0, forwardWidth, GetHeight());
+             x = backWidth;
+             y = 0;
+-            width = GetWidth() - (backWidth + forwardWidth);
++            width = GetWidth() - backWidth - forwardWidth;
+             height = GetHeight();
+         } else {
+             SetComponentBBox(2, 0, 0, GetWidth(), backHeight);
+@@ -49,7 +49,7 @@ void PGUITableBox::Pack()
+             x = 0;
+             y = backHeight;
+             width = GetWidth();
+-            height = GetHeight() - (backHeight + forwardHeight);
++            height = GetHeight() - backHeight - forwardHeight;
+         }
+         SetComponentBBox(1, x, y, width, height);
+     }
+diff --git a/Src/SimJP/AGameController.cpp b/Src/SimJP/AGameController.cpp
+index 36608d6..4a04cc8 100644
+--- a/Src/SimJP/AGameController.cpp
++++ b/Src/SimJP/AGameController.cpp
+@@ -159,7 +159,7 @@ void AGameController::SetParkVisible(bool visible)
+ 
+ void AGameController::SetAlphaUnitAmbient(float red, float green, float blue)
+ {
+-    Toshi::TVector4 colour(0.1f + red, green, blue, 0.0f);
++    Toshi::TVector4 colour(red + 0.1f, green, blue, 0.0f);
+     Toshi::TMath::Clip(colour.x, 0.0f, 1.0f);
+     m_apSceneGroups[7]->SetAmbientColour(colour);
+ }
+diff --git a/Src/SimJP/AParkEventSystemFolders.cpp b/Src/SimJP/AParkEventSystemFolders.cpp
+index 61dfab7..40efec3 100644
+--- a/Src/SimJP/AParkEventSystemFolders.cpp
++++ b/Src/SimJP/AParkEventSystemFolders.cpp
+@@ -85,11 +85,13 @@ bool AParkEventSystem::DeserialiseMessages(ASaveData& data, Folder* folder)
+         while (!data.IsEndOfSubSection())
+         {
+             data.StartSubSection(section);
+-            Toshi::TPCString type;
+-            data.GetValue("Type", type);
+-            AParkEvent* event = static_cast<AParkEvent*>(Toshi::TClass::Find(type->GetString(0), &AParkEvent::m_sClass)->CreateObject());
+-            event->Deserialise(data);
+-            AddEventToFolder(event, folder);
++            {
++                Toshi::TPCString type;
++                data.GetValue("Type", type);
++                AParkEvent* event = static_cast<AParkEvent*>(Toshi::TClass::Find(type->GetString(0), &AParkEvent::m_sClass)->CreateObject());
++                event->Deserialise(data);
++                AddEventToFolder(event, folder);
++            }
+             data.EndSubSection(section);
+         }
+     }
+@@ -100,12 +102,14 @@ bool AParkEventSystem::DeserialiseMessages(ASaveData& data, Folder* folder)
+         for (int i = 0; i < count; i++)
+         {
+             data.StartSubSection(section);
+-            Toshi::TPCString type;
+-            data.GetValue("Type", type);
+-            const Toshi::TClass* eventClass = Toshi::TClass::Find(Toshi::TCString(type->GetString(0)), &AParkEvent::m_sClass);
+-            AParkEvent* event = static_cast<AParkEvent*>(eventClass->CreateObject());
+-            event->Deserialise(data);
+-            AddEventToFolder(event, folder);
++            {
++                Toshi::TPCString type;
++                data.GetValue("Type", type);
++                const Toshi::TClass* eventClass = Toshi::TClass::Find(Toshi::TCString(type->GetString(0)), &AParkEvent::m_sClass);
++                AParkEvent* event = static_cast<AParkEvent*>(eventClass->CreateObject());
++                event->Deserialise(data);
++                AddEventToFolder(event, folder);
++            }
+             data.EndSubSection(section);
+         }
+     }
+diff --git a/Src/SimJP/ARootStateController.cpp b/Src/SimJP/ARootStateController.cpp
+index a92d4e3..032798e 100644
+--- a/Src/SimJP/ARootStateController.cpp
++++ b/Src/SimJP/ARootStateController.cpp
+@@ -78,10 +78,13 @@ bool ARootStateController::OnCreate()
+ 
+ ARootState* ARootStateController::GetState(const Toshi::TClass& stateClass)
+ {
+-    ARootState* state = &m_pBaseAppState->GetCurrent();
+-    while (state && !state->IsA(stateClass))
++    ARootState* state;
++    for (state = &m_pBaseAppState->GetCurrent(); state != 0; state = state->m_pParent)
+     {
+-        state = state->m_pParent;
++        if (state->IsA(stateClass))
++        {
++            return state;
++        }
+     }
+     return state;
+ }
+diff --git a/Src/SimJP/AUnitHash.cpp b/Src/SimJP/AUnitHash.cpp
+index efdf4b7..306fcdc 100644
+--- a/Src/SimJP/AUnitHash.cpp
++++ b/Src/SimJP/AUnitHash.cpp
+@@ -95,8 +95,9 @@ void AUnitHash::UnitHashCompareExplicit(const Toshi::TVector3& position, float r
+ 
+ const unsigned int AUnitHash::UpdateTimeStamp()
+ {
+-    unsigned int next = m_uCurrentTimeStamp + 1;
+-    if (m_uCurrentTimeStamp > next)
++    unsigned int previous = m_uCurrentTimeStamp;
++    m_uCurrentTimeStamp++;
++    if (previous > m_uCurrentTimeStamp)
+     {
+         // The counter has wrapped around: every unit starts again
+         m_uCurrentTimeStamp = 1;
+@@ -105,10 +106,6 @@ const unsigned int AUnitHash::UpdateTimeStamp()
+             m_pUnitManager->SetAllUnitTimeStamps(0);
+         }
+     }
+-    else
+-    {
+-        m_uCurrentTimeStamp = next;
+-    }
+     return m_uCurrentTimeStamp;
+ }
+ 
+diff --git a/Src/include/PGUIItemData.h b/Src/include/PGUIItemData.h
+index 09aaa74..7da6bae 100644
+--- a/Src/include/PGUIItemData.h
++++ b/Src/include/PGUIItemData.h
+@@ -122,8 +122,17 @@ public:
+     {
+     };
+ 
++    // inline: PGUIMenuTree::CreateItemStyleGroup and CreateMenuStyleGroup fill the members in directly
+     PGUIMenuTreeItemStyle(Toshi::TGUIStyle* currentItemStyle, Toshi::TGUIStyle* currentItemSelectedStyle, Toshi::TGUIStyle* nextItemStyle,
+-        Toshi::TGUIWidget* previousMenuTemplate, Toshi::TGUIWidget* currentMenuTemplate, Toshi::TGUIWidget* nextMenuTemplate);
++                          Toshi::TGUIWidget* previousMenuTemplate, Toshi::TGUIWidget* currentMenuTemplate, Toshi::TGUIWidget* nextMenuTemplate)
++    {
++        m_pCurrentItemStyle = currentItemStyle;
++        m_pCurrentItemSelectedStyle = currentItemSelectedStyle;
++        m_pNextItemStyle = nextItemStyle;
++        m_pPreviousMenuTemplate = previousMenuTemplate;
++        m_pCurrentMenuTemplate = currentMenuTemplate;
++        m_pNextMenuTemplate = nextMenuTemplate;
++    }
+     ~PGUIMenuTreeItemStyle();
+ 
+     Toshi::TGUIWidget* GetNextMenuTemplate() const;

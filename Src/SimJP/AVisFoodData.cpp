@@ -2,7 +2,7 @@
 #include "AVisFoodData.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AVisFoodData)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AVisFoodData)
 
 int AVisFoodData::GetMaxReleasedHardLimit()
 {
@@ -31,15 +31,7 @@ float AVisFoodData::GetMinActualFrequency()
 
 bool AVisFoodData::IsIndexValid(int index) const
 {
-    if (index >= 0)
-    {
-        if (index < m_iNumTypes)
-        {
-            return true;
-        }
-        return false;
-    }
-    return false;
+    return index < 0 ? false : (index < m_iNumTypes ? true : false);
 }
 
 float AVisFoodData::GetFoodTypeQuality(int type) const

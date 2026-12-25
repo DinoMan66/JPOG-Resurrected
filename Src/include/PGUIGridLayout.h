@@ -10,11 +10,22 @@ class PPropertyValue;
 class PGUI_API PGUIGridLayout : public Toshi::PGUILayoutManager
 {
 public:
+    virtual Toshi::TClass& GetClass() const;      // slot 0
+    static Toshi::TClass m_sClass;
+
+private:
+    static Toshi::TObject* __stdcall CreateObject();
+    static Toshi::TObject* __stdcall CreateObjectInPlace(void* memory);
+    static void __stdcall InitialiseStatic();
+    static void __stdcall DeinitialiseStatic();
+
+public:
     bool Val_columns_property(const PPropertyValue& value);
     virtual bool Deserialise(const PProperties* properties);     // slot 3
     virtual bool Serialise(PProperties* properties);             // slot 4
     virtual PGUIGridLayout* Clone() const;                       // slot 13
     PGUIGridLayout();
+    virtual ~PGUIGridLayout();
     int GetNumCOls() const;     // sic: the exported name has this spelling
     int GetNumRows() const;
     void SetNumRows(int rows);
@@ -33,13 +44,18 @@ protected:
     virtual const Toshi::TArray<Toshi::TGUIPropertySpec*>* GetPropertyInfoSet() const;      // slot 11
     virtual const Toshi::TSortedArray<Toshi::TGUIPropertySpec*, Toshi::TGUIPropertySpec::Comparator>* GetPropertyInfoOrderedSet() const;   // slot 12
 
+protected:
+    static Toshi::TSortedArray<Toshi::TGUIPropertySpec*, Toshi::TGUIPropertySpec::Comparator>* ms_oPropertySetOrdered;
+    static Toshi::TArray<Toshi::TGUIPropertySpec*>* ms_oPropertySet;
+
 private:
     short m_sNumRows;           // +0x14
     short m_sNumCols;           // +0x16
 
-    static Toshi::TSortedArray<Toshi::TGUIPropertySpec*, Toshi::TGUIPropertySpec::Comparator>* ms_oPropertySetOrdered;
-    static Toshi::TArray<Toshi::TGUIPropertySpec*>* ms_oPropertySet;
     static Toshi::TGUILayoutInfo* ms_layout_info;
+
+public:
+    bool Val_rows_property(const PPropertyValue&);
 };
 
 #endif

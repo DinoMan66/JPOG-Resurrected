@@ -3,17 +3,10 @@
 #include "AHurtDrive.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AHurtDrive)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AHurtDrive)
 
 float AHurtDrive::Avail(const AActiveUnit& unit)
 {
-    return 0.0f;
-}
-
-float AHurtDrive::Need(const AActiveUnit& unit)
-{
-    if (unit.IsHurt())
-        return 1.0f;
     return 0.0f;
 }
 

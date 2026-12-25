@@ -52,19 +52,10 @@ bool TTerrainObject::Render(TScene& scene)                              // 0x116
     {
         TMatrix44 view;
         view.InvertOrthogonal(scene.GetRenderMatrixStack().Top());
-#ifdef TTO_ASSIGN
-        TVector3 pos;
-        pos = view.GetTranslation3();
-        TVector3 up;
-        up.Negate(*(const TVector3*)&view.m_f21);
-        TVector3 forward;
-        forward = *(const TVector3*)&view.m_f31;
-#else
         TVector3 pos = view.GetTranslation3();
         TVector3 up;
         up.Negate(*(const TVector3*)&view.m_f21);
         TVector3 forward = *(const TVector3*)&view.m_f31;
-#endif
         TCameraObject* camera = scene.GetCurrentCamera();
         TPlane planes[6];
         BuildFrustumPlanes(planes, pos, camera->GetNear(), camera->GetFar(), camera->GetFOV() * 0.5f, up, forward);

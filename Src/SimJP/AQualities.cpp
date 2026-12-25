@@ -1,5 +1,8 @@
 // AQualities
 #include "AActionValues.h"
+#include "AParkManager.h"
+#include "ADNAManager.h"
+#include "ADinoList.h"
 
 float __stdcall AQualities::GetOONumTypes()
 {
@@ -26,4 +29,19 @@ AQualities::AQualities()
 
 AQualities::~AQualities()
 {
+}
+
+int AQualities::GetBestDinoSeenWorth() const
+{
+    // the best worth of all the species seen (one bit per species type)
+    int best = 0;
+    for (int type = 0; type < 32; type++)
+    {
+        if ((m_uiDinoSeenMask & (1 << type)) != 0)
+        {
+            int worth = AParkManager::GetDNAManager()->GetDinoList()->GetDinoInfo(type)->GetWorth();
+            best = Toshi::TMath::Max(worth, best);
+        }
+    }
+    return best;
 }

@@ -69,11 +69,6 @@ bool AMoviePlayer::GetTextureUVs(TVector2& uvMin, TVector2& uvMax)
     return false;
 }
 
-bool AMoviePlayer::StartMovie(char* filename, bool loop, bool skippable, bool letterbox)
-{
-    return false;
-}
-
 bool AMoviePlayer::Update(float deltaTime)
 {
     return false;
@@ -105,3 +100,7 @@ bool AMoviePlayer::StartMovie(char* filename, bool a, char* subtitles, bool b)
 }
 
 } // namespace Toshi
+
+Toshi::AMoviePlayer::~AMoviePlayer()
+{
+}

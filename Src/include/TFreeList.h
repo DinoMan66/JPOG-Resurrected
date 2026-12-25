@@ -23,7 +23,7 @@ public:
     TOSHI_API int GetGrowSize() const;
     TOSHI_API void SetGrowSize(int grow);
     TOSHI_API void SetCapacity(int capacity);
-    struct Node
+    struct TOSHI_EXPORT Node
     {
         Node* m_pNext;
     };

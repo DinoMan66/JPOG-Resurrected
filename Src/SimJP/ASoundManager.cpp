@@ -2,41 +2,20 @@
 #include "ASoundManager.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ASoundManager)
-
-ASoundManager* ASoundManager::GetInstance()
-{
-    return g_852d04;
-}
-
-const Toshi::TFileSystem* ASoundManager::GetFileSystem()
-{
-    return g_852d00;
-}
-
-char* ASoundManager::GetStringBuffer()
-{
-    return g_8af3e0;
-}
-
-bool ASoundManager::IsPaused()
-{
-    return g_852d08 > 0;
-}
-
-bool ASoundManager::IsHardwareMode()
-{
-    return g_8424a4;
-}
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ASoundManager)
+
+
+
+
 
 ASample* ASoundManager::GetSample(int sample)
 {
-    return g_8ae7c0[sample];
+    return s_aSamples[sample];
 }
 
 bool ASoundManager::IsLoopingSample(int sample)
 {
-    if (sample >= 0 && (g_8ae7c0[sample]->m_uiFlags & 1) != 0)
+    if (sample >= 0 && (s_aSamples[sample]->m_uiFlags & 1) != 0)
     {
         return true;
     }
@@ -45,28 +24,35 @@ bool ASoundManager::IsLoopingSample(int sample)
 
 bool ASoundManager::SetHardwareMode(bool hardware)
 {
-    g_8424a4 = hardware;
+    s_bUseHardware = hardware;
     return true;
 }
 
-float ASoundManager::GetAmbientVolume()
+float __stdcall ASoundManager::GetAmbientVolume()
 {
     return g_842314;
 }
 
-float ASoundManager::GetVoiceVolume()
+float __stdcall ASoundManager::GetVoiceVolume()
 {
     return g_842320;
 }
 
-float ASoundManager::GetSFXVolume()
+float __stdcall ASoundManager::GetSFXVolume()
 {
     return g_8422e4;
 }
 
+bool __stdcall ASoundManager::OnOptionLoad(ASoundManager* manager, AOptions* options, AOptionLoadEvent* event)
+{
+    manager->DeserialiseOptions(*options);
+    manager->SerialiseOptions(*options);
+    return true;
+}
+
 const Toshi::TPCString& ASoundManager::GetSampleName(ASound::SFXID sound) const
 {
-    return g_8ae7c0[sound]->m_strName;
+    return s_aSamples[sound]->m_strName;
 }
 
 float ASoundManager::GetPanSeparation() const
@@ -117,11 +103,61 @@ int ASoundManager::PlaySound(int sound)
 
 void ASoundManager::ResetPause()
 {
-    g_852d08 = 0;
+    s_iPauseCount = 0;
     UnPause(true);
 }
 
 int ASoundManager::PlaySound3D(int sound, const Toshi::TVector3& position)
 {
     return PlaySound3D(sound, position, 0, 1.0f);
+}
+
+void ASoundManager::OnDeactivate()
+{
+    TTask::OnDeactivate();
+}
+
+void ASoundManager::OnActivate()
+{
+    if (m_pMusicTask)
+        m_pMusicTask->Activate(true);
+    TTask::OnActivate();
+}
+
+const Toshi::TPCString& ASoundManager::GetSampleNameFromChannel(int channel) const
+{
+    int sample = 0;
+    if (channel >= 0 && s_aChannels[channel].m_iSample != -1)
+    {
+        sample = s_aChannels[channel].m_iSample;
+    }
+    return s_aSamples[sample]->m_strName;
+}
+
+int ASoundManager::GetSound(int channel) const
+{
+    if (channel != -1)
+    {
+        // The low 12 bits of a channel handle index the channel table.
+        return s_aChannels[channel & 0xFFF].m_iSample;
+    }
+    return -1;
+}
+
+bool ASoundManager::SetVolume(int channel, float volume)
+{
+    if (channel >= 0 && s_aChannels[channel & 0xFFF].m_iSample >= 0)
+    {
+        s_aSamples[s_aChannels[channel & 0xFFF].m_iSample]->SetVolume(channel, volume);
+    }
+    return true;
+}
+
+bool ASoundManager::SetPaused(int channel, bool paused)
+{
+    if (channel >= 0 && s_aChannels[channel & 0xFFF].m_iSample >= 0)
+    {
+        s_aSamples[s_aChannels[channel & 0xFFF].m_iSample]->SetPaused(channel, paused);
+    }
+    return true;
 }

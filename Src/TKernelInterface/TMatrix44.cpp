@@ -1,7 +1,7 @@
 // Z:\Toshi\Source\TKernel\TMatrix44.cpp - 4x4 matrix (row vectors, translation in the last row).
 // Functions are in the original's order (the binary's layout); ICC's inlining depends on it.
 // Not written yet: Invert4/InvertArbitrary (x87 double-precision cofactor expansions).
-// The element/row accessors, Set and the compound operators are inline in the class (TVector.h), as in the original:
+// The element/row accessors and the compound operators are inline in the class (TVector.h), as in the original:
 // they are inlined everywhere and emitted at the end of the module.
 #define TOSHI_KERNEL_BUILD
 #define TOSHI_API __declspec(dllexport)
@@ -19,12 +19,13 @@ void TMatrix44::Identity()
 // 4x4 determinant as a sum of products of 2x2 minors.
 float TMatrix44::Determinant4() const
 {
-    return (m_f42 * m_f31 - m_f32 * m_f41) * (m_f24 * m_f13 - m_f14 * m_f23)
-        + ((((m_f44 * m_f33 - m_f34 * m_f43) * (m_f22 * m_f11 - m_f12 * m_f21)
-            - (m_f32 * m_f11 - m_f12 * m_f31) * (m_f44 * m_f23 - m_f24 * m_f43))
-            + (m_f11 * m_f42 - m_f12 * m_f41) * (m_f34 * m_f23 - m_f24 * m_f33)
-            + (m_f32 * m_f21 - m_f22 * m_f31) * (m_f44 * m_f13 - m_f43 * m_f14))
-            - (m_f34 * m_f13 - m_f33 * m_f14) * (m_f21 * m_f42 - m_f22 * m_f41));
+    // 2x2 determinants of the first two columns times those of the last two
+    return (m_f11 * m_f22 - m_f12 * m_f21) * (m_f33 * m_f44 - m_f34 * m_f43)
+        - (m_f11 * m_f32 - m_f12 * m_f31) * (m_f23 * m_f44 - m_f24 * m_f43)
+        + (m_f11 * m_f42 - m_f12 * m_f41) * (m_f23 * m_f34 - m_f24 * m_f33)
+        + (m_f21 * m_f32 - m_f22 * m_f31) * (m_f13 * m_f44 - m_f14 * m_f43)
+        - (m_f21 * m_f42 - m_f22 * m_f41) * (m_f13 * m_f34 - m_f14 * m_f33)
+        + (m_f31 * m_f42 - m_f32 * m_f41) * (m_f13 * m_f24 - m_f14 * m_f23);
 }
 
 float TMatrix44::Determinant() const
@@ -34,63 +35,11 @@ float TMatrix44::Determinant() const
         + (m_f12 * m_f23 - m_f13 * m_f22) * m_f31;
 }
 
-// General inverse for matrices whose last column is (0, 0, 0, 1): invert the 3x3 part through its cofactors,
-// then rotate the negated translation. Fails when the 3x3 determinant is zero.
-bool TMatrix44::Invert(const TMatrix44& source)
-{
-    float cofactor11 = source.m_f33 * source.m_f22 - source.m_f32 * source.m_f23;
-    float cofactor12 = -(source.m_f33 * source.m_f12 - source.m_f32 * source.m_f13);
-    float cofactor13 = source.m_f12 * source.m_f23 - source.m_f22 * source.m_f13;
-    float determinant = cofactor12 * source.m_f21 + cofactor11 * source.m_f11 + cofactor13 * source.m_f31;
-    if (determinant != 0.0f) {
-        float inverse = 1.0f / determinant;
-        m_f11 = cofactor11 * inverse;
-        m_f12 = cofactor12 * inverse;
-        m_f13 = cofactor13 * inverse;
-        m_f14 = source.m_f14;
-        m_f21 = -(source.m_f33 * source.m_f21 - source.m_f31 * source.m_f23) * inverse;
-        m_f22 = (source.m_f33 * source.m_f11 - source.m_f31 * source.m_f13) * inverse;
-        m_f23 = -(source.m_f23 * source.m_f11 - source.m_f13 * source.m_f21) * inverse;
-        m_f24 = source.m_f24;
-        m_f31 = (source.m_f32 * source.m_f21 - source.m_f31 * source.m_f22) * inverse;
-        m_f32 = -(source.m_f32 * source.m_f11 - source.m_f31 * source.m_f12) * inverse;
-        m_f33 = (source.m_f11 * source.m_f22 - source.m_f12 * source.m_f21) * inverse;
-        m_f34 = source.m_f34;
-        m_f41 = -source.m_f41;
-        m_f42 = -source.m_f42;
-        m_f43 = -source.m_f43;
-        m_f44 = source.m_f44;
-        TVector4& translation = (TVector4&)m_f41;
-        RotateVector(translation, *this, translation);
-        return true;
-    }
-    return false;
-}
-
-// Inverse of a rotation (+ translation) matrix: transpose the 3x3 part, negate the translation, then rotate it.
-void TMatrix44::InvertOrthogonal(const TMatrix44& source)
-{
-    Set(source.m_f11, source.m_f21, source.m_f31, source.m_f14,
-        source.m_f12, source.m_f22, source.m_f32, source.m_f24,
-        source.m_f13, source.m_f23, source.m_f33, source.m_f34,
-        -source.m_f41, -source.m_f42, -source.m_f43, source.m_f44);
-    TVector4& translation = (TVector4&)m_f41;
-    RotateVector(translation, *this, translation);
-}
-
-void TMatrix44::Transpose(const TMatrix44& source)
-{
-    Set(source.m_f11, source.m_f21, source.m_f31, source.m_f41,
-        source.m_f12, source.m_f22, source.m_f32, source.m_f42,
-        source.m_f13, source.m_f23, source.m_f33, source.m_f43,
-        source.m_f14, source.m_f24, source.m_f34, source.m_f44);
-}
-
 void TMatrix44::Add(const TMatrix44& a, const TMatrix44& b)
 {
     for (int i = 0; i < 4; i++) {
         for (int j = 0; j < 4; j++) {
-            (*this)(i, j) = a(i, j) + b(i, j);
+            m_aafRows[i][j] = a.m_aafRows[i][j] + b.m_aafRows[i][j];
         }
     }
 }
@@ -99,7 +48,7 @@ void TMatrix44::Subtract(const TMatrix44& a, const TMatrix44& b)
 {
     for (int i = 0; i < 4; i++) {
         for (int j = 0; j < 4; j++) {
-            (*this)(i, j) = a(i, j) - b(i, j);
+            m_aafRows[i][j] = a.m_aafRows[i][j] - b.m_aafRows[i][j];
         }
     }
 }
@@ -151,7 +100,7 @@ bool TMatrix44::IsEqual(const TMatrix44& other) const
 {
     for (int i = 0; i < 4; i++) {
         for (int j = 0; j < 4; j++) {
-            if ((*this)(i, j) != other(i, j)) {
+            if (m_aafRows[i][j] != other.m_aafRows[i][j]) {
                 return false;
             }
         }
@@ -255,13 +204,10 @@ void TMatrix44::LookAtTarget(TVector3& target, TVector3& position)
     TVector3& forward = AsBasisVector3(2);
     forward.Subtract(target, position);
     forward.Normalise();
-    // right = (forward.z, 0, -forward.x), written straight into the first row
-    m_f11 = m_f33;
-    m_f12 = 0.0f;
-    m_f13 = -m_f31;
     TVector3& right = AsBasisVector3(0);
+    right.Set(m_f33, 0.0f, -m_f31);
     right.Normalise();
-    AsBasisVector3(1).CrossProduct(right, forward);
+    AsBasisVector3(1).CrossProduct(forward, right);
 }
 
 void TMatrix44::Translate(float x, float y, float z)
@@ -313,34 +259,6 @@ void __stdcall TMatrix44::RotateVector(TVector4& result, const TMatrix44& m, con
     result.w = v.w;
 }
 
-// Transforms a plane (normal + distance) by building two tangent directions on the plane, transforming them and
-// the plane's point, and rebuilding the normal from the transformed tangents.
-void __stdcall TMatrix44::TransformPlane(TPlane& result, const TMatrix44& m, const TPlane& plane)
-{
-    const TVector4& normal = plane.AsVector4();
-    TVector4 tangent;
-    if (fabsf(normal.y) <= fabsf(normal.x)) {
-        tangent.Set(-normal.z, 0.0f, normal.x, 1.0f);
-    } else {
-        tangent.Set(0.0f, normal.z, -normal.y, 1.0f);
-    }
-    TVector4 bitangent;
-    bitangent.CrossProduct(normal, tangent);
-    bitangent.w = 1.0f;
-    TVector4 point;
-    point.Multiply(normal, plane.m_oPlane.w);
-    point.w = 1.0f;
-    RotateVector(tangent, m, tangent);
-    RotateVector(bitangent, m, bitangent);
-    result.AsVector4().CrossProduct(tangent, bitangent);
-    result.AsVector4().Normalise();
-    TransformVector(point, m, point);
-    result.m_oPlane.w = TVector4::DotProduct3(result.AsVector4(), point);
-    if (m.IsReflected()) {
-        result.AsVector4().Negate4();
-    }
-}
-
 void __stdcall TMatrix44::TransformPlaneOrthogonal(TPlane& result, const TMatrix44& m, const TPlane& plane)
 {
     RotateVector(result.AsVector4(), m, plane.AsVector4());
@@ -389,20 +307,27 @@ void __stdcall TMatrix44::MatToQuat(TQuaternion& q, const TMatrix44& m)
 
 TMatrix44& TMatrix44::SetFromQuaternion(const TQuaternion& q)
 {
-    float sy = QUATSCALAR * q.y;
-    float sz = QUATSCALAR * q.z;
-    float sxw = QUATSCALAR * q.x * q.w;
-    float sxx = QUATSCALAR * q.x * q.x;
-    float szz = sz * q.z;
-    m_f11 = 1.0f - (szz + sy * q.y);
-    m_f21 = sy * q.x - q.w * sz;
-    m_f31 = q.x * sz + sy * q.w;
-    m_f12 = q.w * sz + sy * q.x;
-    m_f22 = 1.0f - (szz + sxx);
-    m_f32 = q.y * sz - sxw;
-    m_f13 = q.x * sz - sy * q.w;
-    m_f23 = sxw + q.y * sz;
-    m_f33 = 1.0f - (sy * q.y + sxx);
+    float x2 = QUATSCALAR * q.x;
+    float y2 = QUATSCALAR * q.y;
+    float z2 = QUATSCALAR * q.z;
+    float wx = x2 * q.w;
+    float wy = y2 * q.w;
+    float wz = z2 * q.w;
+    float xx = x2 * q.x;
+    float xy = y2 * q.x;
+    float xz = z2 * q.x;
+    float yy = y2 * q.y;
+    float yz = z2 * q.y;
+    float zz = z2 * q.z;
+    m_f11 = 1.0f - (yy + zz);
+    m_f21 = xy - wz;
+    m_f31 = xz + wy;
+    m_f12 = xy + wz;
+    m_f22 = 1.0f - (xx + zz);
+    m_f32 = yz - wx;
+    m_f13 = xz - wy;
+    m_f23 = yz + wx;
+    m_f33 = 1.0f - (xx + yy);
     m_f14 = 0.0f;
     m_f24 = 0.0f;
     m_f34 = 0.0f;

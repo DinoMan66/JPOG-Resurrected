@@ -11,6 +11,8 @@ not parked and not out of budget by an ESTIMATED cost, so the cheap ones come fi
     python3 -I Tools/next.py --max-size 200 --json Tools/localai/next.json   (the list for pre-reading)
 Options:  --deep N   how many of the best candidates get the slow checks (default 120): their callees and their
                      nearest matched neighbour (neighbours.py)
+          --round N  JPOG: one list for a big build round: about N functions nobody has written yet, from ALL game files
+                     (the DLLs as well as SimJP, by how much each still has), grouped by source file
           --all      also list functions in OPEN_WALLS.md and functions out of retry budget
 
 What the estimate uses (all of it from files the tools already keep; nothing is a verdict):
@@ -22,6 +24,8 @@ What the estimate uses (all of it from files the tools already keep; nothing is 
   callees       calls to functions without a name make the result 'partial' or need naming work first
   neighbour     similarity of the original code to an already-matched function (copy its shape)
   history       earlier unmatched attempts (Notes\\attempts.csv) make it dearer
+JPOG: SimJP.exe functions whose code shows signs of the compiler switch -Op (fnstcw, fistp dword, a float stored and
+loaded back at once) are left out: the user decides about -Op near the end of the decompilation. --all lists them.
 The cost is relative (a ranking), not a number of rounds. The suggested file is where the source probably goes.
 Needs capstone or GNU objdump for the deep checks, like neighbours.py; a cache of the matched functions' code is
 kept in .cache\\ in the project folder (outside Src/Tools/Notes, so never published).
@@ -302,6 +306,35 @@ def jpog_candidates():
     return out
 
 
+def op_signs(seq):
+    """does the code look like it was compiled with -Op? (seq: instruction texts)"""
+    last = ""
+    for t in seq:
+        if t.startswith("fnstcw") or t.startswith("fistp dword"): return True
+        if t.startswith("fld ") and last.startswith("fstp ") and "[" in t and t[4:] == last[5:]: return True
+        last = t
+    return False
+
+
+def drop_op(cands):
+    """the candidates without the SimJP functions that show signs of -Op"""
+    if not any(c["k"] == "simjp" for c in cands): return cands, 0
+    NB = load("neighbours_tool", os.path.join(HERE, "neighbours.py"))
+    img = NB.F.Image(next(p for p in glob.glob(os.path.join(ROOT, "Original", "**", "SimJP.exe"), recursive=True)))
+    keep = [c for c in cands if c["k"] != "simjp" or not op_signs(walk(NB, img, img.base + c["va"], c["size"], 20000))]
+    return keep, len(cands) - len(keep)
+
+
+def spread(cands, n):
+    """n unwritten candidates (sorted by base cost) from every file: each file's share follows how much it still has"""
+    left = defaultdict(list)
+    for c in cands:
+        if not c.get("mismatch"): left[c["k"]].append(c)
+    total = sum(map(len, left.values())); out = []
+    for k, cs in left.items(): out += cs[:max(4, n * len(cs) // max(total, 1))]
+    return sorted(out, key=lambda c: c["base"])
+
+
 def jpog_deep(cands, deep):
     NB = load("neighbours_tool", os.path.join(HERE, "neighbours.py"))
     F = NB.F
@@ -360,6 +393,7 @@ def main():
     ap.add_argument("--folder", help="Zoo: Src folder (gx, ui, ...); JPOG: the DLL (TKernelInterface, SimJP, ...)")
     ap.add_argument("--max-size", type=int); ap.add_argument("--min-size", type=int, default=0)
     ap.add_argument("--all", action="store_true", help="also list parked functions (open walls, out of budget)")
+    ap.add_argument("--round", type=int, metavar="N", help="JPOG: about N unwritten functions for one big round, from all game files")
     ap.add_argument("--json", help="also write the list to this file (for Tools/localai/preread.py)")
     a = ap.parse_args()
     if ZOO:
@@ -374,6 +408,11 @@ def main():
     cands = [c for c in cands if c["size"] >= a.min_size and (not a.max_size or c["size"] <= a.max_size)]
     for c in cands: c["base"] = base_cost(c)
     cands.sort(key=lambda c: c["base"])
+    skipped = 0
+    if not ZOO and not a.all:
+        try: cands, skipped = drop_op(cands)
+        except (FileNotFoundError, StopIteration): pass          # no disassembler or no SimJP.exe here: nothing is left out
+    if a.round and not ZOO: cands = spread(cands, a.round); a.top = len(cands)
     deep = min(a.deep, len(cands))
     if deep:
         print(f"checking callees and neighbours of the best {deep} of {len(cands)} candidates ...", file=sys.stderr, flush=True)
@@ -387,6 +426,7 @@ def main():
     for c in cands: c["cost"] = full_cost(c)
     head = sorted(cands[:deep], key=lambda c: c["cost"]) + cands[deep:]
     show = head[:a.top]
+    if a.round and not ZOO: show.sort(key=lambda c: (c["file"].lower(), c["cost"]))
     print(f"{'cost':>5} {'size':>5}  {'function':44} {'name from':8} {'class':>5} {'calls':>7} {'neighbour':>26}  file")
     for c in show:
         calls = f"{c['callees'] - c['unnamed']}/{c['callees']}" if "callees" in c else ""
@@ -397,6 +437,8 @@ def main():
     print(f"\n{len(show)} of {len(cands)} candidates shown ({total} unwritten in all). cost: lower = cheaper (relative); "
           "class: methods of that class already matched; calls: named/all callees; neighbour: similarity to the "
           "closest matched function (neighbours.py shows its source).")
+    if skipped: print(f"{skipped} SimJP functions with signs of -Op left out (the user decides about them at the end; --all lists them).")
+    if a.round and not ZOO: print("per file: " + ", ".join(f"{k} {n}" for k, n in Counter(c["dll"] for c in show).most_common()))
     if a.json:
         keep = ("key", "va", "size", "name", "cls", "evidence", "file", "cost", "sim", "neighbour", "callees", "unnamed", "dll", "dec")
         json.dump([{k: c[k] for k in keep if k in c} for c in show], open(a.json, "w", encoding="utf-8"), indent=1)

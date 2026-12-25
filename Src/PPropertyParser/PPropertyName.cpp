@@ -11,9 +11,9 @@
 TCString operator+(const TCString& s, const PPropertyName& name)
 {
     TCString result(s);
-    result += name.GetName().GetCString().GetString(0);
-    if (!name.GetSubName().GetCString().IsEmpty())
-        result += TCString("[") + name.GetSubName().GetCString().GetString(0) + "]";
+    result += name.GetName()->GetString(0);
+    if (!name.GetSubName()->IsEmpty())
+        result += TCString("[") + name.GetSubName()->GetString(0) + "]";
     return result;
 }
 
@@ -31,15 +31,12 @@ PPropertyName& PPropertyName::operator=(const PPropertyName& o)
 
 bool PPropertyName::operator==(const PPropertyName& o) const
 {
-    if (m_oName.Compare(o.m_oName) != 0) return false;
-    if (m_oSubName.Compare(o.m_oSubName) != 0) return false;
-    return true;
+    return m_oName.Compare(o.m_oName) == 0 && m_oSubName.Compare(o.m_oSubName) == 0;
 }
 
 bool PPropertyName::operator!=(const PPropertyName& o) const
 {
-    if (m_oName.Compare(o.m_oName) != 0) return true;
-    return m_oSubName.Compare(o.m_oSubName) != 0;
+    return m_oName.Compare(o.m_oName) != 0 ? true : m_oSubName.Compare(o.m_oSubName) != 0;
 }
 
 bool PPropertyName::operator<(const PPropertyName& o) const
@@ -60,24 +57,24 @@ bool PPropertyName::operator>(const PPropertyName& o) const
 
 TPCString PPropertyName::GetString() const
 {
-    TWString str(m_oName.GetCString().GetString(0));
-    if (!m_oSubName.GetCString().IsEmpty())
+    TWString str(m_oName->GetString(0));
+    if (!m_oSubName->IsEmpty())
         str += TWString(TCString(L"[") + m_oSubName + L"]");
     return TSystem::GetCStringPool()->Get(TCString(str));
 }
 
 void PPropertyName::Split(const TPCString& s)
 {
-    int open = s.GetCString().Find('[', 0);
+    int open = s->Find('[', 0);
     if (open == -1)
     {
         m_oName = s;
         return;
     }
-    m_oName = TSystem::GetCStringPool()->Get(s.GetCString().Mid(0, open));
-    int close = s.GetCString().Find(']', open);
+    m_oName = TSystem::GetCStringPool()->Get(s->Mid(0, open));
+    int close = s->Find(']', open);
     if (close != -1)
-        m_oSubName = TSystem::GetCStringPool()->Get(s.GetCString().Mid(open + 1, close - open - 1));
+        m_oSubName = TSystem::GetCStringPool()->Get(s->Mid(open + 1, close - open - 1));
 }
 
 PPropertyName::PPropertyName(const TPCString& name, const TPCString& subName)

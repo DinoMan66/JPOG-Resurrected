@@ -14,6 +14,7 @@ class ADeadDrive : public ADrive
 
 protected:
     virtual float Need(const AActiveUnit& unit);
+    virtual float Avail(const AActiveUnit& unit);
 
 public:
     ADeadDrive();

@@ -2,7 +2,7 @@
 #include "AGeomRayIntersectResult.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AGeomRayIntersectResult)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AGeomRayIntersectResult)
 
 float AGeomRayIntersectResult::GetTime() const
 {

@@ -1,8 +1,5 @@
 // ABaseAccessor: one named property of a class that can be read or changed.
 #include "ABaseAccessor.h"
-#include "TNewDelete.h"
-
-TOSHI_DEFINE_CLASS_FUNCTIONS(ABaseAccessor)
 
 ABaseAccessor* ABaseAccessor::Clone()
 {
@@ -31,5 +28,5 @@ bool ABaseAccessor::CallAccessGet(Toshi::TObject* object, PPropertyValue& value)
 
 const Toshi::TPCString& ABaseAccessor::GetName() const
 {
-    return reinterpret_cast<const Toshi::TPCString&>(m_pName);
+    return m_oName;
 }

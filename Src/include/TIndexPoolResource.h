@@ -4,10 +4,10 @@
 #define TINDEXPOOLRESOURCE_H
 #include "TRenderD3DAPI.h"
 #include "TIndexPoolResourceInterface.h"
+#include "TIndexBlockResource.h"
 
 namespace Toshi {
 
-class TIndexBlockResource;
 class TIndexFactoryResource;
 
 class TRENDERD3D_API TIndexPoolResource : public TIndexPoolResourceInterface
@@ -22,6 +22,7 @@ public:
 
     TIndexFactoryResource* GetFactory();
     TIndexBlockResource* GetIndexBlock();
+    bool GetHAL(TIndexBlockResource::HALBuffer* buffer);
     unsigned short* GetManagedBuffer();
 
 protected:
@@ -29,7 +30,7 @@ protected:
     virtual bool Create(TIndexFactoryResourceInterface* factory, unsigned int maxIndices, unsigned int flags);
 
 private:
-    /* 0x3C */ unsigned short  m_usUnk3C;
+    /* 0x3C */ unsigned short  m_usIndexOffset;
     /* 0x40 */ unsigned short* m_pManagedBuffer;    // CPU copy of the indices, only when the flags ask for it
     /* 0x44 */ int             m_unk44;
 };

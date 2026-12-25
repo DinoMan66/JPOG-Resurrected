@@ -34,6 +34,9 @@ public:
     class __declspec(dllexport) Token
     {
     public:
+        const TPWString& GetString() const { return *(const TPWString*)&m_value; }
+        TPWString& GetString() { return *(TPWString*)&m_value; }
+
         Token()
         {
             m_type = TOKEN_EOF;
@@ -71,7 +74,8 @@ public:
         {
             m_type = type;
             m_line = line;
-            new (&m_value) TPWString(text);
+            new (&m_value) TPWString();
+            GetString() = text;
         }
         Token(const Token& other)
         {
@@ -96,8 +100,6 @@ public:
         float GetFloat() const { return m_value.f; }
         unsigned int GetUInteger() const { return m_value.u; }
         int GetInteger() const { return m_value.i; }
-        const TPWString& GetString() const { return *(const TPWString*)&m_value; }
-        TPWString& GetString() { return *(TPWString*)&m_value; }
 
     private:
         TokenType m_type;   // +0
@@ -130,6 +132,10 @@ public:
     void SetOutputComments(bool outputComments);
     TEmitter<TFileLexerUTF16, ParseError>* GetParseErrorEmitter();
     Token GetLastToken();
+    Token GetNextToken();
+    bool Expect(TokenType type);
+    bool Expect(TokenType type, Token& token);
+    static const char* __stdcall tostring(TokenType type);
 
     static TClass m_sClass;
 
@@ -174,6 +180,9 @@ public:
     class __declspec(dllexport) Token
     {
     public:
+        const TPCString& GetString() const { return *(const TPCString*)&m_value; }
+        TPCString& GetString() { return *(TPCString*)&m_value; }
+
         Token()
         {
             m_type = TOKEN_EOF;
@@ -211,7 +220,8 @@ public:
         {
             m_type = type;
             m_line = line;
-            new (&m_value) TPCString(text);
+            new (&m_value) TPCString();
+            GetString() = text;
         }
         Token(const Token& other)
         {
@@ -236,8 +246,6 @@ public:
         float GetFloat() const { return m_value.f; }
         unsigned int GetUInteger() const { return m_value.u; }
         int GetInteger() const { return m_value.i; }
-        const TPCString& GetString() const { return *(const TPCString*)&m_value; }
-        TPCString& GetString() { return *(TPCString*)&m_value; }
 
     private:
         TokenType m_type;   // +0
@@ -270,6 +278,10 @@ public:
     void SetOutputComments(bool outputComments);
     TEmitter<TFileLexerUTF8, ParseError>* GetParseErrorEmitter();
     Token GetLastToken();
+    Token GetNextToken();
+    bool Expect(TokenType type);
+    bool Expect(TokenType type, Token& token);
+    static const char* __stdcall tostring(TokenType type);
 
     static TClass m_sClass;
 

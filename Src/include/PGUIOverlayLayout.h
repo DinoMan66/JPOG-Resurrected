@@ -10,6 +10,18 @@ class PPropertyValue;
 class PGUI_API PGUIOverlayLayout : public Toshi::TGUILayoutManager
 {
 public:
+    PGUIOverlayLayout();
+    virtual ~PGUIOverlayLayout();
+    virtual Toshi::TClass& GetClass() const;      // slot 0
+    static Toshi::TClass m_sClass;
+
+private:
+    static Toshi::TObject* __stdcall CreateObject();
+    static Toshi::TObject* __stdcall CreateObjectInPlace(void* memory);
+    static void __stdcall InitialiseStatic();
+    static void __stdcall DeinitialiseStatic();
+
+public:
     virtual PGUIOverlayLayout* Clone() const;                    // slot 13
     virtual void DoPack(Toshi::TGUIWidget* widget) const;                           // slot 14
     virtual void DoLayout(Toshi::TGUIWidget* widget, int& arg1, int& arg2) const;   // slot 15
@@ -48,6 +60,10 @@ protected:
     virtual const Toshi::TArray<Toshi::TGUIPropertySpec*>* GetPropertyInfoSet() const;      // slot 11
     virtual const Toshi::TSortedArray<Toshi::TGUIPropertySpec*, Toshi::TGUIPropertySpec::Comparator>* GetPropertyInfoOrderedSet() const;   // slot 12
 
+protected:
+    static Toshi::TSortedArray<Toshi::TGUIPropertySpec*, Toshi::TGUIPropertySpec::Comparator>* ms_oPropertySetOrdered;
+    static Toshi::TArray<Toshi::TGUIPropertySpec*>* ms_oPropertySet;
+
 private:
     bool m_bForceSameWidth;             // +0x0C
     bool m_bForceSameHeight;            // +0x0D
@@ -56,8 +72,6 @@ private:
     Alignment m_eJustifyHoriz;          // +0x10
     Alignment m_eJustifyVert;           // +0x14
 
-    static Toshi::TSortedArray<Toshi::TGUIPropertySpec*, Toshi::TGUIPropertySpec::Comparator>* ms_oPropertySetOrdered;
-    static Toshi::TArray<Toshi::TGUIPropertySpec*>* ms_oPropertySet;
     static Toshi::TGUILayoutInfo* ms_layout_info;
 };
 

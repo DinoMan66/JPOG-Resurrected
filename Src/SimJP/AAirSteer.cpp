@@ -96,26 +96,17 @@ Toshi::TVector3 AAirSteer::GetPosition()
     return m_oPosition;
 }
 
-bool AAirSteer::ArrivalComplete()
-{
-    return m_bArrivalComplete;
-}
-
-void AAirSteer::SetHardCollisions(bool hard)
-{
-    m_bHardCollisions = hard;
-}
-
 float AAirSteer::GetMaxSpeed()
 {
-    return m_fSpeedModifier * GetTraits().m_unk20;
+    float speedModifier = m_fSpeedModifier;
+    return speedModifier * GetTraits().m_unk20;
 }
 
 void AAirSteer::RemoveArrival()
 {
     m_fUnk25C = -1.0f;
     m_fUnk260 = 0.0f;
-    m_bUnk22C = false;
+    m_bHandleArrival = false;
     m_bArrivalComplete = false;
 }
 
@@ -239,4 +230,39 @@ void AAirSteer::Imp_ClearTarget()
 bool AAirSteer::Imp_Create(ASteer&, int)
 {
     return false;
+}
+
+void AAirSteer::AttachRotationArrival(const Toshi::TVector3& direction, float time)
+{
+    m_oRotationArrivalDir = Toshi::TVector2(direction.x, direction.z);
+    m_bRotationArrival = true;
+    // never less than a millisecond
+    m_fRotationArrivalTime = (time < 0.001f) ? 0.001f : time;
+}
+
+Toshi::TVector3 AAirSteer::GetRelativeToWorld(const Toshi::TVector3& offset) const
+{
+    Toshi::TVector3 forward = m_oFacing;
+    forward.Normalise();
+    Toshi::TVector3 up = Toshi::TVector3::VEC_POSY;
+    Toshi::TVector3 right = forward;
+    right.CrossProduct(up, forward);
+    right.Normalise();
+    Toshi::TVector3 world = forward * offset.z + right * offset.x + up * offset.y;
+    return world;
+}
+
+Toshi::TVector3 AAirSteer::GetRelativeToVehicle(const Toshi::TVector3& offset) const
+{
+    Toshi::TVector3 forward = m_oFacing;
+    forward.Normalise();
+    Toshi::TVector3 up = Toshi::TVector3::VEC_POSY;
+    Toshi::TVector3 right = forward;
+    right.CrossProduct(up, forward);
+    right.Normalise();
+    Toshi::TVector3 relative = offset;
+    relative.z = Toshi::TVector3::DotProduct(forward, offset);
+    relative.x = Toshi::TVector3::DotProduct(right, offset);
+    relative.y = Toshi::TVector3::DotProduct(up, offset);
+    return relative;
 }

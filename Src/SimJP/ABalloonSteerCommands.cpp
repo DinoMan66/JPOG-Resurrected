@@ -4,13 +4,13 @@
 void ABalloonSteer::Command_Takeoff(const Toshi::TVector3& point)
 {
     m_bArrived = false;
-    f631230(point, 0.0f);
-    f631d40();
+    InitTargetData(point, 0.0f);
+    SetState_Takeoff();
 }
 
 void ABalloonSteer::Command_Land(const Toshi::TVector3& point)
 {
     m_bArrived = false;
-    f631230(point, 0.0f);
-    f631ee0();
+    InitTargetData(point, 0.0f);
+    SetState_Landing();
 }

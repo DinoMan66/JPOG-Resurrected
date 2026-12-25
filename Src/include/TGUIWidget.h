@@ -18,6 +18,7 @@
 #include "TGUIDeserialisable.h"
 #include "TGUIMemory.h"
 #include "TNodeList.h"
+#include "TDList.h"
 #include "TPString.h"
 #include "TInputInterface.h"
 
@@ -26,22 +27,29 @@ class PPropertyValue;
 
 namespace Toshi {
 
+class TGUIComponentCache;
 class TGUIDisplayContext;
 class TGUIInterface;
 class TGUIPropertySpec;
 class TGUILayoutManager;
+class TGUIWidgetInputEvent;
+class TGUIWidgetPaintEvent;
 class TGUIRectangle;
 class TGUIStyle;
 class TGUIStyleParameterInfo;
 class TGUITextureSection;
 class TGUIWidgetInfo;
+class TGUIWidgetAction;
 class TLString;
+class TWString;
 class TGUIScreen;
 class TGUIWindow;
 
 class TGUI_API TGUIWidget : public TGUIDeserialisable, public TNodeList<TGUIWidget>::TNode
 {
 public:
+    class StateSlaveInfo;   // an entry of the state slave list (defined after the class)
+
     // The names are placeholders: the values are the ones the binary stores and compares.
     enum PlaceMode
     {
@@ -129,6 +137,18 @@ public:
     virtual bool OnPointerExit();                                                       // slot 31
     virtual bool OnPaint(TGUIDisplayContext* context);                                  // slot 32
     virtual void Pack() {}                                                              // slot 33
+    virtual void Layout(short width, short height) = 0;                                 // slot 34
+
+protected:
+    virtual bool DeserialiseState(const PProperties* properties);                       // slot 35
+    virtual bool DeserialiseParameters(const PProperties* properties);                  // slot 36
+    virtual bool DeserialiseChildren(const PProperties* properties);                    // slot 37
+    virtual bool SerialiseState(PProperties* properties);                               // slot 38
+    virtual bool SerialiseParameters(PProperties* properties);                          // slot 39
+    virtual bool SerialiseChildren(PProperties* properties);                            // slot 40
+    virtual void NotifyParentChange(TGUIWidget* parent);                                // slot 41
+
+public:
 
     // state flags
     bool IsEnabled() const { return (m_uiState & STATE_ENABLED) != 0; }
@@ -150,6 +170,9 @@ public:
     bool IsLayoutValid() const { return m_bLayoutValid; }
     void SetLayoutValid(bool valid) { m_bLayoutValid = valid; }
     TGUIWidget* GetChildAtPoint(int x, int y, unsigned int flags, unsigned int mask);
+    TGUIWidget* GetChildAtPoint(int x, int y, int& childX, int& childY, unsigned int flags, unsigned int mask);
+    TGUIWidget* GetDeepestChildAtPoint(int x, int y, int& childX, int& childY, unsigned int flags, unsigned int mask);
+    TGUIWidget* HitTestDeepest(int x, int y, int& childX, int& childY, unsigned int flags, unsigned int mask);
     void SetPaintChildrenFirst(bool first) { m_bPaintChildrenFirst = first; }
     bool DoesPaintChildrenFirst() const { return m_bPaintChildrenFirst; }
     void SetValidated(bool validated) { m_bValidated = validated; }
@@ -163,7 +186,11 @@ public:
     TGUIWidget* GetParentWidget() const { return m_pParent; }
 
     TGUIStyle* GetStyle() const { return m_pStyle; }
+    TDList<StateSlaveInfo, 0>& GetStateSlaveList() { return m_oStateSlaves; }      // inline: TGUIWindow::clone_stateslaves_callback
+    unsigned int GetStateSlaveMask(TGUIWidget* slave);
+    TDList<TGUIWidgetAction, 0>& GetActionList() { return m_oActions; }
     TGUILayoutManager* GetLayoutManager() const { return m_pLayoutManager; }
+    PPropertyValue* GetParameterValues() const { return m_pParameters; }     // name: guess, from PGUIItemData::GetParameterValues
     const TGUIWidgetInfo* GetWidgetInfo() const { return m_pWidgetInfo; }
     void SetLayoutManager(TGUILayoutManager* manager);
 
@@ -198,7 +225,15 @@ public:
     void Create(TGUIInterface* gui, TGUIStyle* style, const TPCString& name);
     void SetFixedSize(int width, int height);
     void AddWidget(TGUIWidget* widget, bool front);
+    void AddWidgetBefore(TGUIWidget* widget, TGUIWidget* before);
     void RemoveWidget(TGUIWidget* widget);
+    void RemoveAllWidgets();
+    void DeleteAllWidgets();
+    void RecurseTree(bool (__stdcall* enter)(TGUIWidget*, void*), bool (__stdcall* leave)(TGUIWidget*, void*),
+                     bool (__stdcall* filter)(TGUIWidget*, void*), void* data);
+    void AddStateSlave(TGUIWidget* slave, unsigned int mask);
+    void RemoveStateSlave(TGUIWidget* slave, unsigned int mask);
+    static void __stdcall WalkUpDownTree(TGUIWidget* from, TGUIWidget* to, void (__stdcall* up)(TGUIWidget*), void (__stdcall* down)(TGUIWidget*));
     void SetFixedHeight(int height);
     void SetFixedWidth(int width);
     void SetHeight(int height);
@@ -212,7 +247,10 @@ public:
     void TransformDeviceToWidget(int x, int y, int& widgetX, int& widgetY) const;
     void TransformWidgetToDevice(int x, int y, int& deviceX, int& deviceY) const;
     void InvalidateComponentCache(bool recursive);
+    TGUIWidgetAction* AddAction(int action, const TLString& label, int command);
+    void SetParameter(int index, const TWString& value);
     void SetParameter(int index, const TLString& value);
+    void SetParameter(int index, const PPropertyValue& value);
     void SetParameter(int index, TGUITextureSection* value);
     PPropertyValue GetParameter(int index) const;
     bool Val_style_parameter(const PPropertyValue& value, TGUIStyleParameterInfo* info);
@@ -239,6 +277,7 @@ public:
     bool HitTest(int x, int y, int& localX, int& localY);
 
     // interior size: the widget's size without the margins of its style
+    TGUIWidget* FindNamedChild(const char* name) const;
     TGUIWidget* FindNamedChild(const TPCString& name) const;
 
     int GetInteriorWidth() const;
@@ -299,9 +338,17 @@ public:
 protected:
     static TSortedArray<TGUIPropertySpec*, TGUIPropertySpec::Comparator>* ms_oPropertySetOrdered;
     static TArray<TGUIPropertySpec*>* ms_oPropertySet;
+    static const char* const ms_paSizeModeNames[];     // the names of SizeMode's values, for the size mode properties
+    static const char* const ms_paOrientationNames[];  // the names of Orientation's values
+    static const char* const ms_paPlacementNames[];    // the names of Placement's values
+    static const char* const ms_paPlaceModeNames[];    // the names of PlaceMode's values
 
     TGUIWidget(const TGUIWidget& other);
     void PackChildren();
+    void RecurseTree2(bool (__stdcall* enter)(TGUIWidget*, void*), bool (__stdcall* leave)(TGUIWidget*, void*),
+                      bool (__stdcall* filter)(TGUIWidget*, void*), void* data);
+    void GetComponentBBox(int component, int& x, int& y, int& width, int& height);
+    inline const TGUIRectangle& GetComponentBBox(int component) const;      // name: guess; defined in TGUIComponentCache.h
     void SetComponentBBox(int component, int x, int y, int width, int height);
     void GetComponentInteriorBBox(int component, int& left, int& top, int& right, int& bottom);
     void RemoveFocus();
@@ -312,27 +359,28 @@ private:
     static void __stdcall InitialiseStatic();
     static void __stdcall DeinitialiseStatic();
 
-    /* 0x10 */ int m_unk10;     // two TGenericEmitter objects (0xC bytes each) start here
-    /* 0x14 */ int m_unk14;
-    /* 0x18 */ int m_unk18;
-    /* 0x1C */ int m_unk1C;
-    /* 0x20 */ int m_unk20;
-    /* 0x24 */ int m_unk24;
+public:
+
+public:
+    /* 0x10 */ TEmitter<TGUIWidget, TGUIWidgetInputEvent> m_oInputEmitter;    // name: guess
+    /* 0x1C */ TEmitter<TGUIWidget, TGUIWidgetPaintEvent> m_oPaintEmitter;    // name: caller (AWeatherHudElement::Init connects OnPaint)
+
+protected:
     TGUIInterface* m_pInterface;                // +0x28
+
+private:
     TGUIStyle* m_pStyle;                        // +0x2C
     /* 0x30 */ unsigned char m_unk30;
     PPropertyValue* m_pParameters;              // +0x34, one value per parameter of the style
 protected:
     const TGUIWidgetInfo* m_pWidgetInfo;        // +0x38 (each derived class's constructor sets its own)
 private:
-    /* 0x3C */ int m_unk3C;
+    TGUIComponentCache* m_pComponentCaches;     // +0x3C, one per component of the style
     TGUILayoutManager* m_pLayoutManager;        // +0x40 owned
     TGUIWidget* m_pParent;                      // +0x44
     TNodeList<TGUIWidget> m_oChildren;          // +0x48
-    /* 0x58 */ int m_unk58;     // list of state slaves (TDList)
-    /* 0x5C */ int m_unk5C;
-    /* 0x60 */ int m_unk60;     // list of actions (TDList)
-    /* 0x64 */ int m_unk64;
+    TDList<StateSlaveInfo, 0> m_oStateSlaves;   // +0x58
+    TDList<TGUIWidgetAction, 0> m_oActions;     // +0x60
     TPCString m_oName;                          // +0x68
     short m_sX;                                 // +0x6C
     short m_sY;                                 // +0x6E
@@ -346,6 +394,31 @@ private:
     bool m_bPaintChildrenFirst;                 // +0x85
     bool m_bLayoutValid;                        // +0x86
     unsigned int m_uiState;                     // +0x88
+
+protected:
+    void LayoutChildren(short, short);
+
+public:
+    TGUIWidget* Paint(TGUIDisplayContext*, TGUIWidget*);
+
+public:
+    bool IsReferencingTextureSection(const TGUITextureSection*) const;
+
+public:
+    void Set_style_parameter(const PPropertyValue&, TGUIStyleParameterInfo*);
+
+private:
+    void InitParameters(int, int);
+};
+
+// A widget whose state follows this one, and which state bits it follows (GetStateSlaveMask)
+class TGUIWidget::StateSlaveInfo : public TDList<TGUIWidget::StateSlaveInfo, 0>::TNode
+{
+public:
+    StateSlaveInfo(TGUIWidget* slave, unsigned int mask) : m_pSlave(slave), m_uiMask(mask) {}
+
+    /* 0x08 */ TGUIWidget* m_pSlave;
+    /* 0x0C */ unsigned int m_uiMask;
 };
 
 } // namespace Toshi

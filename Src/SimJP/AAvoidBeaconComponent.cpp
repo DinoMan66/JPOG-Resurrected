@@ -1,9 +1,13 @@
 // AAvoidBeaconComponent: the part of a beacon that scares animals away.
+#include "AAccessorTable.h"
+#include "AUnitBuilding.h"
+#include "ABuildingParticles.h"
+#include "ABaseAccessor.h"
 #include "AAvoidBeaconComponent.h"
 #include "PPropertyValue.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AAvoidBeaconComponent)
+TOSHI_DEFINE_CLASS_FACTORY_CONCRETE(AAvoidBeaconComponent)
 
 bool AAvoidBeaconComponent::IsDamaged() const
 {
@@ -39,11 +43,6 @@ bool AAvoidBeaconComponent::IsBeaconState(const AAvoidBeaconComponent::BeaconRes
     return state == m_iState;
 }
 
-bool AAvoidBeaconComponent::IsEmitState(const AAvoidBeaconComponent::BeaconEmitState& state)
-{
-    return state == m_iEmitState;
-}
-
 void AAvoidBeaconComponent::GetUpkeepPerMonth(PPropertyValue& value)
 {
     value = 300;
@@ -69,4 +68,30 @@ AAccessorTable* __stdcall AAvoidBeaconComponent::StaticGetAccessorTable()
 AAccessorTable* AAvoidBeaconComponent::GetAccessorTable()
 {
     return &sm_oAccessorTable;
+}
+
+// The named properties that the dialogs read and change.
+void __stdcall AAvoidBeaconComponent::InitialiseStatic()
+{
+    sm_oAccessorTable.Initialise(0);
+    sm_oAccessorTable.AddAccessor("AvoidResponseState",
+        static_cast<AAccessor::GetFunction>(&AAvoidBeaconComponent::GetResponseState),
+        0,
+        static_cast<AAccessor::CanModifyFunction>(&AAvoidBeaconComponent::CanChangeResponseState),
+        static_cast<AAccessor::SetFunction>(&AAvoidBeaconComponent::ModifyResponseState));
+    sm_oAccessorTable.AddAccessor("BeaconPowerLeft",
+        static_cast<AAccessor::GetFunction>(&AAvoidBeaconComponent::GetPowerLeft));
+}
+
+AAvoidanceBeconParticles* AAvoidBeaconComponent::FindBeconParticles()
+{
+    Toshi::TNodeList<ABuildingParticlesNode>& particles = static_cast<AUnitBuilding*>(GetOwner())->GetBuildingParticles();
+    for (Toshi::TNodeList<ABuildingParticlesNode>::Iterator it = particles.Begin(); it != Toshi::TNodeList<ABuildingParticlesNode>::Iterator(particles.End()); ++it)
+    {
+        if (it->m_oParticles.f4e5150() == 4)
+        {
+            return it->m_oParticles.f4e5170();
+        }
+    }
+    return 0;
 }

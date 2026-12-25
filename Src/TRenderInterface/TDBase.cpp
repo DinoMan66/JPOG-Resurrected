@@ -126,7 +126,7 @@ void TDBase::TKeySequence::GenerateExportCloseKey(TKeyFrame& key, float time) //
 {
     TKeyFrame* prev = 0;
     TKeyFrame* next = 0;
-    for (TNodeList<TKeyFrame>::Iterator it = m_oKeys.Begin(); it != m_oKeys.End(); ++it)
+    for (TNodeList<TKeyFrame>::Iterator it = m_oKeys.Begin(); it != TNodeList<TKeyFrame>::Iterator(m_oKeys.End()); ++it)
     {
         if (it->m_fTime <= time)
             prev = it.Get();
@@ -170,15 +170,6 @@ void TDBase::TKeySequence::DeleteData()                                 // 0x13a
     }
 }
 
-void TDBase::TSequence::DeleteData()                                    // 0x13ab0
-{
-    while (!m_oKeySeqs.IsEmpty())
-    {
-        TKeySequence* keySeq = m_oKeySeqs.RemoveHead();
-        delete keySeq;
-    }
-}
-
 void TDBase::TSequence::SetFlag(unsigned short flags)                   // 0x13b70
 {
     m_usFlags = flags;
@@ -207,11 +198,6 @@ const char* TDBase::TSequence::GetSeqName()                            // 0x13bc
 void TDBase::TSequence::GetNumKeySeqs(unsigned int& count)              // 0x13bd0
 {
     count = m_uiNumKeySeqs;
-}
-
-TDBase::TSequence::~TSequence()                                         // 0x13be0
-{
-    DeleteData();
 }
 
 TDBase::TSequence::TSequence()                                          // 0x13c90
@@ -258,16 +244,12 @@ TDBase::TKeySequence::TKeySequence()                                    // 0x13d
 
 bool TDBase::TKeyFrame::IsInExclusiveTimeRange(float start, float end)  // 0x13dc0
 {
-    if (m_fTime <= start) return false;
-    if (m_fTime >= end) return false;
-    return true;
+    return m_fTime <= start ? false : (m_fTime >= end ? false : true);
 }
 
 bool TDBase::TKeyFrame::IsInTimeRange(float start, float end)           // 0x13df0
 {
-    if (m_fTime < start) return false;
-    if (m_fTime > end) return false;
-    return true;
+    return m_fTime < start ? false : (m_fTime > end ? false : true);
 }
 
 TDBase::TKeyFrame& TDBase::TKeyFrame::operator=(const TKeyFrame& other) // 0x13e20

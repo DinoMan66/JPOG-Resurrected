@@ -2,7 +2,7 @@
 #include "ADinopediaState.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ADinopediaState)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ADinopediaState)
 
 bool ADinopediaState::ParentAllowed(ARootState& parent)
 {

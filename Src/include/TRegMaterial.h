@@ -28,7 +28,9 @@ public:
     TRegMaterial* GetNexUsedMaterial();
     TRenderPacket* GetRenderPackets();
     TMaterial* GetMaterial();
-    TOrderTable* GetOrderTable();
+    // inline: the shader DLLs' material destructors (TTerrainMaterialHAL, TGrassMaterialHAL,
+    // TSkinMaterialHAL, TSysMaterialHAL) read +0x10 directly
+    TOrderTable* GetOrderTable() { return m_pOrderTable; }
     unsigned int GetFlags();
 
 private:

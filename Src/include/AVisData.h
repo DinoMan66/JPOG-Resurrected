@@ -1,46 +1,77 @@
 // AVisData (SimJP.exe): the figures of one visitor attraction.
 #ifndef AVISDATA_H
 #define AVISDATA_H
+#include "AUnitStaticData.h"
 #include "TObject.h"
 #include "TLString.h"
 
 using Toshi::TClass;
 using Toshi::TObject;
 
-class AVisData : public Toshi::TObject
+class AUnit;
+class PProperties;
+
+class __declspec(dllexport) AVisData : public AUnitStaticData
 {
     TOSHI_DECLARE_CLASS(AVisData)
 
 public:
-    float GetRangeDuration() const;
-    float GetBaseDuration() const;
-    float GetRangeQuality() const;
-    __declspec(dllexport) float GetBaseQuality() const
+    AVisData();
+
+public:
+    // In-class inline: the original never calls it out of line.
+    float GetRangeDuration() const
+    {
+        return m_fRangeDuration;
+    }
+    // In-class inline: the original never calls it out of line.
+    float GetBaseDuration() const
+    {
+        return m_fBaseDuration;
+    }
+    // In-class inline: the original never calls it out of line.
+    float GetRangeQuality() const
+    {
+        return m_fRangeQuality;
+    }
+    float GetBaseQuality() const
     {
         return m_fBaseQuality;
     }
-    __declspec(dllexport) int GetExpectedVisitorFee() const
+    int GetExpectedVisitorFee() const
     {
         return m_iExpectedVisitorFee;
     }
-    __declspec(dllexport) int GetVisitorFeeStep() const
+    int GetVisitorFeeStep() const
     {
         return m_iVisitorFeeStep;
     }
-    int GetInitialVisitorFee() const;
-    __declspec(dllexport) int GetMaxVisitorFee() const
+    // In-class inline: the original never calls it out of line.
+    int GetInitialVisitorFee() const
+    {
+        return m_iInitialVisitorFee;
+    }
+    int GetMaxVisitorFee() const
     {
         return m_iMaxVisitorFee;
     }
-    __declspec(dllexport) int GetMinVisitorFee() const
+    int GetMinVisitorFee() const
     {
         return m_iMinVisitorFee;
     }
     int GetVisitorCapacityStep() const;
-    int GetInitialVisitorCapacity() const;
+    // In-class inline: the original never calls it out of line.
+    int GetInitialVisitorCapacity() const
+    {
+        return m_iInitialVisitorCapacity;
+    }
     int GetMaxVisitorCapacity() const;
     int GetMinVisitorCapacity() const;
-    float GetDegVisitorRate() const;
+    // In-class inline: the original never calls it out of line.
+    float GetDegVisitorRate() const
+    {
+        return m_fDegVisitorRate;
+    }
     float GetDegTimeRate() const;
     const Toshi::TLString& GetAttractionName(int index) const;
 
@@ -60,7 +91,14 @@ private:
     /* 0x34 */ float m_fRangeQuality;
     /* 0x38 */ float m_fBaseDuration;
     /* 0x3C */ float m_fRangeDuration;
-    /* 0x40 */ Toshi::TLString m_aAttractionNames[1];
+    /* 0x40 */ Toshi::TLString m_aAttractionNames[4];
+    /* 0x50 */ int m_unk50[3];
+
+public:
+    virtual void Initialise(PProperties const *);
+
+public:
+    void InitialiseNames(AUnit &);
 };
 
 #endif

@@ -1,7 +1,14 @@
 // PGUIHorizontalSplit accessors. The original file name is not in the binary's strings.
 #define PGUICORE_EXPORTS
+#include "TGUIPropertySpecSimple.h"
 #include "PGUIHorizontalSplit.h"
 #include "PPropertyValue.h"
+#include "TNewDelete.h"
+#include "TGUIWidgetInfo.h"
+#include "TGUIPropertySpec.h"
+#include "TSystem.h"
+#include "TGUIInterface.h"
+#include "TGUIStateVarInfo.h"
 
 Toshi::TSortedArray<Toshi::TGUIPropertySpec*, Toshi::TGUIPropertySpec::Comparator>* PGUIHorizontalSplit::ms_oPropertySetOrdered;
 Toshi::TArray<Toshi::TGUIPropertySpec*>* PGUIHorizontalSplit::ms_oPropertySet;
@@ -93,8 +100,74 @@ PGUIHorizontalSplit::PGUIHorizontalSplit(const PGUIHorizontalSplit& other)
 
 bool PGUIHorizontalSplit::Val_stretchtop_property(const PPropertyValue& value)
 {
-    if (!value.CanBeType(PPropertyValue::TYPE_FLOAT)) {
-        return false;
+    return value.CanBeType(PPropertyValue::TYPE_FLOAT) && value.GetFloat() >= 0.0f;
+}
+
+Toshi::TClass PGUIHorizontalSplit::m_sClass("PGUIHorizontalSplit", &PGUIPanel::m_sClass, PGUIHorizontalSplit::CreateObject, PGUIHorizontalSplit::CreateObjectInPlace,
+                                            PGUIHorizontalSplit::InitialiseStatic, PGUIHorizontalSplit::DeinitialiseStatic, 0x10000);
+
+Toshi::TObject* __stdcall PGUIHorizontalSplit::CreateObjectInPlace(void* memory)
+{
+    return new (memory) PGUIHorizontalSplit;
+}
+
+Toshi::TObject* __stdcall PGUIHorizontalSplit::CreateObject()
+{
+    return new PGUIHorizontalSplit;
+}
+
+Toshi::TClass& PGUIHorizontalSplit::GetClass() const
+{
+    return m_sClass;
+}
+
+// Copies the base class's properties and adds its own, then registers the class with the GUI
+void __stdcall PGUIHorizontalSplit::InitialiseStatic()
+{
+    int sortHint = 0;
+    ms_oPropertySet = new Toshi::TArray<Toshi::TGUIPropertySpec*>;
+    ms_oPropertySetOrdered = new Toshi::TSortedArray<Toshi::TGUIPropertySpec*, Toshi::TGUIPropertySpec::Comparator>;
+    for (Toshi::TArray<Toshi::TGUIPropertySpec*>::Iterator it = PGUIPanel::ms_oPropertySet->Begin(); it.IsValid(); ++it) {
+        Toshi::TGUIPropertySpec* property = (*it)->Clone();
+        ms_oPropertySet->Add(property);
+        ms_oPropertySetOrdered->Add(property);
     }
-    return value.GetFloat() >= 0.0f;
+
+    Toshi::TGUIPropertySpec* spec;
+    spec = new Toshi::TGUIPropertySpecSimple(Toshi::TSystem::GetCStringPool()->Get("stretchtop"),
+        static_cast<Toshi::TGUIPropertySpecSimple::Setter>(&PGUIHorizontalSplit::Set_stretchtop_property),
+        static_cast<Toshi::TGUIPropertySpecSimple::Getter>(&PGUIHorizontalSplit::Get_stretchtop_property),
+        PPropertyValue::TYPE_FLOAT, true, &m_sClass, sortHint++);
+    ms_oPropertySet->Add(spec);
+    ms_oPropertySetOrdered->Add(spec);
+
+    spec = new Toshi::TGUIPropertySpecSimple(Toshi::TSystem::GetCStringPool()->Get("stretchbottom"),
+        static_cast<Toshi::TGUIPropertySpecSimple::Setter>(&PGUIHorizontalSplit::Set_stretchbottom_property),
+        static_cast<Toshi::TGUIPropertySpecSimple::Getter>(&PGUIHorizontalSplit::Get_stretchbottom_property),
+        PPropertyValue::TYPE_FLOAT, true, &m_sClass, sortHint++);
+    ms_oPropertySet->Add(spec);
+    ms_oPropertySetOrdered->Add(spec);
+
+    ms_widget_info->GetComponentNameSet().Add(Toshi::TSystem::GetCStringPool()->Get("background"));
+    ms_widget_info->GetComponentNameSet().Add(Toshi::TSystem::GetCStringPool()->Get("splitter"));
+    ms_widget_info->SetWidgetName(Toshi::TSystem::GetCStringPool()->Get("PGUIHorizontalSplit"));
+    ms_widget_info->SetWidgetLabel(Toshi::TSystem::GetCStringPool()->Get("Horizontal Splitter"));
+    ms_widget_info->SetProperties(ms_oPropertySetOrdered);
+    ms_widget_info->AddStateVars(PGUIPanel::ms_widget_info->GetStateVarSet());
+    ms_widget_info->SetConcrete(true);
+    ms_widget_info->GetComponentNameSet().SetCapacity(ms_widget_info->GetComponentCount());
+    Toshi::TGUIInterface::AddWidgetClass(*ms_widget_info);
+}
+
+// Frees the widget info and the property specs that InitialiseStatic made
+void __stdcall PGUIHorizontalSplit::DeinitialiseStatic()
+{
+    delete ms_widget_info;
+    for (Toshi::TArray<Toshi::TGUIPropertySpec*>::Iterator it = ms_oPropertySet->Begin(); it.IsValid(); ++it) {
+        delete *it;
+    }
+    delete ms_oPropertySet;
+    delete ms_oPropertySetOrdered;
+    ms_oPropertySet = 0;
+    ms_oPropertySetOrdered = 0;
 }

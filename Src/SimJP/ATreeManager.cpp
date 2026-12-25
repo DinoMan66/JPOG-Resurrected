@@ -2,16 +2,12 @@
 #include "ATreeManager.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ATreeManager)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ATreeManager)
 
 void ATreeManager::OnActivate()
 {
 }
 
-Toshi::TLightingNode* ATreeManager::GetLightingNode()
-{
-    return g_85027c;
-}
 
 void ATreeManager::FillType2Cache(unsigned int first, unsigned short a, unsigned short b)
 {

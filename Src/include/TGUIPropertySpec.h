@@ -35,9 +35,9 @@ public:
     bool operator==(const TGUIPropertySpec& other);
 
     const TClass* GetType() const;
-    void SetType(const TClass* type);
+    void SetType(const TClass* type) { m_pType = type; }     // inline: TGUIStyle::DeclareParameter
     const TPCString& GetName() const;
-    void SetName(const TPCString& name);
+    void SetName(const TPCString& name) { m_oName = name; }
     const TClass* GetSourceClass() const { return m_pSourceClass; }
     int GetSortHint() const;
     bool AllowsAutoInstall() const;
@@ -69,6 +69,14 @@ private:
         const TClass* m_pBaseClass; // +0x1C otherwise
     };
     TPCString* m_aEnumNames;        // +0x20 m_iEnumCount names
+
+    friend struct Comparator;
+};
+
+// Property sets are ordered by the name of the property
+struct TGUIPropertySpec::Comparator
+{
+    static int Compare(const TGUIPropertySpec* a, const TGUIPropertySpec* b) { return a->m_oName.Compare(b->m_oName); }
 };
 
 } // namespace Toshi

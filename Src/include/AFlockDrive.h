@@ -18,6 +18,8 @@ protected:
 public:
     AFlockDrive();
     virtual ~AFlockDrive();
+protected:
+    virtual float Need(AActiveUnit const &);
 };
 
 #endif

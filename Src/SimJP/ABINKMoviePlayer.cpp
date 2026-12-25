@@ -1,5 +1,6 @@
 // ABINKMoviePlayer (SimJP.exe)
 #include "ABINKMoviePlayer.h"
+#include "BinkAudioVideo.h"
 
 bool Toshi::ABINKMoviePlayer::CanRenderTiles()
 {
@@ -35,8 +36,6 @@ Toshi::TTextureResource* Toshi::ABINKMoviePlayer::GetTexture()
 {
     return m_apTextures[m_iCurrentTexture];
 }
-
-extern "C" __declspec(dllimport) int __stdcall BinkDoFrame(struct BINK* bink);
 
 namespace Toshi
 {

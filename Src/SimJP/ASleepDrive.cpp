@@ -1,8 +1,9 @@
 // ASleepDrive: the drive of a unit to sleep.
 #include "ASleepDrive.h"
 #include "TNewDelete.h"
+#include "AActiveUnit.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ASleepDrive)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ASleepDrive)
 
 float ASleepDrive::Avail(const AActiveUnit& unit)
 {
@@ -18,4 +19,9 @@ ASleepDrive::ASleepDrive()
 
 ASleepDrive::~ASleepDrive()
 {
+}
+
+float ASleepDrive::Need(const AActiveUnit& unit)
+{
+    return unit.GetVar(3);
 }

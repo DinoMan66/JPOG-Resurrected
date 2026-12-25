@@ -2,6 +2,7 @@
 #ifndef AWALLUNITNODE_H
 #define AWALLUNITNODE_H
 #include "TObject.h"
+#include "TQList.h"
 #include "TVector.h"
 #include "AWallManager.h"
 
@@ -9,30 +10,94 @@ class AUnitBuilding;
 
 class AUnit;
 
-class AWallUnitNode : public Toshi::TObject
+class __declspec(dllexport) AWallUnitNode : public Toshi::TQList<AWallUnitNode>::TNode
 {
-    TOSHI_DECLARE_CLASS(AWallUnitNode)
     friend class AActiveUnit;
+    friend class ASafariLayingState;
+    friend class AWallManager;
 
 public:
-    bool HasBeenChecked() const;
-    void SetChecked(bool checked);
-    eWallDirEnum GetDir();
-    bool IsElectric();
-    void SetElectric(bool electric);
-    unsigned char GetFlareID();
-    void SetFlareID(unsigned char id);
-    unsigned char GetExits() const;
-    void DelExits(unsigned char exits);
-    void AddExits(unsigned char exits);
-    void SetExits(unsigned char exits);
-    bool IsBroken();
-    void SetBroken(bool broken);
-    WALLTYPE GetType();
-    const Toshi::TVector3& GetFacing() const;
-    const Toshi::TVector3& GetPosition() const;
-    AUnitBuilding* GetAddonUnit();
-    bool IsAddon() const;
+    AWallUnitNode();
+    void Init();
+    AUnit* GetWallUnit();
+    void SetPosition(const Toshi::TVector3& position);
+    void SetFacing(const Toshi::TVector3& facing);
+    float GetHealthRatio() const;
+    void DecrHealth(float amount);
+
+public:
+    bool HasBeenChecked() const
+    {
+        return (m_uiFlags & 0x200) != 0;
+    }
+    void SetChecked(bool checked)
+    {
+        SetFlag(0x200, checked);
+    }
+    eWallDirEnum GetDir()
+    {
+        return m_eDir;
+    }
+    bool IsElectric()
+    {
+        return (m_uiFlags & 0x100) != 0;
+    }
+    void SetElectric(bool electric)
+    {
+        SetFlag(0x100, electric);
+    }
+    unsigned char GetFlareID()
+    {
+        return static_cast<unsigned char>(m_uiFlags >> 11);
+    }
+    void SetFlareID(unsigned char id)
+    {
+        m_uiFlags = (m_uiFlags & 0xfff807ff) | (id << 11);
+    }
+    unsigned char GetExits() const
+    {
+        return static_cast<unsigned char>(m_uiFlags);
+    }
+    void DelExits(unsigned char exits)
+    {
+        m_uiFlags &= ~exits;
+    }
+    void AddExits(unsigned char exits)
+    {
+        m_uiFlags |= exits;
+    }
+    void SetExits(unsigned char exits)
+    {
+        m_uiFlags = (m_uiFlags & 0xffffff00) | exits;
+    }
+    bool IsBroken()
+    {
+        return (m_uiFlags & 0x400) != 0;
+    }
+    void SetBroken(bool broken)
+    {
+        SetFlag(0x400, broken);
+    }
+    WALLTYPE GetType()
+    {
+        return m_eType;
+    }
+    const Toshi::TVector3& GetFacing() const
+    {
+        return m_oFacing;
+    }
+    const Toshi::TVector3& GetPosition() const
+    {
+        return m_oPosition;
+    }
+    AUnitBuilding* GetAddonUnit()
+    {
+        return m_pAddonUnit;
+    }
+    bool IsAddon() const
+    {
+        return m_pAddonUnit != 0;
+    }
     void UpgradeNode(bool upgrade);
 
 private:
@@ -41,7 +106,6 @@ private:
     void UpgradeAsNonAddon(bool upgrade);
 
 private:
-    /* 0x04 */ unsigned char m_unk04[4];
     /* 0x08 */ AUnit* m_pUnit;
     /* 0x0C */ Toshi::TVector3 m_oPosition;
     /* 0x18 */ Toshi::TVector3 m_oFacing;
@@ -50,8 +114,20 @@ private:
     /* 0x2C */ AUnitBuilding* m_pAddonUnit;
     /* 0x30 */ unsigned int m_uiFlags;
 
+    // The units that stand for the walls without one of their own, one for each wall size.
+    static AUnit* sm_pPT1Unit;
+    static AUnit* sm_pPT2Unit;
+    static AUnit* sm_pPT3Unit;
+
 public:
     void Destroy();
+    static void __stdcall DestroyStatics();
+    void SetHealth(float health);
+    float GetHealth() const;
+    int GetNumExits() const;
+
+public:
+    static void __stdcall CreateStatics();
 };
 
 #endif

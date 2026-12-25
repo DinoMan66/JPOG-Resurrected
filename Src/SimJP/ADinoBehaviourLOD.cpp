@@ -3,18 +3,18 @@
 #include "ADinoBehaviourLOD.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ADinoBehaviourLOD)
-
-void ADinoBehaviourLOD::UpdateDirective(AActiveUnit* unit)
-{
-}
-
 void ADinoBehaviourLOD::UpdateMate(AActiveUnit* unit)
 {
 }
 
 void ADinoBehaviourLOD::UpdatePlay(AActiveUnit* unit)
 {
+}
+
+// The targeted unit is looked up and not used yet
+void ADinoBehaviourLOD::UpdateCommunicate(AActiveUnit* unit)
+{
+    unit->GetTargetedUnit();
 }
 
 void ADinoBehaviourLOD::UpdateDefend(AActiveUnit* unit)

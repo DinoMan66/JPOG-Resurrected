@@ -43,15 +43,7 @@ public:
         ~Token()
         {
             if (m_type == TOKEN_IDENT || m_type == TOKEN_STRING || m_type == TOKEN_COMMENT)
-#if defined(VAR_H1)
-                ((TPCString*)&m_value)->TPCString::~TPCString();
-#elif defined(VAR_H2)
-                GetStringRef().~TPCString();
-#elif defined(VAR_H3)
-                DestroyString((TPCString*)&m_value);
-#else
                 ((TPCString*)&m_value)->~TPCString();
-#endif
         }
         TPCString& GetStringRef() { return *(TPCString*)&m_value; }
         static void DestroyString(TPCString* s) { s->~TPCString(); }
@@ -84,6 +76,7 @@ public:
     TOSHI_API Token GetNextToken();
     TOSHI_API bool Expect(TokenType type);
     TOSHI_API bool Expect(TokenType type, Token& token);
+    TEmitter<TFileLexerUTF8, ParseError>* GetParseErrorEmitter() { return &m_oParseErrorEmitter; }
 
     unsigned char m_pad04[4];                               // +4
     bool          m_bOutputComments;                        // +8

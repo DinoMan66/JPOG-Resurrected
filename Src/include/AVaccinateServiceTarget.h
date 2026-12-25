@@ -22,13 +22,15 @@ private:
     /* 0x28 */ bool m_abVaccinate[7];
 
 public:
+    // overloads: the compiler lays these out in reverse (see AServiceTarget)
+    virtual bool IsMatch(AServiceTarget& target) const;
     virtual bool IsMatch(AUnit* unit) const;
 
 public:
     virtual bool IsValid() const;
 
 public:
-    AVaccinateServiceTarget();
+    __declspec(dllexport) AVaccinateServiceTarget() {}
     AVaccinateServiceTarget(AUnit* unit);
     virtual ~AVaccinateServiceTarget();
 

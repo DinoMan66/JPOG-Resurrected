@@ -21,6 +21,9 @@ class AVisShopComponent : public AVisComponent
     TOSHI_DECLARE_CLASS(AVisShopComponent)
 
 public:
+    AVisShopComponent();
+
+public:
     virtual AVisitorInterface::VisitorAttractionTypes GetVisitorAttractionType(int index);
     virtual int GetNumAttractionTypes() const;
     virtual AVisitorInterface::VisitorDrive GetPrimaryVisitorDrive() const;
@@ -65,6 +68,23 @@ public:
 public:
     virtual bool Serialise(ASaveData& data);
     virtual bool Deserialise(ASaveData& data);
+
+public:
+    void GetSouvenirTypeScreenName(PPropertyValue&);
+    void CanModifySouvenirType(bool&, bool&);
+    void ModifySouvenirType(const PPropertyValue&);
+    void ModifyBonusType(const PPropertyValue&);
+public:
+    virtual void Initialise(AUnit &, PProperties const *);
+
+public:
+    virtual float GetPathExitDelay(AUnit const &, int);
+
+public:
+    virtual void UnitExitedPath(AUnit &, int);
+
+public:
+    virtual void AffectTemptation(AVisitorTemptation &);
 };
 
 #endif

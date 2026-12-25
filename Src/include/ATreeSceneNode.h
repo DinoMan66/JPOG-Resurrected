@@ -13,6 +13,8 @@ class ATreeSceneNode : public TSceneObject
 public:
     ATreeSceneNode();
     virtual ~ATreeSceneNode();
+    virtual bool Render(TScene& scene);
+    virtual bool Update(TScene& scene);
 };
 }
 

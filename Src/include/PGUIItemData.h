@@ -5,6 +5,7 @@
 #ifndef PGUIITEMDATA_H
 #define PGUIITEMDATA_H
 #include "PGUIAPI.h"
+#include "PGUIPropertyValueFactory.h"
 #include "TNodeList.h"
 #include "TObject.h"
 
@@ -16,49 +17,98 @@ class TGUIStyle;
 class TGUIWidget;
 }
 
-// Base of the item and row data classes: a Toshi object that supplies property values (the exported
-// constructors and the three vtable slots are not written yet)
-class PGUI_API PGUIPropertyValueFactory : public Toshi::TObject
+class PGUI_API PGUIItemData : public Toshi::TNodeList<PGUIItemData>::TNode
 {
 public:
-    PPropertyValue* AllocateValueArray(int count);
-};
+    virtual ~PGUIItemData();                    // slot 0
+    virtual PGUIItemData* Clone() const;        // slot 1
 
-class PGUI_API PGUIItemData : public PGUIPropertyValueFactory, public Toshi::TNodeList<PGUIItemData>::TNode
-{
-public:
+#ifdef PGUICORE_EXPORTS
+    PGUIItemData(int parameterCount, unsigned int state);
+#else
+    // inline here: SimJP does not import the constructor
+    PGUIItemData(int parameterCount, unsigned int state)
+    {
+        m_pParameterValues = PGUIPropertyValueFactory::GetSingleton()->AllocateValueArray(parameterCount);
+        m_uState = state;
+    }
+#endif
+    PGUIItemData(const PPropertyValue& value, unsigned int state);
+
     bool CanSelect() const;
     // Replaces the bits in the mask by the same bits of the value
-    void SetState(unsigned int mask, unsigned int value) { m_uState = (m_uState & ~mask) | (value & mask); }
+    void SetState(unsigned int mask, unsigned int value) { m_uState = (m_uState & ~mask) | (mask & value); }
     void SetState(unsigned int mask, bool set);
-    void RemoveState(unsigned int mask);
-    void AddState(unsigned int mask);
-    void SetState(unsigned int state);
+    void RemoveState(unsigned int mask) { m_uState &= ~mask; }
+    void AddState(unsigned int mask) { m_uState |= mask; }
+    void SetState(unsigned int state) { m_uState = state; }
     unsigned int GetState() { return m_uState; }
+#ifdef PGUICORE_EXPORTS
     PPropertyValue* GetParameterValues();
+#else
+    // inline here: SimJP reads the member and does not import the function
+    PPropertyValue* GetParameterValues() { return m_pParameterValues; }
+#endif
+    void UpdateWidget(Toshi::TGUIWidget* widget);
+
+protected:
+    PGUIItemData(const PGUIItemData& other)
+    {
+        m_pParameterValues = other.m_pParameterValues;
+        m_uState = other.m_uState;
+    }
+
+protected:
+    PPropertyValue* m_pParameterValues;         // +0x10
 
 private:
-    PPropertyValue* m_pParameterValues;         // +0x10
     unsigned int m_uState;                      // +0x14
 };
 
 class PGUI_API PGUIMenuTreeItem : public PGUIItemData
 {
 public:
+    PGUIMenuTreeItem(PGUIMenuTreeItemStyle* style, int parameterCount, unsigned int state);
+    PGUIMenuTreeItem(PGUIMenuTreeItemStyle* style, const Toshi::TLString& label);
+    virtual ~PGUIMenuTreeItem();                // slot 0
+    virtual PGUIMenuTreeItem* Clone() const;    // slot 1
+
+#ifdef PGUICORE_EXPORTS
     PGUIMenuTreeItemStyle* GetStyle() const;
-    PGUIMenuTreeItem* GetParent() const;
+#else
+    // inline here: SimJP reads the member and does not import the function
+    PGUIMenuTreeItemStyle* GetStyle() const { return m_pStyle; }
+#endif
+    PGUIMenuTreeItem* GetParent() const
+    {
+        return m_pParent;
+    }
     void SetStyle(PGUIMenuTreeItemStyle* style);
     void SetParent(PGUIMenuTreeItem* parent);
     bool IsParentOf(PGUIMenuTreeItem* item) const;
     void AddItem(PGUIMenuTreeItem* item);
+    PGUIMenuTreeItem* AddItem(const Toshi::TLString& label, unsigned int state);
     void RemoveItem(PGUIMenuTreeItem* item);
     void DeleteItem(PGUIMenuTreeItem* item);
     PGUIMenuTreeItem* ChooseNextItem(int direction);
     PGUIMenuTreeItem* ChooseChildItem();
     PGUIMenuTreeItem* FindChildItem(int index);
+    PGUIMenuTreeItem* FindChildItem(const Toshi::TLString& label, bool recursive);
+    // Calls enter for every item below this one before its own children and leave after them; filter, if
+    // given, is called for this item first and stops the walk when it returns false. (Parameter names invented.)
+    void RecurseTree(bool (__stdcall* enter)(PGUIMenuTreeItem*, void*), bool (__stdcall* leave)(PGUIMenuTreeItem*, void*),
+        bool (__stdcall* filter)(PGUIMenuTreeItem*, void*), void* data);
     const Toshi::TNodeList<PGUIItemData>& GetChildren() const { return m_oChildren; }
 
+protected:
+    PGUIMenuTreeItem(const PGUIMenuTreeItem& other);
+
 private:
+    friend class PGUIDiscMenuDialog;
+    friend class PGUIMenuBar;
+    friend class PGUIMenuDialog;
+    friend class PGUIMenuTree;
+
     PGUIMenuTreeItemStyle* m_pStyle;            // +0x18
     PGUIMenuTreeItem* m_pParent;                // +0x1C
     Toshi::TNodeList<PGUIItemData> m_oChildren; // +0x20
@@ -81,7 +131,12 @@ public:
     Toshi::TGUIWidget* GetPreviousMenuTemplate() const;
     Toshi::TGUIStyle* GetNextItemStyle() const;
     Toshi::TGUIStyle* GetCurrentItemSelectedStyle() const;
+#ifdef PGUICORE_EXPORTS
     Toshi::TGUIStyle* GetCurrentItemStyle() const;
+#else
+    // inline here: SimJP reads the member and does not import the function
+    Toshi::TGUIStyle* GetCurrentItemStyle() const { return m_pCurrentItemStyle; }
+#endif
     int GetParameterCount() const;
     Toshi::TGUIStyle* GetItemStyle(DisplayLevel level) const;
     Toshi::TGUIStyle* GetSelectedItemStyle(DisplayLevel level) const;

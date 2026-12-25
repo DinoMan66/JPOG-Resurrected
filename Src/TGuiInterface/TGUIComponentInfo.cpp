@@ -1,6 +1,6 @@
 // Z:\Toshi\Source\TGUI - TGUIComponentInfo. The original file name is not in the binary's strings.
 #define TGUIINTERFACE_EXPORTS
-#define SETCAP 6
+#include "TNewDelete.h"
 #include "TGUIComponentInfo.h"
 
 namespace Toshi {
@@ -13,7 +13,7 @@ TGUIComponentInfo::TGUIComponentInfo()
 
 TGUIComponentInfo::~TGUIComponentInfo()
 {
-    if (IsLinked()) {
+    if (IsLinked() == true) {
         GetList()->Remove(this);
     }
 }
@@ -21,7 +21,7 @@ TGUIComponentInfo::~TGUIComponentInfo()
 void TGUIComponentInfo::SetComponentName(const TPCString& name)
 {
     m_oComponentName = name;
-    m_pClass = TClass::Find(m_oComponentName.GetCString().GetString(0), 0);
+    m_pClass = TClass::Find(m_oComponentName->GetString(0), 0);
 }
 
 void TGUIComponentInfo::SetComponentLabel(const TPCString& label)
@@ -32,11 +32,6 @@ void TGUIComponentInfo::SetComponentLabel(const TPCString& label)
 void TGUIComponentInfo::AddElementName(const TPCString& name)
 {
     m_aElementNames.AddEmpty() = name;
-}
-
-const TPCString& TGUIComponentInfo::GetComponentName() const
-{
-    return m_oComponentName;
 }
 
 const TPCString& TGUIComponentInfo::GetComponentLabel() const

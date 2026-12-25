@@ -66,8 +66,7 @@ void TIndexBlockResource::Invalidate()
 }
 
 TIndexBlockResource::TIndexBlockResource()
-    : m_pFactory(0), m_uiFlags(0), m_usMaxIndices(0), m_unk3C(0), m_uiIndicesUsed(0), m_uiLockCount(0), m_unk48(0),
-      m_usUnk4C(0), m_pD3DIndexBuffer(0)
+    : m_pFactory(0), m_uiFlags(0), m_usMaxIndices(0), m_unk3C(0), m_uiIndicesUsed(0), m_uiLockCount(0), m_unk48(0)
 {
 }
 
@@ -94,18 +93,19 @@ bool TIndexBlockResource::DetachPool(TIndexPoolResource* pool)
 
 bool TIndexBlockResource::CanFit(TIndexPoolResource* pool)
 {
-    if ((m_uiFlags & 1) == 0)
-    {
-        if ((m_uiFlags & 4) != 0)
-        {
-            if ((pool->GetFlags() & 4) != 0)
-                return true;
-        }
-    }
-    else
+    if ((m_uiFlags & 1) != 0)
     {
         if ((pool->GetFlags() & 1) != 0)
-            return m_uiIndicesUsed + pool->GetNumIndices() < m_usMaxIndices;
+        {
+            return m_uiIndicesUsed + pool->GetNumIndices() < m_usMaxIndices ? true : false;
+        }
+    }
+    else if ((m_uiFlags & 4) != 0)
+    {
+        if ((pool->GetFlags() & 4) != 0)
+        {
+            return true;
+        }
     }
     return false;
 }
@@ -116,10 +116,10 @@ void TIndexBlockResource::DestroyHAL()
 {
     TMemory::HALMemInfo before;
     TMemory::GetHALMemInfo(before);
-    if (m_pD3DIndexBuffer != 0)
+    if (m_oHAL.m_pD3DIndexBuffer != 0)
     {
-        SAFE_RELEASE(m_pD3DIndexBuffer);
-        m_pD3DIndexBuffer = 0;
+        SAFE_RELEASE(m_oHAL.m_pD3DIndexBuffer);
+        m_oHAL.m_pD3DIndexBuffer = 0;
     }
     TMemory::HALMemInfo after;
     TMemory::GetHALMemInfo(after);
@@ -142,7 +142,7 @@ bool TIndexBlockResource::CreateHAL()
     if (renderer->GetCurrentDevice()->SupportsHardwareTransfomations() == false)
         usage |= D3DUSAGE_SOFTWAREPROCESSING;
     int pool = ((m_uiFlags & 1) != 0) ? D3DPOOL_MANAGED : D3DPOOL_DEFAULT;
-    long result = renderer->GetD3DDevice()->CreateIndexBuffer(length, usage, D3DFMT_INDEX16, pool, (void**)&m_pD3DIndexBuffer);
+    long result = renderer->GetD3DDevice()->CreateIndexBuffer(length, usage, D3DFMT_INDEX16, pool, (void**)&m_oHAL.m_pD3DIndexBuffer);
     TRenderD3DInterface::TD3DAssert(result, "Unable to create a new index buffer!");
     if (result < 0)
         return false;
@@ -162,11 +162,10 @@ bool TIndexBlockResource::Create(TIndexFactoryResource* factory, unsigned short 
 
 void TIndexBlockResource::Unlock()
 {
-    if (m_uiLockCount > 0)
-    {
-        TRenderD3DInterface::TD3DAssert(m_pD3DIndexBuffer->Unlock(), "Couldn't unlock stream index buffer!");
-        m_uiLockCount--;
-    }
+    if (m_uiLockCount <= 0)
+        return;
+    TRenderD3DInterface::TD3DAssert(m_oHAL.m_pD3DIndexBuffer->Unlock(), "Couldn't unlock stream index buffer!");
+    m_uiLockCount--;
 }
 
 TIndexBlockResource::~TIndexBlockResource()
@@ -175,5 +174,15 @@ TIndexBlockResource::~TIndexBlockResource()
 
 TOSHI_DEFINE_CLASS(TIndexBlockResource, TResource)
 TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(TIndexBlockResource)
+
+bool TIndexBlockResource::GetHAL(HALBuffer* buffer)
+{
+    if (Validate() == true)
+    {
+        *buffer = m_oHAL;
+        return true;
+    }
+    return false;
+}
 
 } // namespace Toshi

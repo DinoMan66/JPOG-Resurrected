@@ -20,6 +20,20 @@ public:
 public:
     AFrontEndMovieState();
     virtual ~AFrontEndMovieState();
+
+private:
+    /* 0x50 */ float m_fUnk50; // not recovered yet (OnActivate sets 10)
+public:
+    virtual bool OnUpdate(float);
+
+public:
+    virtual void OnInsertion();
+
+public:
+    virtual void OnActivate();
+
+public:
+    virtual void OnDeactivate();
 };
 
 #endif

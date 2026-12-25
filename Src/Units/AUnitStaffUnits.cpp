@@ -48,11 +48,6 @@ bool AUnitBalloon::ExecuteOrder_JumpToBalloonRideDepot()
     return true;
 }
 
-ABalloonSteer& AUnitBalloon::GetBalloonSteer()
-{
-    return *static_cast<ABalloonSteer*>(m_pSteer);
-}
-
 bool AUnitBalloon::IsOrderAllowed_TakePhotos()
 {
     return GetBalloonSteer().m_unk268 == 9;
@@ -75,8 +70,25 @@ TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AUnitRanger)
 TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AUnitWaypoint)
 TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AUnitBalloonRide)
 
+AUnitOrders* AUnitBalloon::ms_poUnitOrders;
+
+AUnitOrders* __stdcall AUnitBalloon::StaticGetOrders()
+{
+    if (!ms_poUnitOrders) {
+        const AUnitOrders* unitOrders = AUnit::StaticGetOrders();
+        ms_poUnitOrders = new AUnitOrders(*unitOrders);
+        InsertOrders();
+    }
+    return ms_poUnitOrders;
+}
+
 void __stdcall AUnitBalloon::DeinitialiseStatic()
 {
+}
+
+void __stdcall AUnitBalloon::InitialiseStatic()
+{
+    StaticGetOrders();
 }
 
 TObject* __stdcall AUnitBalloon::CreateObjectInPlace(void* p)

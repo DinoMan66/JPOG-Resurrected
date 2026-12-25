@@ -2,8 +2,36 @@
 #include "ASafariSteer.h"
 #include "AUnitVehicle.h"
 #include "TNewDelete.h"
+#include "AApplication.h"
+#include "ARootTask.h"
+#include "AParticleSystem.h"
+#include "ASoundManager.h"
+#include "AVisSafariComponent.h"
+#include "AActiveUnit.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AUnitVehicle)
+Toshi::TClass& AUnitVehicle::GetClass() const
+{
+    return m_sClass;
+}
+
+Toshi::TObject* __stdcall AUnitVehicle::CreateObject()
+{
+    return new AUnitVehicle;
+}
+
+Toshi::TObject* __stdcall AUnitVehicle::CreateObjectInPlace(void* p)
+{
+    return new (p) AUnitVehicle;
+}
+
+void __stdcall AUnitVehicle::InitialiseStatic()
+{
+    StaticGetOrders();
+}
+
+void __stdcall AUnitVehicle::DeinitialiseStatic()
+{
+}
 
 void AUnitVehicle::ResetMinMailSpamTime()
 {
@@ -57,11 +85,6 @@ bool AUnitVehicle::SoundState_IsEngineRunning()
 int AUnitVehicle::GetInactiveReason()
 {
     return m_iInactiveReason;
-}
-
-ALocator* AUnitVehicle::GetVisitorAttachPoint()
-{
-    return m_pVisitorAttachPoint;
 }
 
 bool AUnitVehicle::HasBeenRemoved()
@@ -140,7 +163,7 @@ void AUnitVehicle::AllowUserControl(bool allow)
 
 bool AUnitVehicle::ExecuteOrder_JumpToSafariDepot()
 {
-    f4d49b0();
+    JumpToDepot();
     return true;
 }
 
@@ -149,38 +172,26 @@ void AUnitVehicle::SetState_TRexAttack()
     m_bTRexAttack = true;
 }
 
-void AUnitVehicle::SoundState_StartEngine()
-{
-    if (m_iEngineState == 0)
-    {
-        f4d9350();
-    }
-}
-
 void AUnitVehicle::ActivateJeepRemoveState()
 {
     if (m_cJeepState == 0)
     {
-        m_cJeepState = 7;
+        m_cJeepState = 9;
     }
     else
     {
-        m_cJeepState = 9;
+        m_cJeepState = 7;
     }
 }
 
 bool AUnitVehicle::IsUnitBegingRescuedByVehicle(AUnit* unit)
 {
-    return m_pOwnerComponent->f4fafe0(unit);
+    return static_cast<AVisRideComponent*>(m_pOwnerComponent)->IsUnitRescued(static_cast<AVisibleUnit*>(unit));
 }
 
 bool AUnitVehicle::FinishedBurning()
 {
-    if (m_cJeepState != 0 && m_cJeepState != 6)
-    {
-        return false;
-    }
-    return true;
+    return m_cJeepState == 0 || m_cJeepState == 6;
 }
 
 bool AUnitVehicle::Imp_ExecuteOrder_DriveControlOrder()
@@ -213,4 +224,76 @@ extern float g_8c5460;
 float AUnitVehicle::GetVisibility() const
 {
     return g_8c5460;
+}
+
+// The steer of a vehicle is the safari steer (see GetSteerClass).
+void AUnitVehicle::CmdRemoveUserControl()
+{
+    static_cast<ASafariSteer*>(m_pSteer)->Command_SetUserControl(false);
+}
+
+bool AUnitVehicle::CmdRequestUserControl()
+{
+    static_cast<ASafariSteer*>(m_pSteer)->Command_SetUserControl(true);
+    return true;
+}
+
+bool AUnitVehicle::ExecuteOrder_DriveControlOrder()
+{
+    return Imp_ExecuteOrder_DriveControlOrder();
+}
+
+bool AUnitVehicle::IsOrderAllowed_DriveControlOrder()
+{
+    return Imp_IsOrderAllowed_DriveControlOrder();
+}
+
+bool AUnitVehicle::IsUnitInBuilding()
+{
+    return static_cast<ASafariSteer*>(m_pSteer)->IsRideComplete();
+}
+
+bool AUnitVehicle::UserHasControl() const
+{
+    return static_cast<ASafariSteer*>(m_pSteer)->IsSteerState(6);    // steer state 6: driven by the user (inferred)
+}
+
+bool AUnitVehicle::IsJeepInactive()
+{
+    if (!static_cast<ASafariSteer*>(m_pSteer)->HasFuelLeft() || m_cJeepState != 0)
+    {
+        return true;
+    }
+    return false;
+}
+
+void AUnitVehicle::OnDestroy()
+{
+    if (m_pParticles != 0)
+    {
+        g_oApplication.GetRootTask()->GetParticleSystem()->StopParticles(m_pParticles);
+        m_pParticles = 0;
+    }
+    AUnitStaff::OnDestroy();
+}
+
+void AUnitVehicle::SignalGarageDoor(bool open)
+{
+    AVisibleUnit* depot = static_cast<AVisibleUnit*>(GetDepot());
+    static_cast<AVisSafariComponent*>(depot->GetComponent(AVisSafariComponent::m_sClass))->SetGarageDoorState(open);
+}
+
+void AUnitVehicle::PlaySound_Horn()
+{
+    g_oApplication.GetRootTask()->GetSoundSystem()->PlaySound3D(0x2C3, GetSteerPointer()->GetPosition());
+}
+
+void AUnitVehicle::PlaySound_Explosion()
+{
+    g_oApplication.GetRootTask()->GetSoundSystem()->PlaySound3D(0x2D6, GetSteerPointer()->GetPosition());
+}
+
+float AUnitVehicle::GetNormalisedFuelLeft()
+{
+    return static_cast<ASafariSteer*>(GetSteerPointer())->GetNormalisedFuelLeft();
 }

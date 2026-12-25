@@ -738,15 +738,6 @@ const bool TInputDXDeviceKeyboard::BindToDIDevice(HWND hwnd, const DIDEVICEINSTA
     return true;
 }
 
-BOOL __stdcall TInputDXDeviceKeyboard::EnumObjectCallback(const DIDEVICEOBJECTINSTANCEA* object, void* context)   // 0x2a60
-{
-    TInputDXDeviceKeyboard* keyboard = (TInputDXDeviceKeyboard*)context;
-    int doodad = TranslateDXToDoodad(object->dwOfs);
-    if (doodad >= 0x20000 && doodad < 0x20080)
-        keyboard->m_aKeyNames[doodad - 0x20000] = TSystem::GetLocale()->GetTemporary(TWString(object->tszName));
-    return DIENUM_CONTINUE;
-}
-
 TOSHI_DEFINE_CLASS(TInputDXDeviceKeyboard, TInputDeviceKeyboard)
 
 void TInputDXDeviceKeyboard::SetUp(int key)                 // 0x2ba0

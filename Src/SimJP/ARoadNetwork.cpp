@@ -2,7 +2,7 @@
 #include "ARoadNetwork.h"
 #include "TNewDelete.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(ARoadNetwork)
+TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ARoadNetwork)
 
 void ARoadNetwork::StepRecompute()
 {
@@ -12,15 +12,7 @@ void ARoadNetwork::Recompute()
 {
 }
 
-ARoadAddonType* ARoadNetwork::GetRoadAddonType(int index)
-{
-    return m_apAddonTypes[index];
-}
 
-AUnitFactoryUnitType* ARoadNetwork::GetUnitTypeForRoad()
-{
-    return g_850830;
-}
 
 ARoadNetwork* ARoadNetwork::GetRoadNetwork()
 {

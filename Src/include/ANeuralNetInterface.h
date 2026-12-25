@@ -2,6 +2,8 @@
 #ifndef ANEURALNETINTERFACE_H
 #define ANEURALNETINTERFACE_H
 #include "ANeuralNet.h"
+#include "ANeuralNetFile.h"
+#include "TCString.h"
 
 using Toshi::TClass;
 using Toshi::TObject;
@@ -9,6 +11,18 @@ using Toshi::TObject;
 class ANeuralNetInterface : public Toshi::TObject
 {
     TOSHI_DECLARE_CLASS(ANeuralNetInterface)
+
+public:
+    ANeuralNetInterface();
+    virtual ~ANeuralNetInterface();
+    void __cdecl CreateNet(int numInputs, int numOutputs, int numHiddenLayers, ...);
+    void CreateNet(int numInputs, int numOutputs, int numHiddenLayers, const int* layerSizes);
+    void DestroyNet();
+    bool LoadNet(const Toshi::TCString& fileName);
+    bool LoadNet(ANeuralNetFile& file);
+    ANeuralNetFile* ReadNet(const Toshi::TCString& fileName);
+    void SaveNet(const Toshi::TCString& fileName);
+    void ClearOutputArray();
 
 public:
     float* GetOutputArray();
@@ -22,7 +36,7 @@ public:
     void LearnIteration();
 
 private:
-    /* 0x04 */ unsigned char m_unk04[4];
+    /* 0x04 */ ANeuralNetFile* m_pFile;             // name: caller (LoadNet, SaveNet)
     /* 0x08 */ ANeuralNet* m_pNeuralNet;
     /* 0x0C */ int m_iNumInputs;
     /* 0x10 */ int m_iNumOutputs;

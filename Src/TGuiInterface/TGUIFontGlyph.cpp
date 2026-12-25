@@ -31,4 +31,11 @@ TGUIFontGlyph::~TGUIFontGlyph()
 {
 }
 
+TGUIFontGlyph::TGUIFontGlyph(short texture, const TPCString& name, int x, int y, int width, int height, unsigned short character,
+                             short baseline, short kerningLeft, short kerningRight)
+    : TGUITextureSection(texture, name, x, y, width, height, 0, false, false, false), m_usCharacter(character), m_sBaseline(baseline),
+      m_sKerningLeft(kerningLeft), m_sKerningRight(kerningRight)
+{
+}
+
 } // namespace Toshi

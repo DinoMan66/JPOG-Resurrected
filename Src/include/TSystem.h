@@ -12,12 +12,16 @@ class TCString;
 struct TDateTime;
 typedef unsigned short TWChar;
 
-class TSystem
+struct TOSHI_EXPORT TSystem
 {
-public:
     TOSHI_API static TWChar* __stdcall GetTempWString();
     TOSHI_API static char* __stdcall GetTempCString();
+#ifdef TOSHI_KERNEL_BUILD
     TOSHI_API static unsigned char* __stdcall GetScratchMem();
+#else
+    // inline here: SimJP imports the member and not the function
+    static unsigned char* __stdcall GetScratchMem() { return ms_aScratchMem; }
+#endif
     TOSHI_API static const char* __stdcall StringFindChar(const char*, char);
     TOSHI_API static const TWChar* __stdcall StringCharToUnicode(TWChar*, const char*, int);
     TOSHI_API static const char* __stdcall StringUnicodeToChar(char*, const TWChar*, int);
@@ -49,7 +53,11 @@ private:
     TOSHI_API static TLocale* ms_poLocale;
     TOSHI_API static TWStringPool* ms_poTWStringPool;
     TOSHI_API static TCStringPool* ms_poTCStringPool;
+#ifdef TOSHI_KERNEL_BUILD
     TOSHI_API static unsigned char* ms_aScratchMem;
+#else
+    TOSHI_API static unsigned char ms_aScratchMem[];
+#endif
 };
 
 } // namespace Toshi

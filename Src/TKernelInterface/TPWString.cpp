@@ -36,7 +36,7 @@ int TPWString::Compare(const TPWString& other) const
 TWString __stdcall operator+(const TWString& a, const TPWString& b)
 {
     TWString result(a);
-    result += b.GetWString();
+    result += *b;
     return result;
 }
 

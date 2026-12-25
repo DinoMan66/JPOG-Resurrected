@@ -1,4 +1,6 @@
 // AHatcheryComponent: the hatchery that produces dinosaurs.
+#include "AAccessorTable.h"
+#include "ABaseAccessor.h"
 #include "AHatcheryComponent.h"
 #include "PPropertyValue.h"
 #include "ADinoInfo.h"
@@ -6,8 +8,11 @@
 
 extern APlayerInfo* g_85004c;
 #include "TNewDelete.h"
+#include "AParkManager.h"
+#include "ADNAManager.h"
+#include "ADinoList.h"
 
-TOSHI_DEFINE_CLASS_FUNCTIONS(AHatcheryComponent)
+TOSHI_DEFINE_CLASS_FACTORY_CONCRETE(AHatcheryComponent)
 
 int AHatcheryComponent::GetMaxDinoTypes() const
 {
@@ -16,11 +21,12 @@ int AHatcheryComponent::GetMaxDinoTypes() const
 
 const ADinoInfo* AHatcheryComponent::GetCurrentDinoInfo() const
 {
+    const ADinoInfo* dinoInfo = g_850064->m_aDinoInfo;
     if (m_iCurrentDinoType == -1)
     {
         return 0;
     }
-    return &g_850064->m_aDinoInfo[m_iCurrentDinoType];
+    return &dinoInfo[m_iCurrentDinoType];
 }
 
 void AHatcheryComponent::DinoCostHit()
@@ -33,7 +39,7 @@ void AHatcheryComponent::CancelDinoProductionRebate()
 
 void AHatcheryComponent::SetPopControlledType(int type, int value)
 {
-    m_piPopControlledTypes[type] = value;
+    m_aiPopControlledTypes[type] = value;
 }
 
 void AHatcheryComponent::SetIncubationMult(float mult)
@@ -55,14 +61,9 @@ bool AHatcheryComponent::IsPathExitUnlocked(const AUnit& unit, int path)
     return true;
 }
 
-bool AHatcheryComponent::IsDinoProductionEnabled() const
-{
-    return m_bProductionEnabled;
-}
-
 AAccessorTable* AHatcheryComponent::GetAccessorTable()
 {
-    return reinterpret_cast<AAccessorTable*>(g_8b6b90);
+    return &g_8b6b90;
 }
 
 bool AHatcheryComponent::GetGrowthAcceleratorActive()
@@ -95,34 +96,18 @@ void AHatcheryComponent::GetCurrentDinoClass(PPropertyValue& value)
     value = m_eCurrentDinoClass;
 }
 
-void AHatcheryComponent::GetCurrentDinoType(PPropertyValue& value)
-{
-    const ADinoInfo* info = GetCurrentDinoInfo();
-    if (info != 0)
-    {
-        value = info->GetScreenName();
-    }
-    else
-    {
-        value = Toshi::TLString();
-    }
-}
-
 void AHatcheryComponent::ModifyCurrentDinoClass(const PPropertyValue& value)
 {
     if (value.GetInteger() >= 0)
     {
         if (m_eCurrentDinoClass < 3)
-        {
             m_eCurrentDinoClass++;
-            ResetDinoSettings();
-        }
     }
     else if (m_eCurrentDinoClass > 0)
     {
         m_eCurrentDinoClass--;
-        ResetDinoSettings();
     }
+    ResetDinoSettings();
 }
 
 void AHatcheryComponent::GetActivateToggle(PPropertyValue& value)
@@ -188,6 +173,7 @@ void AHatcheryComponent::SetDinoPopControlEnabled(bool enabled)
         m_eNotifyMode = 0;
     else
         ResetDinoPopLists();
+    ResetDinoSettings();
 }
 
 void AHatcheryComponent::SetDinoProductionEnabled(bool enabled)
@@ -200,4 +186,76 @@ void AHatcheryComponent::SetDinoProductionEnabled(bool enabled)
 void AHatcheryComponent::RefundDinoCost(int cost)
 {
     g_85004c->HaveCost(-cost, static_cast<APlayerInfo::MoneyType>(6));
+}
+
+// The named properties that the dialogs read and change.
+void __stdcall AHatcheryComponent::InitialiseStatic()
+{
+    g_8b6b90.Initialise(0);
+    g_8b6b90.AddAccessor("Category",
+        static_cast<AAccessor::GetFunction>(&AHatcheryComponent::GetCurrentDinoClass),
+        0,
+        static_cast<AAccessor::CanModifyFunction>(&AHatcheryComponent::CanModifyCurrentDinoClass),
+        static_cast<AAccessor::SetFunction>(&AHatcheryComponent::ModifyCurrentDinoClass));
+    g_8b6b90.AddAccessor("Species",
+        static_cast<AAccessor::GetFunction>(static_cast<void (AHatcheryComponent::*)(PPropertyValue&)>(&AHatcheryComponent::GetCurrentDinoType)),
+        0,
+        static_cast<AAccessor::CanModifyFunction>(&AHatcheryComponent::CanModifyCurrentDinoType),
+        static_cast<AAccessor::SetFunction>(&AHatcheryComponent::ModifyCurrentDinoType));
+    g_8b6b90.AddAccessor("Number",
+        static_cast<AAccessor::GetFunction>(&AHatcheryComponent::GetCurrentDinoNumber),
+        static_cast<AAccessor::SetFunction>(&AHatcheryComponent::SetCurrentDinoNumber),
+        static_cast<AAccessor::CanModifyFunction>(&AHatcheryComponent::CanModifyCurrentDinoNumber),
+        static_cast<AAccessor::SetFunction>(&AHatcheryComponent::ModifyCurrentDinoNumber));
+    g_8b6b90.AddAccessor("NotifyMode",
+        static_cast<AAccessor::GetFunction>(&AHatcheryComponent::GetNotifyMode),
+        0,
+        static_cast<AAccessor::CanModifyFunction>(&AHatcheryComponent::CanModifyNotifyMode),
+        static_cast<AAccessor::SetFunction>(&AHatcheryComponent::ModifyNotifyMode));
+    g_8b6b90.AddAccessor("Progress",
+        static_cast<AAccessor::GetFunction>(static_cast<void (AHatcheryComponent::*)(PPropertyValue&)>(&AHatcheryComponent::GetProgress)));
+    g_8b6b90.AddAccessor("Activate",
+        static_cast<AAccessor::GetFunction>(&AHatcheryComponent::GetActivateToggle),
+        static_cast<AAccessor::SetFunction>(&AHatcheryComponent::SetActivateToggle),
+        static_cast<AAccessor::CanModifyFunction>(&AHatcheryComponent::CanModifyActivateToggle));
+    g_8b6b90.AddAccessor(new AUpgradeAccessor("JPIGrowthAccelerator",
+        static_cast<AAccessor::SetFunction>(&AHatcheryComponent::SetGrowthAccelerator)));
+    g_8b6b90.AddAccessor(new AUpgradeAccessor("HatcheryLethalGene",
+        static_cast<AAccessor::SetFunction>(&AHatcheryComponent::SetLethalGene)));
+    g_8b6b90.AddAccessor(new AUpgradeAccessor("HatcheryVaccination",
+        static_cast<AAccessor::SetFunction>(&AHatcheryComponent::SetVaccinationUpgrade)));
+    g_8b6b90.AddAccessor(new AUpgradeAccessor("JPISuperSequencer",
+        0));
+}
+
+bool AHatcheryComponent::TimsIsValidDinoType(int type) const
+{
+    ADinoList* dinoList = AParkManager::GetDNAManager()->GetDinoList();
+    int numTypes = dinoList->GetNumDinoTypes();
+    if (type < 0 || type >= numTypes)
+    {
+        return false;
+    }
+    // ordinary species with at least half their DNA can be hatched
+    const ADinoInfo* info = dinoList->GetDinoInfo(type);
+    if (info->IsSpecial())
+    {
+        return false;
+    }
+    return info->GetDNALevel() >= 50 ? true : false;
+}
+
+// The hatchery's interior paths: "spawn" is path code 0, "auxend" is 1
+int AHatcheryComponent::GetPathCodeForName(const Toshi::TPCString& name)
+{
+    int code = 0;
+    if (name->CompareNoCase("spawn", -1) == 0)
+    {
+        code = 0;
+    }
+    else if (name->CompareNoCase("auxend", -1) == 0)
+    {
+        code = 1;
+    }
+    return code;
 }
