@@ -66,7 +66,7 @@ void TIndexBlockResource::Invalidate()
 }
 
 TIndexBlockResource::TIndexBlockResource()
-    : m_pFactory(0), m_uiFlags(0), m_usMaxIndices(0), m_unk3C(0), m_uiIndicesUsed(0), m_uiLockCount(0), m_unk48(0)
+    : m_pFactory(0), m_uiFlags(0), m_usMaxIndices(0), m_uiNextIndex(0), m_uiIndicesUsed(0), m_uiLockCount(0), m_unk48(0)
 {
 }
 
@@ -137,7 +137,7 @@ bool TIndexBlockResource::CreateHAL()
     if ((m_uiFlags & 1) == 0)
     {
         usage = D3DUSAGE_WRITEONLY | D3DUSAGE_DYNAMIC;
-        m_unk3C = 0;
+        m_uiNextIndex = 0;
     }
     if (renderer->GetCurrentDevice()->SupportsHardwareTransfomations() == false)
         usage |= D3DUSAGE_SOFTWAREPROCESSING;

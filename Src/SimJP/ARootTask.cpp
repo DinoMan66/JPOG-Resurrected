@@ -86,7 +86,7 @@ bool ARootTask::IsLoadedMaterialLibrary(int library)
 
 const char* ARootTask::GetMaterialLibraryName(int library)
 {
-    return ms_apszMaterialLibraryNames[library];
+    return sm_aszMaterialLibraryNames[library];
 }
 
 const char* ARootTask::GetSkuName()

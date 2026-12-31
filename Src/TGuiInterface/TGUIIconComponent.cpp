@@ -1,11 +1,16 @@
 // Z:\Toshi\Source\TGUI - TGUIIconComponent. The original file name is not in the binary's strings.
-// Paint and InitialiseStatic (which fills in ms_component_info) are still to do.
 #define TGUIINTERFACE_EXPORTS
 #define TOSHI_STRING_DTOR_INLINED
+#define TOSHI_MATH_CLIP_INT
+#define TGUICOMPONENT_FUNCTIONS_INLINED
 #include "TNewDelete.h"
 #include "TGUIIconComponent.h"
 #include "TGUIComponentInfo.h"
 #include "TSystem.h"
+#include "TGUIColour.h"
+#include "TGUIComponentCache.h"
+#include "TGUIDisplayContext.h"
+#include "TGUIRectangle.h"
 #include "TGUIInterface.h"
 
 namespace Toshi {
@@ -75,6 +80,28 @@ void __stdcall TGUIIconComponent::InitialiseStatic()
     ms_component_info.SetComponentName(TSystem::GetCStringPool()->Get("TGUIIconComponent"));
     ms_component_info.SetComponentLabel(TSystem::GetCStringPool()->Get("1x1 Icon"));
     TGUIInterface::AddComponentClass(&ms_component_info);
+}
+
+// The icon fills the rectangle inside the margins; the functions of the component change its alpha and size over time
+void TGUIIconComponent::Paint(TGUIDisplayContext* context, PPropertyValue* value, const TGUIRectangle& rect, TGUIComponentCache* cache) const
+{
+    if (rect.m_iWidth > 0 && rect.m_iHeight > 0) {
+        TGUIRectangle area(rect.m_iX + GetMarginLeft(), rect.m_iY + GetMarginTop(), rect.m_iWidth - GetMarginWidth(),
+                           rect.m_iHeight - GetMarginHeight());
+        if (m_apFunctions[0] != 0 || m_apFunctions[1] != 0) {
+            TGUIRectangle size;
+            TGUIColour colour;
+            if (m_apFunctions[0] != 0) {
+                colour.SetAlpha((unsigned char)ComputeAlphaFunction(context->GetCurrentTime()));
+            }
+            if (m_apFunctions[1] != 0) {
+                ComputeSizeFunction(context->GetCurrentTime(), size);
+            }
+            m_oIcon.Paint(context, value, &area, &size, colour);
+        } else {
+            m_oIcon.Paint(context, value, &area);
+        }
+    }
 }
 
 } // namespace Toshi

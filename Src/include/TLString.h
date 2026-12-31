@@ -22,6 +22,7 @@ class TLocalisedString
     friend class TLString;
 public:
     TOSHI_API bool IsTemporary() const;
+    static TFreeList& GetFreeList() { return ms_oFreelist; }
 
     int       m_iRefCount;                      // +0
     int       m_iIndex;                         // +4 numbered string index
@@ -30,6 +31,7 @@ public:
     int       m_unk10;                          // +0x10 the size is 20: TLString::Compare in SimJP divides by it
 private:
     TOSHI_API void Delete();
+    TOSHI_API static TFreeList ms_oFreelist;
 };
 
 class TLString
@@ -67,6 +69,7 @@ public:
         return m_pData == 0 ? ms_wsEmpty : m_pData->m_oString.GetWString();
     }
     // The text itself, which the caller fills in; no test for an empty string. name: guess (as TPCString::GetVolatileCString)
+    const TPWString& GetPooledString() const { return m_pData->m_oString; }     // name: guess (ADinopediaState::ADinopediaState)
     TWString& GetVolatileString() const { return m_pData->m_oString.GetVolatileWString(); }
     // no test for an empty string: ASaveData::PutValue reads the data directly. name: guess
     const TPCString& GetIdentifier() const { return m_pData->m_oIdentifier; }
@@ -162,13 +165,34 @@ public:
     TOSHI_API TLString Get(const char* name);
     TOSHI_API TLString GetOptional(const TPCString& name);
     TOSHI_API TLString GetOptional(const char* name);
+    TOSHI_API TLocalisedString* Insert(const TPCString& name, const TPWString& text);
     TOSHI_API bool IsValid(const TPCString& name);
     TOSHI_API bool IsValid(int index);
     TOSHI_API bool IsValid(const char* name);
     TLocaleInfo* GetCurrentLocaleInfo() { return m_pCurrentLocaleInfo; }
+    TOSHI_API TLocaleInfo* FindLocaleInfo(const char* name);
+    // In-line in SimJP (AOptions::LoadOptions has it written out); TKernelInterface exports it too
+    TLocaleInfo* FindLocaleInfo(const TPCString& name)
+    {
+        TMap<TPCString, TLocaleInfo*, TPCString::Comparator>::Iterator it = m_oAvailLocaleInfo.FindPair(name);
+        if (it.IsValid())
+        {
+            return it->m_oValue;
+        }
+        return 0;
+    }
+    TOSHI_API bool LoadInfo(const TCString& fileName);
+    TOSHI_API void ChangeLocale(TLocaleInfo* info);
+    TOSHI_API void ChangeLocale(const char* name);
+    // Exported, but TGUIStringBlock::Save reads the map directly
+    const TMap<TPCString, TLocalisedString*, TPCString::Comparator>& GetNamedStrings() { return m_oNamedStrings; }
 
 private:
-    /* 0x00 */ unsigned char m_unk00[0x48];     // the base class and the tables: TKernelLocale.h
+    /* 0x00 */ unsigned char m_unk00[0x10];     // the base class: TKernelLocale.h
+    /* 0x10 */ TMap<TPCString, TLocalisedString*, TPCString::Comparator> m_oNamedStrings;
+    /* 0x20 */ unsigned char m_unk20[0x10];     // the numbered strings: TKernelLocale.h
+    /* 0x30 */ TMap<TPCString, TLocaleInfo*, TPCString::Comparator> m_oAvailLocaleInfo;
+    /* 0x40 */ unsigned char m_unk40[0x8];      // the path: TKernelLocale.h
     /* 0x48 */ TLocaleInfo* m_pCurrentLocaleInfo;
 };
 

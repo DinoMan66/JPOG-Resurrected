@@ -1,6 +1,7 @@
 // AGameController (SimJP.exe): owns the park, its managers and the scene graph groups.
 #ifndef AGAMECONTROLLER_H
 #define AGAMECONTROLLER_H
+#include "TNodeList.h"
 #include "TObject.h"
 #include "TTask.h"
 
@@ -57,6 +58,10 @@ public:
         GAMESYSTEM_UNK40 = 0x40,    // its text is "DNA Acquisition" too
         GAMESYSTEM_MAIL = 0x80
     };
+    // What the list at 0xE0 holds is not known: objects that the controller deletes
+    class GameTask : public Toshi::TObject, public Toshi::TNodeList<GameTask>::TNode               // name: invented
+    {
+    };
     class FlushDinosaurModelsEvent { };
     class MovieFinishedEvent
     {
@@ -73,7 +78,11 @@ public:
         return m_pCheatActivator;
     }
     Toshi::TEmitter<AGameController, FlushDinosaurModelsEvent>& GetFlushDinosaurModelsEmitter();
-    Toshi::TEmitter<AGameController, MovieFinishedEvent>& GetMovieFinishedEmitter();
+    // In-class inline: AParkInfo::Create reads the emitter in place.
+    __declspec(dllexport) Toshi::TEmitter<AGameController, MovieFinishedEvent>& GetMovieFinishedEmitter()
+    {
+        return m_oMovieFinishedEmitter;
+    }
     void ResetForNewGame();
     // In-class inline: the original never calls these two, other classes contain their code. The flag itself is private there
     // (its exported name says so).
@@ -140,6 +149,7 @@ public:
     Toshi::TTextureResource* GetTexture(unsigned int index);
     AParkManager* GetParkManager();
     bool Serialise(ASaveData& data);
+    bool Deserialise(ASaveData& data);
     const AParkManager* GetParkManagerConst() const;
     float GetWaterHeight();
     Toshi::TMaterial* GetMaterial(unsigned int index);
@@ -159,10 +169,7 @@ private:
     /* 0xD8 */ bool m_bParkVisible;
     /* 0xD9 */ unsigned char m_unkD9[3];
     /* 0xDC */ ATargetController* m_pTargetController;    // name: guess (OnCreate passes it to ATarget::SetTargetController)
-    /* 0xE0 */ int m_unkE0;
-    /* 0xE4 */ AGameController* m_unkE4;
-    /* 0xE8 */ AGameController* m_unkE8;
-    /* 0xEC */ int m_unkEC;
+    /* 0xE0 */ Toshi::TNodeList<GameTask> m_oUnkE0;
     /* 0xF0 */ Toshi::TEmitter<AGameController, MovieFinishedEvent> m_oMovieFinishedEmitter;
     /* 0xFC */ Toshi::TEmitter<AGameController, FlushDinosaurModelsEvent> m_oFlushDinosaurModelsEmitter;
     /* 0x108 */ ACheatActivator* m_pCheatActivator;
@@ -179,6 +186,7 @@ public:
     void SetWaterHeight(float);
 
 private:
+    void LoadTextures();
     void UnloadTextures();
 
 public:

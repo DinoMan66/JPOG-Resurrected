@@ -10,5 +10,4 @@ AToolbarHudElement::AToolbarHudElement() : m_pUnitMenu(0)
 
 AToolbarHudElement::~AToolbarHudElement()
 {
-    m_oSelectedUnit = 0;
 }

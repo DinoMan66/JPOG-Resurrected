@@ -4,6 +4,10 @@
 #include "TNewDelete.h"
 #include "AActiveUnit.h"
 #include "AAnimatableObject.h"
+#include "AUnitBuilding.h"
+#include "AUnitFactoryUnitType.h"
+#include "TSystem.h"
+#include "PProperties.h"
 
 TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ABuildingAnimation)
 
@@ -130,4 +134,26 @@ void ABuildingAnimation::PlayAnimationInstant(const Toshi::TPCString& name)
             object->SetAnimParamsDirect(animation, 1.0f, 1.0f, object->GetAnimLength(animation));
         }
     }
+}
+
+// Creates the animation of the class that the properties name
+ABuildingAnimation* ABuildingAnimation::CreateBuildingAnimation(AUnitBuilding& building, int locatorID, const PProperties* properties)
+{
+    if (!properties)
+    {
+        return 0;
+    }
+    Toshi::TPCString className;
+    Toshi::TCStringPool* pool = Toshi::TSystem::GetCStringPool();
+    static Toshi::TPCString s_sType = pool->Get("Type");
+    AUnitFactoryUnitType::GetUnitAttribute(className, s_sType, properties);
+    const Toshi::TClass* animationClass = Toshi::TClass::Find(className->GetString(0), &m_sClass);
+    if (!animationClass)
+    {
+        return 0;
+    }
+    ABuildingAnimation* animation = static_cast<ABuildingAnimation*>(animationClass->CreateObject());
+    animation->m_pOwnerProxy = building.m_oProxy;
+    animation->Create(building, locatorID, properties);
+    return animation;
 }

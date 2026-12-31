@@ -2,6 +2,9 @@
 #define TGUIINTERFACE_EXPORTS
 #include "TNewDelete.h"
 #include "TGUIScreen.h"
+#include "TGUISoundFactory.h"
+#include "PPropertyName.h"
+#include "TSystem.h"
 #include "TGUIActionMap.h"
 #include "TGUIColour.h"
 #include "TGUIDisplayContext.h"
@@ -275,6 +278,52 @@ void TGUIScreen::GrabFocus(TGUIWidget* widget)
     if (widget->AcceptsFocus() && widget->CanFocus()) {
         m_oFocusGrabWidgets.Add(widget);
         ChangeWidgetFocus(widget, false);
+    }
+}
+
+void TGUIScreen::SetInterface(TGUIInterface* gui)
+{
+    TGUIWidget::SetInterface(gui);
+    if (m_pInterface != 0) {
+        TCStringPool* pool = TSystem::GetCStringPool();
+        m_sNavigateSound = m_pInterface->GetSoundFactory()->GetSoundID(PPropertyName(pool->Get("TGUIScreen"), pool->Get("navigate")));
+        m_sNavigateFailSound = m_pInterface->GetSoundFactory()->GetSoundID(PPropertyName(pool->Get("TGUIScreen"), pool->Get("navigate_fail")));
+    }
+}
+
+// An absolute position is scaled with the pointer's speed; a movement is accelerated first. Relative axes with an absolute
+// position (a float event) are added to the position
+bool TGUIScreen::UpdatePointerPosition(TInputInterface::InputEvent* event, int doodad)
+{
+    switch (event->GetEventType()) {
+    case TInputInterface::EVENT_4:
+        {
+            int x = 0;
+            int y = 0;
+            if (!event->IsMagnitudeFloat()) {
+                x = event->GetMagnitudeInt(0);
+                y = event->GetMagnitudeInt(1);
+            } else {
+                x = (int)event->GetMagnitudeFloat(0);
+                y = (int)event->GetMagnitudeFloat(1);
+            }
+            ApplyPointerAccel(x, y);
+            x = (int)(x * m_fPointerSpeed);
+            y = (int)(y * m_fPointerSpeed);
+            return SetPointerPosition(m_iPointerX + x, m_iPointerY + y);
+        }
+    case TInputInterface::EVENT_3:
+        if (!event->IsMagnitudeFloat()) {
+            int x = event->GetMagnitudeInt(0);
+            int y = event->GetMagnitudeInt(1);
+            return SetPointerPosition((int)(x * m_fPointerSpeed), (int)(y * m_fPointerSpeed));
+        } else {
+            float x = event->GetMagnitudeFloat(0);
+            int y = event->GetMagnitudeInt(1);
+            return SetPointerPosition(m_iPointerX + (int)(x * m_fPointerSpeed), m_iPointerY + (int)(y * m_fPointerSpeed));
+        }
+    default:
+        return false;
     }
 }
 

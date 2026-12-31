@@ -21,6 +21,8 @@ extern AApplication g_oTheApp;
 
 extern float g_840c80;  // the ambient light of the structures
 extern float g_840c84;  // the ambient light of the dinosaurs
+extern float g_8c51c0;  // the time between two flashes of thunder; the original gives the first one a negative time
+extern int g_8c56b8;    // how long heavy rain takes to change the density of the trees
 extern int g_8c56b4;    // how long light rain takes to change the density of the trees
 Toshi::TLString AWeatherManager::GetWeatherTypeLabel(WEATHERTYPE weather)
 {
@@ -82,7 +84,9 @@ Toshi::TVector3 AWeatherManager::GetTornadoPos()
 
 float AWeatherManager::GetWindMagAtPos(float x, float z)
 {
-    return AParkManager::GetTerrain()->GetNoiseTexture().GetCurSectionTextureValue(x * 2.0f + m_oNewWindPos.x, z * 2.0f + m_oNewWindPos.z);
+    float windX = x * 2.0f + m_oNewWindPos.x;
+    float windZ = z * 2.0f + m_oNewWindPos.z;
+    return AParkManager::GetTerrain()->GetNoiseTexture().GetCurSectionTextureValue(windX, windZ);
 }
 
 void AWeatherManager::CreateLightningAtPos(float x, float z)
@@ -205,7 +209,38 @@ void AWeatherManager::InitLightRain()
     ALensFlareGroupParticles* flares = AParkManager::GetGroupFlares();
     flares->m_unk54 = 1.0f / m_fEndOfFade;
     flares->m_unk4C = 0;
-    m_fTimeToDecTreeDensity = m_fNextWeatherTime / g_8c56b4;
+    m_fTimeToDecTreeDensity = m_fNextWeatherTime / static_cast<float>(g_8c56b4);
+    m_unk290 = 0;
+}
+
+void AWeatherManager::InitHeavyRain()
+{
+    m_fEndWaterHeight = 0.0f;
+    m_fEndGrassMod = 1.0f;
+    AParkManager::GetEnvironmentManager()->SetGlobalButterflyMag(0.0f, m_fEndOfFade);
+    m_fDinoRageTimeModifier = 2.0f;
+    m_fCleanerSpeedModifier = 0.85f;
+    m_fHelicopterSpeedModifier = 0.5f;
+    Toshi::TRandom& random = g_oTheApp.GetRootTask()->GetRandom();
+    m_pRain->f5fcb80(sm_fHeavyRainMaxDrops);
+    m_pRain->m_unk0C = 80.0f;
+    AParkManager::GetTerrain()->GetTerrainShader()->vf19(0.3f);
+    AParkManager::GetTerrain()->GetTerrainShader()->vf23(0.07f, 0.15f);
+    m_fTimeToNextThunder = random.GetFloat() * -g_8c51c0 - 2.0f * g_8c51c0;
+    AMusicManager* music = AMusicManager::GetInstance();
+    if (random.GetInt(2) & 1)
+    {
+        music->PlayTrack(static_cast<AMusic::MUSICID>(0x12), 0);
+    }
+    else
+    {
+        music->PlayTrack(static_cast<AMusic::MUSICID>(0x14), 0);
+    }
+    ASoundManager::GetInstance()->PlaySound(0x21B);
+    ALensFlareGroupParticles* flares = AParkManager::GetGroupFlares();
+    flares->m_unk54 = 1.0f / m_fEndOfFade;
+    flares->m_unk4C = 0;
+    m_fTimeToDecTreeDensity = m_fNextWeatherTime / static_cast<float>(g_8c56b8);
     m_unk290 = 0;
 }
 
@@ -218,7 +253,7 @@ void AWeatherManager::InitHeatwave()
     AParkManager::GetEnvironmentManager()->SetGlobalButterflyMag(1.0f, m_fEndOfFade);
     m_fEndWaterHeight = 0.6f;
     m_fEndGrassMod = 0.5f;
-    m_fTimeToDecTreeDensity = m_fNextWeatherTime / g_8c56bc;
+    m_fTimeToDecTreeDensity = m_fNextWeatherTime / static_cast<float>(g_8c56bc);
     m_unk290 = 0;
 }
 

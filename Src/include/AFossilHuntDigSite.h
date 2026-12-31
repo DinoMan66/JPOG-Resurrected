@@ -7,6 +7,8 @@
 #include "TVector.h"
 
 class AFossilHuntGround;
+class AFossilHuntManager;
+class PProperties;
 class ASaveData;
 namespace Toshi
 {
@@ -25,6 +27,10 @@ public:
 
     AFossilHuntDigSite(AFossilHuntGround* ground);
     virtual ~AFossilHuntDigSite();
+    bool Load(const Toshi::TPCString& name, PProperties* properties, AFossilHuntManager* manager);
+
+    static const char* sm_aLocationNames[];
+    static const int sm_aLocationStrings[];
 
     static void StartDeserialisation();
     bool Serialise(ASaveData& data);
@@ -65,6 +71,9 @@ public:
     {
         return m_pDigTexture;
     }
+
+public:
+    void ResetDig();
 
 private:
     /* 0x20 */ Toshi::TPCString m_oTextureName;

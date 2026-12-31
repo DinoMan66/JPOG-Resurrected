@@ -68,6 +68,9 @@ private:
     struct FocusNeighbour
     {
         struct Comparator;      // orders the map by widget, then direction
+        FocusNeighbour() {}
+        FocusNeighbour(TGUIWidget* widget, NeighbourDirection direction, TGUIWidget* neighbour)
+            : m_pWidget(widget), m_eDirection(direction), m_pNeighbour(neighbour) {}
         ~FocusNeighbour() {}
 
         TGUIWidget* m_pWidget;              // +0x0
@@ -81,6 +84,7 @@ private:
 
 protected:
     bool DeserialiseFocusMap(const PProperties*);
+    virtual void NotifyDescendantRemoval(TGUIWidget* descendant);        // slot 19
 
 protected:
     bool DeserialiseStateSlaves(const PProperties*);

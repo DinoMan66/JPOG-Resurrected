@@ -24,8 +24,8 @@ What the estimate uses (all of it from files the tools already keep; nothing is 
   callees       calls to functions without a name make the result 'partial' or need naming work first
   neighbour     similarity of the original code to an already-matched function (copy its shape)
   history       earlier unmatched attempts (Notes\\attempts.csv) make it dearer
-JPOG: SimJP.exe functions whose code shows signs of the compiler switch -Op (fnstcw, fistp dword, a float stored and
-loaded back at once) are left out: the user decides about -Op near the end of the decompilation. --all lists them.
+JPOG: SimJP.exe functions whose code shows signs of the compiler switch -Op (fistp dword, a float stored and
+loaded back at once, a 10-byte spill, fdiv by a constant, `jcc L; jmp L2; L:`, `fchs; fadd`) are left out: the user decides about -Op near the end of the decompilation. --all lists them.
 The cost is relative (a ranking), not a number of rounds. The suggested file is where the source probably goes.
 Needs capstone or GNU objdump for the deep checks, like neighbours.py; a cache of the matched functions' code is
 kept in .cache\\ in the project folder (outside Src/Tools/Notes, so never published).
@@ -306,13 +306,35 @@ def jpog_candidates():
     return out
 
 
+def jump_signs(img, va, size):
+    """more signs of -Op: `jcc L; jmp L2; L:` and `fchs; fadd` (x - y worked out as x + -y)"""
+    a, end, old, older = va, va + size, "", ""
+    while a < end:
+        ins = img.at(a)
+        if ins is None: break
+        ln, text = ins; text = text.lower()
+        if old.startswith("jmp ") and re.match(r"(nop|(lea|mov) (e..), (dword ptr )?\[?\3( \+ 0(x0)?)?\]?)$", text):       # padding in front of L
+            a += ln
+            continue
+        m = re.match(r"^j(?!mp)[a-z]+ (?:0x)?([0-9a-f]+)$", older)
+        if m and old.startswith("jmp ") and int(m.group(1), 16) == a: return True
+        if old.startswith("fchs") and text.startswith("fadd"): return True
+        a += ln; older, old = old, text
+    return False
+
+
 def op_signs(seq):
-    """does the code look like it was compiled with -Op? (seq: instruction texts)"""
-    last = ""
-    for t in seq:
-        if t.startswith("fnstcw") or t.startswith("fistp dword"): return True
-        if t.startswith("fld ") and last.startswith("fstp ") and "[" in t and t[4:] == last[5:]: return True
-        last = t
+    """does the code look like it was compiled with -Op? (seq: instruction texts)
+    None of these occurs in the 11,187 matched SimJP functions. fnstcw alone is no sign: static_cast<unsigned int>(aFloat)
+    gives fistp qword with fnstcw / fldcw at -O2 too."""
+    seq = list(seq)
+    for i, t in enumerate(seq):
+        if t.startswith(("fistp dword", "fstp xword ptr [esp")): return True                 # the last one: a 10-byte spill
+        if re.match(r"fdiv dword ptr \[0x[0-9a-f]+\]$", t): return True                       # -O2 multiplies by the reciprocal
+        if t.startswith("fstp ") and "[esp" in t or t == "fchs":                             # stored and loaded back; x - y as x + -y
+            for u in seq[i + 1:i + 6]:
+                if u[0] == "j" or u.startswith(("call", "ret")): break
+                if t == "fchs" and u.startswith("fadd") or t != "fchs" and u == "fld" + t[4:]: return True
     return False
 
 
@@ -321,7 +343,7 @@ def drop_op(cands):
     if not any(c["k"] == "simjp" for c in cands): return cands, 0
     NB = load("neighbours_tool", os.path.join(HERE, "neighbours.py"))
     img = NB.F.Image(next(p for p in glob.glob(os.path.join(ROOT, "Original", "**", "SimJP.exe"), recursive=True)))
-    keep = [c for c in cands if c["k"] != "simjp" or not op_signs(walk(NB, img, img.base + c["va"], c["size"], 20000))]
+    keep = [c for c in cands if c["k"] != "simjp" or not (op_signs(walk(NB, img, img.base + c["va"], c["size"], 20000)) or jump_signs(img, img.base + c["va"], c["size"]))]
     return keep, len(cands) - len(keep)
 
 

@@ -1,6 +1,10 @@
 // ARoadIntersection
 #include "ARoadPoint.h"
 
+ARoadIntersection::~ARoadIntersection()
+{
+}
+
 const AVisitorTemptation& ARoadIntersection::GetTemptation() const
 {
     return *this;
@@ -20,11 +24,11 @@ bool ARoadIntersection::AddEffect(const AVisitorTemptation& temptation, float un
 // ARoadPoint's intersection queries (in the original they sit next to ARoadIntersection's own).
 AKinematicsObstructionArray* ARoadPoint::GetKinematicsObstructionArray() const
 {
-    if (m_pIntersection)
+    if (m_pIntersection == 0)
     {
-        return m_pIntersection->GetKinematicsObstructionArray();
+        return 0;
     }
-    return 0;
+    return m_pIntersection->GetKinematicsObstructionArray();
 }
 
 void ARoadPoint::GetDecisionTemptations(AVisitorTemptationRef* const left, int& numLeft, AVisitorTemptationRef* const right, int& numRight) const

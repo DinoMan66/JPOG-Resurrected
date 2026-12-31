@@ -129,19 +129,33 @@ void AMiniRgrAttackState::SetState_UserDriveVehicle()
     }
 }
 
+// The order in which the next and the previous mode are looked for
+const AMiniRgrAttackState::Mode AMiniRgrAttackState::sm_ceModeOrder[NUM_MODES] = {
+    static_cast<Mode>(3),
+    static_cast<Mode>(7),
+    static_cast<Mode>(8),
+    static_cast<Mode>(5),
+    static_cast<Mode>(4),
+    static_cast<Mode>(6),
+    static_cast<Mode>(9),
+    static_cast<Mode>(10),
+    static_cast<Mode>(11),
+    static_cast<Mode>(11),
+    static_cast<Mode>(11)
+};
+
 AMiniRgrAttackState::Mode AMiniRgrAttackState::GetNextMode(int direction, bool (__stdcall* filter)(Mode)) const
 {
+    Mode mode = m_eMode;
     int current;
     for (current = 0; current < NUM_MODES; current++)
     {
-        if (sm_ceModeOrder[current] == m_eMode)
+        if (sm_ceModeOrder[current] == mode)
         {
             break;
         }
     }
-    Mode mode;
-    int next = current + direction;
-    do
+    for (int next = current + direction; ; next += direction)
     {
         if (next >= NUM_MODES)
         {
@@ -153,11 +167,14 @@ AMiniRgrAttackState::Mode AMiniRgrAttackState::GetNextMode(int direction, bool (
         }
         if (next == current)
         {
-            return m_eMode;
+            break;
         }
         mode = sm_ceModeOrder[next];
-        next += direction;
-    } while (!filter(mode) || !m_abModeEnabled[mode]);
+        if (filter(mode) && m_abModeEnabled[mode])
+        {
+            break;
+        }
+    }
     return mode;
 }
 

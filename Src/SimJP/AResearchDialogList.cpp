@@ -51,3 +51,32 @@ PGUIItemData* AResearchDialog::MakeListItem(AResearchItem* item)
     values[1].SetTObject(icon);
     return listItem;
 }
+
+// Starts the research of the item; a question comes first when something else is being researched
+bool AResearchDialog::OnItemSelect(AResearchDialog* dialog, PGUIListBox* listBox, Toshi::TGUIActionEvent* event)
+{
+    AResearchManager* researchManager = AParkManager::GetResearchManager();
+    ListItem* listItem = static_cast<ListItem*>(dialog->m_pItemList->GetSelectedItem());
+    if (!listItem->m_pResearchItem->m_bPaidFor &&
+        !AParkManager::GetPlayerInfo()->CanCost(listItem->m_pResearchItem->m_iPriceCost, static_cast<APlayerInfo::MoneyType>(7)))
+    {
+        Toshi::TLocale* locale = Toshi::TSystem::GetLocale();
+        AMessagePopupState* popup = new AMessagePopupState(locale->Get(0x1009), locale->Get(0x101E), true, static_cast<AGUICommands::eSimJPCommandEnum>(3),
+                                                           static_cast<AGUICommands::eSimJPCommandEnum>(0), static_cast<AGUICommands::eSimJPCommandEnum>(0), static_cast<AGUICommands::eSimJPCommandEnum>(0), false, 60.0f);
+        ARootStateController::GetRootStateController()->GetCurrentGameState().TransferControl(popup);
+    }
+    else if (researchManager->GetCurrentResearch())
+    {
+        Toshi::TLocale* locale = Toshi::TSystem::GetLocale();
+        AMessagePopupState* popup = new AMessagePopupState(locale->Get(0x100A), locale->Get(0x101D), true, static_cast<AGUICommands::eSimJPCommandEnum>(0x12),
+                                                           static_cast<AGUICommands::eSimJPCommandEnum>(0x13), static_cast<AGUICommands::eSimJPCommandEnum>(0), static_cast<AGUICommands::eSimJPCommandEnum>(0), false, 60.0f);
+        dialog->m_pChosenItem = listItem->m_pResearchItem;
+        dialog->m_oChangeResearchListener.Connect(&popup->m_oResponseEmitter, dialog, OnChangeResearchResponse, 0);
+        ARootStateController::GetRootStateController()->GetCurrentGameState().TransferControl(popup);
+    }
+    else
+    {
+        dialog->StartResearch(listItem->m_pResearchItem);
+    }
+    return true;
+}

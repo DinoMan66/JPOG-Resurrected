@@ -6,8 +6,14 @@
 
 namespace Toshi {
 
+class TVertexBlockResource;
+class TVertexPoolResource;
+
 class TVertexFactoryResource : public TVertexFactoryResourceInterface
 {
+public:
+    TVertexBlockResource* f1000ad70(TVertexPoolResource* pool);                               // a block of the pool's kind with enough space
+    TVertexBlockResource* f1000acd0(unsigned short maxVertices, unsigned int flags);     // a new block
 };
 
 } // namespace Toshi

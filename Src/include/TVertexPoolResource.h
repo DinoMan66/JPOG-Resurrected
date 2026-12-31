@@ -16,6 +16,7 @@ class TRENDERD3D_API TVertexPoolResource : public TVertexPoolResourceInterface
 public:
     TVertexPoolResource();
     virtual ~TVertexPoolResource();
+    virtual bool Validate();
     virtual void Invalidate();
     virtual bool Lock(LockBuffer* buffer);
     virtual void Unlock(unsigned short newNumVertices);
@@ -30,6 +31,8 @@ protected:
     virtual bool Create(TVertexFactoryResourceInterface* factory, unsigned int maxVertices, unsigned int flags);
 
 private:
+    friend bool __stdcall f1000a210(TResource* resource, void* userData);
+
     /* 0x3C */ unsigned short m_usVertexOffset;
     /* 0x40 */ unsigned char* m_apManagedStreams[8];    // CPU copy of each vertex stream, only when the flags ask for it
     /* 0x60 */ int            m_unk60;

@@ -7,6 +7,8 @@
 #include "AGUISystem.h"
 #include "AMusicManager.h"
 #include "AUnitHelicopterCommon.h"
+#include "AUnitManager.h"
+#include "AUnit.h"
 
 bool AMiniRgrAttackState::IsValidMode(AMiniRgrAttackState::Mode mode)
 {
@@ -98,5 +100,252 @@ void AMiniRgrAttackState::SetIsScenario(bool scenario)
         {
             SetModeAvailable(i, true);
         }
+    }
+}
+
+// Collects the units that the current mode can be used on
+void AMiniRgrAttackState::Imp_UpdateTargets()
+{
+    AMiniGameState::Imp_UpdateTargets();
+    switch (m_eMode)
+    {
+    case 3:
+    {
+        if (!(m_uiSedateFlags & 3))
+        {
+            break;
+        }
+        Toshi::TNodeList<AUnitProxyNode>& units = AUnitManager::GetUnitManager()->GetTypeLookupList(AUnitManager::UNITLIST_DINOSAURS);
+        for (Toshi::TNodeList<AUnitProxyNode>::Iterator it = units.Begin(); it != Toshi::TNodeList<AUnitProxyNode>::Iterator(units.End()); ++it)
+        {
+            if (IsValidTarget(it->GetUnit()))
+            {
+                AddTarget(it->m_oProxy);
+            }
+        }
+        break;
+    }
+    case 4:
+    {
+        if (!m_uiRetireFlags)
+        {
+            break;
+        }
+        Toshi::TManagedPtr<AUnitProxy> proxy;
+        Toshi::TNodeList<AUnit>& units = AUnitManager::GetUnitManager()->GetUnitList();
+        for (Toshi::TNodeList<AUnit>::Iterator it = units.Begin(); it != Toshi::TNodeList<AUnit>::Iterator(units.End()); ++it)
+        {
+            if (IsValidTarget(it.Get()))
+            {
+                proxy = it->m_oProxy;
+                AddTarget(proxy);
+            }
+        }
+        break;
+    }
+    case 5:
+    case 6:
+    case 8:
+    {
+        Toshi::TNodeList<AUnitProxyNode>& units = AUnitManager::GetUnitManager()->GetTypeLookupList(AUnitManager::UNITLIST_DINOSAURS);
+        for (Toshi::TNodeList<AUnitProxyNode>::Iterator it = units.Begin(); it != Toshi::TNodeList<AUnitProxyNode>::Iterator(units.End()); ++it)
+        {
+            if (IsValidTarget(it->GetUnit()))
+            {
+                AddTarget(it->m_oProxy);
+            }
+        }
+        break;
+    }
+    case 7:
+    {
+        Toshi::TNodeList<AUnitProxyNode>& units = AUnitManager::GetUnitManager()->GetTypeLookupList(AUnitManager::UNITLIST_VISITORS);
+        for (Toshi::TNodeList<AUnitProxyNode>::Iterator it = units.Begin(); it != Toshi::TNodeList<AUnitProxyNode>::Iterator(units.End()); ++it)
+        {
+            if (IsValidTarget(it->GetUnit()))
+            {
+                AddTarget(it->m_oProxy);
+            }
+        }
+        break;
+    }
+    // the other tools have no targets
+    case 9:
+    case 10:
+        break;
+    }
+}
+
+// The units that the current mode can be used on
+int AMiniRgrAttackState::NumPossibleTargets() const
+{
+    int count = 0;
+    switch (m_eMode)
+    {
+    case 3:
+    {
+        if (!(m_uiSedateFlags & 3))
+        {
+            break;
+        }
+        Toshi::TNodeList<AUnitProxyNode>& units = AUnitManager::GetUnitManager()->GetTypeLookupList(AUnitManager::UNITLIST_DINOSAURS);
+        for (Toshi::TNodeList<AUnitProxyNode>::Iterator it = units.Begin(); it != Toshi::TNodeList<AUnitProxyNode>::Iterator(units.End()); ++it)
+        {
+            if (IsValidTarget(it->GetUnit()))
+            {
+                count++;
+            }
+        }
+        break;
+    }
+    case 4:
+    {
+        if (!m_uiRetireFlags)
+        {
+            break;
+        }
+        Toshi::TNodeList<AUnit>& units = AUnitManager::GetUnitManager()->GetUnitList();
+        for (Toshi::TNodeList<AUnit>::Iterator it = units.Begin(); it != Toshi::TNodeList<AUnit>::Iterator(units.End()); ++it)
+        {
+            if (IsValidTarget(it.Get()))
+            {
+                count++;
+            }
+        }
+        break;
+    }
+    case 5:
+    case 6:
+    {
+        Toshi::TNodeList<AUnitProxyNode>& units = AUnitManager::GetUnitManager()->GetTypeLookupList(AUnitManager::UNITLIST_DINOSAURS);
+        for (Toshi::TNodeList<AUnitProxyNode>::Iterator it = units.Begin(); it != Toshi::TNodeList<AUnitProxyNode>::Iterator(units.End()); ++it)
+        {
+            if (IsValidTarget(it->GetUnit()))
+            {
+                count++;
+            }
+        }
+        break;
+    }
+    case 7:
+    {
+        Toshi::TNodeList<AUnitProxyNode>& units = AUnitManager::GetUnitManager()->GetTypeLookupList(AUnitManager::UNITLIST_VISITORS);
+        for (Toshi::TNodeList<AUnitProxyNode>::Iterator it = units.Begin(); it != Toshi::TNodeList<AUnitProxyNode>::Iterator(units.End()); ++it)
+        {
+            if (IsValidTarget(it->GetUnit()))
+            {
+                count++;
+            }
+        }
+        break;
+    }
+    // the other tools have no targets
+    case 8:
+    case 9:
+    case 10:
+        break;
+    }
+    return count;
+}
+
+// Changes to another weapon or tool. Position 6 (NUM_CAMERA_POSITIONS) takes the usual camera of the mode
+void AMiniRgrAttackState::SetMode(Mode mode, AMiniGameState::State state, CameraPosition position)
+{
+    if (!m_abModeEnabled[mode])
+    {
+        return;
+    }
+    m_unk78C = m_eMode;
+    m_eMode = mode;
+    m_unk788 = false;
+    if (position == NUM_CAMERA_POSITIONS)
+    {
+        if (IsUtilMode(m_eMode))
+        {
+            position = static_cast<CameraPosition>(0);
+        }
+        else if (IsShootMode(m_eMode))
+        {
+            position = static_cast<CameraPosition>(2);
+        }
+        else
+        {
+            position = static_cast<CameraPosition>(1);
+        }
+    }
+    if (!IsUtilMode(m_eMode) && IsUtilMode(m_unk78C))
+    {
+        m_eLastUtilMode = m_unk78C;
+    }
+    if (!IsShootMode(m_eMode) && IsShootMode(m_unk78C))
+    {
+        m_eLastShootMode = m_unk78C;
+    }
+    if (m_eMode != 8 && m_unk78C == 8)
+    {
+        m_bTargettingRectical = true;
+    }
+    if (m_eMode != 7 && m_unk78C == 7)
+    {
+        m_unk9B0 = false;
+        SetUtilModeTargetEnable(false);
+    }
+    m_unk7B4 = true;
+    if (IsShootMode(m_eMode))
+    {
+        state = static_cast<State>(1);
+    }
+    else if (m_eMode == 2)
+    {
+        m_unk7B4 = false;
+    }
+    UpdateItemCount();
+    switch (m_eMode)
+    {
+    case 3:
+        SetWeapon(static_cast<AShootingUnitComponent::Weapon>(5));
+        ReloadWeapon();
+        break;
+    case 4:
+        SetWeapon(static_cast<AShootingUnitComponent::Weapon>(1));
+        ReloadWeapon();
+        break;
+    case 5:
+        SetWeapon(static_cast<AShootingUnitComponent::Weapon>(5));
+        ReloadWeapon();
+        break;
+    case 6:
+        SetWeapon(static_cast<AShootingUnitComponent::Weapon>(5));
+        ReloadWeapon();
+        break;
+    case 7:
+        m_unk9B0 = true;
+        SetUtilModeTargetEnable(true);
+        break;
+    case 8:
+        m_bTargettingRectical = false;
+        break;
+    case 9:
+        m_unk8E8 = true;
+        break;
+    case 10:
+        m_unk8E8 = false;
+        break;
+    }
+    if (position == m_eCameraPosition)
+    {
+        if (state != m_eState)
+        {
+            SetState(state);
+        }
+    }
+    else
+    {
+        SetStateWithCameraMove(state, position);
+    }
+    HideHintMessage();
+    if (m_eMode != 1)
+    {
+        m_oModeHud.f5afa60(m_eMode);
     }
 }

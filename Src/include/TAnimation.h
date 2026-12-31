@@ -52,9 +52,10 @@ public:
 struct TRENDER_API TAnimVector                  // 12 bytes (translation key)
 {
     TAnimVector();
+    TAnimVector(const TAnimVector& other) : x(other.x), y(other.y), z(other.z) {}
     void Set(const TVector4& v);
     void Get(TVector4& v);
-    TVector4& Get();
+    TVector4& Get() { return *(TVector4*)this; }
 
     float x, y, z;
 };
@@ -62,19 +63,19 @@ struct TRENDER_API TAnimVector                  // 12 bytes (translation key)
 struct TRENDER_API TAnimQuaternion              // 16 bytes (rotation key)
 {
     TAnimQuaternion();
+    TAnimQuaternion(const TAnimQuaternion& other) : x(other.x), y(other.y), z(other.z), w(other.w) {}
     void Set(const TQuaternion& q);
     void Get(TQuaternion& q);
-    TQuaternion& Get();
+    TQuaternion& Get() { return *(TQuaternion*)this; }
 
     float x, y, z, w;
 };
 
 struct TAnimationTQKey                          // 8 bytes
 {
-    unsigned short m_iTime;
-    unsigned short m_iQIndex;
-    unsigned short m_iTIndex;
-    unsigned short m_iSIndex;
+    /* 0x00 */ float          m_fTime;      // name: caller (GetKeyPair)
+    /* 0x04 */ unsigned short m_iTIndex;    // name: caller (IntraBlend)
+    /* 0x06 */ unsigned short m_iQIndex;    // name: caller (IntraBlend)
 };
 
 class TRENDER_API TKeyframeLibrary : public TQList<TKeyframeLibrary>::TNode
@@ -96,8 +97,8 @@ public:
     TAnimVector* GetTKeys();
     void* GetKeyMemoryBase();
     float GetS(int index);
-    TAnimQuaternion* GetQ(int index);
-    TAnimVector* GetT(int index);
+    TAnimQuaternion* GetQ(int index) { return &m_pQKeys[index]; }
+    TAnimVector* GetT(int index) { return &m_pTKeys[index]; }
     ResourceName& GetResourceName();
 
     ResourceName     m_oName;           // +0x08
@@ -128,8 +129,8 @@ public:
     void SetQBaseIndex(int index);
     void SetTBaseIndex(int index);
     float GetS(int index);
-    TAnimQuaternion* GetQ(int index);
-    TAnimVector* GetT(int index);
+    TAnimQuaternion* GetQ(int index) { return &m_pQKeys[index]; }
+    TAnimVector* GetT(int index) { return &m_pTKeys[index]; }
     int GetSCount();
     int GetQCount();
     int GetTCount();
@@ -170,6 +171,11 @@ class TRENDER_API TSkeletonBone                 // 0xB0
 {
 public:
     TSkeletonBone();
+    TSkeletonBone(const TSkeletonBone& other)
+        : m_oRotation(other.m_oRotation), m_oTransform(other.m_oTransform), m_oTransformInv(other.m_oTransformInv), m_oName(other.m_oName),
+          m_iParent(other.m_iParent), m_iFlags(other.m_iFlags), m_oPosition(other.m_oPosition)
+    {
+    }
     bool IsManual();
     bool IsRoot();
     unsigned short GetFlags();
@@ -190,10 +196,20 @@ class TRENDER_API TSkeletonSequenceBone         // 4 bytes + keys
 public:
     float GetKeyPair(float time, unsigned short& key, unsigned int& from, unsigned int& to);
     void IntraBlend(TKeyframeLibraryInstance* library, float time, unsigned int& from, unsigned int& to, TQuaternion& q, TVector4& t);
-    bool IsLocked();
-    bool IsTranslateAnimating();
-    unsigned short GetKeyCount();
-    TAnimationTQKey& GetKey(unsigned short index);
+    bool IsLocked()
+    {
+        if (m_iFlags & 2)
+            return true;
+        return false;
+    }
+    bool IsTranslateAnimating()
+    {
+        if (m_iFlags & 1)
+            return true;
+        return false;
+    }
+    unsigned short GetKeyCount() { return m_iKeyCount; }
+    TAnimationTQKey& GetKey(unsigned short index) { return ((TAnimationTQKey*)(this + 1))[index]; }
 
     union { unsigned int m_uiPacked; struct { unsigned short m_iFlags; unsigned short m_iKeyCount; }; };
 };                                      // TAnimationTQKey keys[] follow (+4)
@@ -212,7 +228,7 @@ public:
             return true;
         return false;
     }
-    TSkeletonSequenceBone* GetBone(int index);
+    TSkeletonSequenceBone* GetBone(int index) { return ((TSkeletonSequenceBone**)(this + 1))[index]; }
     TSkeletonSequenceBone** GetBones();
     unsigned short GetFlags();
     ResourceName& GetResourceName();
@@ -321,7 +337,8 @@ public:
 
     TSkeletonInstance* m_pInstance;     // +0x08
     union { unsigned int m_uiPacked; struct { short m_iSequence; unsigned short m_iFlags; }; };
-    int                m_iUnk10;        // +0x10
+    short              m_iUnk10;        // +0x10 (cleared as a short by TSkeletonInstance::AddAnimationFull)
+    short              m_iUnk12;        // +0x12
     MODE               m_eMode;         // +0x14
     float              m_fSpeed;        // +0x18
     float              m_fWeight;       // +0x1C
@@ -336,6 +353,10 @@ class TRENDER_API TSkeletonInstanceBone         // 0x5C
 {
 public:
     TSkeletonInstanceBone();
+    TSkeletonInstanceBone(const TSkeletonInstanceBone& other)
+        : m_oRotation(other.m_oRotation), m_oPosition(other.m_oPosition), m_oTransform(other.m_oTransform)
+    {
+    }
 
     TQuaternion m_oRotation;            // +0x00
     TVector3    m_oPosition;            // +0x10

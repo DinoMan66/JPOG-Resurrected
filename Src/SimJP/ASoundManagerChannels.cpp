@@ -10,10 +10,7 @@ void ASoundManager::OnDestroy()
 {
     m_oOptionLoadListener.Disconnect();
     FSOUND_Close();
-    if (s_aChannels)
-    {
-        delete[] s_aChannels;
-    }
+    delete[] s_aChannels;
     s_aChannels = 0;
     for (int i = 0; i < NUM_SAMPLES; i++)
     {

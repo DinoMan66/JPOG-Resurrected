@@ -47,7 +47,7 @@ bool AWindowsSoundOptionsDialog::OnDeactivate()
     m_oAmbientListener.Disconnect();
     m_oHardwareListener.Disconnect();
     ASoundManager* sounds = ASoundManager::GetInstance();
-    sounds->StopSound(m_iSFXSample);
+    sounds->StopSound(m_iAmbientSample);
     sounds->StopSound(m_iVoiceSample);
     m_oFocusListener.Disconnect();
     return AGameDialog::OnDeactivate();
@@ -74,13 +74,22 @@ bool AWindowsSoundOptionsDialog::OnFocusChange(AWindowsSoundOptionsDialog* dialo
     }
     if (event->m_pWidget == dialog->m_pVoiceWidget)
     {
-        dialog->m_iSFXSample = soundManager->PlaySound(0x2DA);
+        dialog->m_iAmbientSample = soundManager->PlaySound(0x2DA);
         soundManager->StopSound(dialog->m_iVoiceSample);
     }
     else
     {
-        soundManager->StopSound(dialog->m_iSFXSample);
+        soundManager->StopSound(dialog->m_iAmbientSample);
         soundManager->StopSound(dialog->m_iVoiceSample);
     }
+    return true;
+}
+
+bool __stdcall AWindowsSoundOptionsDialog::OnAmbientVolumeValueChange(AWindowsSoundOptionsDialog* dialog, PGUISliderBar* slider, Toshi::TGUIValueChangeEvent* event)
+{
+    ASoundManager* soundManager = g_oTheApp.GetRootTask()->GetSoundSystem();
+    g_oTheApp.GetRootTask()->GetSoundSystem()->SetAmbientVolume(event->m_oValue.GetFloat());
+    soundManager->SetVolume(dialog->m_iAmbientSample, 1.0f);
+    soundManager->SerialiseOptions(*AOptions::GetOptions());
     return true;
 }

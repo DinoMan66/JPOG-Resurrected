@@ -38,6 +38,10 @@ public:
     {
     public:
         TKeyFrame();
+        TKeyFrame(const TKeyFrame& other)
+            : TNodeList<TKeyFrame>::TNode(other), m_fTime(other.m_fTime), m_oRotation(other.m_oRotation), m_oTranslation(other.m_oTranslation)
+        {
+        }
         ~TKeyFrame();
         TKeyFrame& operator=(const TKeyFrame& other);
 

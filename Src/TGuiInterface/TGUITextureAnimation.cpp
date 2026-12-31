@@ -3,6 +3,7 @@
 #define TGUIINTERFACE_EXPORTS
 #include "TGUITextureAnimation.h"
 #include "TNewDelete.h"
+#include <math.h>
 
 namespace Toshi {
 
@@ -77,6 +78,20 @@ void TGUITextureAnimation::InsertFrame(int number, Frame& frame)
 TGUITextureAnimation* TGUITextureAnimation::Clone() const
 {
     return new TGUITextureAnimation(*this);
+}
+
+// The frame that is shown at the time
+void TGUITextureAnimation::GetBBox(unsigned short& x, unsigned short& y, unsigned short& width, unsigned short& height, float time) const
+{
+    if (m_oFrames.Count() == 0) {
+        TGUITextureSection::GetBBox(x, y, width, height, time);
+    } else {
+        const Frame& entry = m_oFrames[(int)(fmod(time, m_oFrames.Count() * m_fFrequency) / m_fFrequency)];
+        x = entry.m_usX;
+        y = entry.m_usY;
+        width = entry.m_usWidth;
+        height = entry.m_usHeight;
+    }
 }
 
 } // namespace Toshi

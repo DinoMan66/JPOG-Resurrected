@@ -9,45 +9,45 @@ void ADinoBehaviourLOD::UpdateBehaviour(AActiveUnit* unit, ADrivesEnumeration::D
     switch (drive)
     {
     case ADrivesEnumeration::DRIVE_IDLE:
-        break;
+        return;
     case ADrivesEnumeration::DRIVE_EAT:
         UpdateHunger(unit);
-        break;
+        return;
     case ADrivesEnumeration::DRIVE_DRINK:
         UpdateThirst(unit);
-        break;
+        return;
     case ADrivesEnumeration::DRIVE_DEFECATE:
         UpdateDefecate(unit);
-        break;
+        return;
     case ADrivesEnumeration::DRIVE_SLEEP:
         UpdateSleep(unit);
-        break;
+        return;
     case ADrivesEnumeration::DRIVE_REST:
         UpdateExhaustion(unit);
-        break;
+        return;
     case ADrivesEnumeration::DRIVE_TERRITORY:
         UpdateTerritory(unit);
-        break;
+        return;
     case ADrivesEnumeration::DRIVE_FLEE:
         UpdateFlee(unit);
-        break;
+        return;
     case ADrivesEnumeration::DRIVE_DEFEND:
         UpdateDefend(unit);
-        break;
+        return;
     case ADrivesEnumeration::DRIVE_SOCIAL:
         UpdatePlay(unit);
-        break;
+        return;
     case ADrivesEnumeration::DRIVE_COMMUNICATE:
         UpdateCommunicate(unit);
-        break;
+        return;
     case ADrivesEnumeration::DRIVE_MATE:
         UpdateMate(unit);
-        break;
+        return;
     case ADrivesEnumeration::DRIVE_DIRECTIVE:
         UpdateDirective(unit);
-        break;
+        return;
     case ADrivesEnumeration::DRIVE_COMMAND:
         UpdateDirective(unit);
-        break;
+        return;
     }
 }

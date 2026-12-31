@@ -72,7 +72,7 @@ public:
     {
         return m_fDegVisitorRate;
     }
-    float GetDegTimeRate() const;
+    __declspec(dllexport) float GetDegTimeRate() const { return m_fDegTimeRate; }
     const Toshi::TLString& GetAttractionName(int index) const;
 
 private:

@@ -1,4 +1,5 @@
 // AActualStaffControllerList: how much each controller wants a job.
+#define ASTAFFCONTROLLERLIST_GETCONTROLLER_NOT_INLINED
 #include "AActualStaffControllerList.h"
 #include "AActualStaffController.h"
 
@@ -20,4 +21,9 @@ void AActualStaffControllerList::SetServiceTargetPriorityModifiers(AServiceTarge
             target->SetPriorityModifier(i, 1.0f);
         }
     }
+}
+
+AUnit* AActualStaffControllerList::CreateNewStaff(int index)
+{
+    return CreateNewStaffAux(GetController(index));
 }

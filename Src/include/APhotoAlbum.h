@@ -17,6 +17,7 @@ class APhotoAlbum : public Toshi::TObject
     TOSHI_DECLARE_CLASS(APhotoAlbum)
 
 public:
+    virtual ~APhotoAlbum();
     APhotoAlbum();
 
 public:
@@ -159,6 +160,7 @@ public:
 
 public:
     bool Serialise(ASaveData&);
+    bool Deserialise(ASaveData&);
 
 public:
     void AddPlayerRewardScore(const int&);

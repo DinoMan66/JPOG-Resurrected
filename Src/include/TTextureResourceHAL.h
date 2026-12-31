@@ -23,6 +23,7 @@ public:
     virtual bool Validate();
     virtual void Invalidate();
     virtual void DestroyResource();
+    virtual bool Lock(LOCKSTATE& lockState);
     virtual void Unlock();
     virtual int GetWidth();
     virtual int GetHeight();
@@ -41,6 +42,12 @@ public:
     TRenderD3DInterface* GetRenderer() const;
 
 private:
+    bool CreateFromFormat();
+    bool CreateFromMemory5551(unsigned int width, unsigned int height, unsigned int mipLevels, void* data);
+    bool CreateFromMemory4444(unsigned int width, unsigned int height, unsigned int mipLevels, void* data);
+    bool CreateFromMemory8888(unsigned int width, unsigned int height, unsigned int mipLevels, void* data);
+    bool CreateFromMemory888(unsigned int width, unsigned int height, unsigned int mipLevels, void* data);
+    bool CreateFromMemoryDDS(unsigned int width, unsigned int height, unsigned int mipLevels, void* data);
     bool CreateFromPPMFile(const char* fileName);
 
     /* 0x3C */ unsigned int m_uiLockCount;

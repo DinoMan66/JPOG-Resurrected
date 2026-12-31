@@ -19,7 +19,7 @@ void PGUIMenuBar::UpdateMenu()
     while (!GetChildren().IsEmpty()) {
         DiscardButton(GetChildren().Head());
     }
-    for (Toshi::TNodeList<PGUIItemData>::Iterator it = m_pRootItem->m_oChildren.Begin(); it != m_pRootItem->m_oChildren.End(); ++it) {
+    for (Toshi::TNodeList<PGUIItemData>::Iterator it = m_pRootItem->GetChildren().Begin(); it != m_pRootItem->GetChildren().End(); ++it) {
         if (it->GetState() & 4) {
             TGUIWidget* button =
                 RecycleButton(static_cast<PGUIMenuTreeItem*>(it.Get())->m_pStyle->GetItemStyle(static_cast<PGUIMenuTreeItemStyle::DisplayLevel>(1)));

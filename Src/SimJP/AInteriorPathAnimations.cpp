@@ -34,17 +34,18 @@ void AInteriorPath::RotateVectorForBuildingFacing(AUnitBuilding& building, Toshi
 {
     Toshi::TQuaternion rotation;
     Toshi::TTransformObject* transform = building.GetAnimatableObject()->GetModelInstance()->GetSequence()->GetTransformObject();
-    switch (transform->GetMode())
+    if (transform->GetMode() == Toshi::TTransformObject::MODE_QUAT)
     {
-    case Toshi::TTransformObject::MODE_QUAT:
         rotation = transform->GetQuat();
-        break;
-    case Toshi::TTransformObject::MODE_MATRIX:
+    }
+    else if (transform->GetMode() == Toshi::TTransformObject::MODE_MATRIX)
+    {
         Toshi::TMatrix44::MatToQuat(rotation, transform->GetMatrix());
-        break;
-    default:
-        rotation.SetFromEulerRollPitchYaw(transform->GetEuler().x, transform->GetEuler().y, transform->GetEuler().z);
-        break;
+    }
+    else
+    {
+        Toshi::TVector3 euler = transform->GetEuler();
+        rotation.SetFromEulerRollPitchYaw(euler.x, euler.y, euler.z);
     }
     Toshi::TQuaternion::RotateVector(vector, rotation, vector);
 }

@@ -3,6 +3,7 @@
 // emitted in TAnimation.cpp at 0x8ce0-0x9380).
 #ifndef TDIMP_H
 #define TDIMP_H
+#include "TCString.h"
 #include "TDBase.h"
 
 namespace Toshi {
@@ -252,6 +253,18 @@ public:
     unsigned int*           m_puiManualRemapTableInverse;   // +0x2b4
     float                   m_fSequenceLength;              // +0x2b8
     tag_TShortVector3       m_oSeqShortTranslation;         // +0x2bc
+};
+
+// An IAPX vertex: the IAUX one plus a fourth dword (only the base part is cleared).
+struct SkinVertexP : public TDBase::SkinVertex                          // 0x34
+{
+    unsigned char m_aucBones[4];                                        // indices into the bones of the sub mesh; name: guess (ComputeBoneBox)
+};
+
+// The bone names collected by MarkMeshSet (a local list, freed through a compiler-made deleting dtor).
+struct TBoneNameNode : public TNodeList<TBoneNameNode>::TNode           // 0x14
+{
+    TCString m_oName;
 };
 
 } // namespace Toshi

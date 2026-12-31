@@ -13,6 +13,7 @@ class ALODRoadSteer : public ASteer
 
 public:
     ALODRoadSteer();
+    virtual ~ALODRoadSteer();
 
 public:
     virtual AUnit* GetTargetedUnit() const;

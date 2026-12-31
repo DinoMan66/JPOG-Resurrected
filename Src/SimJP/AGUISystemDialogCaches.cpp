@@ -51,3 +51,21 @@ AGameDialog* AGUISystem::GetCachedBuildingDialog(AUnitFactoryUnitType* unitType)
     }
     return dialog;
 }
+
+void AGUISystem::FlushDialogCaches()
+{
+    typedef TPointerMap<const Toshi::TClass*, AGameDialog*> GameDialogCache;
+    typedef TPointerMap<AUnitFactoryUnitType*, AGameDialog*> UnitDialogCache;
+
+    for (GameDialogCache::Iterator gameDialog = m_oGameDialogCache.Begin(); gameDialog != m_oGameDialogCache.End(); ++gameDialog)
+    {
+        delete gameDialog->m_oValue;
+    }
+    m_oGameDialogCache.Clear();
+    for (UnitDialogCache::Iterator unitDialog = m_oUnitDialogCache.Begin(); unitDialog != m_oUnitDialogCache.End(); ++unitDialog)
+    {
+        delete unitDialog->m_oValue;
+    }
+    m_oUnitDialogCache.Clear();
+    m_pMenu->FlushOldDialogs();
+}

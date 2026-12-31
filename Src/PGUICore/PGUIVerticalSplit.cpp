@@ -9,6 +9,8 @@
 #include "TSystem.h"
 #include "TGUIInterface.h"
 #include "TGUIStateVarInfo.h"
+#include "TGUIStyle.h"
+#include "TMath.h"
 
 Toshi::TSortedArray<Toshi::TGUIPropertySpec*, Toshi::TGUIPropertySpec::Comparator>* PGUIVerticalSplit::ms_oPropertySetOrdered;
 Toshi::TArray<Toshi::TGUIPropertySpec*>* PGUIVerticalSplit::ms_oPropertySet;
@@ -30,7 +32,7 @@ const Toshi::TSortedArray<Toshi::TGUIPropertySpec*, Toshi::TGUIPropertySpec::Com
     return ms_oPropertySetOrdered;
 }
 
-Toshi::TGUIWidget* PGUIVerticalSplit::GetLeftWidget() const
+inline Toshi::TGUIWidget* PGUIVerticalSplit::GetLeftWidget() const   // inline: Pack reads it in place; still exported
 {
     if (GetChildCount() > 0)
     {
@@ -40,7 +42,7 @@ Toshi::TGUIWidget* PGUIVerticalSplit::GetLeftWidget() const
     return 0;
 }
 
-Toshi::TGUIWidget* PGUIVerticalSplit::GetRightWidget() const
+inline Toshi::TGUIWidget* PGUIVerticalSplit::GetRightWidget() const
 {
     if (GetChildCount() >= 2)
     {
@@ -170,4 +172,50 @@ void __stdcall PGUIVerticalSplit::DeinitialiseStatic()
     delete ms_oPropertySetOrdered;
     ms_oPropertySet = 0;
     ms_oPropertySetOrdered = 0;
+}
+
+// The space that the two widgets leave free goes to them in the ratio of their stretch factors.
+void PGUIVerticalSplit::Pack()
+{
+    Toshi::TGUIWidget* left = GetLeftWidget();
+    Toshi::TGUIWidget* right = GetRightWidget();
+    int leftWidth = 64;
+    int rightWidth = 64;
+    if (left != 0) {
+        leftWidth = left->GetWidth();
+    }
+    if (right != 0) {
+        rightWidth = right->GetWidth();
+    }
+    int splitterWidth = 0;
+    int splitterHeight = 0;
+    if (GetStyle() != 0) {
+        GetStyle()->GetComponentPreferredSize(1, GetParameterValues(), splitterWidth, splitterHeight);
+    }
+    int space = GetWidth() - (splitterWidth + leftWidth + rightWidth);
+    float stretch = m_fStretchLeft + m_fStretchRight;
+    if (stretch == 0.0f) {
+        leftWidth += space / 2;
+    } else {
+        leftWidth = (int)Toshi::TMath::Floor(leftWidth + space * (m_fStretchLeft / stretch));
+    }
+    rightWidth = GetWidth() - splitterWidth - leftWidth;
+    if (left != 0) {
+        left->SetSize(leftWidth, GetHeight());
+        left->SetPosition(0, 0);
+    }
+    if (right != 0) {
+        right->SetSize(rightWidth, GetHeight());
+        right->SetPosition(leftWidth + splitterWidth, 0);
+    }
+    if (GetStyle() != 0) {
+        SetComponentBBox(0, 0, 0, GetWidth(), GetHeight());
+        SetComponentBBox(1, leftWidth, 0, splitterWidth, GetHeight());
+    }
+    if (left != 0) {
+        left->Pack();
+    }
+    if (right != 0) {
+        right->Pack();
+    }
 }

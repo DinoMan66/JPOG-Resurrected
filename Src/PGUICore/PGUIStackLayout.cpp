@@ -2,6 +2,8 @@
 #define PGUICORE_EXPORTS
 #include "TGUIPropertySpecSimple.h"
 #include "PGUIStackLayout.h"
+#include "TGUIWidget.h"
+#include "TMath.h"
 #include "PPropertyValue.h"
 #include "TNewDelete.h"
 #include "TGUILayoutInfo.h"
@@ -209,4 +211,58 @@ void __stdcall PGUIStackLayout::DeinitialiseStatic()
     delete ms_oPropertySetOrdered;
     ms_oPropertySet = 0;
     ms_oPropertySetOrdered = 0;
+}
+
+// The children lie next to each other or below each other, with a gap between them
+void PGUIStackLayout::DoLayout(Toshi::TGUIWidget* widget, int& width, int& height) const
+{
+    if (widget->GetChildCount() == 0) {
+        width = 0;
+        height = 0;
+        return;
+    }
+    int marginLeft;
+    int marginRight;
+    int marginTop;
+    int marginBottom;
+    widget->GetMargins(marginLeft, marginRight, marginTop, marginBottom);
+    int totalWidth = 0;
+    int count = 0;
+    int totalHeight = 0;
+    int maxWidth = 0;
+    int maxHeight = 0;
+    Toshi::TNodeList<Toshi::TGUIWidget>::Iterator child(widget->GetChildren().Begin());
+    Toshi::TNodeList<Toshi::TGUIWidget>::Iterator childEnd(widget->GetChildren().End());
+    for (; child != childEnd; ++child) {
+        if (child->GetPlaceMode() != Toshi::TGUIWidget::PLACE_MODE_0) {
+            count++;
+            int childWidth = child->GetWidth();
+            int childHeight = child->GetHeight();
+            if (childWidth >= 0 && childHeight >= 0) {
+                maxWidth = Toshi::TMath::Max(childWidth, maxWidth);
+                maxHeight = Toshi::TMath::Max(childHeight, maxHeight);
+                if (m_eFlowDirection == 0) {
+                    totalWidth += childWidth;
+                    totalHeight = Toshi::TMath::Max(totalHeight, childHeight);
+                } else {
+                    totalWidth = Toshi::TMath::Max(totalWidth, childWidth);
+                    totalHeight += childHeight;
+                }
+            }
+        }
+    }
+    if (GetForceSameWidth() && m_eFlowDirection == 0) {
+        totalWidth = maxWidth * count;
+    } else if (GetForceSameHeight() && m_eFlowDirection == 1) {
+        totalHeight = maxHeight * count;
+    }
+    totalWidth += marginLeft + marginRight;
+    totalHeight += marginTop + marginBottom;
+    if (m_eFlowDirection == 0) {
+        totalWidth += (count - 1) * GetPadX();
+    } else {
+        totalHeight += (count - 1) * GetPadY();
+    }
+    width = totalWidth;
+    height = totalHeight;
 }

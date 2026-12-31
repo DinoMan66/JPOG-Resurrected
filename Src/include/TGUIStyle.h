@@ -28,7 +28,6 @@ class TGUI_API TGUIStyle : public TGUIDeserialisable, public TNodeList<TGUIStyle
 {
 public:
     TGUIStyle();
-    TGUIStyle(const TGUIStyle& other);
     virtual ~TGUIStyle();
 
     virtual TClass& GetClass() const;                                       // slot 0
@@ -38,6 +37,7 @@ public:
     virtual TGUIInterface* GetInterface() const { return m_pInterface; }    // slot 10
 
 protected:
+    TGUIStyle(const TGUIStyle& other);   // protected in the export table (only Clone copies a style)
     TGUIPairNode<TPCString, PPropertyValue>* FindFixedWidgetPropertyPair(const TPCString& name) const;
 
     virtual const TArray<TGUIPropertySpec*>* GetPropertyInfoSet() const { return ms_oPropertySet; }    // slot 11
@@ -158,6 +158,31 @@ public:
 
 protected:
     void UpdateDependentWidgets();
+
+public:
+    bool DeserialiseComponents(const PProperties* properties, TNodeList<TGUIComponent>& components);
+    bool SerialiseComponents(PProperties* properties, TNodeList<TGUIComponent>& components);
+
+private:
+    bool DeserialiseRootComponents(const PProperties* properties);
+    bool DeserialiseStates(const PProperties* properties, TGUIStyleRootComponent* component);
+    bool DeserialiseWidgetProps(const PProperties* properties);
+    bool SerialiseRootComponents(PProperties* properties);
+    bool SerialiseStates(PProperties* properties, TGUIStyleRootComponent* component);
+    bool SerialiseWidgetProps(PProperties* properties);
+
+    // the property names of a style in a definition file
+    static TPCString str_name;
+    static TPCString str_widget;
+    static TPCString str_param;
+    static TPCString str_widgetprop;
+    static TPCString str_component;
+    static TPCString str_type;
+    static TPCString str_state;
+    static TPCString str_marginleft;
+    static TPCString str_marginright;
+    static TPCString str_margintop;
+    static TPCString str_marginbottom;
 
 public:
     bool IsReferencingTextureSection(const TGUITextureSection*) const;

@@ -13,6 +13,7 @@
 #include "AStateClasses.h"
 #include "TArray.h"
 #include "TCString.h"
+#include "TMap.h"
 
 class AActualStaffController;
 class ADinoInfo;
@@ -70,8 +71,16 @@ class MiniGameParamListNode;
 class AMiniGameController : public Toshi::TObject
 {
 public:
+    enum EnumeratedMiniGameType                     // names: caller (CreateMiniGame)
+    {
+        MINIGAME_RANGER_ATTACK,
+        MINIGAME_SAFARI,
+        MINIGAME_BALLOON
+    };
+
     void ClearAllParams();
     static void __stdcall ToggleCheatVehicleShootMode();
+    AMiniGameState* CreateMiniGame(AUnit* unit, EnumeratedMiniGameType type, const int& list, const bool& fadeIn);
 public:
     struct MiniGameControllerEvent
     {
@@ -93,6 +102,8 @@ public:
     void RemoveList(const int& id);
 
 private:
+    static unsigned char m_uiCheats;
+
     MiniGameParamListNode* FindNodeByID(const int& id);
 
     /* 0x04 */ Toshi::TNodeList<MiniGameParamListNode> m_oParamLists;
@@ -126,7 +137,7 @@ extern bool g_84e550;
 extern class AWeatherManager* g_8500a0;
 extern class AMissionController* g_852e44;
 
-class AMission : public Toshi::TObject, public Toshi::TNodeList<AMission>::TNode
+class __declspec(dllexport) AMission : public Toshi::TObject, public Toshi::TNodeList<AMission>::TNode
 {
     TOSHI_DECLARE_CLASS(AMission)
 
@@ -136,7 +147,8 @@ public:
     {
         MISSIONDIALOG_MESSAGE = 0,
         MISSIONDIALOG_INTRO = 1,
-        MISSIONDIALOG_RESULT = 3
+        MISSIONDIALOG_VICTORY = 3,
+        MISSIONDIALOG_FAILURE = 4
     };
 
     // The entries of .info in a mission file (AMissionParser::StringToMissionInfo)
@@ -151,27 +163,6 @@ public:
 
     enum eMiniGame
     {
-    };
-
-    // What a dinosaur can be doing, sorted by name (Create: "Drinking" 1, "Eating" 2, "Violent" 3, "Playing" 4,
-    // "Hunting" 5, "Sleeping" 6, "Idle" 0)
-    struct DriveName
-    {
-        DriveName()
-        {
-        }
-        DriveName(const Toshi::TPCString& name, int drive)
-            : m_sName(name),
-              m_iDrive(drive)
-        {
-        }
-        int Compare(const DriveName& other) const
-        {
-            return m_sName.Compare(other.m_sName);
-        }
-
-        /* 0x00 */ Toshi::TPCString m_sName;
-        /* 0x04 */ int m_iDrive;
     };
 
     struct HintInfo
@@ -298,7 +289,8 @@ private:
     /* 0xA5 */ bool m_unkA5;
     /* 0xA6 */ bool m_unkA6;
     /* 0xA7 */ unsigned char m_unkA7;
-    /* 0xA8 */ Toshi::TArray<DriveName> m_aDriveNames;       // Create fills it
+    // What a dinosaur can be doing ("Drinking" 1, "Eating" 2, "Violent" 3, "Playing" 4, "Hunting" 5, "Sleeping" 6, "Idle" 0)
+    /* 0xA8 */ Toshi::TMap<Toshi::TPCString, int, Toshi::TComparator<Toshi::TPCString> > m_oDriveNames;       // Create fills it
     /* 0xB8 */ Toshi::TListener<AMission, AMessagePopupState, AMessagePopupState::ResponseEvent> m_oHelpInfoListener;
     /* 0xCC */ Toshi::TListener<AMission, ADissolveState, ADissolveState::ADissolveEvent> m_oTransitionListener;
     /* 0xE0 */ Toshi::TListener<AMission, AGameDialog, AGameDialog::DialogEvent> m_oGameDialogListener;

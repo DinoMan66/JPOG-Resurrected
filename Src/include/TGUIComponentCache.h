@@ -27,6 +27,13 @@ public:
     void SetData(const TGUIComponent* component, void* data);
     void Invalidate();
 
+    // The box itself, for changes that need the component's data worked out again.  name: guess
+    TGUIRectangle& ModifyBBox()
+    {
+        Invalidate();
+        return m_oBBox;
+    }
+
 protected:
     class Data : public TDList<Data>::TNode
     {

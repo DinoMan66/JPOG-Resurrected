@@ -37,7 +37,7 @@ public:
     /* 0x10 */ AModelInstanceData* m_pChild;
     /* 0x14 */ ALocator* m_pParentLocator;
     /* 0x18 */ ALocator* m_pChildLocator;
-    /* 0x1C */ int m_unk1C;
+    /* 0x1C */ int m_iLastFrame;                    // name: caller (UpdateAttachments)
 };
 
 // The animation table of the models with one name

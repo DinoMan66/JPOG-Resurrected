@@ -71,9 +71,14 @@ void TGUIWidgetInfo::SetProperties(TSortedArray<TGUIPropertySpec*, TGUIPropertyS
     m_pProperties = properties;
 }
 
+void TGUIWidgetInfo::SetWidgetLabel(const TPCString& label)
+{
+    m_oWidgetLabel = label;
+}
+
 TPCString TGUIWidgetInfo::GetStateExpression(TGUIStateRule rule) const
 {
-    return GetStateExpression(rule.m_unk00, rule.m_unk04);
+    return GetStateExpression(rule.m_uiMask, rule.m_uiValue);
 }
 
 const TGUIPropertySpec* TGUIWidgetInfo::GetPropertyInfo(const TPCString& name) const
@@ -95,11 +100,12 @@ TPCString TGUIWidgetInfo::GetStateExpression(unsigned int mask, unsigned int val
     TCString expression;
     bool more = false;
     for (int i = 0; i < m_oStateVars.Count(); i++) {
-        if (mask & m_oStateVars[i].m_uiStateBits) {
+        unsigned int stateBits = m_oStateVars[i].m_uiStateBits;
+        if (mask & stateBits) {
             if (more == true) {
                 expression += " and ";
             }
-            if (!(value & m_oStateVars[i].m_uiStateBits)) {
+            if (!(value & stateBits)) {
                 expression += "not ";
             }
             expression += m_oStateVars[i].m_oName->GetString(0);
@@ -112,7 +118,7 @@ TPCString TGUIWidgetInfo::GetStateExpression(unsigned int mask, unsigned int val
 void TGUIWidgetInfo::AddStateVars(const TSortedArray<TGUIStateVarInfo, TGUIStateVarInfo::Comparator>& stateVars)
 {
     typedef TSortedArray<TGUIStateVarInfo, TGUIStateVarInfo::Comparator> StateVarSet;
-    for (TArray<TGUIStateVarInfo>::Iterator it = const_cast<StateVarSet&>(stateVars).Begin(); it.IsValid(); ++it) {
+    for (TArray<TGUIStateVarInfo>::Iterator it(const_cast<StateVarSet&>(stateVars)); it.IsValid(); ++it) {
         m_oStateVars.Add(*it);
     }
 }

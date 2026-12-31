@@ -127,19 +127,20 @@ void PGUIMenuTree::DoRolloverUpdate()
     int x;
     int y;
     Toshi::TGUIWidget* widget = m_pScreen->HitTestDeepest(m_pScreen->GetPointerPositionX(), m_pScreen->GetPointerPositionY(), x, y, 0, 0);
-    if (widget != 0) {
-        for (int i = 0; i < m_oMenus.Count(); i++) {
-            if (m_oMenus[i]->IsAncestorOf(widget)) {
-                m_pScreen->RefreshPointerPosition(widget, x, y);
-                PGUIMenuTreeItem* item = m_oMenus[i]->FindItemData(widget);
-                if (item != m_pSelectedItem && item != 0 && (item->GetState() & 5) == 5) {
-                    SetSelectedItem(item);
-                }
-                return;
-            }
-        }
-        m_pScreen->RefreshPointerPosition(m_pScreen, m_pScreen->GetPointerPositionX(), m_pScreen->GetPointerPositionY());
+    if (widget == 0) {
+        return;
     }
+    for (int i = 0; i < m_oMenus.Count(); i++) {
+        if (m_oMenus[i]->IsAncestorOf(widget)) {
+            m_pScreen->RefreshPointerPosition(widget, x, y);
+            PGUIMenuTreeItem* item = m_oMenus[i]->FindItemData(widget);
+            if (item != m_pSelectedItem && item != 0 && (item->GetState() & 5) == 5) {
+                SetSelectedItem(item);
+            }
+            return;
+        }
+    }
+    m_pScreen->RefreshPointerPosition(m_pScreen, m_pScreen->GetPointerPositionX(), m_pScreen->GetPointerPositionY());
 }
 
 void PGUIMenuTree::FlushOldDialogs()

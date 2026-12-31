@@ -20,6 +20,7 @@ using Toshi::TObject;
 class ASafariSegment : public Toshi::TNodeList<ASafariSegment>::TNode
 {
 public:
+    ~ASafariSegment() {}
     void f61e010();     // removes the decals
 
     /* 0x0C */ int m_unk0C;
@@ -45,7 +46,8 @@ public:
         virtual ~ASafariUndoNode();
 
         /* 0x10 */ int m_unk10;
-        /* 0x14 */ int m_unk14[3];
+        /* 0x14 */ Toshi::TVector2 m_oStart;     // names: caller (CreateRoad)
+        /* 0x1C */ unsigned int m_uiDirection;
         /* 0x20 */ int m_iNumGates;         // name: caller (AddGateToUndoList)
     };
 
@@ -131,6 +133,7 @@ public:
     Toshi::TVector2 ModifyNetworkToFitGate(Toshi::TVector2 const&, Toshi::TVector2 const&, AUnit*);
 
 public:
+    bool CreateRoad(Toshi::TVector2& from, Toshi::TVector2& to, Toshi::TVector2& end, unsigned int direction, unsigned int flags, bool allowGates);
     ASafariPoint* GetRoadPoint(Toshi::TVector2 point, bool unk);     // meaning of the flag not known yet
 };
 

@@ -54,3 +54,7 @@ AWindowsScreenResDialog::~AWindowsScreenResDialog()
 AWindowsSoundOptionsDialog::~AWindowsSoundOptionsDialog()
 {
 }
+
+AHeadOfficeGameEventDialog::~AHeadOfficeGameEventDialog()
+{
+}

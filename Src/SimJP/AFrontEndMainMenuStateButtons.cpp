@@ -152,7 +152,7 @@ bool AFrontEndMainMenuState::ProcessInput(const Toshi::TInputInterface::InputEve
         bool moved = false;
         for (int i = 0; i < event->GetAxisCount(); i++)
         {
-            if (event->GetMagnitudeFloat(i) > 0.0f)
+            if (event->GetAxisValue(i) > 0.0f)
             {
                 moved = true;
                 break;

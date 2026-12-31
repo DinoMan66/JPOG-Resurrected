@@ -34,4 +34,24 @@ public:
     void SetTimer(float const &);
 };
 
+// The ten timers of a unit
+class __declspec(dllexport) AUnitTimers : public Toshi::TObject
+{
+    TOSHI_DECLARE_CLASS(AUnitTimers)
+
+public:
+    AUnitTimers();
+    AUnitTimers(const AUnitTimer& timer);
+
+private:
+    /* 0x04 */ AUnitTimer m_aTimers[10];
+
+public:
+    void SetTimer(const int& index, const float& life);
+    void CreateTimer(const int& index, const float& life);
+    float GetTimerLife(const int& index);
+    float GetTimerStart(const int& index);
+    bool IsTimerUp(const int& index);
+};
+
 #endif

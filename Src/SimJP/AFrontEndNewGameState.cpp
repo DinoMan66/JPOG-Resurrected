@@ -96,34 +96,3 @@ void AFrontEndNewGameState::SetDefaultGenerationValuesFromCurrent()
     ATreeManager::sm_fDefaultChanceOfAppearingHigh = m_unk80;
 }
 
-bool AFrontEndNewGameState::ProcessCommand(AGUICommands::eSimJPCommandEnum command, Toshi::TGUIWidget* widget)
-{
-    switch (command)
-    {
-    case 0xF:
-        ASoundManager::GetInstance()->PlaySound(0xC);
-        m_uiSeed = g_oTheApp.GetRootTask()->GetRandom().GetInt();
-        m_pTerrainPreview->SetSeed(m_uiSeed);
-        GenerateTerrain();
-        break;
-    case 7:
-        g_oTheApp.GetRootTask()->GetGameController()->ResetForNewGame();
-        if (m_bSiteB)
-        {
-            AMissionController* missionController = g_oTheApp.GetRootTask()->GetMissionController();
-            int mission = missionController->FindMissionForFilename(Toshi::TCString("siteb.mis"));
-            missionController->SetCurrentMission(mission);
-            Toshi::TVector3 centre(500.0f, 0.0f, 500.0f);
-            g_oTheApp.GetRootTask()->GetCameraManager()->GetCameraManager()->GetActiveCamera()->StopAllInterpolations();
-            g_oTheApp.GetRootTask()->GetCameraManager()->GetCameraManager()->GetActiveCamera()->SetFocalPoint(centre, false);
-        }
-        SetDefaultGenerationValuesFromCurrent();
-        AParkManager::s_eIslandCreationType = static_cast<AParkManager::ISLAND_CREATION>(0);
-        AGameController::SetInitialisePark(true);
-        delete m_pTerrainPreview;
-        m_pTerrainPreview = 0;
-        TransferControl(new ADefaultState);
-        return true;
-    }
-    return ARootState::ProcessCommand(command, widget);
-}

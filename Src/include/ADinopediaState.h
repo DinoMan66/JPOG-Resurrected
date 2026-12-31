@@ -31,7 +31,15 @@ private:
     void SetHUDCommands(int type);
     void CreateContextPages();
 
+    // A page of the dinopedia and the text that names it (34 entries).  member names: guess
+    struct AContextData
+    {
+        int m_iTextID;
+        int m_iPage;
+    };
+
     static Toshi::TMap<Toshi::TPWString, int, Toshi::TComparator<Toshi::TPWString> > s_oContextPages;
+    static AContextData s_aContextData[];
 
     /* 0x4C */ int m_iPage;                      // name: caller (OnActivate turns so many pages)
     /* 0x50 */ bool m_unk50;

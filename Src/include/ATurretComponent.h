@@ -4,6 +4,7 @@
 #include "AAccessorTable.h"
 #include "ASecurityCameraComponent.h"
 #include "TVector.h"
+#include "TInputInterface.h"
 
 class ALocator;
 class AServoMotor;
@@ -20,6 +21,9 @@ class ASaveData;
 class ATurretComponent : public ASecurityCameraComponent
 {
 public:
+    void TurnTurret(const float& amount);
+    void PitchTurret(const float& amount);
+    bool FireTurret(Toshi::TInputInterface::EventType type);
 
     TOSHI_DECLARE_CLASS(ATurretComponent)
 
@@ -66,7 +70,7 @@ public:
 private:
     /* 0x94 */ int m_eControlState;
     /* 0x98 */ int m_iTurretState;
-    /* 0x9C */ unsigned char m_unk9C[4];
+    /* 0x9C */ int m_unk9C;                             // 2 at first
     /* 0xA0 */ bool m_bFollowTarget;
     /* 0xA1 */ unsigned char m_unkA1[3];
     /* 0xA4 */ float m_fMaxIdleTime;
@@ -93,6 +97,7 @@ private:
     /* 0xF8 */ float m_unkF8;
     static float m_fDamageRate;
     static const Toshi::TCString m_sTurretUnitName;
+    static const Toshi::TCString m_sMuzzleFlashUnitName;
     static const Toshi::TCString m_sTurrentEmergAnimation;
     static const Toshi::TCString m_sTurrentSubmergAnimation;
     static const Toshi::TCString m_sDoorOpenAnimation;
@@ -126,7 +131,10 @@ protected:
     virtual bool Deserialise(ASaveData& data);
 
 private:
-    /* 0x124 */ unsigned char m_unk124[0x10]; // not recovered yet
+    /* 0x124 */ bool m_unk124;
+    /* 0x128 */ float m_unk128;
+    /* 0x12C */ float m_unk12C;
+    /* 0x130 */ float m_unk130;
 
 public:
     virtual void Initialise(AUnit &, PProperties const *);

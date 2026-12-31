@@ -117,3 +117,12 @@ void AGUISystem::PositionHudElement(AHudElement* element, AbsolutePosition posit
         break;
     }
 }
+
+void AGUISystem::UpdateHintMessageText(const Toshi::TLString& message)
+{
+    AHelpMessageHudElement* element = static_cast<AHelpMessageHudElement*>(FindHudElement(&AHelpMessageHudElement::m_sClass));
+    if (element)
+    {
+        element->f5ae2d0(message);
+    }
+}

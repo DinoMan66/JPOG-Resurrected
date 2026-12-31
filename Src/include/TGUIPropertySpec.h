@@ -34,19 +34,38 @@ public:
 
     bool operator==(const TGUIPropertySpec& other);
 
-    const TClass* GetType() const;
+    const TClass* GetType() const { return m_pType; }
     void SetType(const TClass* type) { m_pType = type; }     // inline: TGUIStyle::DeclareParameter
-    const TPCString& GetName() const;
+    const TPCString& GetName() const { return m_oName; }
     void SetName(const TPCString& name) { m_oName = name; }
     const TClass* GetSourceClass() const { return m_pSourceClass; }
     int GetSortHint() const;
     bool AllowsAutoInstall() const;
     bool IsClassName() const;
     const TClass* GetBaseClass() const;
-    bool IsEnumerated() const;
-    int GetEnumCount() const;
+    bool IsEnumerated() const
+    {
+        if (m_iKind != KIND_ENUMERATION) {
+            return false;
+        }
+        if (m_iEnumCount > 0) {
+            return true;
+        }
+        return false;
+    }
+    int GetEnumCount() const
+    {
+        if (m_iKind == KIND_ENUMERATION) {
+            return m_iEnumCount;
+        }
+        return 0;
+    }
     int GetEnumValue(const TPCString& name) const;
+#ifdef TGUIPROPERTYSPEC_ENUMNAME_INLINED    // TGUIStyle::SerialiseWidgetProps has it inlined
+    const TPCString& GetEnumName(int index) const { return m_aEnumNames[index]; }
+#else
     const TPCString& GetEnumName(int index) const;
+#endif
 
 protected:
     TGUIPropertySpec(const TPCString& name, const TClass* type, bool autoInstall, const TClass* sourceClass, int sortHint);
@@ -71,6 +90,7 @@ private:
     TPCString* m_aEnumNames;        // +0x20 m_iEnumCount names
 
     friend struct Comparator;
+    friend class TGUIDeserialisable;
 };
 
 // Property sets are ordered by the name of the property

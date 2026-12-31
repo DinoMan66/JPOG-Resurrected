@@ -2,6 +2,7 @@
 #ifndef ATREEDISTRIBUTION_H
 #define ATREEDISTRIBUTION_H
 #include "TObject.h"
+#include "TVector.h"
 #include "TCString.h"
 
 using Toshi::TClass;
@@ -13,28 +14,59 @@ class __declspec(dllexport) ATreeDistribution : public Toshi::TObject
 
 public:
     short ToInt(char* text);
+    float ToFloat(char* text);
+    // A value of the .ini file: a whole number, a number with a decimal point or two of them
+    class IniFileVariable
+    {
+    public:
+        enum VariableType               // names: guess
+        {
+            TYPE_INT,
+            TYPE_FLOAT,
+            TYPE_VECTOR
+        };
+
+        /* 0x00 */ VariableType m_eType;
+        union
+        {
+            /* 0x04 */ short m_sInt;
+            /* 0x04 */ float m_fFloat;
+        };
+        /* 0x08 */ float m_fX;
+        /* 0x0C */ float m_fY;
+    };
+    void GetVariable(IniFileVariable& variable);
     class AType1Trees
     {
     public:
         AType1Trees();
-        ~AType1Trees();
+        ~AType1Trees()
+        {
+        }
 
         /* 0x00 */ float m_fX;
         /* 0x04 */ float m_fZ;
         /* 0x08 */ unsigned short m_unk08;
-        /* 0x0C */ float m_unk0C;
-        /* 0x10 */ float m_unk10;
+        /* 0x0C */ float* m_pfUnk0C;            // m_unk08 values each in the two lists
+        /* 0x10 */ unsigned short* m_pusUnk10;
     };
     class AType2Trees
     {
     public:
         AType2Trees();
-        ~AType2Trees();
+        ~AType2Trees()
+        {
+        }
 
         /* 0x00 */ float m_fX;
         /* 0x04 */ float m_fZ;
         /* 0x08 */ float m_unk08;
-        /* 0x0C */ float m_unk0C;
+        // Create stores a word here and SwapType2Tree copies all four bytes, as it does for a float
+        union
+        {
+            /* 0x0C */ unsigned short m_usNumber;   // counted from the first tree of type 1
+            /* 0x0C */ float m_fUnk0C;
+        };
     };
 
     // The trees that stand in one square of the grid
@@ -58,7 +90,7 @@ private:
     /* 0x08 */ AType2Trees* m_pType2Points;
     /* 0x0C */ unsigned short m_usNumType1Points;
     /* 0x0E */ unsigned short m_usNumType2Points;
-    /* 0x10 */ char* m_unk10;
+    /* 0x10 */ float* m_pfUnk10;                // what the m_pfUnk0C of all trees point into
     /* 0x14 */ ASquare* m_pType1Squares;
     /* 0x18 */ ASquare* m_pType2Squares;
     /* 0x1C */ bool m_bUnk1C;
@@ -91,6 +123,7 @@ public:
     AType2Trees * GetNextType2PointInRegion();
 
 private:
+    void SectionSortBothTypes(int, int, int);
     void SwapType1Tree(int, int);
     void SwapType2Tree(int, int);
 
@@ -103,6 +136,9 @@ public:
 
 private:
     void SkipRead(char*& text);
+
+public:
+    void GetCurType2Pos(Toshi::TVector3& position);
 };
 
 #endif

@@ -382,30 +382,6 @@ void TSkeletonInstance::Delete()                                        // 0x69f
 }
 
 // ---------------------------------------------------------------- TSkeletonSequenceBone
-bool TSkeletonSequenceBone::IsLocked()                                  // 0x7e90
-{
-    if (m_iFlags & 2)
-        return true;
-    return false;
-}
-
-bool TSkeletonSequenceBone::IsTranslateAnimating()                      // 0x7ea0
-{
-    if (m_iFlags & 1)
-        return true;
-    return false;
-}
-
-unsigned short TSkeletonSequenceBone::GetKeyCount()                     // 0x7eb0
-{
-    return m_iKeyCount;
-}
-
-TAnimationTQKey& TSkeletonSequenceBone::GetKey(unsigned short index)    // 0x7ec0
-{
-    return ((TAnimationTQKey*)(this + 1))[index];
-}
-
 // ---------------------------------------------------------------- TSkeletonSequence
 unsigned int TSkeletonSequence::GetUsedBoneCount()                      // 0x7f10
 {
@@ -430,11 +406,6 @@ float TSkeletonSequence::GetLength()                                    // 0x7f4
 }
 
 // (TSkeletonSequence::IsOverlay() is inline in TAnimation.h)
-
-TSkeletonSequenceBone* TSkeletonSequence::GetBone(int index)            // 0x7f70
-{
-    return ((TSkeletonSequenceBone**)(this + 1))[index];
-}
 
 TSkeletonSequenceBone** TSkeletonSequence::GetBones()                   // 0x7f80
 {
@@ -567,16 +538,6 @@ float TKeyframeLibraryInstance::GetS(int index)                         // 0x841
     return m_pSKeys[index];
 }
 
-TAnimQuaternion* TKeyframeLibraryInstance::GetQ(int index)              // 0x8420
-{
-    return &m_pQKeys[index];
-}
-
-TAnimVector* TKeyframeLibraryInstance::GetT(int index)                  // 0x8430
-{
-    return &m_pTKeys[index];
-}
-
 int TKeyframeLibraryInstance::GetSCount()       { return m_iSCount; }       // 0x8450
 int TKeyframeLibraryInstance::GetQCount()       { return m_iQCount; }       // 0x8460
 int TKeyframeLibraryInstance::GetTCount()       { return m_iTCount; }       // 0x8470
@@ -602,16 +563,6 @@ void* TKeyframeLibrary::GetKeyMemoryBase()                              // 0x85a
 float TKeyframeLibrary::GetS(int index)                                 // 0x85b0
 {
     return m_pSKeys[index];
-}
-
-TAnimQuaternion* TKeyframeLibrary::GetQ(int index)                      // 0x85c0
-{
-    return &m_pQKeys[index];
-}
-
-TAnimVector* TKeyframeLibrary::GetT(int index)                          // 0x85d0
-{
-    return &m_pTKeys[index];
 }
 
 ResourceName& TKeyframeLibrary::GetResourceName()                       // 0x85f0
@@ -731,11 +682,6 @@ void TAnimVector::Get(TVector4& v)                                      // 0x8aa
     v.w = 1.0f;
 }
 
-TVector4& TAnimVector::Get()                                            // 0x8ac0
-{
-    return *(TVector4*)this;
-}
-
 TAnimQuaternion::TAnimQuaternion()                                      // 0x8b10
 {
 }
@@ -754,11 +700,6 @@ void TAnimQuaternion::Get(TQuaternion& q)                               // 0x8b4
     q.y = y;
     q.z = z;
     q.w = w;
-}
-
-TQuaternion& TAnimQuaternion::Get()                                     // 0x8b60
-{
-    return *(TQuaternion*)this;
 }
 
 // ---------------------------------------------------------------- ResourceName
@@ -787,6 +728,161 @@ void ResourceName::SetName(const char* name, int length)                // 0x8cc
 {
     m_iLength = (unsigned char)length;
     TSystem::StringCopy(m_szName, name, -1);
+}
+
+// Finds the keys before and after a time, starting from the key that was found last.  Returns how far the time is between them
+float TSkeletonSequenceBone::GetKeyPair(float time, unsigned short& key, unsigned int& from, unsigned int& to)
+{
+    TAnimationTQKey* keys = (TAnimationTQKey*)(this + 1);
+    if (time > keys[0].m_fTime)
+    {
+        if (time < keys[m_iKeyCount - 1].m_fTime)
+        {
+            if (keys[key].m_fTime < time)
+            {
+                unsigned int next = key + 1;
+                while (keys[next].m_fTime <= time)
+                {
+                    key = next;
+                    next++;
+                }
+                from = key;
+                to = next;
+                return (time - keys[from].m_fTime) / (keys[to].m_fTime - keys[from].m_fTime);
+            }
+            else if (keys[key].m_fTime > time)
+            {
+                unsigned int previous = key - 1;
+                while (keys[previous].m_fTime >= time)
+                {
+                    key = previous;
+                    previous--;
+                }
+                from = previous;
+                to = key;
+                return (time - keys[from].m_fTime) / (keys[to].m_fTime - keys[from].m_fTime);
+            }
+            from = key;
+            to = key;
+            return 0.0f;
+        }
+        key = m_iKeyCount - 1;
+        from = key;
+        to = key;
+        return 0.0f;
+    }
+    key = 0;
+    from = 0;
+    to = 0;
+    return 0.0f;
+}
+
+void TSkeletonSequenceBone::IntraBlend(TKeyframeLibraryInstance* library, float time, unsigned int& from, unsigned int& to, TQuaternion& q, TVector4& t)
+{
+    q.Slerp(library->GetQ(GetKey(from).m_iQIndex)->Get(), library->GetQ(GetKey(to).m_iQIndex)->Get(), time);
+    if (IsTranslateAnimating() == true)
+        t.Lerp3(library->GetT(GetKey(from).m_iTIndex)->Get(), library->GetT(GetKey(to).m_iTIndex)->Get(), time);
+}
+
+// The transforms of the bones in the space of the model, while UpdateState works on them (its size is a guess)
+static TMatrix44 s_aBoneTransforms[256];
+
+// Blends the animations once in a frame: the base animations with each other by their weights, then the overlays on top.
+void TSkeletonInstance::UpdateState()
+{
+    if (m_oBaseAnimations.IsEmpty() == true && m_oOverlayAnimations.IsEmpty() == true)
+        return;
+    int frame = TRenderInterface::GetRenderer()->GetRenderFrameCount();
+    if (frame == m_iUnk38)
+        return;
+    m_iUnk38 = frame;
+
+    float scale;
+    if (m_fTotalWeight > 1.0f)
+        scale = 1.0f / m_fTotalWeight;
+    else
+        scale = 1.0f;
+    TKeyframeLibraryInstance* library = &m_pSkeleton->m_oKeyLibraryInstance;
+    float totalWeight = 0.0f;
+    short boneCount = m_pSkeleton->GetAutoBoneCount();
+    for (int i = 0; i < boneCount; i++)
+    {
+        TSkeletonInstanceBone* bone = &m_pBones[i];
+        TSkeletonBone* skeletonBone = &m_pSkeleton->m_pBones[i];
+        TMatrix44& boneTransform = s_aBoneTransforms[i];
+        TQList<TAnimation>::Iterator it;
+        for (it = m_oBaseAnimations.Begin(); it != m_oBaseAnimations.End(); ++it)
+        {
+            TSkeletonSequenceBone* sequenceBone = m_pSkeleton->m_ppSequences[it->m_iSequence]->GetBone(i);
+            unsigned int from;
+            unsigned int to;
+            float fraction = sequenceBone->GetKeyPair(it->m_fSeqTime, it->GetBone(i)->m_iKey, from, to);
+            float weight = scale * it->m_fWeight;
+            if (weight > 0.0f)
+            {
+                if (it == m_oBaseAnimations.Begin())
+                {
+                    totalWeight = weight;
+                    bone->m_oRotation.Slerp(library->GetQ(sequenceBone->GetKey(from).m_iQIndex)->Get(),
+                                            library->GetQ(sequenceBone->GetKey(to).m_iQIndex)->Get(), fraction);
+                    if (sequenceBone->IsTranslateAnimating() == true)
+                        bone->m_oPosition.Lerp(library->GetT(sequenceBone->GetKey(from).m_iTIndex)->Get().AsVector3(),
+                                               library->GetT(sequenceBone->GetKey(to).m_iTIndex)->Get().AsVector3(), fraction);
+                    else
+                        bone->m_oPosition = skeletonBone->m_oPosition;
+                }
+                else
+                {
+                    TQuaternion rotation;
+                    TVector4 position;
+                    sequenceBone->IntraBlend(library, fraction, from, to, rotation, position);
+                    totalWeight += weight;
+                    weight = weight / totalWeight;
+                    bone->m_oRotation.Slerp(bone->m_oRotation, rotation, weight);
+                    if (sequenceBone->IsTranslateAnimating() == true)
+                        bone->m_oPosition.Lerp(position.AsVector3(), weight);
+                    else
+                        bone->m_oPosition = skeletonBone->m_oPosition;
+                }
+            }
+        }
+        for (it = m_oOverlayAnimations.Begin(); it != m_oOverlayAnimations.End(); ++it)
+        {
+            TSkeletonSequenceBone* sequenceBone = m_pSkeleton->m_ppSequences[it->m_iSequence]->GetBone(i);
+            if (!sequenceBone->IsLocked())
+            {
+                unsigned int from;
+                unsigned int to;
+                TQuaternion rotation;
+                TVector4 position;
+                float fraction = sequenceBone->GetKeyPair(it->m_fSeqTime, it->GetBone(i)->m_iKey, from, to);
+                rotation.Slerp(library->GetQ(sequenceBone->GetKey(from).m_iQIndex)->Get(),
+                               library->GetQ(sequenceBone->GetKey(to).m_iQIndex)->Get(), fraction);
+                bone->m_oRotation.Slerp(bone->m_oRotation, rotation, it->m_fWeight);
+                if (sequenceBone->IsTranslateAnimating() == true)
+                {
+                    position.Lerp3(library->GetT(sequenceBone->GetKey(from).m_iTIndex)->Get(),
+                                   library->GetT(sequenceBone->GetKey(to).m_iTIndex)->Get(), fraction);
+                    bone->m_oPosition.Lerp(position.AsVector3(), it->m_fWeight);
+                }
+                else
+                    bone->m_oPosition = skeletonBone->m_oPosition;
+            }
+        }
+        if (skeletonBone->m_iParent == -1)
+        {
+            boneTransform.SetFromQuaternion(bone->m_oRotation);
+            boneTransform.SetTranslate(bone->m_oPosition);
+        }
+        else
+        {
+            TMatrix44 localTransform;
+            localTransform.SetFromQuaternion(bone->m_oRotation);
+            localTransform.SetTranslate(bone->m_oPosition);
+            boneTransform.Multiply(s_aBoneTransforms[skeletonBone->m_iParent], localTransform);
+        }
+        bone->m_oTransform.Multiply(boneTransform, skeletonBone->m_oTransformInv);
+    }
 }
 
 } // namespace Toshi

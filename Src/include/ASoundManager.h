@@ -27,10 +27,10 @@ class ASample
 public:
     enum SAMPLECLASS { };
 
-    // vtable slots 1-5 are not known yet
+    // the names of the vtable slots 1-5 are not known yet
     virtual ~ASample();                                   // slot 0, name: caller (ASoundManager::OnDestroy deletes the samples)
-    virtual void vf1();
-    virtual void vf2();
+    virtual void vf1(const char* section);                // loads the sample (ASoundManager::LoadSection)
+    virtual void vf2();                                   // frees the sample (ASoundManager::UnLoadSection)
     virtual void vf3();
     virtual int vf4(unsigned int flags);                  // returns the channel
     virtual void vf5();
@@ -79,9 +79,11 @@ public:
     // One playing voice: the sample it plays, -1 when the channel is free.
     struct AChannel
     {
+        AChannel() : m_iSample(-1), m_iHandle(-1), m_iFrequency(44100) {}
+
         /* 0x00 */ int m_iSample;
         /* 0x04 */ int m_iHandle;           // the FMOD channel
-        /* 0x08 */ int m_unk08;
+        /* 0x08 */ int m_iFrequency;        // name: guess, from its first value (44100)
     };
 
     enum { NUM_SAMPLES = 770 };
@@ -210,6 +212,9 @@ public:
     static int __stdcall FindSampleByFilename(char const *);
     void StopVoice();
     void SetLocale();
+
+private:
+    bool LoadConfig(const char* fileName);
 };
 
 #endif

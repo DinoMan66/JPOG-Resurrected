@@ -37,4 +37,9 @@ bool TTask::CreateFailed()
     return false;
 }
 
+TKernelInterface* TTask::GetKernel()
+{
+    return GetScheduler()->GetKernelInterface();
+}
+
 } // namespace Toshi

@@ -7,10 +7,7 @@ AInteriorNetworkData::~AInteriorNetworkData()
 {
     for (int i = 0; i < m_iNumPaths; i++)
     {
-        if (m_ppPathData[i])
-        {
-            delete m_ppPathData[i];
-        }
+        delete m_ppPathData[i];
     }
     delete[] m_ppPathData;
 }

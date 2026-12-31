@@ -52,7 +52,7 @@ private:
         /* 0x10 */ float m_fQuality;
     };
 
-    /* 0x74 */ unsigned char m_unk74[4];
+    /* 0x74 */ float m_unk74;
     /* 0x78 */ FoodType m_aoFoodTypes[5];
 public:
     float GetFoodTypeQuality(int type) const;

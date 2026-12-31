@@ -1,5 +1,6 @@
 // ABuildingSteer: functions that call other functions of the class out of line (TU-split rule, MATCHING_NOTES).
 #include "ABuildingSteer.h"
+#include "AParkManager.h"
 #include "AInteriorPath.h"
 #include "AUnitManager.h"
 #include "ARoadNetwork.h"
@@ -15,7 +16,7 @@ bool ABuildingSteer::Deserialise(ASaveData& data, AUnit& unit, int lod)
     AUnit* building = m_pBuilding;
     unitManager->DeserialiseUnitPtr(data, building);
     m_pBuilding = static_cast<AUnitBuilding*>(building);
-    g_850058->DeserialiseRoadPointPtr(data, m_pExitRoadPoint);
+    AParkManager::GetRoadNetwork()->DeserialiseRoadPointPtr(data, m_pExitRoadPoint);
     unsigned char state;
     data.GetValue("InteriorState", state);
     m_iState = state;

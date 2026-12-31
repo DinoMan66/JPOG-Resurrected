@@ -21,6 +21,10 @@
 #include "AUnitSelection.h"
 #include "TScheduler.h"
 #include "TSystem.h"
+#include "AActualStaffControllerList.h"
+#include "ARoadNetwork.h"
+#include "ASaveData.h"
+#include "TCString.h"
 
 extern AApplication g_oTheApp;
 
@@ -160,4 +164,40 @@ void AParkManager::ResetResearchManager()
     m_pResearchManager = static_cast<AResearchManager*>(g_oTheApp.GetKernel()->GetScheduler()->CreateTask(AResearchManager::m_sClass, this));
     m_pResearchManager->Create();
     m_pResearchManager->Activate(true);
+}
+
+bool AParkManager::Serialise(ASaveData& data)
+{
+    m_pRoadNetwork->PreSerialise();
+    Toshi::TCString section;
+    section = "UIFlags";
+    data.StartSubSection(section);
+    SerialiseTerrain(data);
+    data.EndSubSection(section);
+    data.PutValue("ParkState", static_cast<int>(m_eParkState));
+    data.PutValue("PlayedOpenMovie", m_bPlayedOpenMovie);
+    data.PutValue("IsNewGame", m_bNewGame);
+    data.PutValue("NumStaffControllerLists", m_oStaffControllerLists.Count());
+    data.f5d3cf0(static_cast<ACleanerControllerList*>(m_oStaffControllerLists[0]));
+    data.f5d3c60(static_cast<ARangerControllerList*>(m_oStaffControllerLists[1]));
+    data.f5d3bd0(m_oStaffControllerLists[2]);
+    data.f5d3b40(GetRoadNetwork());
+    data.f5d3ab0(GetParkTime());
+    data.f5d3a20(GetParkInfo());
+    data.f5d3990(GetPlayerInfo());
+    data.f5d3900(GetCorporateInfo());
+    data.f5d3870(GetDNAManager());
+    data.f5d37e0(GetResearchManager());
+    data.f5d3750(GetAwardManager());
+    data.f5d36c0(GetFossilHuntManager());
+    data.f5d3630(GetWallManager());
+    data.f5d35a0(GetPhotoAlbum());
+    data.f5d3510(GetTriggerManager());
+    data.f5d3480(GetParkEventSystem());
+    data.f5d33f0(GetWeatherManager());
+    data.f5d3360(GetMiniGameController());
+    data.f5d32d0(GetParkStats());
+    data.f5d3240(GetScriptMoveManager());
+    data.PutValue("m_bRecievedVisitorFatalityWarning", m_bRecievedVisitorWarning);
+    return true;
 }

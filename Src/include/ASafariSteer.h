@@ -1,7 +1,9 @@
 // ASafariSteer (SimJP.exe): steering of the safari jeep. Member names follow the accessors.
 #ifndef ASAFARISTEER_H
 #define ASAFARISTEER_H
+#include "ACollider2D.h"
 #include "ASteer.h"
+#include "AUnitManager.h"
 
 class ASafariNetwork;
 class ASafariPoint;
@@ -14,6 +16,7 @@ public:
     enum JeepFlags { };
 
     ASafariSteer();
+    virtual ~ASafariSteer();
     void AssignSafariNetwork(ASafariNetwork* network);
 
     __declspec(dllexport) const float& GetRPMs()
@@ -118,6 +121,11 @@ public:
     virtual void GetVelocity(Toshi::TVector3& velocity);            // slot 17
     virtual Toshi::TVector3 GetPosition();
 
+private:
+    bool IsAreaObstructed(Toshi::TVector3& position);
+public:
+    static bool __stdcall IsMountain(const unsigned int& x, const unsigned int& z, float& height);
+    static bool __stdcall IsDeepWater(const unsigned int& x, const unsigned int& z, float& height);
     static const float __stdcall ImpassableWaterDepth();
     static const float __stdcall ImpassableMountainHeight();
 
@@ -189,7 +197,7 @@ private:
     /* 0x58 */ Toshi::TVector2 m_vSourceWaypoint; // name: string "m_vSourceWaypoint"
     /* 0x60 */ Toshi::TVector2 m_vDestWaypoint;  // name: string "m_vDestWaypoint"
     /* 0x68 */ Toshi::TVector3 m_vSteeringFacing; // name: string "m_vSteeringFacing"
-    /* 0x74 */ unsigned char m_unk74[12];
+    /* 0x74 */ Toshi::TVector3 m_oUnk74;
     /* 0x80 */ Toshi::TVector3 m_oDFacing;       // name: string "D_Facing"
     /* 0x8C */ Toshi::TVector3 m_oDesiredPosition;
     /* 0x98 */ float m_fAngularVelocity;
@@ -216,13 +224,13 @@ private:
     /* 0xE9 */ unsigned char m_unkE9;
     /* 0xEA */ unsigned char m_unkEA[0x2];
     /* 0xEC */ float m_unkEC;
-    /* 0xF0 */ int m_unkF0;
-    /* 0xF4 */ int m_unkF4;
+    /* 0xF0 */ Toshi::TVector2 m_oUnkF0;
     /* 0xF8 */ int m_unkF8;
     /* 0xFC */ int m_unkFC;
     /* 0x100 */ unsigned char m_unk100;
     /* 0x101 */ bool m_bDepotDoorOpen;           // name: string "m_bDepotDoorOpen"
-    /* 0x102 */ unsigned char m_unk102[0x222];
+    /* 0x104 */ ACollider2D m_oUnk104;
+    /* 0x148 */ ACollider2D m_aUnk148[7];
     /* 0x324 */ int m_unk324;
     /* 0x328 */ float m_unk328;
     /* 0x32C */ float m_unk32C;
@@ -230,14 +238,8 @@ private:
     /* 0x331 */ unsigned char m_unk331;
     /* 0x332 */ unsigned char m_unk332[0x2];
     /* 0x334 */ float m_unk334;
-    /* 0x338 */ int m_unk338;
-    /* 0x33C */ ASafariSteer* m_unk33C;
-    /* 0x340 */ ASafariSteer* m_unk340;
-    /* 0x344 */ int m_unk344;
-    /* 0x348 */ int m_unk348;
-    /* 0x34C */ ASafariSteer* m_unk34C;
-    /* 0x350 */ int m_unk350;
-    /* 0x354 */ int m_unk354;
+    /* 0x338 */ Toshi::TNodeList<AUnitProxyNode> m_oUnk338;
+    /* 0x348 */ Toshi::TNodeList<AUnitProxyNode> m_oUnk348;
 
     static float ms_fImpassableWaterDepth;
     static float ms_fImpassableMountainHeight;
@@ -289,6 +291,9 @@ private:
 
 public:
     void PrepareRide();
+
+private:
+    void IncreaseVelocity(float targetSpeed, float deltaTime);
 };
 
 #endif

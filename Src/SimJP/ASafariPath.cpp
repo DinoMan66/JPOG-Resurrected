@@ -31,16 +31,6 @@ bool ASafariPath::MustCreateGate()
     return m_bMustCreateGate;
 }
 
-int ASafariPath::GetLengthInUIBlocks()
-{
-    return m_iLengthInUIBlocks;
-}
-
-unsigned int ASafariPath::GetLastKnownDirection()
-{
-    return m_uiLastKnownDirection;
-}
-
 bool ASafariPath::DirectionIsNonDiagonal(const int& direction)
 {
     if (direction == 1 || direction == 3 || direction == 7 || direction == 5)

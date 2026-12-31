@@ -44,10 +44,14 @@ public:
 protected:
     static const float scm_fRotateSpeed;
 
+protected:
+    static const float scm_fPushSpeed;
+
 private:
     /* 0x3CC */ float m_fMaxDistance;
     /* 0x3D0 */ float m_fUpdateModifier;
-    /* 0x3D4 */ unsigned char m_unk3D4[9];
+    /* 0x3D4 */ unsigned char m_unk3D4[8];
+    /* 0x3DC */ bool m_unk3DC;
     /* 0x3DD */ bool m_bZoomingOut;
     /* 0x3DE */ unsigned char m_unk3DE[2];
     /* 0x3E0 */ float m_fZoomTarget;

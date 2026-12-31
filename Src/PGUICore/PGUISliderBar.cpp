@@ -15,6 +15,8 @@
 #include "TGUIAudioContext.h"
 #include "PPropertyName.h"
 #include "TGUIStateVarInfo.h"
+#include "TGUIStyle.h"
+#include "TGUIStyleRootComponent.h"
 
 static inline const int& Min(const int& a, const int& b)
 {
@@ -451,6 +453,120 @@ bool PGUISliderBar::OnPointerMove(int x, int y)
     return true;
 }
 
+// The cursor keys and the arrows move the value by one step, a click on the track sets it
+bool PGUISliderBar::OnButtonPress(Toshi::TInputInterface::InputEvent* event, int doodad)
+{
+    if (TGUIWidget::OnButtonPress(event, doodad) == true) {
+        return true;
+    }
+    if ((((doodad & 0x200) && m_iOrientation == 1) || ((doodad & 0x400) && m_iOrientation == 0)) && !IsState(STATE_DECREMENTING)) {
+        Toshi::TCStringPool* pool = Toshi::TSystem::GetCStringPool();
+        if (m_fCurrentValue < m_fMaximumValue) {
+            GetScreen()->GetAudioContext()->PlaySound(m_pInterface->GetSoundFactory()->GetSoundID(
+                PPropertyName(pool->Get(Toshi::TCString(L"PGUISliderBar")), pool->Get(Toshi::TCString(L"increment")))));
+        } else {
+            GetScreen()->GetAudioContext()->PlaySound(m_pInterface->GetSoundFactory()->GetSoundID(
+                PPropertyName(pool->Get(Toshi::TCString(L"PGUISliderBar")), pool->Get(Toshi::TCString(L"increment_fail")))));
+        }
+        m_unkB4 = event->GetDoodad();
+        SetState(STATE_INCREMENTING, true);
+        SetCurrentValue(m_fCurrentValue + m_fStepValue);
+        GetScreen()->GrabFocus(this);
+        event->GetSource()->StartRepeat(event->GetDoodad(), 0.5f, 0.2f);
+        ThrowValueChange();
+        return true;
+    }
+    if ((((doodad & 0x800) && m_iOrientation == 1) || ((doodad & 0x1000) && m_iOrientation == 0)) && !IsState(STATE_INCREMENTING)) {
+        Toshi::TCStringPool* pool = Toshi::TSystem::GetCStringPool();
+        if (m_fCurrentValue > m_fMinimumValue) {
+            GetScreen()->GetAudioContext()->PlaySound(m_pInterface->GetSoundFactory()->GetSoundID(
+                PPropertyName(pool->Get(Toshi::TCString(L"PGUISliderBar")), pool->Get(Toshi::TCString(L"decrement")))));
+        } else {
+            GetScreen()->GetAudioContext()->PlaySound(m_pInterface->GetSoundFactory()->GetSoundID(
+                PPropertyName(pool->Get(Toshi::TCString(L"PGUISliderBar")), pool->Get(Toshi::TCString(L"decrement_fail")))));
+        }
+        m_unkB4 = event->GetDoodad();
+        SetState(STATE_DECREMENTING, true);
+        SetCurrentValue(m_fCurrentValue - m_fStepValue);
+        GetScreen()->GrabFocus(this);
+        event->GetSource()->StartRepeat(event->GetDoodad(), 0.5f, 0.2f);
+        ThrowValueChange();
+        return true;
+    }
+    if (doodad & 0x4000) {
+        int x = 0;
+        int y = 0;
+        GetScreen()->GetPointerPosition(x, y);
+        TransformDeviceToWidget(x, y, x, y);
+        if (GetComponentBBox(6).Contains(x, y)) {
+            Toshi::TCStringPool* pool = Toshi::TSystem::GetCStringPool();
+            GetScreen()->GetAudioContext()->PlaySound(m_pInterface->GetSoundFactory()->GetSoundID(
+                PPropertyName(pool->Get(Toshi::TCString(L"PGUISliderBar")), pool->Get(Toshi::TCString(L"knobdown")))));
+            const Toshi::TGUIRectangle& knob = GetComponentBBox(6);
+            m_unkB4 = event->GetDoodad();
+            SetState(STATE_DRAGGING, true);
+            m_unk98 = x - knob.m_iX - knob.m_iWidth / 2;
+            m_unk9C = y - knob.m_iY - knob.m_iHeight / 2;
+            GetScreen()->GrabPointer(this);
+        } else if (GetComponentBBox(5).Contains(x, y)) {
+            Toshi::TCStringPool* pool = Toshi::TSystem::GetCStringPool();
+            if (m_fCurrentValue < m_fMaximumValue) {
+                GetScreen()->GetAudioContext()->PlaySound(m_pInterface->GetSoundFactory()->GetSoundID(
+                    PPropertyName(pool->Get(Toshi::TCString(L"PGUISliderBar")), pool->Get(Toshi::TCString(L"increment")))));
+            } else {
+                GetScreen()->GetAudioContext()->PlaySound(m_pInterface->GetSoundFactory()->GetSoundID(
+                    PPropertyName(pool->Get(Toshi::TCString(L"PGUISliderBar")), pool->Get(Toshi::TCString(L"increment_fail")))));
+            }
+            m_unkB4 = event->GetDoodad();
+            SetState(STATE_INCREMENTING, true);
+            SetCurrentValue(m_fCurrentValue + m_fStepValue);
+            GetScreen()->GrabPointer(this);
+            event->GetSource()->StartRepeat(event->GetDoodad(), 0.5f, 0.2f);
+            ThrowValueChange();
+        } else if (GetComponentBBox(4).Contains(x, y)) {
+            Toshi::TCStringPool* pool = Toshi::TSystem::GetCStringPool();
+            if (m_fCurrentValue > m_fMinimumValue) {
+                GetScreen()->GetAudioContext()->PlaySound(m_pInterface->GetSoundFactory()->GetSoundID(
+                    PPropertyName(pool->Get(Toshi::TCString(L"PGUISliderBar")), pool->Get(Toshi::TCString(L"decrement")))));
+            } else {
+                GetScreen()->GetAudioContext()->PlaySound(m_pInterface->GetSoundFactory()->GetSoundID(
+                    PPropertyName(pool->Get(Toshi::TCString(L"PGUISliderBar")), pool->Get(Toshi::TCString(L"decrement_fail")))));
+            }
+            m_unkB4 = event->GetDoodad();
+            SetState(STATE_DECREMENTING, true);
+            SetCurrentValue(m_fCurrentValue - m_fStepValue);
+            GetScreen()->GrabPointer(this);
+            event->GetSource()->StartRepeat(event->GetDoodad(), 0.5f, 0.2f);
+            ThrowValueChange();
+        } else if (GetStyle()->GetRootComponent(6).GetStates().Count() > 0) {
+            const Toshi::TGUIRectangle& track = GetComponentBBox(1);
+            if (track.Contains(x, y)) {
+                double fraction;
+                if (m_iOrientation == 0) {
+                    fraction = static_cast<float>(x - track.m_iX) / static_cast<float>(track.m_iWidth);
+                } else {
+                    fraction = static_cast<float>(y - track.m_iY) / static_cast<float>(track.m_iHeight);
+                }
+                double value = m_fMinimumValue + (m_fMaximumValue - m_fMinimumValue) * fraction;
+                if (value != m_fCurrentValue) {
+                    Toshi::TCStringPool* pool = Toshi::TSystem::GetCStringPool();
+                    if (value < m_fCurrentValue) {
+                        GetScreen()->GetAudioContext()->PlaySound(m_pInterface->GetSoundFactory()->GetSoundID(
+                            PPropertyName(pool->Get(Toshi::TCString(L"PGUISliderBar")), pool->Get(Toshi::TCString(L"decrement")))));
+                    } else {
+                        GetScreen()->GetAudioContext()->PlaySound(m_pInterface->GetSoundFactory()->GetSoundID(
+                            PPropertyName(pool->Get(Toshi::TCString(L"PGUISliderBar")), pool->Get(Toshi::TCString(L"increment")))));
+                    }
+                    SetCurrentValue(static_cast<float>(m_fMinimumValue + (m_fMaximumValue - m_fMinimumValue) * fraction));
+                }
+                ThrowValueChange();
+            }
+        }
+        return true;
+    }
+    return false;
+}
+
 // While an arrow (part 4 or 5) is held down with the pointer on it, the value goes on changing
 bool PGUISliderBar::OnButtonRepeat(Toshi::TInputInterface::InputEvent* event, int doodad)
 {
@@ -479,8 +595,7 @@ bool PGUISliderBar::OnButtonRepeat(Toshi::TInputInterface::InputEvent* event, in
         SetCurrentValue(m_fCurrentValue + m_fStepValue);
         ThrowValueChange();
         return true;
-    }
-    if (event->GetDoodad() == m_unkB4 && IsState(STATE_DECREMENTING)) {
+    } else if (event->GetDoodad() == m_unkB4 && IsState(STATE_DECREMENTING)) {
         if ((doodad & 0x4000) && IsState(STATE_DECREMENTING)) {
             int x = 0;
             int y = 0;

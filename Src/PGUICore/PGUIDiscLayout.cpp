@@ -15,21 +15,6 @@ PGUIDiscLayout::SlotAllocation PGUIDiscLayout::GetSlotAllocation() const
     return m_eSlotAllocation;
 }
 
-PGUIDiscLayout::FlowDirection PGUIDiscLayout::GetFlowDirection() const
-{
-    return m_eFlowDirection;
-}
-
-int PGUIDiscLayout::GetSlotCount() const
-{
-    return m_iSlotCount;
-}
-
-float PGUIDiscLayout::GetOffsetAngle() const
-{
-    return m_fOffsetAngle;
-}
-
 float PGUIDiscLayout::GetRadiusY() const
 {
     return m_fRadiusY;

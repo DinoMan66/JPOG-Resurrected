@@ -71,6 +71,53 @@ void ARootTask::OnDestroy()
     TTask::OnDestroy();
 }
 
+// Opens the display with the options' screen settings (falling back from 32 to 16 bits a pixel) and logs
+// the device it found.
+bool ARootTask::CreateRenderInterface()
+{
+    int width = 640;
+    int height = 480;
+    bool windowed = false;
+    bool bestZ = true;
+    int depth = 32;
+    m_pOptions->GetOption("ScreenWidth", width);
+    m_pOptions->GetOption("ScreenHeight", height);
+    m_pOptions->GetOption("ScreenDepth", depth);
+    m_pOptions->GetOption("ScreenBestZ", bestZ);
+    m_pOptions->GetOption("ScreenWindowed", windowed);
+    Toshi::TRenderInterface::DisplayParams params(width, height, depth, 0, windowed);
+    const Toshi::TRenderAdapter::Mode::Device* device = CreateDisplayDevice(params, bestZ);
+    if (!device)
+    {
+        if (params.uiColourDepth == 32)
+        {
+            params.uiColourDepth = 16;
+            m_pOptions->PutOption("ScreenDepth", 16);
+            device = CreateDisplayDevice(params, bestZ);
+        }
+        if (!device)
+        {
+            Toshi::TRenderInterface::GetRenderer()->FailedDisplayMessageBox();
+            return false;
+        }
+    }
+    if (m_pRenderInterface->CreateDisplay(&params) == true)
+    {
+        Toshi::TCString().Format("--------------\n").Print();
+        Toshi::TCString().Format("Found Device [%s]:\n", device->GetTypeString()).Print();
+        Toshi::TCString().Format("  Width=%d\n", device->GetMode()->GetWidth()).Print();
+        Toshi::TCString().Format("  Height=%d\n", device->GetMode()->GetHeight()).Print();
+        Toshi::TCString().Format("  ColourDepth=Supports[%s], Using [%d]\n", device->GetMode()->Is32Bit() ? "32" : "16", params.uiColourDepth).Print();
+        Toshi::TCString().Format("  SupportsHardwareTnL=%s\n", device->SupportsHardwareTransfomations() ? "Yes" : "No").Print();
+        Toshi::TCString().Format("  SupportsWindowed=%s, Using %s\n", device->CanRenderWindowed() ? "Yes" : "No",
+            params.bWindowed == true ? "Windowed" : "Fullscreen").Print();
+        Toshi::TCString().Format("--------------\n").Print();
+    }
+    m_pRenderInterface->CreateMaterialLibraryManager();
+    m_pRenderer->DeserialiseOptions(*m_pOptions);
+    return true;
+}
+
 const Toshi::TRenderAdapter::Mode::Device* ARootTask::CreateDisplayDevice(Toshi::TRenderInterface::DisplayParams& params, bool stencil)
 {
     const Toshi::TRenderAdapter::Mode::Device* device;

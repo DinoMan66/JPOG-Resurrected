@@ -3,6 +3,7 @@
 #include "AParkManager.h"
 #include "AUnit.h"
 #include "AUnitSelection.h"
+#include "TMath.h"
 
 float AFollowCamera::ConstMinDistance() const
 {
@@ -36,4 +37,14 @@ void AFollowCamera::LockHorizAngle(float minimum, float maximum, bool offset)
     m_bHorizAngleLocked = true;
     m_unk3D8 = minimum;
     m_unk3DC = maximum;
+}
+
+void AFollowCamera::SetFollowDistance()
+{
+    if (AParkManager::GetUnitSelection()->GetSelectedUnit())
+    {
+        float distance = GetDesiredDist();
+        Toshi::TMath::Clip(distance, ConstMinDistance(), ConstMaxDistance());
+        SetDistance(distance, true);
+    }
 }

@@ -72,7 +72,12 @@ public:
     class ParkRatingChangeEvent
     {
     public:
-        ParkRatingChangeEvent(int new10Rating, int old10Rating);
+        // In-class inline: the original never calls it out of line.
+        __declspec(dllexport) ParkRatingChangeEvent(int new10Rating, int old10Rating)
+        {
+            m_iNew10Rating = new10Rating;
+            m_iOld10Rating = old10Rating;
+        }
         ParkRatingChangeEvent& operator=(const ParkRatingChangeEvent& other);
         int GetNew10Rating();
         int GetOld10Rating();
@@ -83,9 +88,14 @@ public:
 
 public:
     AParkInfo();
+    virtual ~AParkInfo();
 public:
     void ClearPerformanceData();
-    void ToggleCheatNoFatalityCost();
+    // In-class inline: ACheatActivator::ActivateCheat has it inline.
+    __declspec(dllexport) void ToggleCheatNoFatalityCost()
+    {
+        m_bCheatNoFatalityCost = !m_bCheatNoFatalityCost;
+    }
     AHeadOfficePerformanceData* GetHeadOfficePerformanceData();
     float GetParkDensity();
     AAccessorTable* GetAccessorTable();
@@ -94,14 +104,22 @@ public:
     float GetNextArrivalTime() const;
     float GetAveragePop() const;
     float GetAverageSec() const;
-    int GetVisitorPopulation();
+    // In-class inline: DebugPlaceVisitors reads it without a call.
+    __declspec(dllexport) int GetVisitorPopulation()
+    {
+        return m_uiVisitorPopulation;
+    }
     int GetHighest10Rating() const;
     // In-class inline: the original never calls it out of line.
     __declspec(dllexport) int GetCurrent10Rating() const
     {
         return m_iCurrent10Rating;
     }
-    float GetCurrentESAT() const;
+    // In-class inline: the original never calls it out of line (ASaveData::WriteHeaderBlock reads the member)
+    __declspec(dllexport) float GetCurrentESAT() const
+    {
+        return m_fCurrentESAT;
+    }
     AUnitBuilding* GetJPIBuilding();
 private:
     void UpdateDensity();
@@ -111,6 +129,7 @@ public:
     void HaveHadHerbivoreSlaughter();
     void HaveHadTornadoFatality();
     void HaveHadTornado();
+    void Create();
     static bool __stdcall OnMovieFinished(AParkInfo* parkInfo, AGameController* controller, AGameController::MovieFinishedEvent* event);
     void SetParkOpened(const int& day, const int& time);
     void ForceSetEsat(float esat);
@@ -215,18 +234,9 @@ private:
     /* 0xA0 */ int m_aiTopThoughts[3];                          // name: caller (GetTopVisitorThought)
     /* 0xAC */ int* m_apiThoughtsOfType[NUM_VISITOR_TYPES];     // name: caller (VisitorChangedThought)
     /* 0xBC */ int m_aiTopThoughtsOfType[NUM_VISITOR_TYPES];    // name: caller (GetVisitorViolentThoughtDesc)
-    /* 0xCC */ float m_fVisitorViolentSat;
-    /* 0xD0 */ float m_fVisitorNonViolentSat;
-    /* 0xD4 */ float m_fVisitorEnvironmentalSat;
-    /* 0xD8 */ float m_fVisitorNeutralSat;
-    /* 0xDC */ float m_fVisitorViolentSec;
-    /* 0xE0 */ float m_fVisitorNonViolentSec;
-    /* 0xE4 */ float m_fVisitorEnvironmentalSec;
-    /* 0xE8 */ float m_fVisitorNeutralSec;
-    /* 0xEC */ float m_fVisitorViolentDExp;
-    /* 0xF0 */ float m_fVisitorNonViolentDExp;
-    /* 0xF4 */ float m_fVisitorEnvironmentalDExp;
-    /* 0xF8 */ float m_fVisitorNeutralDExp;
+    /* 0xCC */ float m_afVisitorSat[NUM_VISITOR_TYPES];
+    /* 0xDC */ float m_afVisitorSec[NUM_VISITOR_TYPES];
+    /* 0xEC */ float m_afVisitorDExp[NUM_VISITOR_TYPES];
     /* 0xFC */ float m_fNextFossilMarketTime;    // name: string "NextFossilMarketTime"
     /* 0x100 */ Toshi::TEmitter<AParkInfo, ParkRatingChangeEvent> m_oParkRatingChangeEmitter;
     /* 0x10C */ Toshi::TEmitter<AParkInfo, HumanFatalityEvent> m_oFatalityEmitter;
@@ -241,7 +251,7 @@ private:
     /* 0x120 */ int m_iParkOpenedDay;
     /* 0x124 */ int m_iParkOpenedTime;
     /* 0x128 */ AHeadOfficePerformanceData* m_pPerformanceData;
-    /* 0x12C */ unsigned char m_unk12C[0x14];
+    /* 0x12C */ Toshi::TListener<AParkInfo, AGameController, AGameController::MovieFinishedEvent> m_oMovieFinishedListener;
     /* 0x140 */ bool m_bCheatNoFatalityCost;
     /* 0x141 */ unsigned char m_unk141[0x3];
     /* 0x144 */ int m_iCurrent10Rating;
@@ -281,6 +291,9 @@ private:
 
 private:
     void SendInitialMail();
+
+private:
+    void UpdateVDistFinalWeights();
 };
 
 #endif

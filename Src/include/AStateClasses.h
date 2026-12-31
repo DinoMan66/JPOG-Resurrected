@@ -40,6 +40,7 @@ class PGUIPushButton;
 namespace Toshi
 {
 class TLString;
+class TFileSystem;
 }
 
 class AMessagePopup;
@@ -175,6 +176,7 @@ public:
 public:
     bool Load(char const *);
     void SetDialog();
+    bool FindSlide(int number);
 
 private:
     /* 0x48 */ PGUIDialog* m_pDialog;                   // name: caller (the constructor asks the GUI system for it)
@@ -186,7 +188,14 @@ private:
     /* 0x84 */ float m_unk84;
     /* 0x88 */ int m_unk88;
     /* 0x8C */ int m_unk8C;
-    /* 0x90 */ unsigned char m_unk90[0x54];
+    /* 0x90 */ int m_unk90;
+    enum
+    {
+        NUM_TITLES = 9,                                 // names: strings "Title%d" and "Person%d" (FindSlide)
+        NUM_PERSONS = 11
+    };
+    /* 0x94 */ Toshi::TGUIWidget* m_apTitles[NUM_TITLES];
+    /* 0xB8 */ Toshi::TGUIWidget* m_apPersons[NUM_PERSONS];
 
     static bool firstUpdate;
 };
@@ -196,13 +205,25 @@ class ADemoState : public AGameState
     TOSHI_DECLARE_CLASS(ADemoState)
 
 public:
+    enum DEMOMODE { };
+
     ADemoState();
+    ADemoState(DEMOMODE mode);
 
 private:
-    /* 0x48 */ int m_unk48;
-    /* 0x4C */ int m_unk4C;
-    /* 0x50 */ float m_unk50;
-    /* 0x54 */ int m_unk54;
+    // What the camera does in one step of the demo, and for how long
+    struct ADemoNode
+    {
+        /* 0x0 */ unsigned int m_uiActions;     // names: caller (OnUpdate)
+        /* 0x4 */ float m_fDuration;
+    };
+
+    static const ADemoNode s_aDemoSteps[][3];
+
+    /* 0x48 */ DEMOMODE m_eMode;                // names: caller (OnUpdate)
+    /* 0x4C */ unsigned int m_uiActions;
+    /* 0x50 */ float m_fTimeLeft;
+    /* 0x54 */ int m_iStep;
 
 public:
     virtual ~ADemoState();
@@ -335,12 +356,15 @@ public:
 
 private:
     /* 0x60 */ AWallManager::WALLADDON_TYPE m_eAddonType;    // name: caller (PlaceGate)
-    /* 0x64 */ unsigned char m_unk64[0x18];
+    /* 0x64 */ Toshi::TVector3 m_oUnk64;
+    /* 0x70 */ Toshi::TVector3 m_oUnk70;
     /* 0x7C */ unsigned int m_uiNumDecals;                // names: caller (destructor)
-    /* 0x80 */ unsigned char* m_unk80;
+    /* 0x80 */ Toshi::TVector2* m_pRoadPoints;         // name: caller (MakeViewingVentRoad)
     /* 0x84 */ AWallUnitNode* m_pSelectedWall;            // name: caller (CanPlace)
     /* 0x88 */ Toshi::TTerrainDecal** m_ppDecals;
-    /* 0x8C */ unsigned char m_unk8C[0x18];
+    /* 0x8C */ int m_iSquareX;                         // names: caller (OnUpdate)
+    /* 0x90 */ int m_iSquareZ;
+    /* 0x94 */ unsigned char m_unk94[0x10];
     /* 0xA4 */ Toshi::TVector3 m_oDirection;              // names: caller (ProcessCommand passes them to CreatePlacementCursor)
     /* 0xB0 */ Toshi::TVector3 m_oPosition;
     /* 0xBC */ bool m_bFlipped;                           // name: caller (PlaceGate)
@@ -355,13 +379,21 @@ private:
     void CreatePlacementCursor(const Toshi::TVector3& position, const Toshi::TVector3& direction, bool valid);
 
 public:
+    AGatePlacementState(AWallManager::WALLADDON_TYPE type);
     virtual ~AGatePlacementState();
 };
 
 class ASaveItemData : public PGUIItemData                   // name: guess (ALoadSaveStateWin::OnRowChange)
 {
 public:
+    ASaveItemData(const Toshi::TLString& name, int value)
+        : PGUIItemData(1, 5), m_oName(name), m_iValue(value)
+    {
+    }
+    virtual PGUIItemData* Clone() const { return new ASaveItemData(*this); }
+
     /* 0x18 */ Toshi::TLString m_oName;
+    /* 0x1C */ int m_iValue;                    // the save header's value at 0x28; -1 for the new save game entry
 };
 
 class ALoadSaveStateWin : public ALoadSaveState
@@ -381,13 +413,15 @@ private:
     /* 0xB4 */ Toshi::TListener<ALoadSaveStateWin, PGUIPushButton, Toshi::TGUIActionEvent> m_oDeleteListener;  // name: caller (OnDeleteButton)
     /* 0xC8 */ int m_unkC8;
     /* 0xCC */ int m_unkCC;
-    /* 0xD0 */ int m_unkD0;
+    /* 0xD0 */ Toshi::TFileSystem* m_pFileSystem;          // name: caller (the constructor finds the "local" file system)
 
 public:
     virtual void OnRemoval();
 
 private:
     void HandleSelect();
+    void DeleteGame();
+    void UpdateHeaderInfo(const Toshi::TLString& name, ASaveHeader& header);
 
 public:
     static bool __stdcall OnSelectButton(ALoadSaveStateWin*, PGUIPushButton*, Toshi::TGUIActionEvent*);
@@ -434,7 +468,8 @@ public:
 
 private:
     /* 0x48 */ PGUIDialog* m_pDialog;
-    /* 0x4C */ unsigned char m_unk4C[8];
+    /* 0x4C */ Toshi::TGUIWidget* m_pHeading;                // names: strings "Heading", "Message"
+    /* 0x50 */ Toshi::TGUIWidget* m_pMessage;
 
 public:
     virtual void OnDeactivate();
@@ -588,6 +623,7 @@ private:
     void DeinitializeSelection();
     void DestroySelectedWallRegion();
     void DemolishBuildingRefund(AUnitBuilding* building);
+    void DestroySelection(bool repeated);
 
 public:
     static bool __stdcall OnDemolishBuilding(ADemolishState* state, AMessagePopupState* popup, AMessagePopupState::ResponseEvent* event);
@@ -598,17 +634,31 @@ private:
     AUnitBuilding* GetSelectedWallAddon();
     bool HasSelectedWallAddon();
 
+    static Toshi::TListener<ADemolishState, AMessagePopupState, AMessagePopupState::ResponseEvent> sm_oPopupListener;
+
     /* 0x60 */ unsigned int m_uiSelectFlags;                // name: caller (OnInsertion)
     /* 0x64 */ AWallUnitNode* m_apSelectedWalls[4];         // name: caller (DeinitializeSelection)
     /* 0x74 */ ARoadPoint* m_pSelectedRoad;                 // name: caller (DeinitializeSelection)
-    /* 0x78 */ unsigned char m_unk78[0x18];
+    /* 0x78 */ int m_unk78;
+    /* 0x7C */ int m_unk7C;
+    /* 0x80 */ int m_unk80;
+    /* 0x84 */ int m_unk84;
+    /* 0x88 */ unsigned int m_uiFieldSizeX;                 // names: caller (constructor)
+    /* 0x8C */ unsigned int m_uiFieldSizeZ;
     /* 0x90 */ unsigned int m_uiSelectedType;               // name: caller (DeinitializeSelection compares it with the terrain's UI flags)
-    /* 0x94 */ unsigned char m_unk94[0x8];
+    /* 0x94 */ bool m_bButtonReleased;                      // name: guess (cleared in ProcessInput)
+    /* 0x98 */ int m_iWallBlockSize;                        // name: caller (constructor)
     /* 0x9C */ int m_iNumSelectedWalls;                     // name: caller (DeinitializeSelection)
     /* 0xA0 */ AUnitBuilding* m_pBuilding;                  // name: caller (OnDemolishBuilding)
-    /* 0xA4 */ Toshi::TLString m_astrTexts[6];
+    /* 0xA4 */ Toshi::TPCString m_unkA4;
+    /* 0xA8 */ Toshi::TPCString m_unkA8;
+    /* 0xAC */ Toshi::TPCString m_unkAC;
+    /* 0xB0 */ Toshi::TPCString m_strTraits;                 // names: strings (constructor)
+    /* 0xB4 */ Toshi::TPCString m_strBuildCost;
+    /* 0xB8 */ Toshi::TPCString m_strTraits2;
 
 public:
+    ADemolishState(unsigned int selectFlags, bool maxHeight);
 
 private:
     bool HasValidSelectedWall();
@@ -681,6 +731,9 @@ class AEndGamePopupState : public AMessagePopupState
     TOSHI_DECLARE_CLASS(AEndGamePopupState)
 
 public:
+    enum EndGameReason { };
+
+    AEndGamePopupState(EndGameReason reason);
     virtual ~AEndGamePopupState();
     virtual void OnSelection(AGUICommands::eSimJPCommandEnum command);
 };
@@ -855,9 +908,12 @@ class AUnitMaintenanceState : public AFollowState
     TOSHI_DECLARE_CLASS(AUnitMaintenanceState)
 
 public:
+    AUnitMaintenanceState(Toshi::TManagedPtr<AUnitProxy> unit);
     virtual ~AUnitMaintenanceState();
 
 private:
+    static bool __stdcall OnDemolishResponse(AUnitMaintenanceState* state, AMessagePopupState* popup, AMessagePopupState::ResponseEvent* event);
+
     /* 0x68 */ int m_unk68;
     /* 0x6C */ AGameDialog* m_pDialog;                   // name: caller (OnRemoval)
     /* 0x70 */ Toshi::TListener<AUnitMaintenanceState, AMessagePopupState, AMessagePopupState::ResponseEvent> m_oDemolishListener;    // name: caller (ProcessCommand)

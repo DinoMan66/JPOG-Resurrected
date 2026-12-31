@@ -7,6 +7,14 @@
 #include "d3d8min.h"
 #include "D3DLockedRect.h"
 #include "TSystem.h"
+#include "TRenderD3DInterface.h"
+#include "TMSWindow.h"
+#include "AApplication.h"
+#include "ARootTask.h"
+#include "AGUISystem.h"
+#include "TTextureFactory.h"
+#include "TSpriteShader.h"
+#include "TFile.h"
 
 extern "C" __declspec(dllimport) int __cdecl sprintf(char* buffer, const char* format, ...);
 
@@ -15,7 +23,13 @@ struct IDirectSound
     virtual long __stdcall QueryInterface(const void* iid, void** object) = 0;
     virtual unsigned long __stdcall AddRef() = 0;
     virtual unsigned long __stdcall Release() = 0;
+    virtual long __stdcall CreateSoundBuffer(const void* description, void** buffer, void* outer) = 0;
+    virtual long __stdcall GetCaps(void* caps) = 0;
+    virtual long __stdcall DuplicateSoundBuffer(void* original, void** duplicate) = 0;
+    virtual long __stdcall SetCooperativeLevel(HWND window, unsigned long level) = 0;
 };
+
+extern "C" long __stdcall DirectSoundCreate(const void* device, IDirectSound** directSound, void* outer);
 
 extern "C" char* __cdecl strcpy(char* destination, const char* source);
 
@@ -35,6 +49,18 @@ extern "C" void __cdecl f6ec940(Toshi::CRIPlayer* player, Toshi::CRIFrame* frame
 extern "C" void __cdecl f6ed5a0(Toshi::CRIPlayer* player, int pitch, int height);
 extern "C" void __cdecl f6ed040(Toshi::CRIPlayer* player, Toshi::CRIFrame* frame, void* bits);
 extern "C" void __cdecl f6ece80(Toshi::CRIPlayer* player);
+extern "C" void __cdecl f6d7570(IDirectSound* directSound);    // hands the sound device to the library
+extern "C" void __cdecl f6d7540(int value);
+extern "C" void __cdecl f6d75b0(const char* path, int value);
+extern "C" int __cdecl f6d75c0(const char* path, int a, int b, int c);
+extern "C" void __cdecl f6d7600(int handle);
+extern "C" void __cdecl f6d7af0(int value);
+extern "C" void __cdecl f6d79b0(void (__cdecl* function)(void* object, char* message), void* object);
+extern "C" void __cdecl f6ea4b0(Toshi::ACRIMoviePlayer::CRISetup* setup);
+extern "C" int __cdecl f6eac60(Toshi::ACRIMoviePlayer::CRIPlayerSetup* setup);
+extern "C" Toshi::CRIPlayer* __cdecl f6eaee0(Toshi::ACRIMoviePlayer::CRIPlayerSetup* setup);
+
+extern AApplication g_oTheApp;
 
 namespace Toshi
 {
@@ -62,8 +88,8 @@ bool ACRIMoviePlayer::ShutdownMoviePlayer()
         f6ebb60();
         m_pPlayer->m_pVtbl->Destroy(m_pPlayer);
         m_pPlayer = 0;
-        tfree(m_pWorkArea);
-        m_pWorkArea = 0;
+        tfree(m_oPlayerSetup.m_pWorkArea);
+        m_oPlayerSetup.m_pWorkArea = 0;
         f6ea6b0();
         f6d7da0();
         f6d7580();
@@ -262,6 +288,96 @@ void ACRIMoviePlayer::ConvertARGBToRGBA(unsigned char* bits, int width, int heig
 bool ACRIMoviePlayer::RenderToFrameBuffer()
 {
     RenderToTexture(m_pTexture);
+    return false;
+}
+
+bool ACRIMoviePlayer::InitializeMoviePlayer()
+{
+    if (m_bInitialized)
+    {
+        return false;
+    }
+    f6d7540(0);
+    TCString path;
+    path = static_cast<const char*>(TFileManager::GetFileManager()->GetWorkingDirectory());
+    path = static_cast<const char*>(TFileManager::GetFileManager()->GetSystemPath());
+    f6d75b0("Data\\Movies\\", 0);
+    f6d75b0("\\Data\\Movies\\", 0);
+    m_unk14 = f6d75c0("Data\\Movies\\", 0, 0, 0);
+    f6d7600(m_unk14);
+    InitializeAudioResource();
+    InitializeVideoResource();
+    f6d7af0(0);
+    f6d79b0(CRI_err_func, this);
+    TSystem::MemSet(&m_oSetup, 0, sizeof(m_oSetup));
+    m_oSetup.m_fFrameRate = 60.0f;
+    m_oSetup.m_unk04 = 1;
+    m_oSetup.m_unk08 = 1;
+    m_oSetup.m_unk0C = 0;
+    f6ea4b0(&m_oSetup);
+    TSystem::MemSet(&m_oPlayerSetup, 0, sizeof(m_oPlayerSetup));
+    m_oPlayerSetup.m_unk20 = 0x11;
+    m_oPlayerSetup.m_unk00 = 1;
+    m_oPlayerSetup.m_unk04 = 6000000;
+    m_oPlayerSetup.m_iWidth = 640;
+    m_oPlayerSetup.m_iHeight = 480;
+    m_oPlayerSetup.m_unk10 = 1;
+    m_oPlayerSetup.m_unk14 = 1;
+    m_oPlayerSetup.m_iWorkAreaSize = f6eac60(&m_oPlayerSetup);
+    m_oPlayerSetup.m_pWorkArea = tmalloc(m_oPlayerSetup.m_iWorkAreaSize, 0, -1);
+    m_pPlayer = f6eaee0(&m_oPlayerSetup);
+    if (m_pPlayer && m_oPlayerSetup.m_pWorkArea)
+    {
+        m_bInitialized = true;
+    }
+    else
+    {
+        m_bInitialized = false;
+    }
+    return false;
+}
+
+// An empty texture of the size of the frame buffer, and a material for the GUI's sprite shader that draws it
+bool ACRIMoviePlayer::InitializeVideoResource()
+{
+    TSpriteShader* shader = AGUISystem::GetGUISystem()->GetShader();
+    if (m_pTexture)
+    {
+        return false;
+    }
+    TRenderInterface* renderer = g_oTheApp.GetRootTask()->GetRenderInterface();
+    TTextureFactory* factory = static_cast<TTextureFactory*>(renderer->GetSystemResource(static_cast<TRenderInterface::SYSRESOURCES>(18)));
+    void* data = tmalloc(m_iFrameBufferWidth * 4 * m_iFrameBufferHeight, 0, -1);
+    TSystem::MemSet(data, 0, m_iFrameBufferWidth * 4 * m_iFrameBufferHeight);
+    m_pTexture = factory->CreateTextureFromMemory(data, m_iFrameBufferWidth * 4 * m_iFrameBufferHeight, 32, m_iFrameBufferWidth, m_iFrameBufferHeight);
+    m_pTexture->SetAddressModeMode(static_cast<TTextureResource::ADDRESSMODE>(2));
+    m_pTexture->Validate();
+    tfree(data);
+    m_pMaterial = shader->CreateMaterial(0);
+    m_pMaterial->Create();
+    m_pMaterial->SetTexture(m_pTexture);
+    m_pMaterial->vf12(0);
+    m_pMaterial->Validate();
+    return false;
+}
+
+bool ACRIMoviePlayer::InitializeAudioResource()
+{
+    TRenderInterface* renderer = g_oTheApp.GetRootTask()->GetRenderInterface();
+    if (!m_bDoAudio)
+    {
+        f6d7570(0);
+    }
+    if (DirectSoundCreate(0, &m_pDirectSound, 0) >= 0)
+    {
+        m_pDirectSound->SetCooperativeLevel(static_cast<TRenderD3DInterface*>(renderer)->GetMSWindow()->GetHWND(), 2);
+        f6d7570(m_pDirectSound);
+    }
+    else
+    {
+        m_pDirectSound = 0;
+        f6d7570(0);
+    }
     return false;
 }
 

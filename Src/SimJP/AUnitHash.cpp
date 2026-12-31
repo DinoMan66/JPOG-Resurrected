@@ -95,10 +95,9 @@ void AUnitHash::UnitHashCompareExplicit(const Toshi::TVector3& position, float r
 
 const unsigned int AUnitHash::UpdateTimeStamp()
 {
-    unsigned int next = m_uCurrentTimeStamp + 1;
-    if (m_uCurrentTimeStamp > next)
+    if (m_uCurrentTimeStamp > m_uCurrentTimeStamp + 1)
     {
-        // The counter has wrapped around: every unit starts again
+        // The counter would wrap around: every unit starts again
         m_uCurrentTimeStamp = 1;
         if (m_pUnitManager)
         {
@@ -107,7 +106,7 @@ const unsigned int AUnitHash::UpdateTimeStamp()
     }
     else
     {
-        m_uCurrentTimeStamp = next;
+        m_uCurrentTimeStamp++;
     }
     return m_uCurrentTimeStamp;
 }

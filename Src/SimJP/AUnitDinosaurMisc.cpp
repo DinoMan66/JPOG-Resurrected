@@ -37,3 +37,8 @@ bool __stdcall AUnitDinosaur::OnVaccinationMsgBoxHandler(AUnitDinosaur* dinosaur
     }
     return true;
 }
+
+void AUnitDinosaur::SetSurroungTreeMag(float magnitude)
+{
+    m_unk2B0 = static_cast<unsigned char>(magnitude * 255.0f);
+}

@@ -13,6 +13,7 @@ class ASaveData;
 class AActiveUnit;
 
 class AUnit;
+class AVisitorInterface;
 
 using Toshi::TClass;
 using Toshi::TObject;
@@ -23,18 +24,28 @@ class __declspec(dllexport) ARoadPairInteractionNode : public AVisitorInteractio
 
 public:
     virtual bool Initialise(const PProperties* properties);
+    virtual ASteerInteraction* CheckForNewInteraction(ASteer* steer);
 
 private:
+    enum AnimType                           // names: guess (the mood of a visitor picks one of the animations)
+    {
+        ANIM_GREET,
+        ANIM_SPECIAL,
+        ANIM_NONE
+    };
+
+    static AnimType __stdcall GetVisitorAnimType(AVisitorInterface* visitor);
+
     /* 0x44 */ ANamedAnimation m_aoFirstAnimations[2];    // the way there and standing; names: string "spcl_h_gr1", "spcl_s_gr1" (Initialise)
     /* 0x5C */ ANamedAnimation m_aoSecondAnimations[2];
 };
 
-class ARoadRestAddonInteractionNode : public ASteerInteractionNode
+class __declspec(dllexport) ARoadRestAddonInteractionNode : public ASteerInteractionNode
 {
     TOSHI_DECLARE_CLASS(ARoadRestAddonInteractionNode)
 
 public:
-    __declspec(dllexport) ARoadRestAddonInteractionNode() {}
+    ARoadRestAddonInteractionNode() {}
     virtual bool Initialise(const PProperties* properties);
     virtual ASteerInteraction* CheckForNewInteraction(ASteer* steer);
 
@@ -68,6 +79,7 @@ class ASingleAnimInteraction : public ASteerInteraction
 
 public:
     virtual ~ASingleAnimInteraction();
+    virtual bool IsFinished(ASteer* steer);
     virtual void CancelInteraction(ASteer* steer);
 
 private:
@@ -83,6 +95,7 @@ class ASteerInteractionManager : public Toshi::TObject
 
 public:
     ASteerInteractionManager();
+    bool Create();
     virtual ~ASteerInteractionManager();
     bool CheckForNewInteractionAtRoadPoint(ASteer* steer);
 

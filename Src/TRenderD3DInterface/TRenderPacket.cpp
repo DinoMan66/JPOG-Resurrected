@@ -103,16 +103,6 @@ void TRenderPacket::SetAmbient(const TVector3& ambient)             // 0x6420
     m_oAmbient = ambient;
 }
 
-TMatrix44& TRenderPacket::GetModelViewMatrix()                      // 0x6440
-{
-    return m_oModelView;
-}
-
-TMesh* TRenderPacket::GetMesh()                                     // 0x6450
-{
-    return m_pMesh;
-}
-
 TRegMaterial* TRenderPacket::GetRegMat()                            // 0x6460
 {
     return m_pRegMat;

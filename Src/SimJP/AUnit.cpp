@@ -12,6 +12,8 @@
 #include "AApplication.h"
 #include "AParkManager.h"
 #include "ASteer.h"
+#include "AEnvironmentManager.h"
+#include "ASimJPTerrain.h"
 
 void AUnit::SetPosition(const Toshi::TVector3& position)
 {
@@ -264,10 +266,6 @@ bool AUnit::FlattenAtTerrainHeight() const
 
 
 
-void AUnit::SetTypeInfo(AUnitFactoryUnitType* typeInfo)
-{
-    m_pTypeInfo = typeInfo;
-}
 
 void AUnit::SwitchToSteering(ASteer* steer)
 {
@@ -554,4 +552,44 @@ bool AUnit::TransferControlJumpToUnit()
         return true;
     }
     return false;
+}
+
+bool AUnit::IsLineToUnitObstructed(AUnit& unit)
+{
+    ASimJPTerrain* terrain = AParkManager::GetTerrain();
+    Toshi::TVector3 position;
+    GetSteer().GetPosition(position);
+    unsigned int startX = static_cast<unsigned int>(position.x);
+    unsigned int startZ = static_cast<unsigned int>(position.z);
+    unit.GetSteer().GetPosition(position);
+    unsigned int endX = static_cast<unsigned int>(position.x);
+    unsigned int endZ = static_cast<unsigned int>(position.z);
+    return terrain->IsLineObstructed(startX, startZ, endX, endZ, 0, false, false);
+}
+
+// How far the line of sight to the other unit gets before something is in the way
+float AUnit::GetLineToUnitVisiblityRating(AUnit& unit)
+{
+    ASimJPTerrain* terrain = AParkManager::GetTerrain();
+    Toshi::TVector3 position;
+    GetSteer().GetPosition(position);
+    unsigned int startX = static_cast<unsigned int>(position.x);
+    unsigned int startZ = static_cast<unsigned int>(position.z);
+    unit.GetSteer().GetPosition(position);
+    unsigned int endX = static_cast<unsigned int>(position.x);
+    unsigned int endZ = static_cast<unsigned int>(position.z);
+    float rating = 0.0f;
+    terrain->IsLineObstructed(startX, startZ, endX, endZ, &rating, true, true);
+    return rating;
+}
+
+void AUnit::AddToTerrainScore()
+{
+    float score;
+    if (m_pTypeInfo->GetUnitAttribute(score, "TerScore", "UnitSpecific") == true)
+    {
+        unsigned int x = static_cast<unsigned int>(GetSteer().GetPosition().x);
+        unsigned int z = static_cast<unsigned int>(GetSteer().GetPosition().z);
+        AParkManager::GetEnvironmentManager()->RecomputeTerrainScore(x, z);
+    }
 }

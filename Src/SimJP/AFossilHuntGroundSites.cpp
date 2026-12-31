@@ -1,4 +1,5 @@
 // AFossilHuntGround: its dig sites.
+#include "TNewDelete.h"
 #include "AFossilHuntGround.h"
 #include "AFossilHuntDigSite.h"
 
@@ -22,4 +23,16 @@ int AFossilHuntGround::GetTotalAllocatedTeams() const
         teams += static_cast<AFossilHuntDigSite*>(it.Get())->GetAllocatedTeams();
     }
     return teams;
+}
+
+// The dinosaur is taken from the optional ones; the last of them moves into its place
+void AFossilHuntGround::AssignOptionalDinosaur(int index)
+{
+    int last = m_aOptionalDinos.Count() - 1;
+    m_aChosenDinos.Add(m_aOptionalDinos[index]);
+    if (index < last)
+    {
+        m_aOptionalDinos[index] = m_aOptionalDinos[last];
+    }
+    m_aOptionalDinos.SetCount(last);
 }

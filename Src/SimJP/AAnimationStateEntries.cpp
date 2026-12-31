@@ -54,7 +54,14 @@ unsigned int AAnimationState::GetNextAnimation(unsigned int animationID) const
             unsigned int next;
             if (it->m_uiFlags & AAnimationStateEntry::FLAG_START)
             {
-                next = HasLoop() ? AAnimationStateEntry::FLAG_LOOP : AAnimationStateEntry::FLAG_END;
+                if (HasLoop())
+                {
+                    next = AAnimationStateEntry::FLAG_LOOP;
+                }
+                else
+                {
+                    next = AAnimationStateEntry::FLAG_END;
+                }
             }
             else if (it->m_uiFlags & AAnimationStateEntry::FLAG_LOOP)
             {
@@ -71,7 +78,7 @@ unsigned int AAnimationState::GetNextAnimation(unsigned int animationID) const
                     return other->m_uiAnimationID;
                 }
             }
-            return 0;
+            break;
         }
     }
     return 0;

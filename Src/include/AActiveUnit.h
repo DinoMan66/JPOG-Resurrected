@@ -121,6 +121,9 @@ class AVisibleUnit : public AUnit
     friend class ARoadAddonInteraction;
     friend class ATurretControlState;
 public:
+    bool LoadAnimationModels(const Toshi::TCString* name);
+
+public:
     enum ShadowType
     {
         SHADOW_DEFAULT = 0,             // names: guess (GetSceneGraphNode: 1 and 2 override what GetSceneGraphType says)
@@ -150,6 +153,10 @@ public:
     virtual void BloodCallback(const AAnimBreakpoint* breakpoint);
     virtual void SparkCallback(const AAnimBreakpoint* breakpoint);
     virtual void SplashCallback(const AAnimBreakpoint* breakpoint);
+protected:
+    void AddAnimBreakPoint(int sound, float time, char* animationName);
+
+public:
     virtual void RipUnitAttach(const AAnimBreakpoint* breakpoint);
     virtual void PlayAnimTargetCallback(const AAnimBreakpoint* breakpoint);
     virtual void FillAccessorCollection(AAccessorCollection& collection);
@@ -326,6 +333,7 @@ public:
     virtual bool OnCreate();
 
 protected:
+    void LoadBreakPointDataFromIni();
     virtual void Imp_UpdateControl(float);
 
 protected:
@@ -392,7 +400,7 @@ public:
     virtual bool IsEnraged() const;
     virtual bool SetFenceShot(const Toshi::TVector3& position);
     virtual bool CanRampage() const;
-    virtual void InterpolatePos(Toshi::TVector3& result, const Toshi::TVector3& from, const Toshi::TVector3& to, float a, float b);
+    virtual void InterpolatePos(Toshi::TVector3& result, const Toshi::TVector3& from, const Toshi::TVector3& to, const Toshi::TVector3& direction, float a, float b);
     virtual void InterpolateDir(Toshi::TVector3& result, const Toshi::TVector3& from, const Toshi::TVector3& to, float t);
     virtual bool SendParkEventInternal(const Toshi::TWString& event);
     virtual bool SendParkEventInternal(int event);
@@ -676,7 +684,7 @@ public:
         }
         return false;
     }
-    bool IsHurt() const;
+    __declspec(dllexport) bool IsHurt() const;   // inline in AActiveUnit.cpp: SetHurt has it inlined, AHurtDrive::Need calls this copy
     __declspec(dllexport) bool IsGroupHunt() const
     {
         if ((m_uiActiveFlags & 0x2000) != 0)
@@ -739,6 +747,9 @@ public:
     virtual bool WantFlockImpulse() const;
     virtual void SetFlock(AFlock* flock);
     virtual float GetVisibility() const;
+#ifdef AACTIVEUNIT_HASTARGET_NOT_INLINED        // the original calls it in ADinoBehaviourLOD.cpp
+    bool HasTarget();
+#else
     __declspec(dllexport) bool HasTarget()
     {
         if (GetTargetedUnit())
@@ -747,6 +758,7 @@ public:
         }
         return false;
     }
+#endif
     virtual bool WantThreatScale() const;
     virtual bool IsSerialiseable();
 
@@ -772,12 +784,14 @@ protected:
 
     /* 0x7C */ ADirectivesList m_oDirectives;
     /* 0xA0 */ ADriveManager* m_pDriveManager;
-    /* 0xA4 */ unsigned char m_unkA4[4];
+    /* 0xA4 */ unsigned char m_ucDrive;                  // name: caller (compared with DRIVE_DEAD, DRIVE_SOCIAL and DRIVE_COMMAND)
+    /* 0xA5 */ unsigned char m_unkA5;
+    /* 0xA6 */ unsigned char m_unkA6;
     /* 0xA8 */ AUnitBehaviour* m_pBehaviour;
     /* 0xAC */ AUnitTerritory* m_pTerritory;
     /* 0xB0 */ AFlock* m_pFlock;
     /* 0xB4 */ float m_unkB4;
-    /* 0xB8 */ unsigned char m_unkB8[4];
+    /* 0xB8 */ float m_fUnkB8;                       // a random number from 0 to 1
     /* 0xBC */ Toshi::TVector3 m_oTargetPosition;
     /* 0xC8 */ Toshi::TManagedPtr<AUnitProxy> m_oTargetedUnit;
     /* 0xCC */ ALocator* m_pAttachLocator;     // name: caller (GrabTarget: the locator that holds this unit)
@@ -786,22 +800,25 @@ protected:
     /* 0xD8 */ Toshi::TManagedPtr<AUnitProxy> m_unkD8; // released by SetDefenseRoar(false) and the dtor
     /* 0xDC */ AUnitTimer m_oLookTimer; // name: guess (caller)
     /* 0xE8 */ int m_iRand;
-    /* 0xEC */ unsigned char m_unkEC[4];
+    /* 0xEC */ float m_unkEC;
     /* 0xF0 */ Toshi::TManagedPtr<AUnitProxy> m_oActionUnit; // name: caller (AttachActionUnit, DestroyActionUnit)
     /* 0xF4 */ APerception* m_pPerception;
     /* 0xF8 */ float m_afDriveRate[7];
-    /* 0x114 */ float m_afVar[16];
+    /* 0x114 */ float m_afVar[13];
+    /* 0x148 */ Toshi::TVector3 m_unk148;
     /* 0x154 */ Toshi::TVector3 m_unk154;
     /* 0x160 */ int m_iSteerEffect;
     /* 0x164 */ unsigned int m_uiActiveFlags;
-    /* 0x168 */ unsigned char m_unk168[4];
+    /* 0x168 */ int m_unk168;
     /* 0x16C */ float m_fVisibility;
-    /* 0x170 */ unsigned char m_unk170[4];
-    /* 0x174 */ int m_unk174;
+    /* 0x170 */ float m_unk170;
+    /* 0x174 */ float m_unk174;
     /* 0x178 */ Toshi::TVector3 m_oMusterPoint;           // name: caller (AUnitDinosaur::MusterUnit)
     /* 0x184 */ float m_unk184;
     /* 0x188 */ Toshi::TManagedPtr<AUnitProxy> m_oNearbyLure;
     /* 0x18C */ unsigned int m_uiNoAttackFlags;
+    /* 0x190 */ AUnitTimers m_oTimers;                 // name: function (IsTimerUp)
+    /* 0x20C */ float m_unk20C;
 
 private:
     static AAccessorTable ms_oAccessorTable;

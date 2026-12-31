@@ -6,7 +6,7 @@
 
 class ALocator;
 
-class AParticles;
+class ALensFlareLocatorParticles;
 class AFireParticles;
 class ASmokeParticles;
 class ASplashParticles;
@@ -20,13 +20,18 @@ public:
     static AUnitOrders* __stdcall StaticGetOrders();
     virtual AUnitOrders* GetOrders();
 
+private:
+    static float m_fMinHornBeepDelta;
+
 protected:
     static void __stdcall InsertOrders();
     static AUnitOrders* ms_poUnitOrders;    // own copy of the unit orders, built on first use
 
 public:
     AUnitVehicle();
+    virtual ~AUnitVehicle();
 private:
+    void CheckForTrees();
     void ResetMinMailSpamTime();
     bool HasMinMailSpamTimeElapsed();
     void ResetBatteryLife();
@@ -97,7 +102,7 @@ private:
     /* 0xA8 */ ALocator* m_unkA8;
     /* 0xAC */ ALocator* m_unkAC;
     /* 0xB0 */ ALocator* m_unkB0;
-    /* 0xB4 */ AParticles* m_apParticles[4];             // name: caller (destructor)
+    /* 0xB4 */ AVisibleUnit* m_apWheels[4];              // name: guess (LoadWheel makes them)
     /* 0xC4 */ float m_fWheelTurn;
     /* 0xC8 */ ASplashParticles* m_apWheelParticles[4];         // name: caller (Imp_UpdateAesthetics stops them)
     /* 0xD8 */ int m_unkD8;
@@ -108,25 +113,28 @@ private:
     /* 0xEC */ ASplashParticles* m_pSmokeSplash;    // name: caller (CreateSmokeParticles)
     /* 0xF0 */ ASmokeParticles* m_pSmokeParticles;
     /* 0xF4 */ AFireParticles* m_pFireParticles;
-    /* 0xF8 */ int m_unkF8;
-    /* 0xFC */ int m_unkFC;
-    /* 0x100 */ AParticles* m_pParticles;
+    /* 0xF8 */ float m_unkF8;
+    /* 0xFC */ float m_unkFC;
+    /* 0x100 */ ALensFlareLocatorParticles* m_pParticles;
     /* 0x104 */ float m_fBatteryLife;
     /* 0x108 */ AUnitComponent* m_pOwnerComponent;
-    /* 0x10C */ unsigned char m_unk10C[0x10];
-    /* 0x11C */ unsigned int m_uiNumSmokeParticles;             // name: caller (CreateSmoulderParticles)
+    /* 0x10C */ float m_fTimeSinceHorn;            // names: caller (BeepHorn)
+    /* 0x110 */ float m_fHornInterval;
+    /* 0x114 */ int m_iNumFireParticles;                         // names: strings (OnCreate)
+    /* 0x118 */ int m_iNumSmokeParticles;
+    /* 0x11C */ int m_iNumSmoulderParticles;
     /* 0x120 */ int m_iInactiveReason;
     /* 0x124 */ int m_iEngineState;
     /* 0x128 */ int m_iEngineSound;
     /* 0x12C */ int m_iEngineRunningSound;
-    /* 0x130 */ unsigned char m_unk130[0x4];
+    /* 0x130 */ float m_unk130;
     /* 0x134 */ bool m_unk134;
     /* 0x135 */ bool m_bTRexAttack;
     /* 0x136 */ unsigned char m_unk136;
     /* 0x137 */ unsigned char m_unk137[0x1];
     /* 0x138 */ float m_fMinMailSpamTime;
     /* 0x13C */ int m_unk13C;
-    /* 0x140 */ unsigned char m_unk140[0x4];
+    /* 0x140 */ float m_unk140;
     /* 0x144 */ bool m_bFrontLeftOnGround;
     /* 0x145 */ unsigned char m_unk145[0x3];
     /* 0x148 */ int m_unk148;
@@ -168,8 +176,9 @@ private:
     /* 0x188 */ float m_unk188;
     /* 0x18C */ float m_unk18C;
     /* 0x190 */ float m_unk190;
-    /* 0x194 */ int m_unk194;
-    /* 0x198 */ int m_unk198[2];
+    /* 0x194 */ float m_unk194;
+    /* 0x198 */ float m_unk198;
+    /* 0x19C */ float m_unk19C;
     /* 0x1A0 */ AAnimParticleLibrary::AAnimParticleSetting* m_pDustSetting;         // names: caller (CreateDustParticles, CreateWaterParticles)
     /* 0x1A4 */ AAnimParticleLibrary::AAnimParticleSetting* m_pWaterSetting;
 public:
@@ -257,6 +266,9 @@ private:
 
 private:
     ASplashParticles* CreateWaterParticles(ALocator*);
+
+public:
+    bool BeepHorn();
 };
 
 #endif

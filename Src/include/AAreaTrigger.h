@@ -40,6 +40,7 @@ public:
 
 protected:
     void DestroyParticles();
+    void AddEdge(ALensFlareParticles* particles, const Toshi::TVector2& start, const Toshi::TVector2& end);
     virtual bool IsConditionMet(float deltaTime);
 
 private:

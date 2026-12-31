@@ -3,6 +3,7 @@
 #include "TNewDelete.h"
 #include "AUnit.h"
 #include "TNodeWrapper.h"
+#include "ARoadPoint.h"
 
 TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ARoadSegment)
 
@@ -69,6 +70,28 @@ void ARoadSegment::CullNonVisitorsFromList(Toshi::TNodeList<Toshi::TNodeWrapper<
         if (!node->GetObject()->IsVisitor())
         {
             units.Remove(node);
+        }
+    }
+}
+
+// Follows the road from the given point to the next intersection or dead end and counts the segments on the way
+ARoadPoint* ARoadSegment::GetOtherIntersection(const ARoadPoint& roadPoint, int& count) const
+{
+    const ARoadSegment* segment = this;
+    ARoadPoint* point = const_cast<ARoadPoint*>(&roadPoint);
+    count = 0;
+    while (true)
+    {
+        point = segment->GetOtherEnd(point);
+        count++;
+        if (!point || point->IsIntersection() == true)
+        {
+            return point;
+        }
+        segment = point->GetOtherSegment(*segment);
+        if (!segment)
+        {
+            return 0;
         }
     }
 }

@@ -22,7 +22,7 @@ public:
     virtual bool OnDeactivate();
 
 private:
-    /* 0x74 */ int m_unk74;
+    /* 0x74 */ Toshi::TGUIWidget* m_pIcon;                      // name: string "Icon1"
 public:
     virtual bool OnActivate();
 };

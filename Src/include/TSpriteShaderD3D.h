@@ -6,6 +6,13 @@
 #include "TSpriteShader.h"
 #include "TVector.h"
 
+// The mesh and the material are exported whole (their implicit copy constructors are in the export table).
+#ifdef TSPRITESHADERD3D_EXPORTS
+#define TSPRITESHADERD3D_API __declspec(dllexport)
+#else
+#define TSPRITESHADERD3D_API
+#endif
+
 namespace Toshi {
 
 class TRenderD3DInterface;
@@ -26,6 +33,7 @@ public:
     void Render();
     unsigned int GetNumRendPackets();
     unsigned int GetMaxRendPackets();
+    TSpriteShaderHAL* GetShader();
 
 private:
     /* 0x00 */ TSpriteShaderHAL* m_pShader;           // name: caller (constructor argument)
@@ -37,18 +45,19 @@ private:
 
 
 
-class TSpriteMaterialHAL : public TSpriteMaterial
+class TSPRITESHADERD3D_API TSpriteMaterialHAL : public TSpriteMaterial
 {
     TOSHI_DECLARE_CLASS(TSpriteMaterialHAL)
 public:
     TSpriteMaterialHAL();
     virtual ~TSpriteMaterialHAL();
+    virtual void PreRender();
     virtual void PostRender();
     TSpriteShaderHAL* GetShader();
     TRenderD3DInterface* GetRenderer() const;
 };
 
-class TSpriteMeshHAL : public TSpriteMesh
+class TSPRITESHADERD3D_API TSpriteMeshHAL : public TSpriteMesh
 {
     TOSHI_DECLARE_CLASS(TSpriteMeshHAL)
 public:
@@ -56,11 +65,15 @@ public:
     virtual ~TSpriteMeshHAL();
     virtual bool Render();
     TSpriteMaterialHAL* GetMaterial();
-    TSpriteShaderHAL* GetShader();
+    // In-class inline: Render has it inlined.
+    __declspec(dllexport) TSpriteShaderHAL* GetShader() { return (TSpriteShaderHAL*)m_pShader; }
     virtual bool Create(unsigned int maxVertices, unsigned short, unsigned short);
 
 private:
-    /* 0x68 */ unsigned char m_unk68[4];
+    friend class TSpriteShaderHAL;
+
+    /* 0x68 */ unsigned short m_unk68;
+    /* 0x6A */ unsigned short m_usFirstIndex;              // name: function (TSpriteShaderHAL::Render)
 };
 
 class TSpriteShaderHAL : public TSpriteShader
@@ -94,7 +107,10 @@ public:
     virtual void SetDepthWriteEnabled(bool enable);
     virtual void SetAlphaBlendEnabled(bool enable);
     virtual void SetAlphaTestEnabled(bool enable);
+    virtual bool Validate();
     virtual void Invalidate();
+    virtual void Flush();
+    static const unsigned long SHADERDECL[];
     virtual bool OnLostDevice();
     virtual TSpriteMaterial* CreateMaterial(const char* name);
     virtual TSpriteMesh* CreateMesh(const char* name);
@@ -109,7 +125,8 @@ public:
     {
         return m_pVertexPool;
     }
-    TSpriteShaderOrderTable* GetOrderTable();
+    // In-class inline: TSpriteMeshHAL::Render has it inlined.
+    __declspec(dllexport) TSpriteShaderOrderTable* GetOrderTable() { return &m_oOrderTable; }
     void BatchRenderRectangle(BatchHandle& batch, const TVector2& a, const TVector2& b, float depth,
                               const TVector2& c, const TVector2& d);
     // In-class inline: the original never calls it out of line.

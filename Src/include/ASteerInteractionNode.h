@@ -12,7 +12,7 @@ class ASteer;
 using Toshi::TClass;
 using Toshi::TObject;
 
-class ASteerInteractionNode : public Toshi::TObject, public Toshi::TNodeList<ASteerInteractionNode>::TNode
+class __declspec(dllexport) ASteerInteractionNode : public Toshi::TObject, public Toshi::TNodeList<ASteerInteractionNode>::TNode
 {
     TOSHI_DECLARE_CLASS(ASteerInteractionNode)
 

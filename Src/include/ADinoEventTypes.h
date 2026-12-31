@@ -19,7 +19,10 @@ public:
 
 public:
     static const Toshi::TWString& __stdcall GetName(EDINO_EVENT_TYPES type, int index);
-    static Toshi::TWString ms_aoNames[];
+
+protected:
+    static const Toshi::TWString ms_acsDinoEventNames[];
+    static const int ms_aeDinoEvent[][2];
 };
 
 #endif

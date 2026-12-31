@@ -29,10 +29,8 @@ private:
 // The emitter is the list root (next/prev, as a TGenericDList) followed by the owner pointer.
 class __declspec(dllexport) TGenericEmitter : public TGenericDList
 {
-public:
-    TGenericEmitter(void* owner = 0);
-
 protected:
+    TGenericEmitter(void* owner = 0);
     ~TGenericEmitter();
 
     void Create(void* owner);
@@ -42,6 +40,11 @@ protected:
 private:
     friend class TGenericListener;
     void* m_pOwner;                         // +0x08
+};
+
+// The event of an emitter that has nothing to say (the DLL only exports its implicit assignment)
+class __declspec(dllexport) TNullEvent
+{
 };
 
 // The typed front end: an emitter owned by an Owner that throws Event values.

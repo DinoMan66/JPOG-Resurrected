@@ -8,7 +8,7 @@ class AAnimBreakpoint;
 class AVisibleUnit;
 
 // The function of the unit that a breakpoint calls
-struct AAnimFnPtrWrapper
+struct __declspec(dllexport) AAnimFnPtrWrapper
 {
     /* 0x0 */ void (AVisibleUnit::*m_pFunction)(const AAnimBreakpoint* breakpoint);
 };
@@ -47,5 +47,19 @@ private:
 
     static char* s_szTypeNames[];             // 3 names
 };
+
+#ifdef AANIMBREAKPOINT_SETBPDATA_INLINED    // the units that add breakpoints have it inlined
+inline void AAnimBreakpoint::SetBPData(unsigned char type, float time, const AParams& userData, const AAnimFnPtrWrapper& callback)
+{
+    m_ucType = type;
+    m_fTime = time;
+    m_oUserData.SetNumParams(userData.NumParams());
+    for (int i = 0; i < userData.NumParams(); i++)
+    {
+        m_oUserData.SetParam(i, userData.GetParam(i));
+    }
+    m_oCallback = callback;
+}
+#endif
 
 #endif

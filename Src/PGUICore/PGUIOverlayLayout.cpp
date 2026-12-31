@@ -2,6 +2,8 @@
 #define PGUICORE_EXPORTS
 #include "TGUIPropertySpecSimple.h"
 #include "PGUIOverlayLayout.h"
+#include "TGUIWidget.h"
+#include "TMath.h"
 #include "PPropertyValue.h"
 #include "TNewDelete.h"
 #include "TGUILayoutInfo.h"
@@ -284,4 +286,45 @@ void __stdcall PGUIOverlayLayout::DeinitialiseStatic()
     delete ms_oPropertySetOrdered;
     ms_oPropertySet = 0;
     ms_oPropertySetOrdered = 0;
+}
+
+// The children lie on top of each other, so the widget is as large as the largest of them
+void PGUIOverlayLayout::DoLayout(Toshi::TGUIWidget* widget, int& width, int& height) const
+{
+    if (widget->GetChildCount() == 0) {
+        width = 0;
+        height = 0;
+        return;
+    }
+    int marginLeft;
+    int marginRight;
+    int marginTop;
+    int marginBottom;
+    widget->GetMargins(marginLeft, marginRight, marginTop, marginBottom);
+    int totalWidth = 0;
+    int totalHeight = 0;
+    int maxWidth = 0;
+    int maxHeight = 0;
+    Toshi::TNodeList<Toshi::TGUIWidget>::Iterator child(widget->GetChildren().Begin());
+    Toshi::TNodeList<Toshi::TGUIWidget>::Iterator childEnd(widget->GetChildren().End());
+    for (; child != childEnd; ++child) {
+        if (child->GetPlaceMode() != Toshi::TGUIWidget::PLACE_MODE_0) {
+            int childWidth = child->GetWidth();
+            int childHeight = child->GetHeight();
+            if (childWidth >= 0 && childHeight >= 0) {
+                maxWidth = Toshi::TMath::Max(childWidth, maxWidth);
+                maxHeight = Toshi::TMath::Max(childHeight, maxHeight);
+                totalHeight = Toshi::TMath::Max(totalHeight, childHeight);
+                totalWidth = Toshi::TMath::Max(totalWidth, childWidth);
+            }
+        }
+    }
+    if (m_bForceSameWidth) {
+        totalWidth = maxWidth;
+    }
+    if (m_bForceSameHeight) {
+        totalHeight = maxHeight;
+    }
+    width = totalWidth + marginLeft + marginRight;
+    height = totalHeight + marginTop + marginBottom;
 }

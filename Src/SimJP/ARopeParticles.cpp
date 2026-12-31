@@ -48,3 +48,10 @@ void ARopeParticles::AddPoint(const Toshi::TVector3& point)
     m_aPoints.Add(point);
     m_oPosition = point;
 }
+
+ARopeParticles::ARopeParticles() : m_aPoints(10) {}
+
+void ARopeParticles::Initialize()
+{
+    GetFirstAge(0) = 100.0f;
+}

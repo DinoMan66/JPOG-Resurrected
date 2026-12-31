@@ -1,6 +1,10 @@
 // AUnitSelection: the colours by name.
 #include "AUnitSelection.h"
 #include "AUnit.h"
+#include "AApplication.h"
+#include "ARootTask.h"
+
+extern AApplication g_oTheApp;
 
 void AUnitSelection::SetTargetColour(UnitSelectionColour colour)
 {
@@ -24,4 +28,18 @@ bool AUnitSelection::OnUpdate(float deltaTime)
         }
     }
     return true;
+}
+
+void AUnitSelection::SetSelectionColour(float red, float green, float blue, float alpha)
+{
+    g_oTheApp.GetRootTask()->GetGUISystem();
+    m_oSelectionColour = Toshi::TGUIColour(red, green, blue, alpha);
+    UpdateSelectionListeners();
+}
+
+void AUnitSelection::SetTargetColour(float red, float green, float blue, float alpha)
+{
+    g_oTheApp.GetRootTask()->GetGUISystem();
+    m_oTargetColour = Toshi::TGUIColour(red, green, blue, alpha);
+    UpdateTargetListeners();
 }

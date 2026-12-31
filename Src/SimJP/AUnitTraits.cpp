@@ -27,3 +27,25 @@ const char* AUnitTraits::GetTraitStringDirect(ETRAIT_TYPES type, unsigned int in
     }
     return g_83dba4[0];
 }
+
+// One numbering for all four tables: unit traits first, then visible (from 9), active (from 19) and dinosaur (from 33).
+const char* AUnitTraits::GetTraitString(unsigned int trait)
+{
+    if (trait < 9)
+    {
+        return g_83dba4[trait];
+    }
+    if (trait < 19)
+    {
+        return g_83dbc8[trait - 9];
+    }
+    if (trait < 33)
+    {
+        return g_83dbf0[trait - 19];
+    }
+    if (trait < 51)
+    {
+        return g_83db40[trait - 33];
+    }
+    return g_83dba4[0];
+}

@@ -4,6 +4,8 @@
 #include "ADinopediaSizeDialog.h"
 #include "AParkManager.h"
 #include "ASoundManager.h"
+#include "ADinopediaSpeciesDialog.h"
+#include "ADinopediaSpeciesListDialog.h"
 
 extern AApplication g_oTheApp;
 
@@ -22,6 +24,26 @@ ADinopediaState::ADinopediaState(const Toshi::TClass* dialogClass)
     if (s_oContextPages.Count() == 0)
     {
         CreateContextPages();
+    }
+}
+
+// Opens the dialog at the page with the name. The species dialog takes the page as the notes to show.
+ADinopediaState::ADinopediaState(const Toshi::TClass* dialogClass, const Toshi::TLString& page)
+    : AModalDialogState(dialogClass), m_iPage(0)
+{
+    if (s_oContextPages.Count() == 0)
+    {
+        CreateContextPages();
+    }
+    Toshi::TMap<Toshi::TPWString, int, Toshi::TComparator<Toshi::TPWString> >::Iterator it = s_oContextPages.FindKey(page.GetPooledString());
+    if (it.IsValid())
+    {
+        m_iPage = it->m_oValue;
+    }
+    if (dialogClass == &ADinopediaSpeciesDialog::m_sClass)
+    {
+        ADinopediaSpeciesListDialog::s_iCurNotes = m_iPage;
+        m_iPage = 0;
     }
 }
 
@@ -117,4 +139,14 @@ void ADinopediaState::SetHUDCommands(int type)
     }
     m_oHUDState.SetContextCommands(static_cast<AGUICommands::eSimJPCommandEnum>(firstCommand), static_cast<AGUICommands::eSimJPCommandEnum>(0),
                                    static_cast<AGUICommands::eSimJPCommandEnum>(0), static_cast<AGUICommands::eSimJPCommandEnum>(lastCommand));
+}
+
+// Every context page by the name of its text, for the constructor that opens the dinopedia at a page.
+void ADinopediaState::CreateContextPages()
+{
+    Toshi::TLocale* locale = Toshi::TSystem::GetLocale();
+    for (int i = 0; i < 34; i++)
+    {
+        s_oContextPages.Insert(locale->Get(s_aContextData[i].m_iTextID).GetPooledString(), s_aContextData[i].m_iPage);
+    }
 }

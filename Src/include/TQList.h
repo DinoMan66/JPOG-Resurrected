@@ -30,6 +30,14 @@ public:
             m_pNext = (T*)this;
             m_pPrev = (T*)this;
         }
+        // name: guess (ATerrainSelection::AddUIFootPrint has it inlined)
+        void InsertBefore(T* position)
+        {
+            m_pNext = position;
+            m_pPrev = position->m_pPrev;
+            m_pPrev->m_pNext = (T*)this;
+            position->m_pPrev = (T*)this;
+        }
         bool IsLinked() const { return m_pNext != (T*)this; }
         T* Next() const { return m_pNext; }
         T* Prev() const { return m_pPrev; }
@@ -60,7 +68,7 @@ public:
     };
 
     TQList() {}
-#if TQLIST_FORM == 1 || TQLIST_FORM == 3
+#if TQLIST_FORM == 1 || TQLIST_FORM == 3 || TQLIST_FORM == 4
     ~TQList()
     {
         while (m_oHead.m_pNext != (T*)&m_oHead)
@@ -86,7 +94,15 @@ public:
 
     T* RemoveHead()
     {
-#if TQLIST_FORM == 1 || TQLIST_FORM == 3
+#if TQLIST_FORM == 4
+        if (IsEmpty())
+        {
+            return 0;
+        }
+        T* p = m_oHead.Next();
+        p->Remove();
+        return p;
+#elif TQLIST_FORM == 1 || TQLIST_FORM == 3
         if (m_oHead.m_pNext == (T*)&m_oHead) return 0;
         T* p = m_oHead.m_pNext;
         p->Remove();

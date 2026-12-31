@@ -78,9 +78,9 @@ private:
     // The settings of one track
     struct AMusicAttrib
     {
-        /* 0x00 */ int m_unk00;
+        /* 0x00 */ Toshi::TPCString m_oFileName;      // name: caller (OpenStream opens Data\Music\<it>.ogg)
         /* 0x04 */ int m_unk04;                       // the ambient tracks come first and have 0 here; name: caller (OnCreate)
-        /* 0x08 */ unsigned char m_unk08;
+        /* 0x08 */ unsigned char m_ucVolume;             // name: string "volume" (LoadMusicConfig)
         /* 0x09 */ unsigned char m_ucPriority;           // name: caller (PlayTrack)
         /* 0x0A */ unsigned char m_unk0A[2];
         /* 0x0C */ unsigned int m_uiFlags;
@@ -92,6 +92,7 @@ private:
     bool LoadMusicConfig(const char* fileName);
     void CreateAmbientLoop();
     int SelectNextAmbient();
+    FSOUND_STREAM* OpenStream(int track, bool loop, bool unk);
     void CloseStream(FSOUND_STREAM* stream);
     void SetSurroundLevels(int level);
 

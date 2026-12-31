@@ -48,6 +48,7 @@ public:
     }
     int GetNumIncompleteDinoTypes() const;
     int GetNumCanCreateDinoTypes() const;
+    void AddInitialDNA();
     void CheatGiveValidInitialDNA();
     void CheatGiveValidFullDNA();
     void CheatGiveAllFullDNA();
@@ -88,7 +89,7 @@ public:
     bool Deserialise(ASaveData &);
     __declspec(dllexport) int GetNumExistingPopulationDinoTypes() const;
     int GetTotalDNALevelOfAllDinos() const;
-    void SortDinoArray(Toshi::TArray<int> &, int (*)(ADinoInfo const *, ADinoInfo const *), int (*)(ADinoInfo const *, ADinoInfo const *));
+    void SortDinoArray(Toshi::TArray<int>& types, int (__stdcall *compare)(const ADinoInfo*, const ADinoInfo*), int (__stdcall *compareEqual)(const ADinoInfo*, const ADinoInfo*));
     void RefreshDinoSpeciesCounts();
     int GetTotalDinoStarRatingInPark();
     void UnloadAllModels();
@@ -101,6 +102,7 @@ public:
 
 public:
     void HaveCreatedDinosaur(int);
+    bool ExpandDinoMask(unsigned int mask, Toshi::TArray<int>& dinoTypes);
 };
 
 #endif

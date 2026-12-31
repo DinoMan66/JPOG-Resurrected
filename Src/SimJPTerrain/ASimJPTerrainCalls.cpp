@@ -117,3 +117,180 @@ bool ASimJPTerrain::Deserialise(Toshi::TFile* pFile)
     RefreshGrassFlags(0, 0, GetHeightField()->GetFieldSizeX() - 1, GetHeightField()->GetFieldSizeZ() - 1);
     return false;
 }
+
+// The strata value of a sample: a noise value scaled by the height band the sample is in (deep water, shore,
+// hills, mountains); above m_unk67C a second, finer noise is blended in over m_unk680 of height.
+float ASimJPTerrain::ComputeStrataPoint(unsigned int x, unsigned int z)
+{
+    if (x >= GetSizeX() || z >= GetSizeZ())
+    {
+        return 0.0f;
+    }
+    float height = GetHeight(x, z);
+    unsigned int sectionX = x >> 4;
+    int localX = x - sectionX;
+    unsigned int sectionZ = z >> 4;
+    int localZ = z - sectionZ;
+    unsigned char noise = m_oNoiseTexture.GetCurSectionTextureValue(sectionX, sectionZ, localX, localZ);
+    if (height < m_fDeepWaterHeight)
+    {
+        return m_unk688 * noise + m_unk68C;
+    }
+    if (height >= m_fHillsHeight)
+    {
+        if (height > m_unk67C)
+        {
+            float blend = (height - m_unk67C) / m_unk680;
+            float value;
+            if (blend < 1.0f)
+            {
+                unsigned char fine = m_oNoiseTexture.GetCurSectionTextureValue(sectionX * 2, sectionZ * 2, localX * 2, localZ * 2);
+                value = (1.0f - blend) * (m_unk698 * noise + m_unk69C) + m_unk6AC + fine * m_unk6A8 * blend;
+            }
+            else
+            {
+                unsigned char fine = m_oNoiseTexture.GetCurSectionTextureValue(sectionX * 2, sectionZ * 2, localX * 2, localZ * 2);
+                value = fine * m_unk6A8 + m_unk6AC;
+            }
+            return value > 1.0f ? 1.0f : value;
+        }
+        float value = m_unk698 * noise + m_unk69C;
+        if (height < m_unk66C)
+        {
+            value = (1.0f - (m_unk66C - height)) * value;
+            if (value < m_unk690)
+            {
+                value = m_unk690;
+            }
+        }
+        return value;
+    }
+    return m_unk690;
+}
+
+// The strata of a section's 17 x 17 samples (every step-th one at the given LOD), from the cached heights and
+// the section's noise texture, with the same height bands as ComputeStrataPoint.
+void ASimJPTerrain::ComputeStrataBuffer(Toshi::TStrataFieldBuffer& buffer, unsigned int sectionX, unsigned int sectionZ,
+                                        unsigned int lod, unsigned int)
+{
+    CacheSectionHeights(sectionX, sectionZ);
+    float mountainScale = 1.0f / m_unk680;
+    float shoreScale = 1.0f / (m_fHillsHeight - m_fDeepWaterHeight);
+    float hillScale = 1.0f / (m_unk66C - m_fHillsHeight);
+    unsigned char* noise = m_oNoiseTexture.GetSectionTexture(sectionX, sectionZ);
+    int step = 1 << lod;
+    float* heights = GetHeightCache();
+    for (unsigned int z = 0; z < 17; z += step)
+    {
+        int index = z * 17;
+        unsigned char* noiseValue = noise + index;
+        float* height = heights + GetHeightCacheWidth() * z + GetHeightCacheWidth() + 1;
+        for (unsigned int x = 0; x < 17; x += step)
+        {
+            float sample = *height;
+            float value;
+            if (sample >= m_fHillsHeight)
+            {
+                if (sample > m_unk67C)
+                {
+                    float blend = (sample - m_unk67C) * mountainScale;
+                    unsigned char fine = m_oNoiseTexture.GetCurSectionTextureValue(sectionX * 2, sectionZ * 2, x * 2, z * 2);
+                    value = 1.0f;
+                    if (blend < 1.0f)
+                    {
+                        value = (1.0f - blend) * (*noiseValue * m_unk698 + m_unk69C) + blend * (fine * m_unk6A8 + m_unk6AC);
+                        if (value > 1.0f)
+                        {
+                            value = 1.0f;
+                        }
+                    }
+                }
+                else
+                {
+                    value = *noiseValue * m_unk698 + m_unk69C;
+                    if (sample < m_unk66C)
+                    {
+                        value = (sample - m_fHillsHeight) * hillScale * value;
+                        if (value < m_unk690)
+                        {
+                            value = m_unk690;
+                        }
+                    }
+                }
+            }
+            else
+            {
+                value = *noiseValue * m_unk688 + m_unk68C;
+                if (sample > m_fDeepWaterHeight)
+                {
+                    float blend = (sample - m_fDeepWaterHeight) * shoreScale;
+                    value = m_unk690 * blend + (1.0f - blend) * value;
+                }
+            }
+            buffer.m_aucStrata[index] = (unsigned char)(value * 253.0f);
+            height += step;
+            noiseValue += step;
+            index += step;
+        }
+    }
+}
+
+// The light on a section's 17 x 17 samples: the first value from the slope against the sun, the second the
+// flatness above m_unk6C4 (brighter where the noise is low) or the depth of the water below it.
+void ASimJPTerrain::ComputeShadowBuffer(Toshi::TShadowFieldBuffer& buffer, unsigned int sectionX, unsigned int sectionZ,
+                                        unsigned int lod, unsigned int)
+{
+    CacheSectionHeights(sectionX, sectionZ);
+    double depthScale = 255.0f / m_unk6C4;
+    unsigned char* noise = m_oNoiseTexture.GetSectionTexture(sectionX + 13, sectionZ + 5);
+    float* heights = GetHeightCache();
+    int row = GetHeightCacheWidth();
+    int step = 1 << lod;
+    for (unsigned int z = 1; z < 18; z += step)
+    {
+        float* height = heights + row + 1;
+        int index = z * 17 - 17;
+        unsigned char* noiseValue = noise + index;
+        for (unsigned int x = 1; x <= 17; x += step)
+        {
+            float sample = *height;
+            int width = GetHeightCacheWidth();
+            // the normal is the cross product of the slope along x, (2, dx, 0), and the slope along z, (0, dz, 2)
+            Toshi::TVector3 slopeX(2.0f, (sample - height[1]) - (sample - height[-1]), 0.0f);
+            Toshi::TVector3 slopeZ(0.0f, height[-width] - height[width], 2.0f);
+            Toshi::TVector4 normal;
+            normal.x = slopeX.y * slopeZ.z - slopeX.z * slopeZ.y;
+            normal.y = slopeX.z * slopeZ.x - slopeX.x * slopeZ.z;
+            normal.z = slopeX.x * slopeZ.y - slopeX.y * slopeZ.x;
+            normal.Normalise();
+            float light = normal.z * s_vSunlight.z + normal.y * s_vSunlight.y;
+            if (light < 0.0f)
+            {
+                light = 0.0f;
+            }
+            buffer.m_aucShadow[index] = (unsigned char)(light * light * light * 255.0f);
+            unsigned char second;
+            if (sample >= m_unk6C4)
+            {
+                second = (unsigned char)(normal.y * normal.y * normal.y * normal.y * 255.0f);
+                if (*noiseValue < 100)
+                {
+                    second += *noiseValue * 2 + 56;
+                }
+            }
+            else if (sample > 0.0f)
+            {
+                second = (unsigned char)(sample * depthScale);
+            }
+            else
+            {
+                second = 0;
+            }
+            buffer.m_aucShadow2[index] = second;
+            height += step;
+            noiseValue += step;
+            index += step;
+        }
+        row += GetHeightCacheWidth() * step;
+    }
+}

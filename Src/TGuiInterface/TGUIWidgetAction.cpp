@@ -14,11 +14,6 @@ TFreeList& TGUIWidgetAction::GetFreeList()
     return ms_oFreelist;
 }
 
-void TGUIWidgetAction::operator delete(void* p)
-{
-    ms_oFreelist.Delete(p);
-}
-
 void* TGUIWidgetAction::operator new(size_t size, void* p)
 {
     return p;

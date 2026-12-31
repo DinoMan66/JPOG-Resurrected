@@ -64,21 +64,21 @@ void AToolbarHudElement::DoMenuCommand(AGUIMenuItem* item)
     {
         state.TransferControl(new AStartMenuState);
     }
-    else if (command == m_aoMenuCommands[0])
+    else if (command == m_oMenuCommand0)
     {
-        state.TransferControl(new AGameMenuState(m_aoMenus[0]));
+        state.TransferControl(new AGameMenuState(m_oMenu0));
     }
-    else if (command == m_aoMenuCommands[1])
+    else if (command == m_oMenuCommand1)
     {
-        state.TransferControl(new AGameMenuState(m_aoMenus[1]));
+        state.TransferControl(new AGameMenuState(m_oMenu1));
     }
-    else if (command == m_aoMenuCommands[2])
+    else if (command == m_oMenuCommand2)
     {
-        state.TransferControl(new AGameMenuState(m_aoMenus[2]));
+        state.TransferControl(new AGameMenuState(m_oMenu2));
     }
-    else if (command == m_aoMenuCommands[3])
+    else if (command == m_oMenuCommand3)
     {
-        state.TransferControl(new AGameMenuState(m_aoMenus[3]));
+        state.TransferControl(new AGameMenuState(m_oMenu3));
     }
 }
 

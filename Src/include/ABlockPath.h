@@ -31,6 +31,7 @@ public:
 
 public:
     static unsigned int BlockSize();
+    static void __stdcall MakePositionValid(Toshi::TVector2& position, unsigned int blockSize);
     static const Toshi::TVector2 m_avDir[];     // the eight directions
 
 

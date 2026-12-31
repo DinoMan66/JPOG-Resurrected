@@ -22,3 +22,11 @@ Toshi::TGUITextureSection* ADNAManager::GetAmberIcon(int index)
 {
     return m_apAmberIcons[index % 3];
 }
+
+ADNAManager::~ADNAManager()
+{
+    if (m_pSequenceItem)
+    {
+        delete m_pSequenceItem;
+    }
+}

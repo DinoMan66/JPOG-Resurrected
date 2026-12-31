@@ -57,8 +57,8 @@ const char* __stdcall TFileLexerUTF16::tostring(TokenType type)
 bool TFileLexerUTF16::ComputePreprocessorAllow()
 {
     for (int i = 0; i < m_iIfDepth; i++) {
-        int index = m_iIfDepth - i;
-        const bool& allowed = index < 0 ? m_abIfStack[0] : m_abIfStack[index];
+        // The depth minus i written out twice: the original works out the element's address again.
+        const bool& allowed = m_iIfDepth - i < 0 ? m_abIfStack[0] : m_abIfStack[m_iIfDepth - i];
         if (!allowed) {
             return false;
         }
@@ -117,8 +117,8 @@ const char* __stdcall TFileLexerUTF8::tostring(TokenType type)
 bool TFileLexerUTF8::ComputePreprocessorAllow()
 {
     for (int i = 0; i < m_iIfDepth; i++) {
-        int index = m_iIfDepth - i;
-        const bool& allowed = index < 0 ? m_abIfStack[0] : m_abIfStack[index];
+        // The depth minus i written out twice: the original works out the element's address again.
+        const bool& allowed = m_iIfDepth - i < 0 ? m_abIfStack[0] : m_abIfStack[m_iIfDepth - i];
         if (!allowed) {
             return false;
         }

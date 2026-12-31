@@ -109,4 +109,9 @@ TLineMaterial* TLineMesh::GetMaterial()
 }
 
 
+TLineShader* TLineMaterial::GetShader()
+{
+    return static_cast<TLineShader*>(m_pShader);
+}
+
 } // namespace Toshi

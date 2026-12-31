@@ -5,11 +5,20 @@
 #include "PPropertyValue.h"
 #include "TMath.h"
 #include "TPString.h"
+#include "AUnitFactoryUnitType.h"
+#include "TRandom.h"
+#include "AVisFoodData.h"
+#include "ASteer.h"
+#include "AApplication.h"
+#include "AUnitManager.h"
+#include "ARootTask.h"
+
+extern AApplication g_oTheApp;
 
 AFoodDispComp::AFoodDispComp()
     : AUnitComponent(true), m_iFoodType(0), m_fFrequency(0.5f), m_iNumSpawned(0), m_fNextReleaseTime(0.0f), m_iDispenseMode(1), m_iDoorAnimation(-1),
-      m_unk2C(0.0f), m_unk30(false), m_unk31(false), m_unk34(0.0f), m_unk38(0.0f), m_unk3C(0.0f), m_unk40(0.0f), m_unk44(0.0f),
-      m_fDelayForNextRelease(0.0f), m_fDelayForDoorClosed(0.0f), m_unk54(3.0f), m_unk58(1.0f)
+      m_unk2C(0.0f), m_unk30(false), m_unk31(false), m_fThrowInitialSpeed(0.0f), m_fThrowVarInitialSpeed(0.0f), m_fThrowInitialUp(0.0f), m_fThrowVarInitialUp(0.0f), m_fThrowInitialYPos(0.0f),
+      m_fDelayForNextRelease(0.0f), m_fDelayForDoorClosed(0.0f), m_fNextReleaseDelay(3.0f), m_fDoorClosedDelay(1.0f)
 {
     m_ucFlags = 0x21;
 }
@@ -141,7 +150,7 @@ void AFoodDispComp::WaitForDoor()
         m_ucFlags &= ~0x10;
         if (m_ucFlags & 8)
         {
-            m_fDelayForNextRelease = m_unk54;
+            m_fDelayForNextRelease = m_fNextReleaseDelay;
         }
         ReleaseFood();
     }
@@ -151,4 +160,28 @@ void AFoodDispComp::CanModifyFrequency(bool& canDecrease, bool& canIncrease)
 {
     canDecrease = m_fFrequency > 0.0f;
     canIncrease = m_fFrequency < 1.0f;
+}
+
+// Releases all the animals that are left at random places around the dispenser
+void AFoodDispComp::DebugCreateAllSlaveUnits()
+{
+    AUnit* unit = m_pOwner->m_pUnit;
+    if (unit->GetTypeInfo()->m_uiNumUnits > 1)
+    {
+        return;
+    }
+    const AFoodDispComp* dispenser = this;
+    Toshi::TCString name(reinterpret_cast<const AVisFoodData*>(dispenser->GetUnitStaticData())->GetFoodTypeCodeName(m_iFoodType)->GetString(0));
+    int count = GetFoodDispData()->m_iMaxReleasedHardLimit - m_iNumSpawned;
+    Toshi::TVector3 centre;
+    m_pOwner->m_pUnit->GetSteer().GetPosition(centre);
+    Toshi::TRandom& random = g_oTheApp.GetRootTask()->GetRandom();
+    for (int i = 0; i < count; i++)
+    {
+        Toshi::TVector3 position = centre;
+        position.x += random.GetFloat2() * 16.0f;
+        position.z += random.GetFloat2() * 16.0f;
+        AUnitManager::GetUnitManager()->CreateUnit(name.GetString(0), position, Toshi::TVector3::VEC_POSX);
+        m_iNumSpawned++;
+    }
 }

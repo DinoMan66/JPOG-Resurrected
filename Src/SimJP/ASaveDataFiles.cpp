@@ -1,6 +1,10 @@
 // ASaveData: the files of a save game.
 #define TOSHI_STRING_ASSIGN_NOT_INLINED
 #include "ASaveData.h"
+#include "PProperties.h"
+#include "PPropertyReader.h"
+#include "PPropertyWriter.h"
+#include "TNewDelete.h"
 #include "TNullFile.h"
 #include "TSystem.h"
 
@@ -119,4 +123,91 @@ void ASaveData::AddSaveSize(Toshi::TFile* file)
     {
         m_iSaveSize += static_cast<Toshi::TNullFile*>(file)->GetBytesWritten();
     }
+}
+
+// Writes what is left of the save to its file, or frees the file that was read
+void ASaveData::Destroy()
+{
+    if (m_eFileType == 0)
+    {
+        m_iMode = -1;
+        if (m_pWriter && m_pWriter->IsFileValid() == true)
+        {
+            Toshi::TSystem::GetCStringPool();
+            m_pWriter->PutBlockHeader(sm_psHeaderBlockName);
+            if (m_pHeaderBlock)
+            {
+                PPropertyValue numBinarySubFiles(m_iNumBinarySubFiles);
+                m_pHeaderBlock->PutProperty(sm_psNumBinarySubFiles, numBinarySubFiles);
+                m_pWriter->PutPropertyBlock(m_pHeaderBlock);
+            }
+            if (m_pClassBlock)
+            {
+                m_pWriter->PutBlockHeader(sm_psClassBlockName);
+                m_pWriter->PutPropertyBlock(m_pClassBlock);
+            }
+            m_pWriter->PutBlockHeader(sm_psDataBlockName);
+            m_pWriter->PutPropertyBlock(m_pDataBlock);
+            m_pWriter->Close();
+            delete m_pHeaderBlock;
+            delete m_pClassBlock;
+            delete m_pDataBlock;
+            delete m_pWriter;
+            m_pHeaderBlock = 0;
+            m_pClassBlock = 0;
+            m_pDataBlock = 0;
+            m_pWriter = 0;
+            if (m_pNullFile)
+            {
+                m_iNumBinarySubFiles = 0;
+                m_iSaveSize += static_cast<Toshi::TNullFile*>(m_pNullFile)->GetBytesWritten();
+            }
+            return;
+        }
+        if (m_pReader)
+        {
+            if (m_pHeaderBlock)
+            {
+                delete m_pHeaderBlock;
+                m_pHeaderBlock = 0;
+            }
+            if (m_pClassBlock)
+            {
+                delete m_pClassBlock;
+                m_pClassBlock = 0;
+            }
+            if (m_pDataBlock)
+            {
+                delete m_pDataBlock;
+                m_pDataBlock = 0;
+            }
+            delete m_pReader;
+            m_pReader = 0;
+        }
+        if (m_pDataBlock)
+        {
+            delete m_pDataBlock;
+            m_pDataBlock = 0;
+            return;
+        }
+    }
+    else
+    {
+        if (m_pFile)
+        {
+            Toshi::TFile::Destroy(m_pFile);
+            m_pFile = 0;
+        }
+        if (m_pNullFile)
+        {
+            m_iNumBinarySubFiles = 0;
+            m_iSaveSize += static_cast<Toshi::TNullFile*>(m_pNullFile)->GetBytesWritten();
+        }
+    }
+    m_oName = "";
+    m_oFileName = "";
+    m_oDirectory = "";
+    m_oDisplayName = "";
+    m_oClassVersions.Clear();
+    m_eLastError = static_cast<SAVEDATA_ERROR>(0);
 }

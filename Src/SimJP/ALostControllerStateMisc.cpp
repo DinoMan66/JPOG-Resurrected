@@ -1,4 +1,5 @@
 // ALostControllerState: small functions.
+#define TOSHI_LSTRING_DTOR_NOT_INLINED
 #include "AStateClasses.h"
 #include "TInputInterface.h"
 #include "AInputHandler.h"
@@ -8,6 +9,9 @@
 #include "AGUISystem.h"
 #include "PGUIDialog.h"
 #include "AGameController.h"
+#include "TSystem.h"
+#include "TLString.h"
+#include "TGUIWidget.h"
 
 extern AApplication g_oTheApp;
 
@@ -43,4 +47,18 @@ void ALostControllerState::OnRemoval()
     }
     AGUISystem::GetGUISystem()->RemoveDialog(m_pDialog);
     ARootState::OnRemoval();
+}
+
+ALostControllerState::ALostControllerState()
+{
+    AGUISystem* guiSystem = AGUISystem::GetGUISystem();
+    Toshi::TCStringPool* pool = Toshi::TSystem::GetCStringPool();
+    Toshi::TLocale* locale = Toshi::TSystem::GetLocale();
+    m_pDialog = guiSystem->GetSkuDialog("ALostControllerPopup");
+    m_pHeading = m_pDialog->FindNamedChild(pool->Get("Heading"));
+    m_pMessage = m_pDialog->FindNamedChild(pool->Get("Message"));
+    m_pHeading->SetParameter(0, Toshi::TLString());
+    m_pMessage->SetParameter(0, locale->Get(0x104F));
+    m_pDialog->Layout(-1, -1);
+    m_pDialog->Pack();
 }

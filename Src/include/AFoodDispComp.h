@@ -36,7 +36,18 @@ public:
 
 protected:
     bool GetFlag(Flags flag);
-    void SetFlag(Flags flag, bool value);
+    // In-class inline: Initialise has it inlined; the exported copy stays.
+    __declspec(dllexport) void SetFlag(Flags flag, bool value)
+    {
+        if (value)
+        {
+            m_ucFlags |= flag;
+        }
+        else
+        {
+            m_ucFlags &= ~flag;
+        }
+    }
     virtual const Toshi::TClass* GetStaticDataClass();
 public:
     virtual AAccessorTable* GetAccessorTable();
@@ -71,16 +82,16 @@ private:
     /* 0x2C */ float m_unk2C;
     /* 0x30 */ bool m_unk30;
     /* 0x31 */ bool m_unk31;
-    /* 0x34 */ float m_unk34;
-    /* 0x38 */ float m_unk38;
-    /* 0x3C */ float m_unk3C;
-    /* 0x40 */ float m_unk40;
-    /* 0x44 */ float m_unk44;
+    /* 0x34 */ float m_fThrowInitialSpeed;     // names: strings (Initialise)
+    /* 0x38 */ float m_fThrowVarInitialSpeed;
+    /* 0x3C */ float m_fThrowInitialUp;
+    /* 0x40 */ float m_fThrowVarInitialUp;
+    /* 0x44 */ float m_fThrowInitialYPos;
     /* 0x48 */ unsigned char m_ucFlags;
     /* 0x4C */ float m_fDelayForNextRelease;
     /* 0x50 */ float m_fDelayForDoorClosed;
-    /* 0x54 */ float m_unk54;
-    /* 0x58 */ float m_unk58;
+    /* 0x54 */ float m_fNextReleaseDelay;      // names: strings (Initialise)
+    /* 0x58 */ float m_fDoorClosedDelay;
 
 public:
     void GetDispenseCost(PPropertyValue& value);

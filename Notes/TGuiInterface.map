@@ -8,3 +8,8 @@
 ?ms_oComponentClasses@TGUIInterface@Toshi@@0V?$TNodeList@VTGUIComponentInfo@Toshi@@@2@A = 0x48910
 ?ms_oLayoutClasses@TGUIInterface@Toshi@@0V?$TNodeList@VTGUILayoutInfo@Toshi@@@2@A = 0x48920
 ?ms_oWidgetClasses@TGUIInterface@Toshi@@0V?$TNodeList@VTGUIWidgetInfo@Toshi@@@2@A = 0x48930
+# ---- TGUIArrayMemory.h: the two instances and the array destructors they need (TGUIWidget::SetStyle)
+??$TGUINewArray@VPPropertyValue@@@Toshi@@YGPAVPPropertyValue@@I@Z = 0x20fc0
+??$TGUINewArray@VTGUIComponentCache@Toshi@@@Toshi@@YGPAVTGUIComponentCache@0@I@Z = 0x20ee0
+??_EPPropertyValue@@QAEPAXI@Z = 0xdad0
+??_ETGUIComponentCache@Toshi@@QAEPAXI@Z = 0x20300

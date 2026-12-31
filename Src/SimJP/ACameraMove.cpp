@@ -186,11 +186,6 @@ bool ACameraMove::DynamicCameraTransition::Serialise(ASaveData& data)
     return true;
 }
 
-void ACameraMove::Camera::SetFacing(Toshi::TQuaternion const& facing)
-{
-    m_oFacing = facing;
-}
-
 bool ACameraMove::StaticCameraTransition::Serialise(ASaveData& data)
 {
     m_oCamera.Serialise(data);
@@ -210,11 +205,6 @@ float ACameraMove::StaticCameraTransition::GetLength()
 float ACameraMove::DynamicCameraTransition::GetLength()
 {
     return 0.0f;
-}
-
-void ACameraMove::Camera::SetPosition(Toshi::TVector3 const& position)
-{
-    m_oPosition = position;
 }
 
 void ACameraMove::ReferenceTransition::SetChild(ACameraMove::Transition* child)
@@ -266,5 +256,34 @@ bool ACameraMove::HermiteKey::Deserialise(ASaveData& data)
     data.GetValue("Time", m_fTime);
     if (data.GetClassVersionMinor(m_sClass) > 0)
         data.GetValue("InnerQuadPoint", m_qInnerQuadPoint);
+    return true;
+}
+
+bool ACameraMove::SequenceTransition::Deserialise(ASaveData& data)
+{
+    for (int i = 0; i < m_apTransitions.Count(); i++)
+    {
+        delete m_apTransitions[i];
+        m_apTransitions[i] = 0;
+    }
+    m_apTransitions.Clear();
+    data.StartSubSection("PtrArray");
+    int length = 0;
+    data.GetValue("ArrayLength", length);
+    for (int j = 0; j < length; j++)
+    {
+        ACameraMove::Transition* transition = 0;
+        bool isNull;
+        data.GetValue("IsNull", isNull);
+        if (!isNull)
+        {
+            Toshi::TCString className;
+            data.GetValue("ClassName", className);
+            transition = static_cast<ACameraMove::Transition*>(Toshi::TClass::Find(className.GetString(0), &ACameraMove::Transition::m_sClass)->CreateObject());
+            data.f512720(transition);
+        }
+        m_apTransitions.Add(transition);
+    }
+    data.EndSubSection("PtrArray");
     return true;
 }

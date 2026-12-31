@@ -12,6 +12,9 @@
 #include "ARootTask.h"
 #include "AWallManager.h"
 #include "TNewDelete.h"
+#include "TKernelInterface.h"
+#include "ASimJPHeightField.h"
+#include "ASimJPTerrain.h"
 
 extern AApplication g_oTheApp;
 
@@ -65,4 +68,29 @@ void AParkManager::CreateInitialRoads()
     GetRoadNetwork()->CreateRoad(Toshi::TVector2(300.0f, 475.0f), Toshi::TVector2(400.0f, 475.0f));
     GetRoadNetwork()->CreateRoad(Toshi::TVector2(300.0f, 500.0f), Toshi::TVector2(400.0f, 500.0f));
     GetRoadNetwork()->CreateRoad(Toshi::TVector2(100.0f, 525.0f), Toshi::TVector2(200.0f, 525.0f));
+}
+
+void AParkManager::GenerateTerrain()
+{
+    g_oTheApp.GetKernel()->GetSystemTimer()->Update();
+    g_oTheApp.GetKernel()->GetSystemTimer()->GetCurrent();
+    switch (s_eIslandCreationType)
+    {
+    case 0:
+        m_pSimJPTerrain->GenerateCustom(ASimJPHeightField::sm_uiDefaultSeed, ASimJPHeightField::sm_fDefaultBeachHeight,
+                                        ASimJPHeightField::sm_fDefaultFalloff, ASimJPHeightField::sm_fDefaultIslandShapePower,
+                                        ASimJPHeightField::sm_fDefaultHillHeight, ASimJPHeightField::sm_iDefaultNoOfMountains,
+                                        ASimJPHeightField::sm_iDefaultMaxMountainRadius, ASimJPHeightField::sm_iDefaultMaxMountainHeight,
+                                        ASimJPHeightField::sm_iDefaultNoOfRivers, ASimJPHeightField::sm_iDefaultNoOfRiverJoins,
+                                        ASimJPHeightField::sm_fDefaultMinPercentBuildableLand,
+                                        ASimJPHeightField::sm_fDefaultMaxPercentBuildableLand, ASimJPHeightField::sm_fDefaultWaterHeight);
+        break;
+    case 1:
+    case 2:
+    case 3:
+        m_pSimJPTerrain->GenerateIslaNublar();
+        break;
+    }
+    g_oTheApp.GetKernel()->GetSystemTimer()->Update();
+    g_oTheApp.GetKernel()->GetSystemTimer()->GetCurrent();
 }

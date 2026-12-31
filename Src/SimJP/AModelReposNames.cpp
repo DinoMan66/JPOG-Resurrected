@@ -29,14 +29,17 @@ bool AModelRepos::GetBaseName(const Toshi::TCString& fileName, Toshi::TCString& 
             end = fileName.Length() - 1;
         }
         int length = end - start;
-        if (length <= 0)
+        if (length > 0)
+        {
+            if (length > 8)
+            {
+                length = 8;
+            }
+        }
+        else
         {
             length = 8;
             start = 0;
-        }
-        else if (length > 8)
-        {
-            length = 8;
         }
         baseName.Copy(fileName.GetString(0) + start, length);
     }

@@ -37,36 +37,41 @@ bool ABalloonSteer::Imp_Update(float deltaTime)
 {
     bool arrived = false;
     Toshi::TMath::Clip(deltaTime, 0.0f, 0.1f);
-    static_cast<AActiveUnit*>(m_pUnitProxy->GetUnit())->SetHashing(m_eState == 5 ? false : true);
-    switch (m_eState)
+    bool hashing = true;
+    if (m_eState == 5)
     {
-    case 5:
-        arrived = true;
-        break;
-    case 8:
-        arrived = DoState_Takeoff(deltaTime);
-        break;
-    case 9:
-        arrived = DoState_Flying(deltaTime);
-        break;
-    case 4:
-        arrived = DoState_Landing(deltaTime);
-        break;
-    case 2:
-        break;
+        hashing = false;
+    }
+    static_cast<AActiveUnit*>(m_pUnitProxy->GetUnit())->SetHashing(hashing);
+    if (m_eState != 2)
+    {
+        if (m_eState == 4)
+        {
+            arrived = DoState_Landing(deltaTime);
+        }
+        else if (m_eState == 9)
+        {
+            arrived = DoState_Flying(deltaTime);
+        }
+        else if (m_eState == 8)
+        {
+            arrived = DoState_Takeoff(deltaTime);
+        }
+        else if (m_eState == 5)
+        {
+            arrived = true;
+        }
     }
     if (arrived)
     {
         m_bArrived = true;
     }
-    UpdateForces(deltaTime);
+    AHelicopterSteer::UpdateForces(deltaTime);
     return AAirSteer::Imp_Update(deltaTime);
 }
 
 bool ABalloonSteer::Imp_SetPosition(const Toshi::TVector3& position)
 {
-    m_oPosition = position;
-    m_oPoint2 = position;
-    m_oPoint1 = position;
+    m_oPoint1 = m_oPoint2 = m_oPosition = position;
     return true;
 }

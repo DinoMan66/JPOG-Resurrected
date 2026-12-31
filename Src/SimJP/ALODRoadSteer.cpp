@@ -1,5 +1,6 @@
 // ALODRoadSteer: reduced-detail steering that follows the road network.
 #include "ALODRoadSteer.h"
+#include "AAnimatableObject.h"
 #include "AUnitStaff.h"
 #include "AActiveUnit.h"
 #include "ASimJPTerrain.h"
@@ -281,5 +282,29 @@ void ALODRoadSteer::PathBroken(bool silent)
         {
             static_cast<AUnitStaff*>(unit)->OrdersBroken();
         }
+    }
+}
+
+ALODRoadSteer::~ALODRoadSteer()
+{
+    if (m_pRoadSegment != 0)
+    {
+        DecrementSegmentPopulation(m_pRoadSegment);
+        m_pRoadSegment = 0;
+    }
+    if (m_pRoadPath != 0)
+    {
+        delete m_pRoadPath;
+        m_pRoadPath = 0;
+    }
+    m_pRoadPoint = 0;
+    if (m_pSteerInteraction != 0)
+    {
+        m_pSteerInteraction->CancelInteraction(this);
+        static_cast<AActiveUnit&>(GetParentUnit()).GetAnimatableObject()->SetAutoBlend(true);
+    }
+    if (m_pKinematics != 0)
+    {
+        delete m_pKinematics;
     }
 }

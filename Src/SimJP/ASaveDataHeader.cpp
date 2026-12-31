@@ -3,6 +3,8 @@
 #include "ASaveData.h"
 #include "PProperties.h"
 #include "TSystem.h"
+#include "TCString.h"
+#include "TDateTime.h"
 
 int ASaveData::GetHeaderPlayerMoney() const
 {
@@ -113,6 +115,63 @@ bool ASaveData::GetHeaderSaveDate(Toshi::TDateTime& date) const
         }
         unsigned int packedTime = value->GetUINT32();
         date.UnPack(packedDate, packedTime);
+    }
+    return true;
+}
+
+// Reads the values that the load dialog shows. The class versions are only in files from version "...C" on
+bool ASaveData::ReadHeaderBlock()
+{
+    if (m_eFileType == 0)
+    {
+        Toshi::TSystem::GetCStringPool();
+    }
+    else
+    {
+        Toshi::TCString version;
+        if (!GetValue("Name", m_oDisplayName))
+        {
+            return false;
+        }
+        if (!GetValue("Version", version))
+        {
+            return false;
+        }
+        if (version.Length() >= 8)
+        {
+            m_bClassVersionsAvailable = version[8] == 'C';
+        }
+        if (!GetValue("PlayerMoney", m_iPlayerMoney))
+        {
+            return false;
+        }
+        if (!GetValue("GameYear", m_iGameYear))
+        {
+            return false;
+        }
+        if (!GetValue("GameMonth", m_iGameMonth))
+        {
+            return false;
+        }
+        if (!GetValue("ParkRating", m_fParkRating))
+        {
+            return false;
+        }
+        if (!GetValue("SaveName", m_oSaveName))
+        {
+            return false;
+        }
+        unsigned int date;
+        if (!GetValue("LocalTime1", date))
+        {
+            return false;
+        }
+        unsigned int time;
+        if (!GetValue("LocalTime2", time))
+        {
+            return false;
+        }
+        m_oSaveDate.UnPack(date, time);
     }
     return true;
 }

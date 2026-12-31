@@ -20,6 +20,7 @@ class PPropertyValue;
 
 class PGUI_API PGUIListBox : public Toshi::TGUIWidget
 {
+    friend class ALoadSaveStateWin;     // DeleteGame removes an item through RemoveItemImpl
 public:
     PGUIListBox();
     virtual ~PGUIListBox();
@@ -77,12 +78,25 @@ public:
     bool GetHoverSelectMode() const;
     Toshi::TGUIStyle* GetScrollBarStyle() const;
     Toshi::TGUIStyle* GetListItemStyle() const;
+#ifdef PGUICORE_EXPORTS
     PGUIItemData* GetBlankItem();
     void SetBlankItem(PGUIItemData* item);
+#else
+    // inline here: SimJP reads and writes the member and does not import the functions
+    PGUIItemData* GetBlankItem() { return m_pBlankItem; }
+    void SetBlankItem(PGUIItemData* item) { m_pBlankItem = item; }
+#endif
     void SetSelectionMode(SelectionMode mode);
+#ifdef PGUICORE_EXPORTS
     void SetHoverSelectMode(bool hover);
+#else
+    // inline here: AFossilMarketDialog's constructor writes the member and does not import the function
+    void SetHoverSelectMode(bool hover) { m_bHoverSelect = hover; }
+#endif
     void SetScrollBarPosition(int position);
+    void SetScrollBarPosition(Placement position) { m_eScrollBarPosition = position; }
     void SetOrientation(int mode);
+    void SetOrientation(ArrangeMode mode) { m_eArrangeMode = mode; }
     PGUISliderBar* GetScrollBar();
 
     PPropertyValue Get_scrollbarpos_property() const;
@@ -121,6 +135,7 @@ public:
     void RemoveAllItems() { RemoveAllItemsImpl(); }
 #endif
     PGUIListItem* GetFirstItemWidget();
+    Toshi::TEmitter<PGUIListBox, Toshi::PGUIItemChangeEvent>* GetItemChangeEmitter() { return &m_oItemChangeEmitter; }  // name: guess, from m_oItemChangeEmitter
     Toshi::TEmitter<PGUIListBox, Toshi::TGUIActionEvent>* GetSelectEmitter() { return &m_oSelectEmitter; }      // name: guess, from m_oSelectEmitter
     void SizeToFit(int rows, int columns);
     void RefreshItemList();

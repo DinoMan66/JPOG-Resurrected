@@ -183,7 +183,7 @@ void AUnitVaccinationOrderPopup::GetSpeciesNum(int& numUnvaccinated, int& numUni
     {
         AUnitFactoryUnitType* species = attachedUnit->GetTypeInfo();
         Toshi::TNodeList<AUnitProxyNode>& dinosaurs = AUnitManager::GetUnitManager()->m_aTypeLookupLists[0];
-        for (Toshi::TNodeList<AUnitProxyNode>::Iterator it = dinosaurs.Begin(); it != dinosaurs.End(); ++it)
+        for (Toshi::TNodeList<AUnitProxyNode>::Iterator it = dinosaurs.Begin(); it != Toshi::TNodeList<AUnitProxyNode>::Iterator(dinosaurs.End()); ++it)
         {
             AUnit* unit = AUnit::GetUnitFromProxy(it->m_oProxy);
             if (unit && !unit->IsUnitDead() && unit->GetTypeInfo() == species && disease != 0)

@@ -130,3 +130,45 @@ bool ASteerKinematicsSimple2D::Create(const Toshi::TVector3& position, const Tos
     m_oSeekTarget = position;
     return true;
 }
+
+// Continues where the old kinematics of the steering object, or the object itself, left off
+bool ASteerKinematicsSimple2D::Create(ASteer& steer)
+{
+    ASteerKinematics::Create(steer);
+    ASteerKinematics* kinematics = steer.GetSteerKinematics();
+    if (kinematics)
+    {
+        if (kinematics->GetClass().IsExactly(GetClass()))
+        {
+            ASteerKinematicsSimple2D* other = static_cast<ASteerKinematicsSimple2D*>(kinematics);
+            m_fSeekConstant = other->m_fSeekConstant;
+            m_fSpeed = other->m_fSpeed;
+            m_oPosition = other->m_oPosition;
+            m_oSeekTarget = other->m_oSeekTarget;
+        }
+        else
+        {
+            m_fSpeed = kinematics->GetDesiredSpeed();
+            m_oPosition = kinematics->GetPosition();
+            if (kinematics->IsSeekingConstant())
+            {
+                m_oSeekTarget = kinematics->GetSeekTarget();
+                Toshi::TVector3 toTarget = m_oSeekTarget - m_oPosition;
+                m_fSeekConstant = toTarget.Magnitude();
+            }
+            else
+            {
+                m_oSeekTarget = m_oPosition;
+                m_fSeekConstant = 0.0f;
+            }
+        }
+    }
+    else
+    {
+        m_fSeekConstant = 0.0f;
+        m_fSpeed = steer.GetSpeed();
+        m_oPosition = steer.GetPosition();
+        m_oSeekTarget = m_oPosition;
+    }
+    return true;
+}

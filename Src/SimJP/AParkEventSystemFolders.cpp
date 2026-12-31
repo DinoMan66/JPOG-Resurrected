@@ -25,9 +25,10 @@ bool AParkEventSystem::SerialiseMessages(ASaveData& data, Folder* folder)
 {
     Toshi::TCStringPool* pool = Toshi::TSystem::GetCStringPool();
     Toshi::TCString section("Message");
-    Toshi::TNodeList<AParkEvent>::Iterator it = folder->m_oEvents.Begin();
-    data.PutValue("NumEvents", folder->m_oEvents.Count());
-    for (; it != folder->m_oEvents.End(); ++it)
+    Toshi::TNodeList<AParkEvent>& events = folder->m_oEvents;
+    Toshi::TNodeList<AParkEvent>::Iterator it = events.Begin();
+    data.PutValue("NumEvents", events.Count());
+    for (; it != events.End(); ++it)
     {
         data.StartSubSection(section);
         data.PutValue("Type", pool->Get(Toshi::TCString(it->GetClass().GetName())));
@@ -85,11 +86,13 @@ bool AParkEventSystem::DeserialiseMessages(ASaveData& data, Folder* folder)
         while (!data.IsEndOfSubSection())
         {
             data.StartSubSection(section);
-            Toshi::TPCString type;
-            data.GetValue("Type", type);
-            AParkEvent* event = static_cast<AParkEvent*>(Toshi::TClass::Find(type->GetString(0), &AParkEvent::m_sClass)->CreateObject());
-            event->Deserialise(data);
-            AddEventToFolder(event, folder);
+            {
+                Toshi::TPCString type;
+                data.GetValue("Type", type);
+                AParkEvent* event = static_cast<AParkEvent*>(Toshi::TClass::Find(type->GetString(0), &AParkEvent::m_sClass)->CreateObject());
+                event->Deserialise(data);
+                AddEventToFolder(event, folder);
+            }
             data.EndSubSection(section);
         }
     }
@@ -100,12 +103,14 @@ bool AParkEventSystem::DeserialiseMessages(ASaveData& data, Folder* folder)
         for (int i = 0; i < count; i++)
         {
             data.StartSubSection(section);
-            Toshi::TPCString type;
-            data.GetValue("Type", type);
-            const Toshi::TClass* eventClass = Toshi::TClass::Find(Toshi::TCString(type->GetString(0)), &AParkEvent::m_sClass);
-            AParkEvent* event = static_cast<AParkEvent*>(eventClass->CreateObject());
-            event->Deserialise(data);
-            AddEventToFolder(event, folder);
+            {
+                Toshi::TPCString type;
+                data.GetValue("Type", type);
+                const Toshi::TClass* eventClass = Toshi::TClass::Find(Toshi::TCString(type->GetString(0)), &AParkEvent::m_sClass);
+                AParkEvent* event = static_cast<AParkEvent*>(eventClass->CreateObject());
+                event->Deserialise(data);
+                AddEventToFolder(event, folder);
+            }
             data.EndSubSection(section);
         }
     }

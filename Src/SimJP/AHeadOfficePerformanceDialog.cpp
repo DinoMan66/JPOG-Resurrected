@@ -17,10 +17,6 @@
 
 TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AHeadOfficePerformanceDialog)
 
-void AHeadOfficePerformanceDialog::SetPanel(int panel)
-{
-}
-
 void AHeadOfficePerformanceDialog::UpdateFields()
 {
 }

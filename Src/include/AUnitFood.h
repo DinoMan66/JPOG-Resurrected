@@ -26,7 +26,6 @@ protected:
     virtual Toshi::TClass& GetSteerClass() const;
 
 private:
-    /* 0x190 */ unsigned char m_unk190[0x80];
     /* 0x210 */ Toshi::TManagedPtr<AUnitProxy> m_pDispenserOwner;     // name: caller (SetDispenserOwner)
 public:
     virtual int GetTraitIndex(Toshi::TCString const &);

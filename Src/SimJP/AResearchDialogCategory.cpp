@@ -102,7 +102,7 @@ bool AResearchDialog::OnGroupSelect(AResearchDialog* dialog, PGUIButton* button,
 bool AResearchDialog::OnRowChange(AResearchDialog* dialog, PGUIListBox* list, Toshi::PGUIItemChangeEvent* event)
 {
     ListItem* item = static_cast<ListItem*>(list->GetSelectedItem());
-    AResearchItem* selected = item == 0 ? 0 : item->m_pResearchItem;
-    dialog->UpdateInfo(selected);
+    AResearchItem* researchItem = item == 0 ? 0 : item->m_pResearchItem;
+    dialog->UpdateInfo(researchItem);
     return true;
 }

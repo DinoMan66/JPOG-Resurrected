@@ -47,3 +47,7 @@ bool AAwardManager::OnUpdate(float deltaTime)
     TTask::OnUpdate(deltaTime);
     return true;
 }
+
+AAwardManager::~AAwardManager()
+{
+}

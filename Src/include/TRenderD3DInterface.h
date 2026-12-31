@@ -6,11 +6,14 @@
 #include "TRenderInterface.h"
 #include "TRenderD3DAPI.h"
 #include "TMSWindow.h"
+#include "TD3DAdapter.h"
 
 #include "d3d8min.h"
 
 struct IDirect3D8;
 struct HACCEL__;
+
+struct ID3DXBuffer;
 
 namespace Toshi {
 
@@ -26,7 +29,7 @@ public:
     virtual bool Update(float deltaTime);                                       // slot 5
     virtual bool BeginScene();                                                  // slot 6
     virtual bool EndScene();                                                    // slot 7
-    virtual TRenderAdapter::Mode::Device* GetCurrentDevice() const;             // slot 8 (really returns TD3DAdapter::Mode::Device*)
+    virtual TD3DAdapter::Mode::Device* GetCurrentDevice() const;                // slot 8
     virtual const DisplayParams* GetCurrentDisplayParams() const;               // slot 9
     virtual bool Create(TKernelInterface* kernel);                              // slot 10
     virtual bool Destroy();                                                     // slot 11
@@ -67,16 +70,28 @@ public:
     void SetTextureColorStage(unsigned int stage, unsigned int arg1, unsigned int op, unsigned int arg2);
     void SetTextureAlphaStage(unsigned int stage, unsigned int arg1, unsigned int op, unsigned int arg2);
 
+    unsigned int GetMaxTextureWidth();
+    unsigned int GetMaxTextureHeight();
+    _D3DFORMAT GetD3DDepthStencilFormat(TRenderAdapter::Mode::Device::DEPTHSTENCILFORMAT format);
+    static const char* __stdcall D3DGetErrorString(long result);
+    static const char* __stdcall D3DGetErrorDescriptionString(long result);
+    static HRESULT __stdcall LoadAndAssembleShader(char* moduleName, char* shaderName, ID3DXBuffer** shader);
     static void __stdcall TD3DAssert(long result, const char* message);
+    void Clear(unsigned int x, unsigned int y, unsigned int width, unsigned int height, unsigned int flags,
+               unsigned char red, unsigned char green, unsigned char blue, float depth, unsigned int stencil);
+
+    static const float scm_fGammaMin;
+    static const float scm_fGammaMax;
 
     IDirect3D8* GetD3DInterface() { return m_pD3D; }
     IDirect3DDevice8* GetD3DDevice() { return m_pD3DDevice; }
-    HACCEL__* GetAcceleratorTable() const { return m_hAccelTable; }
-    TMSWindow* GetMSWindow() { return &m_oWindow; }
+    HACCEL__* GetAcceleratorTable() const;
+    TMSWindow* GetMSWindow();
     bool IsDeviceLost() { return m_bDeviceLost; }
     void Exit() { m_bExit = true; }
 
 protected:
+    bool LoadShaders();
     void UnloadShaders();
     void SetDefaultRenderStates();
 
@@ -85,7 +100,9 @@ private:
     float DeNormalizeValue(float value) const;
     float TransformBrightness(float brightness, float value);
     float TransformContrast(float contrast, float value);
+    float TransformGamma(float gamma, float value);
     int GetNumAdapters();
+    void BuildAdapterDatabase();
     void DestroyAdapterDatabase();
     void DestroyAcceleratorTable();
     void CreateAcceleratorTable();
@@ -94,10 +111,11 @@ private:
 
     /* 0x174 */ IDirect3D8*       m_pD3D;
     /* 0x178 */ IDirect3DDevice8* m_pD3DDevice;
-    /* 0x17C */ unsigned char     m_unk17C[0x54];
+    /* 0x17C */ D3DPRESENT_PARAMETERS m_oPresentParams;
+    /* 0x1B0 */ D3DSURFACE_DESC   m_oBackBufferDesc;
     /* 0x1D0 */ float             m_fPixelAspectRatio;
     /* 0x1D4 */ HACCEL__*         m_hAccelTable;
-    /* 0x1D8 */ TRenderAdapter::Mode::Device* m_pCurrentDevice;
+    /* 0x1D8 */ TD3DAdapter::Mode::Device* m_pCurrentDevice;
     /* 0x1DC */ DisplayParams     m_oDisplayParams;
     /* 0x1F0 */ TMSWindow         m_oWindow;
     /* 0x204 */ bool              m_bExit;

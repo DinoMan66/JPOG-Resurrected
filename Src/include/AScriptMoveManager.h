@@ -26,6 +26,7 @@ public:
     ACameraMove::Transition* GetTransition(const int& index);
     void AddTransition(ACameraMove::Transition* transition);
     bool Serialise(ASaveData& data);
+    bool Deserialise(ASaveData& data);
 
 private:
     /* 0x04 */ Toshi::TArray<ACameraMove::Transition*> m_oTransitions;

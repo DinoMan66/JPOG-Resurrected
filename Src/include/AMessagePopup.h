@@ -22,7 +22,11 @@ class AMessagePopup : public AGameDialog
 public:
     AMessagePopup();
     AMessagePopup(const char* name);
+
+private:
     void Initialise();
+
+public:
     void SetButtonCommands(AGUICommands::eSimJPCommandEnum command1, AGUICommands::eSimJPCommandEnum command2,
         AGUICommands::eSimJPCommandEnum command3, AGUICommands::eSimJPCommandEnum command4);
     void SetDefaultCommand(AGUICommands::eSimJPCommandEnum command);
@@ -52,7 +56,7 @@ private:
     /* 0x68 */ Toshi::TGUIWidget* m_pMessage;
     /* 0x6C */ Toshi::TGUIWidget* m_apButtons[4];
     /* 0x7C */ Toshi::TGUITextureSection* m_apButtonIcons[4];    // name: caller (SetButtonCommands)
-    /* 0x8C */ unsigned char m_unk8C[4];
+    /* 0x8C */ Toshi::TGUIWidget* m_pButtonBox;           // name: string (Initialise)
     /* 0x90 */ AGUICommands::eSimJPCommandEnum m_aeCommands[4];     // the command of each button
     /* 0xA0 */ int m_iResponseCommand;
     /* 0xA4 */ bool m_bShowButtonIcons;

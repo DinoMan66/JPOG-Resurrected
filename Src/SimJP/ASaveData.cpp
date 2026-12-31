@@ -6,6 +6,7 @@
 #include "PProperties.h"
 #include "TFile.h"
 #include "TSystem.h"
+#include "PPropertyReader.h"
 
 extern AApplication g_oTheApp;
 
@@ -316,5 +317,51 @@ bool ASaveData::TransferFile(Toshi::TFile* source, Toshi::TFile* destination, in
 bool ASaveData::Serialise()
 {
     PutObject(*g_oTheApp.GetRootTask());
+    return true;
+}
+
+// The version of a class in the file, 0 when the file does not know the class
+unsigned int ASaveData::GetClassVersion(const Toshi::TClass& c)
+{
+    if (m_bClassVersionsAvailable)
+    {
+        unsigned int version = 0;
+        Toshi::TPCString name = Toshi::TSystem::GetCStringPool()->Get(c.GetName());
+        Toshi::TMap<Toshi::TPCString, unsigned int, Toshi::TComparator<Toshi::TPCString> >::Iterator it = m_oClassVersions.FindKey(name);
+        if (it.IsValid())
+        {
+            version = it->m_oValue;
+        }
+        return version;
+    }
+    return c.GetVersion();
+}
+
+// Reads the blocks after the header, then the root task with all that belongs to it
+bool ASaveData::Deserialise()
+{
+    Toshi::TWString text;
+    if (m_eFileType != 0)
+    {
+        if (m_bClassVersionsAvailable)
+        {
+            ReadClassBlock();
+        }
+    }
+    else
+    {
+        Toshi::TPCString name;
+        m_pReader->LoadBlockHeader(name);
+        m_pClassBlock = m_pReader->LoadPropertyBlock();
+        ReadClassBlock();
+        m_pReader->LoadBlockHeader(name);
+        m_pDataBlock = m_pReader->LoadPropertyBlock();
+        m_pProperties = m_pDataBlock;
+        m_itCurValue = m_pProperties->Begin();
+        OuterSection* section = new OuterSection;
+        section->m_itCurValue = m_itCurValue;
+        m_oOuterSections.InsertHead(section);
+    }
+    f483160(g_oTheApp.GetRootTask());
     return true;
 }

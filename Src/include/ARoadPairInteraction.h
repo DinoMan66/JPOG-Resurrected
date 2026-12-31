@@ -3,6 +3,7 @@
 #define AROADPAIRINTERACTION_H
 #include "ARegisteredClasses.h"
 #include "AAnimatableObject.h"
+#include "AUnit.h"
 
 class ASteer;
 
@@ -15,14 +16,16 @@ class ARoadPairInteraction : public ASteerInteraction
 
 public:
     ARoadPairInteraction(ASteerInteractionNode* node, ASteer* first, ASteer* second);
+    virtual ~ARoadPairInteraction();
     virtual bool IsFinished(ASteer* steer);
+    bool Create(ASteer* first, ASteer* second, const ANamedAnimation& firstAnimation, const ANamedAnimation& secondAnimation);
 
 private:
     /* 0x0C */ int m_iState;
     /* 0x10 */ ANamedAnimation m_oFirstAnimation;       // names: guess (one for each of the two steers)
     /* 0x1C */ ANamedAnimation m_oSecondAnimation;
-    /* 0x28 */ int m_unk28;
-    /* 0x2C */ int m_unk2C;
+    /* 0x28 */ Toshi::TManagedPtr<AUnitProxy> m_pFirstUnit;      // names: caller (Create)
+    /* 0x2C */ Toshi::TManagedPtr<AUnitProxy> m_pSecondUnit;
 
 protected:
     virtual void CancelInteraction(ASteer*);

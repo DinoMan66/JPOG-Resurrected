@@ -77,6 +77,12 @@ void TWaterShaderHAL::OnDestroy()
     TResource::OnDestroy();
 }
 
+// The water shader makes no materials of its own
+TWaterMaterial* TWaterShaderHAL::CreateMaterial(const char*)
+{
+    return 0;
+}
+
 TWaterMesh* TWaterShaderHAL::CreateMesh(const char* name)
 {
     TWaterMeshHAL* mesh = (TWaterMeshHAL*)m_pRenderer->CreateResource(&TWaterMeshHAL::m_sClass, name, this);

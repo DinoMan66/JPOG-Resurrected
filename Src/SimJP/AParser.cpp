@@ -200,7 +200,7 @@ bool AParser::GetTokenNumber(bool& isFloat, int& number, float& floatNumber)
 
 bool AParser::SkipWhiteSpace()
 {
-    for (; m_iPosition < m_iBufferLength || FillBuffer(); m_iPosition++)
+    while (m_iPosition < m_iBufferLength || FillBuffer())
     {
         char character = m_szBuffer[m_iPosition];
         if (character != ' ' && character != '\n' && character != '\t' && character != '\r')
@@ -211,6 +211,7 @@ bool AParser::SkipWhiteSpace()
         {
             m_iLine++;
         }
+        m_iPosition++;
     }
     return false;
 }

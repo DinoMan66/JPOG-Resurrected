@@ -1,5 +1,6 @@
 // ARoadNetwork: the roads of the park.
 #include "ARoadNetwork.h"
+#include "AParkManager.h"
 #include "TNewDelete.h"
 
 TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ARoadNetwork)
@@ -16,7 +17,7 @@ void ARoadNetwork::Recompute()
 
 ARoadNetwork* ARoadNetwork::GetRoadNetwork()
 {
-    return g_850058;
+    return AParkManager::GetRoadNetwork();
 }
 
 void ARoadNetwork::BuildBaseZone()

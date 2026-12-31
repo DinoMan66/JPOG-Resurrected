@@ -1,4 +1,6 @@
 // AGUISystem: the files of the interface.
+// SimJP.exe calls the PGUIRenderer functions through the import table
+#define PGUIRENDERER_API __declspec(dllimport)
 #include "AGUISystem.h"
 #include "AApplication.h"
 #include "ARootTask.h"

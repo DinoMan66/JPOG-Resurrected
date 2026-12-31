@@ -4,6 +4,7 @@
 #include "ADeployArtifactServiceTarget.h"
 #include "AParkManager.h"
 #include "AActualStaffControllerList.h"
+#include "ASimJPTerrain.h"
 
 TOSHI_DEFINE_CLASS_FUNCTIONS(AArtifactPlacementState)
 
@@ -37,4 +38,13 @@ void AArtifactPlacementState::DeployArtifact_CarnivoreLure(const Toshi::TVector2
     Toshi::TVector3 position(point.x, 0.0f, point.y);
     ADeployArtifactServiceTarget* target = new ADeployArtifactServiceTarget(position, 1);
     AParkManager::GetParkManager()->GetRangerControllerList()->AddServiceTarget(target);
+}
+
+bool __stdcall AArtifactPlacementState::IsPositionValid(const Toshi::TVector2& position)
+{
+    if (AParkManager::GetTerrain()->IsObstructed(static_cast<unsigned int>(position.x), static_cast<unsigned int>(position.y)))
+    {
+        return false;
+    }
+    return true;
 }

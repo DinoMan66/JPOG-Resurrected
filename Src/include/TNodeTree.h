@@ -105,6 +105,19 @@ public:
         node->SetTree(this);
     }
     void InsertAtRoot(T* node) { Insert(GetRoot(), node); }
+    // moves node below parent, or directly below the root when parent is null
+    void Reparent(T* parent, T* node)                           // name: guess
+    {
+        Remove(*node, false);
+        if (parent)
+        {
+            Insert(parent, node);
+        }
+        else
+        {
+            InsertAtRoot(node);
+        }
+    }
 
     T* Remove(T& node, bool moveChildren);
 

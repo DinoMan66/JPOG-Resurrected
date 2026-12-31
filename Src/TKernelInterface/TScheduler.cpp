@@ -90,4 +90,9 @@ TObject* __stdcall TScheduler::CreateObject()
     return 0;
 }
 
+TClass& TScheduler::GetClass() const
+{
+    return m_sClass;
+}
+
 } // namespace Toshi

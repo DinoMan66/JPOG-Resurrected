@@ -3,9 +3,11 @@
 #define ADINOPEDIASPECIESLISTDIALOG_H
 #include "ADinopediaDialog.h"
 #include "PGUIItemData.h"
+#include "TListenerList.h"
+class PGUIButton;
 class PGUIPushButton;
 class PGUIListBox;
-namespace Toshi { class PGUIItemChangeEvent; }
+namespace Toshi { class PGUIItemChangeEvent; class TGUIActionEvent; }
 
 namespace Toshi
 {
@@ -22,15 +24,33 @@ namespace Toshi
 
 class ADinopediaSpeciesListDialog : public ADinopediaDialog
 {
+    friend class ADinopediaSpeciesDialog;       // shows the notes
+    friend class ADinopediaState;       // its constructor sets the notes to show
+
     TOSHI_DECLARE_CLASS(ADinopediaSpeciesListDialog)
 
 public:
     ADinopediaSpeciesListDialog();
+    virtual ~ADinopediaSpeciesListDialog();
 
 public:
+    // What the dinopedia shows for a species; the names are those of the properties in the file (LoadDinoNotes)
     struct ADinoNotes
     {
-        unsigned char m_unk00[0x2C];
+        ADinoNotes() : m_cPopularity(0), m_cLength(0) {}
+
+        /* 0x00 */ char m_cPopularity;
+        /* 0x01 */ char m_cLength;
+        /* 0x04 */ Toshi::TPCString m_oName;
+        /* 0x08 */ Toshi::TLString m_oEra;
+        /* 0x0C */ Toshi::TLString m_oDiet;
+        /* 0x10 */ Toshi::TLString m_oDigs1;
+        /* 0x14 */ Toshi::TLString m_oDigs2;
+        /* 0x18 */ Toshi::TLString m_oRarity;
+        /* 0x1C */ Toshi::TLString m_oPrey;
+        /* 0x20 */ Toshi::TLString m_oSecurity;
+        /* 0x24 */ Toshi::TLString m_oFacts;
+        /* 0x28 */ Toshi::TLString m_oMeaning;
     };
 
 
@@ -46,6 +66,8 @@ private:
     class ItemListData : public PGUIItemData
     {
     public:
+        ItemListData(const PPropertyValue& value, int slot) : PGUIItemData(value, 5), m_iSlot(slot) {}
+
         /* 0x18 */ int m_iSlot;             // name: caller (OnRowChange compares it with s_iCurSlot)
     };
 
@@ -63,12 +85,12 @@ public:
     virtual Toshi::TClass const& GetNextDialog() const;
 
 private:
-    /* 0x74 */ unsigned char m_unk74[0x28];
-    /* 0x9C */ ADinopediaSpeciesListDialog* m_unk9C;
-    /* 0xA0 */ unsigned char m_unkA0[0x4];
-    /* 0xA4 */ ADinopediaSpeciesListDialog* m_unkA4;
-    /* 0xA8 */ int m_unkA8;
-    /* 0xAC */ unsigned char m_unkAC[0x28];
+    // names: caller (OnActivate)
+    /* 0x74 */ Toshi::TListener<ADinopediaSpeciesListDialog, PGUIPushButton, Toshi::TGUIActionEvent> m_oScrollLeftListener;
+    /* 0x88 */ Toshi::TListener<ADinopediaSpeciesListDialog, PGUIPushButton, Toshi::TGUIActionEvent> m_oScrollRightListener;
+    /* 0x9C */ Toshi::TListenerList<ADinopediaSpeciesListDialog, PGUIButton, Toshi::TGUIActionEvent> m_oDinoListeners;
+    /* 0xAC */ Toshi::TListener<ADinopediaSpeciesListDialog, PGUIPushButton, Toshi::TGUIActionEvent> m_oMoreListener;
+    /* 0xC0 */ Toshi::TListener<ADinopediaSpeciesListDialog, PGUIListBox, Toshi::PGUIItemChangeEvent> m_oRowChangeListener;
     enum
     {
         NUM_ENTRIES = 4                                     // name: caller (OnScrollLeft)
@@ -79,13 +101,14 @@ private:
     /* 0xD4 */ PGUIButton* m_apDinoButtons[NUM_ENTRIES];    // names: caller (OnDinoSelect)
     /* 0xE4 */ Toshi::TGUIWidget* m_apDinoWidgets[NUM_ENTRIES];
     /* 0xF4 */ Toshi::TGUIWidget* m_apEntries[NUM_ENTRIES];    // name: caller (OnScrollLeft highlights one of them)
-    /* 0x104 */ int m_unk104;
-    /* 0x108 */ int m_unk108;
-    /* 0x10C */ int m_unk10C;
-    /* 0x110 */ int m_unk110;
-    /* 0x114 */ int m_unk114;
-    /* 0x118 */ int m_unk118;
-    /* 0x11C */ int m_unk11C;
+    // names: strings (the constructor looks the widgets up by name)
+    /* 0x104 */ Toshi::TGUIWidget* m_pDinoName;
+    /* 0x108 */ Toshi::TGUIWidget* m_pDinoPop;
+    /* 0x10C */ Toshi::TGUIWidget* m_pDinoDNA;
+    /* 0x110 */ Toshi::TGUIWidget* m_pDigs1;
+    /* 0x114 */ Toshi::TGUIWidget* m_pDigs2;
+    /* 0x118 */ PGUIListBox* m_pListBox;                 // name: caller (OnActivate)
+    /* 0x11C */ Toshi::TGUIWidget* m_pDinoPanel;
     /* 0x120 */ Toshi::TGUIWidget* m_pScrollLeft;        // names: caller (HandleLeft and HandleRight show and hide them)
     /* 0x124 */ Toshi::TGUIWidget* m_pScrollRight;
     /* 0x128 */ bool m_bUnk128;                             // the pictures and not the list have the focus

@@ -7,15 +7,15 @@ AMiniGameState::Target* AMiniGameState::FindNextTarget(Target* target) const
     {
         return 0;
     }
-    if (target)
+    if (!target)
     {
-        if (target == m_oTargets.Tail())
-        {
-            return m_oTargets.Head();
-        }
-        return target->Next();
+        return m_oTargets.Head();
     }
-    return m_oTargets.Head();
+    if (target == m_oTargets.Tail())
+    {
+        return m_oTargets.Head();
+    }
+    return target->Next();
 }
 
 AMiniGameState::Target* AMiniGameState::FindPrevTarget(Target* target) const
@@ -24,15 +24,15 @@ AMiniGameState::Target* AMiniGameState::FindPrevTarget(Target* target) const
     {
         return 0;
     }
-    if (target)
+    if (!target)
     {
-        if (target == m_oTargets.Head())
-        {
-            return m_oTargets.Tail();
-        }
-        return target->Prev();
+        return m_oTargets.Tail();
     }
-    return m_oTargets.Tail();
+    if (target == m_oTargets.Head())
+    {
+        return m_oTargets.Tail();
+    }
+    return target->Prev();
 }
 
 AMiniGameState::Target* AMiniGameState::NextVisibleTarget(Target* target) const

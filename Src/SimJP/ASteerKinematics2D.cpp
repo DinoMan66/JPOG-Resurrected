@@ -137,3 +137,55 @@ bool ASteerKinematics2D::Create(const Toshi::TVector3& position, const Toshi::TV
     m_oSeekTarget = position;
     return true;
 }
+
+// Continues where the old kinematics of the steering object, or the object itself, left off
+bool ASteerKinematics2D::Create(ASteer& steer)
+{
+    ASteerKinematics::Create(steer);
+    ASteerKinematics* kinematics = steer.GetSteerKinematics();
+    if (kinematics)
+    {
+        if (kinematics->GetClass().IsExactly(GetClass()))
+        {
+            ASteerKinematics2D* other = static_cast<ASteerKinematics2D*>(kinematics);
+            m_oFacing = other->m_oFacing;
+            m_oDesiredMovementDir = other->m_oDesiredMovementDir;
+            m_oPosition = other->m_oPosition;
+            m_fSpeed = other->m_fSpeed;
+            m_fDesiredSpeed = other->m_fDesiredSpeed;
+            m_fRemainingDelta = other->m_fRemainingDelta;
+            m_ucFlags = other->m_ucFlags;
+            m_fSeekOffset = other->m_fSeekOffset;
+            m_oSeekTarget = other->m_oSeekTarget;
+        }
+        else
+        {
+            kinematics->ReconstructExactFacing(m_oFacing);
+            m_oDesiredMovementDir = m_oFacing;
+            kinematics->ReconstructExactPosition(m_oPosition);
+            m_fSpeed = kinematics->GetSpeed();
+            m_fDesiredSpeed = kinematics->GetDesiredSpeed();
+            m_fRemainingDelta = 0.0f;
+            m_fSeekOffset = 0.0f;
+            m_oSeekTarget = kinematics->GetSeekTarget();
+            m_ucFlags = 1;
+            if (kinematics->IsSeekingConstant())
+            {
+                m_ucFlags |= 4;
+            }
+        }
+    }
+    else
+    {
+        m_oFacing = steer.GetFacingDir();
+        m_oDesiredMovementDir = steer.GetFacingDir();
+        m_oPosition = steer.GetPosition();
+        m_fSpeed = steer.GetSpeed();
+        m_fDesiredSpeed = steer.GetSpeed();
+        m_fRemainingDelta = 0.0f;
+        m_ucFlags = 1;
+        m_fSeekOffset = 0.0f;
+        m_oSeekTarget = m_oPosition;
+    }
+    return true;
+}

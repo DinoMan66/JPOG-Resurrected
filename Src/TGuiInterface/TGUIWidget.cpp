@@ -21,6 +21,7 @@
 #include "TGUIComponentCache.h"
 #include "TGUIWidgetPaintEvent.h"
 #include "PProperties.h"
+#include "TCString.h"
 
 namespace Toshi {
 
@@ -161,6 +162,11 @@ void TGUIWidget::RemoveFocus()
 void TGUIWidget::NotifyFocusLost(TGUIWidget* from, TGUIWidget* to)
 {
     GetScreen()->ReleaseFocus(this);
+}
+
+// Nothing to do here; the windows and some widgets of PGUICore pass the focus on
+void TGUIWidget::NotifyFocusGained(TGUIWidget* from, TGUIWidget* to)
+{
 }
 
 void TGUIWidget::RequestFocus()
@@ -686,6 +692,117 @@ void __stdcall TGUIWidget::InitialiseStatic()
     s_oAnimSyncName = pool->Get("animsync");
 }
 
+// The size is written only where it is fixed, and the position only where no layout manager of the parent sets it
+bool TGUIWidget::Serialise(PProperties* properties)
+{
+    TSystem::GetCStringPool();
+    TGUIDeserialisable::Serialise(properties);
+    properties->PutProperty(s_oNameName, PPropertyValue(m_oName));
+    if (m_eSizeModeHoriz == 0) {
+        properties->PutProperty(s_oWidthName, PPropertyValue(static_cast<int>(m_sWidth)));
+    }
+    if (m_eSizeModeVert == 0) {
+        properties->PutProperty(s_oHeightName, PPropertyValue(static_cast<int>(m_sHeight)));
+    }
+    if (m_ePlaceMode == PLACE_MODE_0 || m_pParent == 0 || m_pParent->m_pLayoutManager == 0) {
+        properties->PutProperty(s_oXPosName, PPropertyValue(static_cast<int>(m_sX)));
+        properties->PutProperty(s_oYPosName, PPropertyValue(static_cast<int>(m_sY)));
+    }
+    if (m_fAnimSync != 0.0f) {
+        properties->PutProperty(s_oAnimSyncName, PPropertyValue(m_fAnimSync));
+    }
+    if (m_pStyle != 0) {
+        properties->PutProperty(s_oStyleName, PPropertyValue(m_pStyle->GetName()));
+    }
+    if (m_pLayoutManager != 0) {
+        PProperties* layout = new PProperties;
+        properties->PutProperty(s_oLayoutName, PPropertyValue(layout));
+        m_pLayoutManager->Serialise(layout);
+    }
+    if (!SerialiseState(properties)) {
+        return false;
+    }
+    if (!SerialiseParameters(properties)) {
+        return false;
+    }
+    if (!SerialiseChildren(properties)) {
+        return false;
+    }
+    return true;
+}
+
+bool TGUIWidget::Deserialise(const PProperties* properties)
+{
+    TGUIInterface* gui = GetInterface();
+    TGUIStyle* style = 0;
+    TPCString name;
+    const PPropertyValue* value = GetOptionalProperty(properties, s_oWidthName, PPropertyValue::TYPE_INT);
+    if (value != 0) {
+        m_sWidth = value->GetInteger();
+    }
+    value = GetOptionalProperty(properties, s_oHeightName, PPropertyValue::TYPE_INT);
+    if (value != 0) {
+        m_sHeight = value->GetInteger();
+    }
+    value = GetOptionalProperty(properties, s_oXPosName, PPropertyValue::TYPE_INT);
+    if (value != 0) {
+        m_sX = value->GetInteger();
+    }
+    value = GetOptionalProperty(properties, s_oYPosName, PPropertyValue::TYPE_INT);
+    if (value != 0) {
+        m_sY = value->GetInteger();
+    }
+    value = GetOptionalProperty(properties, s_oAnimSyncName, PPropertyValue::TYPE_FLOAT);
+    if (value != 0) {
+        m_fAnimSync = value->GetFloat();
+    }
+    value = properties->GetProperty(s_oStyleName);
+    if (value != 0) {
+        if (!value->IsType(PPropertyValue::TYPE_TPCSTRING)) {
+            GetInterface()->Error(TCString("TGUIWidget: Incorrect type of 'style' property"));
+            return false;
+        }
+        style = gui->FindStyleInstance(value->GetTPCString());
+    }
+    value = properties->GetProperty(s_oNameName);
+    if (value != 0) {
+        if (!value->IsType(PPropertyValue::TYPE_TPCSTRING)) {
+            GetInterface()->Error(TCString("TGUIWidget: Incorrect type of 'name' property"));
+            return false;
+        }
+        name = value->GetTPCString();
+    }
+    if (!TGUIDeserialisable::Deserialise(properties)) {
+        return false;
+    }
+    SetStyle(style);
+    m_oName = name;
+    if (!DeserialiseState(properties)) {
+        return false;
+    }
+    if (!DeserialiseParameters(properties)) {
+        return false;
+    }
+    if (!DeserialiseChildren(properties)) {
+        return false;
+    }
+    value = properties->GetProperty(s_oLayoutName);
+    if (value != 0) {
+        if (!value->IsType(PPropertyValue::TYPE_PROPS)) {
+            GetInterface()->Error(TCString("TGUIWidget: Incorrect type of 'layout' property"));
+            return false;
+        }
+        m_pLayoutManager = static_cast<TGUILayoutManager*>(TGUIDeserialisable::Create(GetInterface(), value->GetProperties()));
+        if (m_pLayoutManager == 0) {
+            return false;
+        }
+        m_pLayoutManager->Deserialise(value->GetProperties());
+    } else {
+        m_pLayoutManager = 0;
+    }
+    return true;
+}
+
 // TGUIWidget is abstract (Clone is pure virtual), so its factory functions create nothing
 TObject* __stdcall TGUIWidget::CreateObjectInPlace(void* memory)
 {
@@ -852,10 +969,11 @@ void TGUIWidget::SetParameter(int index, TGUITextureSection* value)
 // A parameter the style declares without a type is stored without rebuilding the components
 void TGUIWidget::SetParameter(int index, const PPropertyValue& value)
 {
-    const TGUIStyleParameterInfo* info = m_pStyle->GetParameterInfo(index);
-    m_pParameters[index] = value;
-    if (info->m_pType != PPropertyValue::TYPE_UNDEF) {
+    if (m_pStyle->GetParameterInfo(index)->m_pType != PPropertyValue::TYPE_UNDEF) {
+        m_pParameters[index] = value;
         InvalidateComponentCache(false);
+    } else {
+        m_pParameters[index] = value;
     }
 }
 
@@ -1086,7 +1204,7 @@ void TGUIWidget::LayoutChildren(short width, short height)
 {
     for (TNodeList<TGUIWidget>::Iterator it = m_oChildren.Begin(); it != m_oChildren.End(); ++it) {
         it->Layout(width, height);
-        if (!it->m_bLayoutValid && (m_eSizeModeHoriz != 0 || m_eSizeModeVert != 0)) {
+        if (!it->IsLayoutValid() && (m_eSizeModeHoriz != 0 || m_eSizeModeVert != 0)) {
             m_bLayoutValid = false;
         }
     }
@@ -1110,6 +1228,39 @@ void TGUIWidget::LayoutChildren(short width, short height)
             }
         }
     }
+}
+
+// Creates the widgets of the "widget" properties. One with a style gets the type of the style's widgets.
+bool TGUIWidget::DeserialiseChildren(const PProperties* properties)
+{
+    TSystem::GetCStringPool();
+    TQList<PProperties::PProperty>::Iterator it = properties->Begin();
+    const PProperties::PProperty* property = properties->FindProperty(s_oWidgetName, it);
+    while (property != 0) {
+        if (!property->GetValue()->IsType(PPropertyValue::TYPE_PROPS)) {
+            GetInterface()->Error(TCString().Format("TGUIWidget: Incorrect type of 'widget' property"));
+            return false;
+        }
+        const PProperties* widgetProperties = property->GetValue()->GetProperties();
+        const PPropertyValue* styleName = widgetProperties->GetProperty(s_oStyleName);
+        if (styleName != 0) {
+            TGUIStyle* style = GetInterface()->FindStyleInstance(styleName->GetTPCString());
+            if (style == 0) {
+                GetInterface()->Error(TCString().Format("TGUIWidget: Unknown widget style '%s'", styleName->GetTPCString()->GetString(0)));
+                return false;
+            }
+            const_cast<PPropertyValue*>(widgetProperties->GetProperty(s_oTypeName))->SetTPCString(style->GetWidgetInfo()->GetWidgetName());
+        }
+        TGUIWidget* widget = static_cast<TGUIWidget*>(TGUIDeserialisable::Create(GetInterface(), widgetProperties));
+        if (widget == 0) {
+            return false;
+        }
+        widget->Deserialise(widgetProperties);
+        AddWidgetPrivate(widget);
+        widget->SetFocused(false);
+        property = properties->FindProperty(s_oWidgetName, it);
+    }
+    return true;
 }
 
 } // namespace Toshi

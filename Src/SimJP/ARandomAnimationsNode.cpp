@@ -10,10 +10,6 @@ ARandomAnimations::ARANode::ARANode(unsigned int animation, OBJECT_ANIM_STATES s
     ResetTime();
 }
 
-ARandomAnimations::ARANode::~ARANode()
-{
-}
-
 void ARandomAnimations::ARANode::SetNew(unsigned int animation, OBJECT_ANIM_STATES state, float minTime, float maxTime)
 {
     m_fMinTime = minTime;

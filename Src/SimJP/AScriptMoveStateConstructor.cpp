@@ -47,12 +47,12 @@ AScriptMoveState::~AScriptMoveState()
 
 bool AScriptMoveState::ProcessInput(const Toshi::TInputInterface::InputEvent* event, AInputMap* inputMap)
 {
-    if (m_eMoveMode == SCRIPT_STATE_START_PLAYING || m_eMoveMode == SCRIPT_STATE_PLAYING)
+    if (m_eMoveMode != SCRIPT_STATE_START_PLAYING && m_eMoveMode != SCRIPT_STATE_PLAYING)
     {
-        if (event->GetEventType() != 0 && event->GetEventType() != 2)
-        {
-            return true;
-        }
+        return AScrollingState::ProcessInput(event, inputMap);
+    }
+    if (event->GetEventType() == 0 || event->GetEventType() == 2)
+    {
         // while a move plays, the camera controls do nothing
         switch (event->GetDoodad())
         {
@@ -72,9 +72,11 @@ bool AScriptMoveState::ProcessInput(const Toshi::TInputInterface::InputEvent* ev
         case 0x10018:
         case 0x1001B:
             return true;
+        default:
+            return AScrollingState::ProcessInput(event, inputMap);
         }
     }
-    return AScrollingState::ProcessInput(event, inputMap);
+    return true;
 }
 
 void AScriptMoveState::OnInsertion()

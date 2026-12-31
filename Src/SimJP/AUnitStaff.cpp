@@ -81,12 +81,13 @@ void AUnitStaff::OnDestroy()
 
 void AUnitStaff::JumpToDepot()
 {
-    if (m_oDepotProxy.IsValid() && m_oDepotProxy->m_pUnit)
+    if (!m_oDepotProxy.IsValid() || !m_oDepotProxy->m_pUnit)
     {
-        AUnit* depot = AUnit::GetUnitFromProxy(m_oDepotProxy);
-        if (depot)
-        {
-            depot->TransferControlJumpToUnit();
-        }
+        return;
+    }
+    AUnit* depot = AUnit::GetUnitFromProxy(m_oDepotProxy);
+    if (depot)
+    {
+        depot->TransferControlJumpToUnit();
     }
 }

@@ -178,7 +178,7 @@ void AMiniGameState::SetCurrentTarget(Target* target)
         }
         if (valid)
         {
-            m_oCurrentTargetUnit = target->m_oUnit;
+            m_oCurrentTargetUnit = target->m_oProxy;
             m_pCurrentTarget = target;
             target->m_bCurrent = true;
             UpdateTarget(target);

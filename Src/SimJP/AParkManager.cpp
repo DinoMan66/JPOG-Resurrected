@@ -60,16 +60,6 @@ bool __stdcall AParkManager::DoesParkManagerExist()
 
 
 
-bool AParkManager::IsPaused() const
-{
-    return m_iPauseCount > 0;
-}
-
-float AParkManager::GetBuildingFlattenHeight()
-{
-    return m_fBuildingFlattenHeight;
-}
-
 float AParkManager::GetGameTimeScale()
 {
     return m_fGameTimeScale;
@@ -83,11 +73,6 @@ bool AParkManager::IsDrawCollisionBoxesEnabled() const
 void AParkManager::ToggleCollisionBoxes()
 {
     m_bDrawCollisionBoxes = !m_bDrawCollisionBoxes;
-}
-
-AFloatHudElement* AParkManager::GetFloatHudElement()
-{
-    return m_pFloatHudElement;
 }
 
 void AParkManager::SetSaveAsMission(bool save)
@@ -215,6 +200,11 @@ void AParkManager::PlayEmergencyVO()
     {
         soundManager->PlaySound(0x21c);
     }
+}
+
+void AParkManager::CreateDebugIsland()
+{
+    Toshi::TSystem::GetLocale();
 }
 
 void AParkManager::CreateInitialEnclosure()

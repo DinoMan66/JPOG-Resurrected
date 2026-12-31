@@ -256,6 +256,78 @@ void AVisitorInterface::ApplyAestheticBoost(float boost)
     }
 }
 
+// A visitor that has left the roads goes back to one near by, if there is one, and walks on, or runs when it is in a hurry
+void AVisitorInterface::TryToFindRoad()
+{
+    if (m_cState == 7 || m_cState == 6)
+    {
+        return;
+    }
+    if (m_pSteer->GetCurrentSteerInteraction())
+    {
+        return;
+    }
+    ARoadNetwork* roadNetwork = ARoadNetwork::GetRoadNetwork();
+    ARoadPoint* roadPoint = roadNetwork->GetClosestRoadPoint(m_pSteer->GetPosition(), 16.0f);
+    if (!roadPoint)
+    {
+        return;
+    }
+    if (!m_pSteer->IsA(sm_rRoadSteerClass))
+    {
+        if (m_pSteer->IsA(sm_rDinoSteerClass))
+        {
+            if (sm_iDinoSteeringCount > 0)
+            {
+                sm_iDinoSteeringCount--;
+            }
+        }
+        SwitchSteeringClass(sm_rRoadSteerClass);
+    }
+    else if (!m_pSteer->GetCurrentRoadPoint())
+    {
+        m_pSteer->Command_ConnectToRoadNetwork(*roadPoint);
+    }
+    if (GetVisitorFlag(static_cast<VisitorFlags>(4)) == true)
+    {
+        m_pAnimatableObject->StopAnimState(static_cast<OBJECT_ANIM_STATES>(4));
+    }
+    bool walk = true;
+    if (m_cState == 8 || m_afDrive[5] < 0.05f)
+    {
+        walk = false;
+        ChangeVisitorState(static_cast<AVisitorData::VisitorStates>(1));
+    }
+    else if (m_cState == 10)
+    {
+        ChangeVisitorState(static_cast<AVisitorData::VisitorStates>(0x12));
+    }
+    else
+    {
+        if (m_cState == 5)
+        {
+            AParkManager::GetParkManager()->GetRangerControllerList()->RemoveServiceTarget(this);
+        }
+        if (AParkManager::GetParkManager()->IsEmergencyMode())
+        {
+            walk = false;
+            ChangeVisitorState(static_cast<AVisitorData::VisitorStates>(0xb));
+        }
+        else
+        {
+            ChangeVisitorState(static_cast<AVisitorData::VisitorStates>(0));
+        }
+    }
+    if (walk)
+    {
+        SetToWalkMode(static_cast<SetModeType>(1), GetAutoWalkSpeedModifier());
+    }
+    else
+    {
+        SetToRunMode(static_cast<SetModeType>(1), GetAutoRunSpeedModifier());
+    }
+}
+
 void AVisitorInterface::SnapToNearestRoad()
 {
     if (m_pSteer->IsA(sm_rDinoSteerClass))
@@ -518,5 +590,5 @@ void AVisitorInterface::GetVisitorCommentAux(PPropertyValue& value)
 
 void AVisitorInterface::ApplyATMEffect()
 {
-    m_uiCash = static_cast<unsigned int>(m_uiCash * g_8c4c58);
+    m_uiCash = static_cast<unsigned int>(g_8c4c58 * m_uiCash);
 }

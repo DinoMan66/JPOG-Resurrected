@@ -37,6 +37,7 @@ public:
     bool AttachClassToParent();
     bool operator==(const TClass& other) const;
     static void __stdcall DumpObjectClassTree();
+    static const TClass* __stdcall FindCommonBaseClass(const TClass& a, const TClass& b);
     static const TClass* __stdcall Find(const char* name, const TClass* parent);
     void RecurseTree(TreeFn onEnter, TreeFn onLeave, TreeFn onVisit, void* data);
 

@@ -73,19 +73,38 @@ public:
             return *this;
         }
         Iterator operator++(int) { Iterator old = *this; ++*this; return old; }
+        // from the last element of a run that FindSorted has gone past (TLocale::Get)
+        Iterator& operator--()
+        {
+            m_index--;
+            if (m_index < -1)
+                m_index = -1;
+            return *this;
+        }
         bool operator!=(const Iterator& o) const { return m_index != o.m_index; }
         bool operator!=(int index) const { return m_index != index; }
         bool IsValid() const { return m_index != -1; }
         int     m_index;
         TArray* m_array;
     };
+    // Not the same code as the constructor above: loops that start with Iterator it(array) and loops with Begin() both exist
+    // (round 1006: 18 functions need the constructor, 58 need this one).
     Iterator Begin()
     {
         if (m_count == 0)
             return Iterator(this);
         return Iterator(this, 0);
     }
+    Iterator Begin() const { return const_cast<TArray*>(this)->Begin(); }
     Iterator End() { return Iterator(this, -1); }
+    // the last element, or the invalid iterator.  name: guess (ASafariNetwork::CreateRoad goes backwards from it)
+    Iterator Tail()
+    {
+        if (m_count == 0)
+            return Iterator(this);
+        return Iterator(this, m_count - 1);
+    }
+    Iterator End() const { return const_cast<TArray*>(this)->End(); }
     T& operator[](const Iterator& it) { return m_data[it.m_index]; }
     T& operator[](int i) { return m_data[i]; }
     const T& operator[](int i) const { return m_data[i]; }
@@ -208,8 +227,8 @@ public:
     // The slot comes first: the original reads the value again after a possible reallocation
     void Add(const T& value)
     {
-        T& slot = AddEmpty();
-        slot = value;
+        AddEmpty();
+        (*this)[m_count - 1] = value;
     }
 
     // name: guess (AGeomIntersectResult::Reset)
@@ -218,6 +237,14 @@ public:
         if (m_capacity < n)
             SetCapacity(n);
         m_count = n;
+    }
+
+    // name: guess (PGUITRTextureFactory::AllocateTextureID has it inlined): like SetCount, but the array grows by its step
+    void Grow(int n)
+    {
+        if (n > m_capacity)
+            SetCapacity(Max(m_capacity + m_grow, n));
+        SetCount(n);
     }
 
     // Appends one (uninitialised) slot and returns it.
@@ -266,7 +293,7 @@ public:
     // First element equal to value, whatever the order of the elements.  name: guess (AUnitHelicopter::RemovePassenger)
     Iterator FindUnsorted(const T& value)
     {
-        for (Iterator it = Begin(); it.m_index != -1; ++it)
+        for (Iterator it = Begin(); it != Iterator(this); ++it)
         {
             if (*it == value)
                 return it;
@@ -301,6 +328,17 @@ public:
         int n = m_count;
         if (n > 1) { m_data[i] = m_data[n - 1]; n = m_count; }
         if (n > 0) m_count = n - 1;
+    }
+
+    // Removes the element of the iterator, which then stands on the next one or is invalid.
+    // name: guess (AInputMap::ClearInputMapping)
+    void Remove(Iterator& it)
+    {
+        Remove(it.m_index);
+        if (it.m_index >= 0 && (it.m_index < -1 || it.m_index >= m_count))
+        {
+            it.m_index = -1;
+        }
     }
 
     // Removes element i and moves the later elements down by one

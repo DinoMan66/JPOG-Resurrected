@@ -2,6 +2,9 @@
 #include "AOptionLogic.h"
 #include "TNewDelete.h"
 #include "TTerrainShader.h"
+#include "TMath.h"
+#include "TRenderD3DInterface.h"
+#include "TSkinShaderD3D.h"
 
 TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AOptionLogic)
 
@@ -243,5 +246,176 @@ void AOptionLogic::GetCurrentOptionMax(AOptionSetting& setting)
         {
             setting.m_unk04 = terrainShader->IsCapableHighEndWater();
         }
+    }
+}
+
+// The highest value of an option that the hardware can show
+void AOptionLogic::GetOptionMax(AOptionSetting& setting)
+{
+    Toshi::TTerrainShader* terrainShader;
+    Toshi::TGrassShader* grassShader;
+    Toshi::TSkinShader* skinShader;
+    GetShaders(terrainShader, grassShader, skinShader);
+    switch (setting.m_eOption)
+    {
+    case 0:
+        setting.m_unk04 = true;
+        setting.m_eLevel = LMH_HIGH;
+        break;
+    case 1:
+        setting.m_unk04 = true;
+        setting.m_eLevel = LMH_HIGH;
+        break;
+    case 2:
+        setting.m_unk04 = true;
+        setting.m_eLevel = LMH_HIGH;
+        break;
+    case 3:
+        if (terrainShader->IsCapableHighEndTerrain())
+        {
+            setting.m_eLevel = LMH_HIGH;
+        }
+        else if (!terrainShader->IsCapableTerrainDetailPass())
+        {
+            setting.m_eLevel = LMH_LOW;
+        }
+        else
+        {
+            setting.m_eLevel = LMH_MEDIUM;
+        }
+        m_eTerrainQuality = Toshi::TMath::Min(setting.m_eLevel, m_eTerrainQuality);
+        setting.m_unk04 = true;
+        break;
+    case 5:
+        setting.m_unk04 = true;
+        setting.m_eLevel = LMH_HIGH;
+        break;
+    case 6:
+        setting.m_unk04 = true;
+        setting.m_eLevel = LMH_HIGH;
+        break;
+    case 7:
+        setting.m_bValue = true;
+        setting.m_unk04 = grassShader->IsCapableGrass(terrainShader);
+        break;
+    case 8:
+        setting.m_bValue = true;
+        setting.m_unk04 = terrainShader->IsCapableHighEndWater();
+        break;
+    case 9:
+        setting.m_bValue = true;
+        setting.m_unk04 = true;
+        break;
+    case 10:
+        setting.m_fValue = 1.0f;
+        setting.m_unk04 = static_cast<Toshi::TRenderD3DInterface*>(Toshi::TRenderInterface::GetRenderer())->IsCapableColourCorrection();
+        break;
+    case 11:
+        setting.m_fValue = 1.0f;
+        setting.m_unk04 = static_cast<Toshi::TRenderD3DInterface*>(Toshi::TRenderInterface::GetRenderer())->IsCapableColourCorrection();
+        break;
+    case 12:
+        setting.m_fValue = 1.0f;
+        setting.m_unk04 = static_cast<Toshi::TRenderD3DInterface*>(Toshi::TRenderInterface::GetRenderer())->IsCapableColourCorrection();
+        break;
+    case 13:
+        setting.m_bValue = true;
+        setting.m_unk04 = static_cast<Toshi::TRenderD3DInterface*>(Toshi::TRenderInterface::GetRenderer())->IsCapableColourCorrection();
+        break;
+    }
+}
+
+void AOptionLogic::OptionGet(AOptionSetting& setting)
+{
+    Toshi::TTerrainShader* terrainShader;
+    Toshi::TGrassShader* grassShader;
+    Toshi::TSkinShader* skinShader;
+    GetShaders(terrainShader, grassShader, skinShader);
+    switch (setting.m_eOption)
+    {
+    case 0:
+        setting.m_oScreenRes = m_oScreenRes;
+        setting.m_unk04 = true;
+        break;
+    case 1:
+        setting.m_eLevel = m_eTextureQuality;
+        setting.m_unk04 = true;
+        break;
+    case 2:
+        setting.m_eLevel = m_eTerrainDetail;
+        setting.m_unk04 = true;
+        break;
+    case 3:
+        if (terrainShader->IsHighEndTerrain())
+        {
+            setting.m_eLevel = LMH_HIGH;
+        }
+        else if (!terrainShader->IsTerrainDetailPass())
+        {
+            setting.m_eLevel = LMH_LOW;
+        }
+        else
+        {
+            setting.m_eLevel = LMH_MEDIUM;
+        }
+        m_eTerrainQuality = setting.m_eLevel = Toshi::TMath::Min(setting.m_eLevel, m_eTerrainQuality);
+        setting.m_unk04 = true;
+        break;
+    case 4:
+        setting.m_eLevel = m_eModelQuality;
+        setting.m_unk04 = true;
+        break;
+    case 5:
+        setting.m_eLevel = m_eEffects;
+        setting.m_unk04 = true;
+        break;
+    case 6:
+        setting.m_eLevel = m_eDrawDistance;
+        setting.m_unk04 = true;
+        break;
+    case 7:
+        setting.m_bValue = grassShader->IsGrass();
+        setting.m_unk04 = grassShader->IsCapableGrass(terrainShader);
+        break;
+    case 8:
+        setting.m_bValue = terrainShader->IsHighEndWater();
+        setting.m_unk04 = terrainShader->IsCapableHighEndWater();
+        if (setting.m_unk04 == true)
+        {
+            setting.m_unk04 = terrainShader->IsHighEndTerrain();
+        }
+        break;
+    case 9:
+        setting.m_bValue = m_bWindowed;
+        setting.m_unk04 = false;
+        // falls into the next option, as the original does
+    case 10:
+    {
+        Toshi::TRenderD3DInterface* renderer = static_cast<Toshi::TRenderD3DInterface*>(Toshi::TRenderInterface::GetRenderer());
+        setting.m_unk04 = renderer->IsColourCorrection();
+        setting.m_fValue = renderer->GetBrightness();
+        break;
+    }
+    case 11:
+    {
+        Toshi::TRenderD3DInterface* renderer = static_cast<Toshi::TRenderD3DInterface*>(Toshi::TRenderInterface::GetRenderer());
+        setting.m_unk04 = renderer->IsColourCorrection();
+        setting.m_fValue = renderer->GetContrast();
+        break;
+    }
+    case 12:
+    {
+        Toshi::TRenderD3DInterface* renderer = static_cast<Toshi::TRenderD3DInterface*>(Toshi::TRenderInterface::GetRenderer());
+        setting.m_unk04 = renderer->IsColourCorrection();
+        setting.m_fValue = renderer->GetGamma();
+        break;
+    }
+    case 13:
+    {
+        Toshi::TRenderD3DInterface* renderer = static_cast<Toshi::TRenderD3DInterface*>(Toshi::TRenderInterface::GetRenderer());
+        setting.m_unk04 = renderer->IsCapableColourCorrection();
+        setting.m_bValue = renderer->IsColourCorrection();
+        break;
+    }
     }
 }

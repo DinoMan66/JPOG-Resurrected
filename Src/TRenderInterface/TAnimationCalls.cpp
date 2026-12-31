@@ -14,6 +14,75 @@
 namespace Toshi {
 
 // ---------------------------------------------------------------- TSkeletonInstance (0x47c0-0x5320)
+// Starts a sequence, or restarts it if it is already playing. A new animation comes from the free list; with
+// none free, the base animation with the lowest weight (an overlay one if there are no base animations) is
+// stopped and reused. The weight is clamped to 0..1; without a blend-in the animation starts at full weight.
+TAnimation* TSkeletonInstance::AddAnimationFull(short sequence, float weight, float blendin, float blendout,
+                                                unsigned int flags)  // 0x45b0
+{
+    TSkeleton* skeleton = m_pSkeleton;
+    if (sequence >= skeleton->m_iSequenceCount)
+        return 0;
+    TAnimation* animation = IsAnimating(sequence);
+    if (!animation)
+    {
+        if (m_oFreeAnimations.IsEmpty() == true)
+        {
+            TQList<TAnimation>* list = &m_oBaseAnimations;
+            if (m_oBaseAnimations.IsEmpty() == true)
+                list = &m_oOverlayAnimations;
+            TQList<TAnimation>::Iterator it = list->Begin();
+            animation = it;
+            for (++it; it != list->End(); ++it)
+            {
+                if (it->m_fWeight < animation->m_fWeight)
+                    animation = it;
+            }
+            animation->RemoveAnimation(0.0f);
+        }
+        else
+        {
+            animation = m_oFreeAnimations.Head();
+        }
+        animation->Remove();
+        if (skeleton->m_ppSequences[sequence]->IsOverlay() == true)
+        {
+            m_oOverlayAnimations.InsertTail(animation);
+            m_iOverlayAnimationCount++;
+        }
+        else
+        {
+            m_oBaseAnimations.InsertTail(animation);
+            m_iBaseAnimationCount++;
+        }
+    }
+    animation->m_iSequence = sequence;
+    weight = TMath::Max(weight, 0.0f);
+    weight = TMath::Min(weight, 1.0f);
+    animation->m_iFlags = (unsigned short)flags | TAnimation::FLAG_ACTIVE;
+    animation->m_iUnk10 = 0;
+    animation->m_fSpeed = 1.0f;
+    animation->m_fWeight = 0.0f;
+    animation->m_fDestWeight = weight;
+    animation->m_fTotalTime = 0.0f;
+    animation->m_fSeqTime = 0.0f;
+    animation->m_fBlendInSpeed = blendin;
+    animation->m_fBlendOutSpeed = blendout;
+    if (blendin > 0.0f)
+    {
+        animation->m_eMode = TAnimation::MODE_BLENDIN;
+    }
+    else
+    {
+        animation->m_fWeight = weight;
+        animation->m_eMode = TAnimation::MODE_ACTIVE;
+    }
+    // the bones follow the animation (TAnimation::GetBones)
+    TSystem::MemSet((TAnimationBone*)(animation + 1), 0, m_pSkeleton->GetAutoBoneCount() * sizeof(TAnimationBone));
+    animation->m_pInstance = this;
+    return animation;
+}
+
 void TSkeletonInstance::RemoveAnimation(TAnimation* animation, float blendout) // 0x47c0
 {
     if (!animation)
@@ -153,6 +222,32 @@ TSkeletonSequence* TAnimation::GetSequencePtr()                         // 0x874
 }
 
 // The transform of the bone with the ones of its parent bones applied
+// A bone that never moves keeps the position of the skeleton; one without keys keeps the rotation too
+unsigned short TSkeleton::GetBoneTransformLocal(int bone, int sequence, float time, unsigned short key, TMatrix44& out)
+{
+    TSkeletonSequenceBone* sequenceBone = m_ppSequences[sequence]->GetBone(bone);
+    unsigned short currentKey = key;
+    unsigned int from;
+    unsigned int to;
+    float fraction = sequenceBone->GetKeyPair(time, currentKey, from, to);
+    if (sequenceBone->GetKeyCount() != 0) {
+        TQuaternion rotation;
+        TVector4 position;
+        sequenceBone->IntraBlend(&m_oKeyLibraryInstance, fraction, from, to, rotation, position);
+        if (!sequenceBone->IsTranslateAnimating()) {
+            const TVector3& bonePosition = m_pBones[bone].m_oPosition;
+            position.Set(bonePosition.x, bonePosition.y, bonePosition.z, 1.0f);
+        }
+        out.SetFromQuaternion(rotation);
+        out.SetTranslate(position.AsVector3());
+    } else {
+        TSkeletonBone* skeletonBone = &m_pBones[bone];
+        out.SetFromQuaternion(skeletonBone->m_oRotation);
+        out.SetTranslate(skeletonBone->m_oPosition);
+    }
+    return currentKey;
+}
+
 void TSkeleton::GetBoneTransform(int bone, int sequence, float time, TMatrix44& out)
 {
     int parent = m_pBones[bone].m_iParent;

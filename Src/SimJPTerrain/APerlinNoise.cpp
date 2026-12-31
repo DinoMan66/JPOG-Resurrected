@@ -35,6 +35,7 @@ float APerlinNoise::g3[B + B + 2][3];
 float APerlinNoise::g2[B + B + 2][2];
 float APerlinNoise::g1[B + B + 2];
 APerlinNoise::APerlinSection APerlinNoise::m_aPerlinTexture[16][16];
+APerlinNoise::APerlinIncrement APerlinNoise::m_aInc[2][2];
 
 // seed 0 takes a seed from the random generator
 APerlinNoise::APerlinNoise(unsigned int seed)

@@ -82,13 +82,13 @@ bool ADialogCycleField::OnValueChange(ADialogCycleField* field, PGUISliderBar* s
 {
     bool canDecrement;
     bool canIncrement;
-    field->m_pDialog->CanModifyField(*field, canDecrement, canIncrement);
+    field->GetDialog()->CanModifyField(*field, canDecrement, canIncrement);
     float value = event->m_oValue.GetFloat();
     if (value < 0.0f)
     {
         if (canDecrement)
         {
-            field->m_pDialog->OnDecrementField(*field);
+            field->GetDialog()->OnDecrementField(*field);
             slider->SetCurrentValue(0.0f);
         }
     }
@@ -96,9 +96,35 @@ bool ADialogCycleField::OnValueChange(ADialogCycleField* field, PGUISliderBar* s
     {
         if (canIncrement)
         {
-            field->m_pDialog->OnIncrementField(*field);
+            field->GetDialog()->OnIncrementField(*field);
             slider->SetCurrentValue(0.0f);
         }
     }
     return true;
+}
+
+// A slider shows which way the value can still go: down to -1 while it can step back, up to 1 while it can step on
+void ADialogCycleField::UpdateImpl(const PPropertyValue& value, bool visible, bool enabled)
+{
+    ADialogLabelField::UpdateImpl(value, visible, enabled);
+    if (m_pWidget->IsA(PGUISliderBar::m_sClass))
+    {
+        PGUISliderBar* slider = static_cast<PGUISliderBar*>(m_pWidget);
+        if (visible)
+        {
+            slider->SetMinimumValue(-1.0f);
+        }
+        else
+        {
+            slider->SetMinimumValue(0.0f);
+        }
+        if (enabled)
+        {
+            slider->SetMaximumValue(1.0f);
+        }
+        else
+        {
+            slider->SetMaximumValue(0.0f);
+        }
+    }
 }

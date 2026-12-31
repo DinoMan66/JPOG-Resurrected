@@ -748,8 +748,6 @@ above on 2026-10-28 were counted as a second attempt because the header change a
 | SimJP.exe | AUnitBuilding::FillAccessorCollection | 0xc5830 | regalloc | `cmp    ecx,esi` / `cmp    esi,ecx` | 2026-12-23 |
 | SimJP.exe | AMiniGameState::AddProxUnitsToRadar | 0x145df0 | regalloc | `mov    edi,ecx` / `mov    ebx,ecx` | 2026-12-23 |
 | SimJP.exe | AMiniGameState::NearestTarget | 0x147420 | shrink-wrap | `push   ebx` / `sub    esp,0xc` | 2026-12-23 |
-| SimJP.exe | AMiniGameState::SetCurrentTarget | 0x147500 | regalloc | `push   ebp` / `push   esi` | 2026-12-23 |
-| SimJP.exe | AMiniGameState::FindTarget | 0x1484a0 | regalloc | `push   ebx` / `push   esi` | 2026-12-23 |
 | SimJP.exe | AMiniRgrAttackState::OnActivate | 0x14f0a0 | sched | `call   0x15` / `lea    esi,[edi+0x7b8]` | 2026-12-23 |
 | SimJP.exe | AMiniRgrAttackState::SetWeapon | 0x14f310 | regalloc | `push   ebp` / `push   esi` | 2026-12-23 |
 | SimJP.exe | APhotoAlbum::RunScheduledDeletions | 0x1bf5a0 | regalloc | `mov    ecx,dword ptr [eax+0x20]` / `mov    edx,dword ptr [eax+0x20]` | 2026-12-23 |
@@ -853,7 +851,6 @@ above on 2026-10-28 were counted as a second attempt because the header change a
 | SimJP.exe | AGUIInputContext::UpdateStatusDisplay | 0x273c80 | regalloc | `mov    ebx,eax` / `mov    edi,eax` | 2026-12-24 |
 | SimJP.exe | AGUIInputContext::SetContextCommand | 0x273e20 | regalloc | `push   ebp` / `push   esi` | 2026-12-24 |
 | SimJP.exe | AActiveUnit::IsFacingTarget | 0xadd00 | regalloc | `push   esi` / `push   ebp` | 2026-12-24 |
-| SimJP.exe | AUnitRoadBuilding::dtor | 0xd4010 | regalloc | `push   esi` / `push   ebp` | 2026-12-24 |
 | SimJP.exe | AVisSafariComponent::SpawnDeadJeepInFrontOfDepot | 0xfd240 | regalloc | `push   ebp` / `push   edi` | 2026-12-24 |
 | SimJP.exe | ABuildPlacementState::PlaceThing | 0x12be40 | regalloc | `mov    ebp,ecx` / `mov    edi,ecx` | 2026-12-24 |
 | SimJP.exe | ABalloonWaypointState::SetAllWaypointsVisible | 0x12a8b0 | regalloc | `push   esi` / `push   edi` | 2026-12-24 |
@@ -943,3 +940,228 @@ above on 2026-10-28 were counted as a second attempt because the header change a
 | SimJP.exe | AToshiAnimationSystem::IsAnimationPlaying | 0x25b0b0 | regalloc | `push   esi` / `push   ebp` | 2026-12-25 |
 | SimJP.exe | AMissionFSM::ctor | 0x2a64d0 | regalloc | `mov    dword ptr [esi+0x3c],edx` / `mov    dword ptr [esi+0x38],edx` | 2026-12-25 |
 | SimJP.exe | AParamNamedTypeArray::CopyArray | 0x262280 | regalloc | `push   esi` / `push   edi` | 2026-12-25 |
+| PGUICore.dll | PGUIListBox::Pack | 0x9e30 | sched | `movsx  eax,word ptr [ebp+0x72]` / `xor    esi,esi` | 2026-12-25 |
+| PGUICore.dll | PGUITableBox::Pack | 0x18f80 | sched | `movsx  edx,word ptr [ebx+0x70]` / `xor    esi,esi` | 2026-12-25 |
+| SimJP.exe | ADriveGroup::Result | 0x8fce0 | regalloc | `push   esi` / `push   edi` | 2026-12-25 |
+| SimJP.exe | APlayerInfo::ModifyEntryFee | 0x1d5ff0 | regalloc | `push   ebx` / `push   esi` | 2026-12-25 |
+| TTerrainShaderD3D.dll | TTerrainMeshHAL::ctor | 0x11150 | regalloc | `push   esi` / `push   edi` | 2026-12-25 |
+| TKernelInterface.dll | ISO9660Directory::ReadInFromPathTable | 0x13700 | regalloc | `mov    cx,word ptr [ecx]` / `movzx  ecx,word ptr [ecx]` | 2026-12-25 |
+| TKernelInterface.dll | TKernelInterface::LoadInterface | 0x14c90 | regalloc | `push   esi` / `push   edi` | 2026-12-25 |
+| TKernelInterface.dll | TLocale::Reset | 0x15690 | regalloc | `push   ebx` / `push   ebp` | 2026-12-25 |
+| TKernelInterface.dll | TLocale::ChangeLocale | 0x15e10 | regalloc | `push   ebx` / `push   ebp` | 2026-12-25 |
+| TKernelInterface.dll | TLocale::ChangeLocale | 0x15e90 | regalloc | `push   esi` / `push   edi` | 2026-12-25 |
+| TSpriteShaderD3D.dll | TSpriteMeshHAL::ctor | 0x3830 | regalloc | `push   edi` / `push   esi` | 2026-12-25 |
+| TTerrainInterface.dll | TTerrainInterface::ComputeStrataBuffer | 0xb2b0 | regalloc | `mov    edi,dword ptr [esp+0x2c]` / `mov    esi,dword ptr [esp+0x28]` | 2026-12-25 |
+| TTerrainShaderD3D.dll | TGrassShaderHAL::IsCapableGrass | 0x132c0 | regalloc | `push   edi` / `push   ebp` | 2026-12-25 |
+| SimJP.exe | ATerrainSelection::AddUIFootPrint | 0x122ec0 | regalloc | `lea    edx,[esi+0xa4]` / `lea    ebx,[esi+0xa4]` | 2026-12-25 |
+| SimJP.exe | AMiniGameState::ProcessInput_View | 0x145320 | regalloc | `mov    eax,dword ptr [edi+0x4]` / `mov    edx,dword ptr [edi+0x4]` | 2026-12-25 |
+| SimJP.exe | AUnitBehaviour::dtor | 0x263610 | regalloc | `mov    esi,ecx` / `mov    ebx,ecx` | 2026-12-25 |
+| SimJP.exe | ANeuralNetFile::Assume | 0x2657a0 | sched | `xor    ecx,ecx` / `mov    edx,dword ptr [ebp+0x8]` | 2026-12-25 |
+| TGuiInterface.dll | TGUIWidget::Paint | 0x1ecd0 | regalloc | `mov    ebp,ecx` / `mov    esi,ecx` | 2026-12-25 |
+| TKernelInterface.dll | TFileManager::ValidateSystemPath | 0xb4f0 | regalloc | `push   esi` / `push   edi` | 2026-12-25 |
+| TKernelInterface.dll | TClass::FindCommonBaseClass | 0x1feb0 | regalloc | `mov    edx,dword ptr [esp+0x98]` / `mov    eax,dword ptr [esp+0x98]` | 2026-12-25 |
+| TRenderD3DInterface.dll | TRenderD3DInterface::Clear | 0x8aa0 | shrink-wrap | `sub    esp,0x14` / `push   esi` | 2026-12-25 |
+| TRenderD3DInterface.dll | TIndexBlockResource::Lock | 0xb950 | sched | `mov    edi,dword ptr [esi+0x3c]` / `movzx  ebx,word ptr [esi+0x38]` | 2026-12-25 |
+| TTerrainShaderD3D.dll | TGrassMaterialHAL::ctor | 0x159b0 | regalloc | `push   esi` / `push   edi` | 2026-12-25 |
+| PGUICore.dll | PGUITableBox::UpdateWidgets | 0x19bc0 | regalloc | `mov    esi,dword ptr [esp+0x28]` / `mov    edx,dword ptr [esp+0x28]` | 2026-12-25 |
+| SimJP.exe | AFrontEndMainMenuState::ProcessInput | 0x86250 | shrink-wrap | `push   ebx` / `sub    esp,0x8` | 2026-12-25 |
+| SimJP.exe | AUnitBuilding::GetDialog | 0xc5720 | sched | `mov    ebx,esi` / `mov    eax,dword ptr [esi+0xb0]` | 2026-12-25 |
+| SimJP.exe | AUnitHelicopter::RemovePassenger | 0xd07b0 | regalloc | `mov    edx,dword ptr [esp+0x18]` / `mov    eax,dword ptr [esp+0x18]` | 2026-12-25 |
+| SimJP.exe | AActualStaffController::StaffHireAux | 0xe8000 | regalloc | `mov    ebp,ecx` / `mov    edi,ecx` | 2026-12-25 |
+| SimJP.exe | AVisSafariComponent::CanRideBeOpen | 0xfdee0 | shrink-wrap | `push   esi` / `sub    esp,0x14` | 2026-12-25 |
+| SimJP.exe | ABuildPlacementState::DoRemoveState | 0x12d740 | sched | `mov    ecx,dword ptr [ecx+0x60]` / `mov    esi,dword ptr ds:0x84c3e0` | 2026-12-25 |
+| SimJP.exe | ASafariLayingState::dtor | 0x159a00 | regalloc | `mov    eax,dword ptr [esi+0x18c]` / `mov    ecx,dword ptr [esi+0x18c]` | 2026-12-25 |
+| SimJP.exe | AScriptMoveState::ProcessInput | 0x15b4c0 | regalloc | `push   edi` / `push   ebp` | 2026-12-25 |
+| SimJP.exe | AScriptMoveState::SetHUDMessage | 0x15c020 | shrink-wrap | `push   edi` / `add    edi,0x10` | 2026-12-25 |
+| SimJP.exe | AFossilMarketDialog::OnActivate | 0x1729e0 | sched | `mov    edx,dword ptr [edi+0x68]` / `lea    ecx,[edi+0xb8]` | 2026-12-25 |
+| SimJP.exe | ATreeAnalyserComponent::LoadAnalyserSettings | 0x1c1380 | regalloc | `push   ebp` / `push   edi` | 2026-12-25 |
+| SimJP.exe | AParkInfo::Deserialise | 0x1c87e0 | regalloc | `mov    edx,dword ptr [esi+0x9c]` / `mov    eax,dword ptr [esi+0x9c]` | 2026-12-25 |
+| SimJP.exe | AParkEventSystem::EventNameToId | 0x2050e0 | shrink-wrap | `sub    esp,0xc` / `push   edi` | 2026-12-25 |
+| SimJP.exe | AParkEventSystem::AddEvent | 0x2052d0 | regalloc | `push   edi` / `push   esi` | 2026-12-25 |
+| SimJP.exe | ASafariNetwork::GetRoadPoint | 0x21d050 | regalloc | `push   esi` / `push   edi` | 2026-12-25 |
+| SimJP.exe | AInteriorPath::IsPathNumUsersFull | 0x2237a0 | regalloc | `mov    esi,edx` / `mov    ebx,edx` | 2026-12-25 |
+| SimJP.exe | ABalloonSteer::Imp_Update | 0x22dff0 | regalloc | `push   ebp` / `push   esi` | 2026-12-25 |
+| SimJP.exe | AModelRepos::dtor | 0x2594c0 | regalloc | `mov    ecx,dword ptr [ebx+0x28]` / `mov    eax,dword ptr [ebx+0x28]` | 2026-12-25 |
+| SimJP.exe | AToshiAnimationSystem::LoadKeyFrameLibrary | 0x25bdf0 | regalloc | `push   edi` / `push   esi` | 2026-12-25 |
+| TGuiInterface.dll | TGUIFont::AddTexture | 0xc4e0 | sched | `mov    edx,dword ptr [ebp+0x28]` / `movzx  edx,word ptr [esp+0x28]` | 2026-12-25 |
+| TGuiInterface.dll | TGUIInterface::AddSku | 0x10d80 | regalloc | `mov    ebx,dword ptr [esp+0x20]` / `mov    ebp,dword ptr [esp+0x20]` | 2026-12-25 |
+| SimJP.exe | AUnitHelicopter::AddPassenger | 0xd06b0 | regalloc | `mov    ebx,dword ptr [esp+0x20]` / `mov    esi,dword ptr [esp+0x20]` | 2026-12-25 |
+| SimJP.exe | ARoadPoint::AddIntersectionIfNeeded | 0x21aa60 | regalloc | `mov    esi,ecx` / `mov    ebx,ecx` | 2026-12-25 |
+| TKernelInterface.dll | TWStringPool::Dump | 0x22cf0 | regalloc | `mov    dword ptr [esp+0x18],eax` / `mov    dword ptr [esp+0x1c],ecx` | 2026-12-25 |
+| TTerrainInterface.dll | TTerrainSection::SectionFrustumCheck | 0x7020 | regalloc | `push   ebx` / `push   ebp` | 2026-12-25 |
+| TTerrainInterface.dll | TTerrainSection::CreateDecalSection | 0x71e0 | regalloc | `push   ebx` / `push   ebp` | 2026-12-25 |
+| SimJP.exe | AUnitHelicopterCommon::Deserialise | 0xd1ed0 | regalloc | `mov    ebp,ecx` / `mov    ebx,ecx` | 2026-12-25 |
+| SimJP.exe | AModel::dtor | 0x69ef0 | regalloc | `lea    edx,[ebx+0x24]` / `lea    eax,[ebx+0x24]` | 2026-12-25 |
+| SimJP.exe | AVisRideComponent::GetGUIBuildingStatus | 0xfba10 | regalloc | `push   esi` / `push   ebp` | 2026-12-25 |
+| SimJP.exe | AModelRepos::UnloadModel | 0x258360 | regalloc | `mov    ebx,ecx` / `mov    edi,ecx` | 2026-12-25 |
+| TRenderD3DInterface.dll | TRenderD3DInterface::Create | 0x8670 | regalloc | `push   ebp` / `push   edi` | 2026-12-25 |
+| SimJP.exe | AModelRepos::LoadModel | 0x258140 | regalloc | `mov    ecx,dword ptr [esi+0x28]` / `mov    edx,dword ptr [esi+0x28]` | 2026-12-25 |
+| SimJP.exe | ATerrainSelection::dtor | 0x121ae0 | regalloc | `push   ebx` / `push   ebp` | 2026-12-25 |
+| SimJP.exe | AActiveUnit::IsFacingOppositeTargetsFacing | 0xadfe0 | regalloc | `push   ebp` / `push   edi` | 2026-12-25 |
+| SimJP.exe | AGatePlacementState::dtor | 0x13b7d0 | regalloc | `xor    edx,edx` / `xor    eax,eax` | 2026-12-25 |
+| SimJP.exe | ADinoInfo::ctor | 0x1fd2b0 | regalloc | `push   esi` / `push   ebp` | 2026-12-25 |
+| SimJP.exe | ASimJPTerrainPreview::AddBirds | 0x8cc20 | fp | `fld    dword ptr ds:0x2c` / `fld    dword ptr [esp]` | 2026-12-25 |
+| SimJP.exe | ATacMapState::Get16BitColour | 0x1626d0 | regalloc | `push   esi` / `push   edi` | 2026-12-25 |
+| SimJP.exe | AHeadOfficeGameEventDialog::SetupWinUIButtons | 0x1a85e0 | sched | `mov    ecx,dword ptr [edi+0x2c]` / `lea    ebx,[edi+0x80]` | 2026-12-25 |
+| SimJP.exe | ATreeDistribution::GetVariable | 0x1d8340 | regalloc | `xor    edx,edx` / `xor    edi,edi` | 2026-12-25 |
+| SimJP.exe | AModelRepos::UnloadAllModels | 0x2585a0 | regalloc | `mov    ebp,ecx` / `mov    edi,ecx` | 2026-12-25 |
+| SimJPTerrain.dll | ASimJPHeightFieldGeneration::SaveAsFullQuality | 0xa140 | regalloc | `mov    eax,0x1130` / `mov    eax,0x1140` | 2026-12-25 |
+| TGuiInterface.dll | TGUIFrameComponent::CalculateDimensions | 0x29240 | regalloc | `movsx  edi,byte ptr [eax+0x10]` / `movsx  ebp,byte ptr [eax+0x10]` | 2026-12-25 |
+| TKernelInterface.dll | TMemory::GetMemInfo | 0x1e070 | regalloc | `push   ebp` / `push   edi` | 2026-12-25 |
+| TTerrainInterface.dll | TTerrainInterface::OnLostDevice | 0xbc80 | shrink-wrap | `sub    esp,0x10` / `push   ebx` | 2026-12-25 |
+| TTerrainShaderD3D.dll | TTerrainShaderHAL::Create | 0x4760 | regalloc | `jmp    0x7c` / `jmp    0x79` | 2026-12-25 |
+| SimJP.exe | AUnitBuilding::UnitExitBuilding | 0xc50b0 | sched | `movsx  edx,word ptr [eax+0x20]` / `mov    ecx,dword ptr [esi+0x10]` | 2026-12-26 |
+| SimJP.exe | AVisSafariComponent::PurchaseJeep | 0xfceb0 | regalloc | `push   ebp` / `push   esi` | 2026-12-26 |
+| SimJP.exe | ATurretComponent::Initialise | 0x106bc0 | regalloc | `push   esi` / `push   edi` | 2026-12-26 |
+| SimJP.exe | ASky::dtor | 0x11f200 | regalloc | `push   ebx` / `push   ebp` | 2026-12-26 |
+| SimJP.exe | AUnitDinosaurDialog::UpdateFields | 0x17cff0 | shrink-wrap | `push   ebx` / `sub    esp,0x14` | 2026-12-26 |
+| TKernelInterface.dll | TQuaternion::SetFromEulerYX | 0x23fa0 | regalloc | `push   esi` / `push   ebp` | 2026-12-26 |
+| Units.dll | AUnitBalloon::InsertOrders | 0xd780 | regalloc | `push   esi` / `push   edi` | 2026-12-26 |
+| SimJP.exe | AEnvironmentManager::dtor | 0x1c5d30 | regalloc | `push   edi` / `push   esi` | 2026-12-26 |
+| TSpriteShaderD3D.dll | TSpriteMaterialHAL::PreRender | 0x30a0 | regalloc | `mov    eax,dword ptr [ebp+0x30]` / `mov    ecx,dword ptr [edi+0x18]` | 2026-12-26 |
+| TTerrainInterface.dll | TTerrainDecalSection::Invalidate | 0x3380 | regalloc | `mov    edx,dword ptr [ecx]` / `mov    eax,dword ptr [ecx]` | 2026-12-26 |
+| Units.dll | AUnitWaypoint::OnCreate | 0x30580 | regalloc | `push   esi` / `push   ebp` | 2026-12-26 |
+| SimJP.exe | AAvoidBeaconComponent::RefreshUnitCache | 0xed570 | regalloc | `mov    ebp,dword ptr ds:0x0` / `mov    esi,dword ptr ds:0x8c50ac` | 2026-12-26 |
+| SimJP.exe | APhotoAlbum::HasTakenPhotoOfDinosaurType | 0x1bd2b0 | regalloc | `lea    ebx,[esi+0xc]` / `lea    ebp,[esi+0xc]` | 2026-12-26 |
+| SimJP.exe | AParkEventSystem::RemoveEvent | 0x204f80 | regalloc | `lea    edx,[eax+0x14]` / `lea    edi,[eax+0x14]` | 2026-12-26 |
+| SimJP.exe | ASafariNetwork::GetSafariPoint | 0x21d5a0 | regalloc | `push   esi` / `push   ebx` | 2026-12-26 |
+| SimJP.exe | ASafariPoint::PlayLinkedAnimations | 0x21f160 | regalloc | `lea    eax,[ebx+0x20]` / `lea    edx,[ebx+0x20]` | 2026-12-26 |
+| SimJP.exe | ANeuralNet::Compute | 0x2652c0 | shrink-wrap | `sub    esp,0x20` / `push   ebx` | 2026-12-26 |
+| TGuiInterface.dll | TGUIWindow::SerialiseFocusMap | 0x23940 | regalloc | `mov    ebx,ecx` / `mov    edi,ecx` | 2026-12-26 |
+| TGuiInterface.dll | TGUIWindow::serialise_stateslaves_callback | 0x23e60 | regalloc | `mov    ebp,dword ptr [eax+0x4]` / `mov    esi,dword ptr [eax+0x4]` | 2026-12-26 |
+| TGuiInterface.dll | TGUITextureAnimationBlock::Save | 0x2d2f0 | sched | `mov    eax,dword ptr [ebx+0x30]` / `lea    ecx,[edi+0x4]` | 2026-12-26 |
+| TKernelInterface.dll | TISOFileSystem::GetSubISOFile | 0x132a0 | regalloc | `xor    ebx,ebx` / `xor    ebp,ebp` | 2026-12-26 |
+| TRenderD3DInterface.dll | TRenderContextD3D::ComputeOrthographicProjection | 0x6e80 | regalloc | `fld    dword ptr [ecx+0x20]` / `fld    dword ptr [ecx+0x38]` | 2026-12-26 |
+| PGUICore.dll | PGUIMenuTree::FlushOldDialogs | 0x116b0 | regalloc | `push   ebx` / `push   esi` | 2026-12-26 |
+| SimJP.exe | ASaveData::dtor | 0x7dbf0 | regalloc | `push   ebx` / `push   esi` | 2026-12-26 |
+| SimJP.exe | ADirectivesList::dtor | 0x8f5c0 | regalloc | `lea    edx,[ebx+0x14]` / `lea    eax,[ebx+0x14]` | 2026-12-26 |
+| SimJP.exe | AUIDMap::dtor | 0x99380 | shrink-wrap | `push   ebx` / `mov    ebp,ecx` | 2026-12-26 |
+| SimJP.exe | AUnitFactory::dtor | 0x9c0a0 | shrink-wrap | `sub    esp,0xc` / `push   edi` | 2026-12-26 |
+| SimJP.exe | AUnitHash::dtor | 0x9cb70 | regalloc | `mov    ebp,eax` / `mov    edi,eax` | 2026-12-26 |
+| SimJP.exe | AUnitManager::dtor | 0x9f230 | shrink-wrap | `mov    ebp,ecx` / `push   ebx` | 2026-12-26 |
+| SimJP.exe | AUnitManager::DestroyAllUnits | 0xa1390 | regalloc | `mov    ebx,ecx` / `mov    esi,ecx` | 2026-12-26 |
+| SimJP.exe | AUnitTerritory::dtor | 0xa4a20 | regalloc | `push   ebx` / `push   ebp` | 2026-12-26 |
+| SimJP.exe | ABuildingExit::dtor | 0xe2db0 | shrink-wrap | `sub    esp,0xc` / `push   esi` | 2026-12-26 |
+| SimJP.exe | AVisBalloonComponent::dtor | 0xf5350 | regalloc | `push   ebx` / `push   esi` | 2026-12-26 |
+| SimJP.exe | AMinimap::Refresh | 0x11cdc0 | regalloc | `mov    ebp,dword ptr [esp+0x4c]` / `mov    edx,dword ptr [esp+0x4c]` | 2026-12-26 |
+| SimJP.exe | AMiniRgrAttackState::ProcessInput_UserDriveVehicle | 0x14e6b0 | regalloc | `test   ebx,ebx` / `test   ebp,ebp` | 2026-12-26 |
+| SimJP.exe | APathLayingState::dtor | 0x1586b0 | regalloc | `mov    edx,dword ptr [ebx+0xc0]` / `mov    ecx,dword ptr [ebx+0xc0]` | 2026-12-26 |
+| SimJP.exe | APhotoAlbum::dtor | 0x1bcef0 | regalloc | `push   ebx` / `push   ebp` | 2026-12-26 |
+| SimJP.exe | AParkInfo::dtor | 0x1c7b70 | regalloc | `mov    edx,ebx` / `mov    eax,ebx` | 2026-12-26 |
+| SimJP.exe | AParkEventSystem::dtor | 0x203c80 | shrink-wrap | `sub    esp,0x8` / `push   ebx` | 2026-12-26 |
+| SimJP.exe | ARoadPoint::DestroyAllAddonModels | 0x21b6f0 | shrink-wrap | `sub    esp,0xc` / `push   ebx` | 2026-12-26 |
+| SimJP.exe | ARoadSegment::dtor | 0x21ba00 | regalloc | `push   ebx` / `push   esi` | 2026-12-26 |
+| SimJP.exe | ASafariNetwork::dtor | 0x21c310 | regalloc | `push   esi` / `push   edi` | 2026-12-26 |
+| SimJP.exe | ABlockPath::dtor | 0x2260d0 | regalloc | `mov    ebx,ecx` / `mov    eax,ecx` | 2026-12-26 |
+| SimJP.exe | ASafariPath::dtor | 0x228a00 | regalloc | `mov    edx,ecx` / `mov    eax,ecx` | 2026-12-26 |
+| SimJP.exe | ASteerInteractionManager::dtor | 0x24a240 | regalloc | `push   ebx` / `push   ebp` | 2026-12-26 |
+| SimJP.exe | AAnimatableObjectCreateData::dtor | 0x250c70 | regalloc | `lea    eax,[ebx+0x24]` / `lea    edx,[ebx+0x24]` | 2026-12-26 |
+| SimJP.exe | AAnimatableObject::dtor | 0x250eb0 | regalloc | `lea    eax,[ebx+0x6c]` / `lea    edx,[ebx+0x6c]` | 2026-12-26 |
+| SimJP.exe | AAnimationState::dtor | 0x255ea0 | sched | `mov    edx,ecx` / `mov    dword ptr [ecx],0xd440e0` | 2026-12-26 |
+| SimJP.exe | AFSM::dtor | 0x25d6f0 | regalloc | `push   esi` / `push   edi` | 2026-12-26 |
+| SimJP.exe | AFSMParser::ParseAction | 0x25e2c0 | regalloc | `mov    edx,dword ptr [ebx+0x2144]` / `mov    ecx,dword ptr [ebx+0x2144]` | 2026-12-26 |
+| SimJP.exe | AMissionFSMTransition::dtor | 0x2a2340 | regalloc | `push   ebx` / `push   esi` | 2026-12-26 |
+| SimJP.exe | AMissionFSM::dtor | 0x2a6530 | regalloc | `push   esi` / `push   edi` | 2026-12-26 |
+| SimJP.exe | ATriggerManager::dtor | 0x2ad010 | regalloc | `push   ebx` / `push   esi` | 2026-12-26 |
+| TGuiInterface.dll | TGUIStyleRootComponent::dtor | 0x6820 | shrink-wrap | `sub    esp,0xc` / `push   ebx` | 2026-12-26 |
+| TGuiInterface.dll | TGUIFormattedText::dtor | 0xa820 | shrink-wrap | `sub    esp,0xc` / `push   ebx` | 2026-12-26 |
+| TGuiInterface.dll | TGUIInterface::DeleteAllTopLevelInstances | 0x11050 | sched | `lea    edx,[ecx+0x30]` / `mov    edx,ecx` | 2026-12-26 |
+| TGuiInterface.dll | TGUIWidget::dtor | 0x1cb00 | regalloc | `lea    ebx,[ebp+0x58]` / `lea    edx,[ebp+0x58]` | 2026-12-26 |
+| TKernelInterface.dll | TMath::ApproxPow | 0xe5f0 | regalloc | `push   edi` / `push   esi` | 2026-12-26 |
+| TKernelInterface.dll | TKernelInterface::dtor | 0x14b40 | regalloc | `push   ebx` / `push   esi` | 2026-12-26 |
+| TKernelInterface.dll | TMath::PushPointOutOfCapsule2D | 0x19d00 | sched | `mov    edx,dword ptr [ebp+0x4]` / `mov    dword ptr [esp+0x4],eax` | 2026-12-26 |
+| TRenderD3DInterface.dll | TOrderTable::dtor | 0x5d50 | regalloc | `push   esi` / `push   edi` | 2026-12-26 |
+| TTerrainInterface.dll | THeightField::LockBuffer | 0x1870 | regalloc | `inc    ebx` / `inc    ebp` | 2026-12-26 |
+| TTerrainInterface.dll | TTerrainDecalSection::NoTesselate | 0x4540 | sched | `shl    edi,0x4` / `movzx  esi,byte ptr [edx+0x33]` | 2026-12-26 |
+| SimJP.exe | AWallLayingState::dtor | 0x16c480 | regalloc | `mov    eax,dword ptr [esi+0x11c]` / `mov    ecx,dword ptr [esi+0x11c]` | 2026-12-26 |
+| SimJP.exe | AVisSafariComponent::SetInitialJeepOrientation | 0xfcbf0 | regalloc | `push   ebp` / `push   edi` | 2026-12-27 |
+| SimJP.exe | AFossilHuntGround::AssignOptionalDinosaur | 0x193450 | sched | `lea    eax,[esi+0x44]` / `mov    ebx,dword ptr [esp+0x40]` | 2026-12-27 |
+| SimJP.exe | AWeatherManager::GetWindMagAtPos | 0x1f4b90 | fp | `fld    dword ptr [esp+0x8]` / `fadd   st,st(0)` | 2026-12-27 |
+| SimJP.exe | ADinoList::ExpandDinoMask | 0x1ff7d0 | regalloc | `test   edi,ebp` / `test   ebp,edi` | 2026-12-27 |
+| SimJPTerrain.dll | ASimJPHeightField::MultipleBuffersGetData | 0x86d0 | regalloc | `mov    esi,ecx` / `mov    edi,ecx` | 2026-12-27 |
+| SimJP.exe | AAttachmentObject::AttachObject | 0x8ed60 | regalloc | `push   esi` / `push   edi` | 2026-12-28 |
+| SimJP.exe | AGUIMenu::ResolveUnits | 0x277420 | regalloc | `mov    ebx,dword ptr [esp+0x20]` / `mov    edx,dword ptr [esp+0x20]` | 2026-12-28 |
+| SimJP.exe | AGUIMenu::RefreshHints | 0x277550 | regalloc | `mov    ebx,dword ptr [esp+0x18]` / `mov    edx,dword ptr [esp+0x18]` | 2026-12-28 |
+| TTerrainInterface.dll | TTerrainDecal::ctor | 0x23b0 | fp | `fxch   st(3)` / `fld    st(3)` | 2026-12-28 |
+| SimJP.exe | ACheatActivator::IsMatchCheatCode | 0x659f0 | shrink-wrap | `push   ebx` / `sub    esp,0x28` | 2026-12-29 |
+| SimJP.exe | ATreeManager::GetNextType1PointInRegion | 0x1dae00 | regalloc | `mov    edx,dword ptr [esp+0x28]` / `mov    ecx,dword ptr [esp+0x28]` | 2026-12-29 |
+| SimJP.exe | AVisitorAllTypes::LoadAttachmentDataSection | 0x2826a0 | regalloc | `mov    edi,dword ptr [esp+0x20]` / `mov    edx,dword ptr [esp+0x20]` | 2026-12-29 |
+| PGUICore.dll | PGUIMenuDialog::UpdateMenu | 0xef40 | regalloc | `push   ebp` / `push   edi` | 2026-12-30 |
+| PGUICore.dll | PGUIMenuTree::UpdateMenu | 0x105f0 | regalloc | `push   ebp` / `push   esi` | 2026-12-30 |
+| PGUIRenderer.dll | PGUITRDisplayContext::Imp_DrawTextureSection | 0x3790 | sched | `mov    eax,dword ptr [ebx+0x20c]` / `mov    eax,dword ptr [edx]` | 2026-12-30 |
+| SimJP.exe | ALoadSaveState::FillGameList | 0x13ed20 | sched | `xor    edx,edx` / `mov    eax,0x8b5cd0` | 2026-12-30 |
+| SimJP.exe | ALoadSaveStateWin::DeleteGame | 0x140710 | regalloc | `push   esi` / `push   edi` | 2026-12-30 |
+| SimJP.exe | ATacMapState::ctor | 0x15f110 | regalloc | `xor    al,al` / `xor    cl,cl` | 2026-12-30 |
+| SimJP.exe | AWindowsControlsOptionsDialog::OnAcceptButtonAction | 0x17db70 | regalloc | `mov    ebp,dword ptr [esp+0x48]` / `mov    ebx,dword ptr [esp+0x48]` | 2026-12-30 |
+| SimJP.exe | AParticleSystem::SetDetail | 0x2d1b40 | sched | `mov    dword ptr ds:0x38,ebp` / `mov    ds:0x8ae1bc,eax` | 2026-12-30 |
+| TGuiInterface.dll | TGUIDeserialisable::Deserialise | 0x8c50 | regalloc | `mov    esi,ecx` / `mov    ebx,ecx` | 2026-12-30 |
+| TKernelInterface.dll | TISOFileSystem::ctor | 0x12f20 | regalloc | `mov    eax,dword ptr [esp+0x30]` / `mov    edx,dword ptr [esp+0x30]` | 2026-12-30 |
+| TKernelInterface.dll | TMemory::Free | 0x1dec0 | regalloc | `mov    ebp,dword ptr [esp+0x28]` / `mov    edi,dword ptr [esp+0x28]` | 2026-12-30 |
+| TKernelInterface.dll | TMemory::MemRecurseR | 0x1e990 | regalloc | `mov    ebp,dword ptr [esp+0x38]` / `mov    edi,dword ptr [esp+0x38]` | 2026-12-30 |
+| TRenderD3DInterface.dll | TRenderD3DInterface::IsCapableColourCorrection | 0x8dc0 | regalloc | `push   esi` / `push   ebp` | 2026-12-30 |
+| TRenderInterface.dll | TSkeleton::GetBoneTransformLocal | 0x6460 | regalloc | `mov    eax,dword ptr [ebx+0x38]` / `mov    ecx,dword ptr [ebx+0x38]` | 2026-12-30 |
+| TSpriteShaderD3D.dll | TSpriteShaderHAL::Render | 0x2a30 | regalloc | `mov    edi,ecx` / `mov    esi,ecx` | 2026-12-30 |
+| TSysShaderD3D.dll | TSysShaderHAL::Render | 0x22d0 | sched | `mov    edx,dword ptr [ebp+0x0]` / `mov    eax,dword ptr [ebx+0x54]` | 2026-12-30 |
+| TTerrainInterface.dll | TTerrainSection::ComputeLOD | 0x7470 | regalloc | `push   edi` / `push   esi` | 2026-12-30 |
+| Units.dll | AUnitBalloon::ctor | 0xd980 | regalloc | `push   edi` / `push   ebp` | 2026-12-30 |
+| Units.dll | AUnitVisitorDialog::RefreshDinoList | 0x2da60 | sched | `mov    eax,0xffffffff` / `mov    edx,dword ptr [esp+0x8]` | 2026-12-30 |
+| PGUIRenderer.dll | PGUITRTextureFactory::InsertColour | 0x76b0 | sched | `add    ecx,0x4` / `inc    edx` | 2026-12-30 |
+| PGUIRenderer.dll | TextureSet::Add | 0x7930 | sched | `movsx  eax,si` / `mov    edx,dword ptr [ebp+0x10]` | 2026-12-30 |
+| TKernelInterface.dll | TLocale::Dump | 0x16e40 | regalloc | `mov    dword ptr [esp+0x30],ecx` / `mov    dword ptr [esp+0x34],edx` | 2026-12-30 |
+| TKernelInterface.dll | TMath::GetAxisChangeLimit3D | 0x1a570 | sched | `push   edi` / `fld    dword ptr ds:0x10045bf8` | 2026-12-30 |
+| TKernelInterface.dll | TQuaternion::Slerp | 0x23970 | regalloc | `push   esi` / `push   edi` | 2026-12-30 |
+| Units.dll | AUnitTornado::ctor | 0x25df0 | sched | `mov    dword ptr [ebx+0x274],ecx` / `mov    edi,dword ptr ds:0x10033d7c` | 2026-12-30 |
+| Units.dll | AUnitWaypoint::Imp_UpdateAesthetics | 0x305d0 | regalloc | `push   ebp` / `push   esi` | 2026-12-30 |
+| TTerrainInterface.dll | TTerrainInterface::ctor | 0x7fc0 | regalloc | `lea    ecx,[ebp+0x7c]` / `lea    edi,[ebp+0x58]` | 2026-12-30 |
+| SimJP.exe | AVisViewingComponent::Initialise | 0xffc40 | regalloc | `mov    ebp,dword ptr [esp+0x38]` / `mov    edi,dword ptr [esp+0x38]` | 2026-12-30 |
+| SimJP.exe | AMiniSafariState::SetState_Shoot | 0x1558e0 | fp | `fmul   dword ptr ds:0x18` / `fdiv   dword ptr ds:0xd19810` | 2026-12-30 |
+| SimJP.exe | AInteriorPath::GetPathEndPosition | 0x2234d0 | regalloc | `mov    ebp,ecx` / `mov    esi,ecx` | 2026-12-30 |
+| TKernelInterface.dll | TQuaternion::SetVectorDirection | 0x23ce0 | sched | `mov    dword ptr [edi],edx` / `mov    dword ptr [edi+0x8],edx` | 2026-12-30 |
+| SimJP.exe | AFrontEndNewGameState::ProcessCommand | 0x87ce0 | regalloc | `jmp    0x180` / `jmp    0x182` | 2026-12-30 |
+| SimJP.exe | AFloatHudElement::dtor | 0x1abdd0 | regalloc | `push   edi` / `push   esi` | 2026-12-30 |
+| SimJP.exe | ATreeDistribution::SwapType2Tree | 0x1d8a50 | regalloc | `push   edi` / `push   esi` | 2026-12-30 |
+| SimJP.exe | AWallManager::RenderModel | 0x1edb80 | sched | `mov    edx,dword ptr [edi]` / `mov    eax,ds:0x850464` | 2026-12-30 |
+| SimJP.exe | AMission::UnitSelected | 0x297310 | regalloc | `push   edi` / `push   esi` | 2026-12-30 |
+| PGUIRenderer.dll | PGUITRDisplayContext::DrawLabel | 0x1c30 | regalloc | `movzx  ecx,word ptr [ebp+0x18]` / `movzx  edi,word ptr [ebp+0x18]` | 2026-12-30 |
+| PGUIRenderer.dll | PGUITRDisplayContext::DrawLabel | 0x1ec0 | regalloc | `movzx  ecx,word ptr [esi+0x18]` / `movzx  edi,word ptr [esi+0x18]` | 2026-12-30 |
+| SimJP.exe | AArtifactPlacementState::OnActivate | 0x129590 | regalloc | `push   ebx` / `push   esi` | 2026-12-30 |
+| SimJP.exe | AResearchDialog::dtor | 0x1776e0 | sched | `lea    eax,[ebx+0xac]` / `mov    ecx,dword ptr [ebx+0xac]` | 2026-12-30 |
+| SimJP.exe | ADNAManager::ctor | 0x2007a0 | sched | `mov    edi,dword ptr ds:0x0` / `mov    dword ptr [ebp+0xa70],eax` | 2026-12-30 |
+| SimJP.exe | ARoadNetwork::ProcessUnknowns | 0x217f80 | regalloc | `mov    ebp,ecx` / `mov    ebx,ecx` | 2026-12-30 |
+| SimJP.exe | AVisitorInterface::ChangeThought | 0x289c20 | sched | `test   ecx,ecx` / `mov    byte ptr [ebp+0x7c],bl` | 2026-12-30 |
+| SimJP.exe | AParticleSystem::LoadTexture | 0x2d25e0 | sched | `movzx  ebx,word ptr [esp+0x1c]` / `mov    edx,dword ptr [esp+0x20]` | 2026-12-30 |
+| PGUICore.dll | PGUIMenuBar::UpdateMenu | 0xd7d0 | regalloc | `lea    ecx,[ebx+0x48]` / `lea    edx,[ebx+0x48]` | 2026-12-30 |
+| PGUICore.dll | PGUIMenuDialog::SetSelectedItem | 0xe9b0 | shrink-wrap | `push   ebx` / `sub    esp,0x8` | 2026-12-30 |
+| SimJP.exe | AActualStaffController::CanJumpToStaff | 0xe7f40 | regalloc | `xor    edx,edx` / `xor    eax,eax` | 2026-12-30 |
+| SimJP.exe | ADemolishState::DestroySelection | 0x1316e0 | regalloc | `mov    ebp,dword ptr ds:0x0` / `mov    edx,dword ptr ds:0x850030` | 2026-12-30 |
+| SimJP.exe | APathLayingState::DestroyAllPathDecals | 0x158860 | regalloc | `mov    edx,dword ptr ds:0x0` / `mov    ecx,dword ptr ds:0x85006c` | 2026-12-30 |
+| SimJP.exe | AWeatherManager::LoadAmbientAndDiffuse | 0x1f4610 | regalloc | `push   esi` / `push   edi` | 2026-12-30 |
+| SimJP.exe | ABuildingSteer::PostDeserialiseLink | 0x22ebb0 | regalloc | `push   edi` / `push   esi` | 2026-12-30 |
+| TGuiInterface.dll | TGUIWidget::FindCommonAncestor | 0x1ef10 | regalloc | `mov    ebx,dword ptr [esp+0x10]` / `mov    eax,dword ptr [esp+0x10]` | 2026-12-30 |
+| SimJP.exe | AFlock::Serialise | 0x90c50 | regalloc | `mov    eax,dword ptr [esp]` / `mov    edx,dword ptr [esp]` | 2026-12-30 |
+| SimJP.exe | AActiveUnit::CanNuzzleTarget | 0xb40e0 | regalloc | `push   esi` / `push   edi` | 2026-12-30 |
+| SimJP.exe | AVisFoodData::dtor | 0xf9d80 | shrink-wrap | `push   ebx` / `mov    eax,ecx` | 2026-12-30 |
+| SimJP.exe | AVisRideComponent::Deserialise | 0xfaae0 | shrink-wrap | `mov    dword ptr [esp],0x0` / `push   esi` | 2026-12-30 |
+| SimJP.exe | AVisSafariComponent::IsPathAllowed | 0xfc810 | regalloc | `push   esi` / `push   edi` | 2026-12-30 |
+| SimJP.exe | AVisViewingComponent::RemoveUserFromList | 0x1005c0 | regalloc | `mov    esi,ecx` / `mov    edi,ecx` | 2026-12-30 |
+| SimJP.exe | AMiniRgrAttackState::GetNextMode | 0x151540 | sched | `mov    edi,dword ptr [ecx+0x790]` / `xor    edi,edi` | 2026-12-30 |
+| SimJP.exe | AEnvironmentManager::ctor | 0x1c5cb0 | regalloc | `push   ebx` / `push   edi` | 2026-12-30 |
+| SimJP.exe | ARoadNetwork::GetRoadPoint | 0x216890 | regalloc | `mov    esi,ecx` / `mov    ebx,ecx` | 2026-12-30 |
+| SimJP.exe | AInteriorPath::RotateVectorForBuildingFacing | 0x223b80 | regalloc | `push   ebp` / `push   ebx` | 2026-12-30 |
+| SimJP.exe | AMission::IsSpeciesInSet | 0x29e880 | sched | `call   dword ptr ds:0x0` / `xor    esi,esi` | 2026-12-30 |
+| TGuiInterface.dll | TGUIWidgetInfo::GetStateExpression | 0x1b1b0 | regalloc | `test   ebx,ebp` / `test   ebp,ebx` | 2026-12-30 |
+| TGuiInterface.dll | TGUIWidget::OrderChildSetPosition | 0x1e2a0 | regalloc | `push   esi` / `push   ebp` | 2026-12-30 |
+| Units.dll | AUnitHatcheryDialog::UpdateFields | 0x18ec0 | sched | `add    esp,0xfffffff8` / `mov    eax,dword ptr [eax]` | 2026-12-30 |
+| SimJP.exe | ATreeManager::RemoveTrees | 0x1db470 | regalloc | `mov    esi,dword ptr [esp+0x28]` / `mov    ecx,dword ptr [esp+0x4]` | 2026-12-30 |
+| SimJP.exe | AMiniGameController::CreateMiniGame | 0x2912c0 | regalloc | `mov    esi,ecx` / `mov    ebp,ecx` | 2026-12-30 |
+| TGuiInterface.dll | TGUIFont::AddGlyph | 0xc410 | regalloc | `push   esi` / `push   ebp` | 2026-12-30 |
+| TGuiInterface.dll | TGUIFont::BreakStringEuropean | 0xccf0 | sched | `mov    edi,dword ptr [ecx+0x48]` / `xor    ebx,ebx` | 2026-12-30 |
+| TGuiInterface.dll | TGUIFont::IsCharacterDefined | 0xe130 | regalloc | `push   esi` / `push   ebp` | 2026-12-30 |
+| TGuiInterface.dll | TGUIFont::GetGlyph | 0xe180 | sched | `mov    eax,ecx` / `movzx  ebp,word ptr [esp+0x10]` | 2026-12-30 |
+| SimJPTerrain.dll | ASimJPHeightFieldGeneration::CreateEntireIsland | 0xa820 | regalloc | `push   edi` / `push   ebx` | 2026-12-30 |
+| SimJPTerrain.dll | ASimJPHeightFieldGeneration::AverageWithoutEdgeCase | 0xd2b0 | regalloc | `mov    eax,0x0` / `mov    esi,0x100244d0` | 2026-12-30 |
+| TTerrainInterface.dll | TTerrainDecalSection::Tesselate | 0x3fb0 | sched | `shl    ebp,0x4` / `movzx  ebx,byte ptr [edi+0x33]` | 2026-12-30 |
+| SimJP.exe | AMiniGameState::dtor | 0x1447d0 | regalloc | `mov    edi,ecx` / `mov    ebx,ecx` | 2026-12-30 |
+| SimJP.exe | AMiniGameState::AddValidTargetsToRadar | 0x145ec0 | sched | `mov    eax,dword ptr [esi+0x28]` / `lea    ecx,[ebx+0x3ac]` | 2026-12-30 |
+| SimJP.exe | ADinoBehaviourLOD::UpdateDefecate | 0x25d190 | regalloc | `push   esi` / `push   edi` | 2026-12-31 |
+| SimJP.exe | ADinoBehaviourLOD::UpdateExhaustion | 0x25d1e0 | fp | `fmul   dword ptr ds:0x4c` / `fld    dword ptr ds:0xd45918` | 2026-12-31 |

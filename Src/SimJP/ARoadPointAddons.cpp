@@ -1,6 +1,8 @@
 // ARoadPoint: the models next to it and its intersection.
 #include "ARoadPoint.h"
 #include "ADebugProfile.h"
+#include "AFadeDist.h"
+#include "AGameController.h"
 #include "TSystem.h"
 #include "TLightingNode.h"
 #include "TTerrainInterface.h"
@@ -20,6 +22,8 @@
 #include "AUnitFactoryUnitType.h"
 #include "TMath.h"
 #include "TNewDelete.h"
+
+extern "C" double __cdecl atan2(double y, double x);
 
 extern AApplication g_oTheApp;
 
@@ -224,13 +228,13 @@ bool ARoadPoint::ProcessTemptations()
     if (m_pIntersection->Set(highest, unfinished) == true)
     {
         MarkNeighboursAsChanged();
-        if (unfinished)
+        if (!unfinished)
         {
-            m_ucFlags |= 0x80;
+            m_ucFlags &= ~0x80;
         }
         else
         {
-            m_ucFlags &= ~0x80;
+            m_ucFlags |= 0x80;
         }
     }
     else
@@ -243,4 +247,53 @@ bool ARoadPoint::ProcessTemptations()
         m_ucFlags &= ~1;
     }
     return true;
+}
+
+// The addon stands at the position and faces the direction
+void ARoadPoint::SetAddonPosition(const int* const offset, const Toshi::TVector3& direction)
+{
+    m_pAddon->m_pInstance->GetInstance()->SetVisible(true);
+    Toshi::TVector3 position;
+    ConvertOffsetToPosition(offset, position);
+    Toshi::TTransformObject* transform = GetAddonObject()->GetTransformObject();
+    transform->SetTranslate(position);
+    float angle = static_cast<float>(atan2(direction.x, direction.z));
+    transform->SetEuler(Toshi::TVector3(Toshi::TMath::HALF_PI, angle + Toshi::TMath::PI, 0.0f));
+}
+
+// Puts a model next to the point; without an instance of its own the type's model gives a new one
+void ARoadPoint::CreateAddonPiece(int index, const int* const offset, const Toshi::TVector3& direction, AInstanceNode* instance)
+{
+    AModelRepos* modelRepos = g_oTheApp.GetRootTask()->GetAnimationSystem()->GetModelRepos();
+    if (m_pAddon)
+    {
+        ClearAddonPiece();
+    }
+    ARoadAddonType* type = ARoadNetwork::GetRoadNetwork()->GetRoadAddonType(index);
+    if (type->GetUnitFactoryType())
+    {
+        type->GetUnitFactoryType()->m_uiNumUnits++;
+    }
+    Toshi::TLightingNode* sceneGroup = g_oTheApp.GetRootTask()->GetGameController()->GetSceneGraphGroup(0);
+    m_pAddon = new ARoadAddonNode;
+    m_pAddon->m_cType = index;
+    m_pAddon->m_ucParticle = g_d52e10;
+    if (instance)
+    {
+        m_pAddon->m_pInstance = instance;
+        m_pAddon->m_pInstance->GetInstance()->GetTransformObject()->SetParent(sceneGroup);
+        m_pAddon->m_pInstance->m_pParentResource = sceneGroup;
+    }
+    else
+    {
+        m_pAddon->m_pInstance = modelRepos->InstantiateModel(type->GetModelFile(), sceneGroup);
+        m_pAddon->m_pInstance = modelRepos->InstantiateVisibleModel(m_pAddon->m_pInstance);
+    }
+    AFadeDist::SetFadeData(m_pAddon->m_pInstance->GetInstance(), static_cast<AFadeDist::Type>(6));
+    SetAddonPosition(offset, direction);
+    if (m_pAddon->IsLinked())
+    {
+        m_pAddon->GetList()->Remove(m_pAddon);
+    }
+    m_aoVisibleAddons[m_iActiveVisibleList].InsertTail(m_pAddon);
 }

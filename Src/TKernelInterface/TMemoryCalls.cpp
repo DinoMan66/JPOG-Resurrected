@@ -1,13 +1,42 @@
-// TMemory: functions that call other functions of the class out of line (TU-split rule, MATCHING_NOTES).
+// TMemory: what depends on the machine; almost nothing on the PC. TMemory.cpp calls these functions out of line.
 #define TOSHI_API __declspec(dllexport)
+#include "TKernelMisc.h"
 #include "TKernelMemory.h"
 
 namespace Toshi {
 
-// The block of an allocated node: the top bits of the flags are the block's slot
-TMemory::MemBlock* TMemory::GetProcessMemBlock(MemNode* node)
+void __stdcall TMemory::GetHALMemInfo(HALMemInfo& info)
 {
-    return GetMemManager().m_aSlots[(node->m_uFlags & 0x0FE00000) >> 27].m_pBlock;
+    TSystem::MemSet(&info, 0, sizeof(HALMemInfo));
+}
+
+unsigned int __stdcall TMemory::GetFreePhysicalMemory()
+{
+    return 0x8000000;
+}
+
+void __stdcall TMemory::DumpSKUMemoryInfo()
+{
+}
+
+void __stdcall TMemory::DebugPrintHALMemInfoToFile(HALMemInfo& info, TFile* file, const char* title)
+{
+}
+
+void __stdcall TMemory::DebugPrintHALMemInfo(const char* title)
+{
+}
+
+void __stdcall TMemory::DebugPrintFreeMemoryAt(const char* title)
+{
+}
+
+void __stdcall TMemory::DumpAllocationsToFile(TFile* file, MemBlock* block, int flags)
+{
+}
+
+void __stdcall TMemory::DumpAllocations(MemBlock* block, int flags)
+{
 }
 
 } // namespace Toshi

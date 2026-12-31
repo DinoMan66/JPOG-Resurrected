@@ -35,7 +35,7 @@ protected:
     static bool __stdcall OnFocusChange(AHeadOfficePerformanceDialog*, Toshi::TGUIScreen*, Toshi::TGUIFocusChangeEvent*);
 
 private:
-    /* 0x68 */ int m_unk68;
+    /* 0x68 */ Toshi::TGUIWidget* m_pPagePanel;               // name: string "PagePanel"
     /* 0x6C */ Toshi::TGUIWidget* m_unk6C;
     /* 0x70 */ Toshi::TGUIWidget* m_pReportHeading;     // name: caller (RefreshReport)
     /* 0x74 */ int m_iShownQuarter;                     // name: caller (OnUpdate)

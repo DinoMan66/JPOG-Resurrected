@@ -6,6 +6,9 @@
 #include "AUnitManager.h"
 #include "AUnitHash.h"
 #include "AUnit.h"
+#include "AParkManager.h"
+#include "ASimJPTerrain.h"
+#include <string.h>
 
 TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ACreatureSteer)
 
@@ -383,6 +386,34 @@ void __stdcall ACreatureSteer::ClearCreaturePaths(const Toshi::TVector3& positio
             ASteerManager::GetSteerManager()->DiscardPath(&steer->m_oPath);
         }
     }
+}
+
+// Takes the movement over from the steering that the unit had before.
+bool ACreatureSteer::Imp_Create(ASteer& other, int lod)
+{
+    m_iSteerState = 3;
+    m_unkD0 = 15.0f;
+    m_uiSteerFlags |= 5;
+    if (other.IsA(ACreatureSteer::m_sClass))
+    {
+        // everything from m_oPreviousPosition to m_unk98
+        memcpy(&m_oPreviousPosition, &static_cast<ACreatureSteer&>(other).m_oPreviousPosition, 0x44);
+    }
+    else
+    {
+        m_oPreviousPosition = other.GetPosition();
+        m_oPosition = m_oPreviousPosition;
+        m_oDesiredFacing.SetXZFromVector3(other.GetFacingDir());
+        m_oFacing = m_oDesiredFacing;
+        m_fSpeed = other.GetSpeed();
+        m_fAngularVelocity = 0.0f;
+        m_fDesiredSpeed = 0.0f;
+        m_unk90 = 0.0f;
+        m_pTraits = const_cast<ASteerTraits*>(&other.GetTraits());
+        m_unk8C = m_pTraits->m_unk10;
+        AParkManager::GetTerrain()->GetLODHeightWithOffset(m_oPosition);
+    }
+    return true;
 }
 
 bool ACreatureSteer::Imp_Create(const ASteerTraits& traits, const Toshi::TVector3& position, int lod)

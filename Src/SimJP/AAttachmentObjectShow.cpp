@@ -89,7 +89,7 @@ void AAttachmentObject::OnRenderChange(bool enabled)
         {
         case 3:
         {
-            const ANamedAnimation& animation = m_pType->m_pAnimations[m_iShowAnimation];
+            const ANamedAnimation& animation = m_pType->m_pAnimations[m_iShowAnimation].m_oObjectAnim;
             if (m_pObject && !m_pObject->IsAnimStatePlaying(animation))
             {
                 m_pObject->PlayAnim(animation, false, false);
@@ -98,7 +98,7 @@ void AAttachmentObject::OnRenderChange(bool enabled)
         }
         case 4:
         {
-            const ANamedAnimation& animation = m_pType->m_pAnimations[m_iShowAnimation];
+            const ANamedAnimation& animation = m_pType->m_pAnimations[m_iShowAnimation].m_oObjectAnim;
             if (animation.IsStartAnimation())
             {
                 m_pObject->StopAllUserAnimationsInstant(false);

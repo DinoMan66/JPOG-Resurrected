@@ -149,6 +149,12 @@ public:
 public:
     virtual void OnActivate();
 
+public:
+    virtual bool ProcessCommand(AGUICommands::eSimJPCommandEnum command, Toshi::TGUIWidget* widget);
+
+protected:
+    void IncVal(float amount);
+
 private:
     /* 0x60 */ Toshi::TCString* m_pNames;       // name: guess (the constructor fills 12 texts)
     /* 0x64 */ unsigned int m_uiSelected;       // name: caller (ProcessCommand steps through the 12 values)
@@ -169,25 +175,6 @@ class ASteer;
 
 class ASteerInteractionNode;
 
-class __declspec(dllexport) AUnitTimers : public Toshi::TObject
-{
-    TOSHI_DECLARE_CLASS(AUnitTimers)
-
-public:
-    AUnitTimers();
-    AUnitTimers(const AUnitTimer& timer);
-
-private:
-    /* 0x04 */ AUnitTimer m_aTimers[10];
-
-public:
-    void SetTimer(const int& index, const float& life);
-    void CreateTimer(const int& index, const float& life);
-    float GetTimerLife(const int& index);
-    float GetTimerStart(const int& index);
-    bool IsTimerUp(const int& index);
-};
-
 class AVisitorMemory : public Toshi::TObject
 {
     TOSHI_DECLARE_CLASS(AVisitorMemory)
@@ -204,19 +191,19 @@ private:
 };
 
 // The parameters of one mini game list and the results that belong to them
-class MiniGameParamListNode : public Toshi::TNodeList<MiniGameParamListNode>::TNode, public Toshi::TObject
+class __declspec(dllexport) MiniGameParamListNode : public Toshi::TNodeList<MiniGameParamListNode>::TNode, public Toshi::TObject
 {
     TOSHI_DECLARE_CLASS(MiniGameParamListNode)
 
 public:
-    __declspec(dllexport) MiniGameParamListNode()
+    MiniGameParamListNode()
         : m_iListID(-1)
         , m_aoParams(10)
         , m_aoResults(10)
         , m_iParamArrayLength(0)
     {
     }
-    __declspec(dllexport) virtual ~MiniGameParamListNode()
+    virtual ~MiniGameParamListNode()
     {
         m_aoParams.Clear();
         m_aoResults.Clear();

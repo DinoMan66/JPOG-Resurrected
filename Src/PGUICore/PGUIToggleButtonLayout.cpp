@@ -24,10 +24,10 @@ void PGUIToggleButton::Pack()
         int height;
         GetStyle()->GetComponentPreferredSize(2, GetParameterValues(), leftWidth, height);
         GetStyle()->GetComponentPreferredSize(3, GetParameterValues(), rightWidth, height);
-        SetComponentBBox(0, 0, 0, GetWidth(), GetHeight());
-        SetComponentBBox(1, leftWidth, 0, GetWidth() - (leftWidth + rightWidth), GetHeight());
-        SetComponentBBox(2, 0, 0, leftWidth, GetHeight());
-        SetComponentBBox(3, GetWidth() - rightWidth, 0, rightWidth, GetHeight());
+        SetComponentBBox(0, 0, 0, m_sWidth, m_sHeight);
+        SetComponentBBox(1, leftWidth, 0, m_sWidth - (leftWidth + rightWidth), m_sHeight);
+        SetComponentBBox(2, 0, 0, leftWidth, m_sHeight);
+        SetComponentBBox(3, m_sWidth - rightWidth, 0, rightWidth, m_sHeight);
     }
     SetValidated(true);
 }

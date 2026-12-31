@@ -2,6 +2,7 @@
 #ifndef TLINESHADERD3D_H
 #define TLINESHADERD3D_H
 #include "TShader.h"
+#include "TVector.h"
 
 namespace Toshi {
 
@@ -17,12 +18,14 @@ public:
 };
 
 class TLineShaderHAL;
+class TRenderD3DInterface;
 
-class TLineMaterial : public TMaterial
+class __declspec(dllexport) TLineMaterial : public TMaterial
 {
     TOSHI_DECLARE_CLASS(TLineMaterial)
 public:
     void SetShader(TLineShader* shader);
+    TLineShader* GetShader();
     virtual ~TLineMaterial();
 
 protected:
@@ -78,6 +81,8 @@ public:
     virtual void Render(TRenderPacket* packet);
     virtual void Invalidate();
     virtual bool Validate();
+    virtual void RenderLine(TVector3& from, TVector3& to, unsigned int fromColour, unsigned int toColour);   // slot 15
+    TRenderD3DInterface* GetRenderer() const;
 };
 
 } // namespace Toshi

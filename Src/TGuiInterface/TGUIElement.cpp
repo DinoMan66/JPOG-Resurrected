@@ -1,5 +1,5 @@
 // Z:\Toshi\Source\TGUI - TGUIElement. The original file name is not in the binary's strings.
-// Deserialise, Serialise, Paint, GetPreferredSize, FormatText and InitialiseStatic are still to do.
+// Deserialise and Paint are still to do.
 #define TGUIINTERFACE_EXPORTS
 #include <new>
 #include "TGUIElement.h"
@@ -36,9 +36,9 @@ TGUIElement::TGUIElement()
     : m_eType(ELEMENT_NONE)
     , m_iParameter(0)
     , m_eAlignX(TGUIAlignment_Unknown0)
-    , m_eFillX(FILL_VALUE_1)
+    , m_eFillX(FILL_REPEAT)
     , m_eAlignY(TGUIAlignment_Unknown0)
-    , m_eFillY(FILL_VALUE_1)
+    , m_eFillY(FILL_REPEAT)
     , m_oColour(COLOUR_FULL, COLOUR_FULL, COLOUR_FULL, COLOUR_FULL)
 {
 }
@@ -67,8 +67,8 @@ TGUIElement& TGUIElement::Reset()
     m_oColour = TGUIColour(COLOUR_FULL, COLOUR_FULL, COLOUR_FULL, COLOUR_FULL);
     m_eAlignX = TGUIAlignment_Unknown0;
     m_eAlignY = TGUIAlignment_Unknown0;
-    m_eFillX = FILL_VALUE_1;
-    m_eFillY = FILL_VALUE_1;
+    m_eFillX = FILL_REPEAT;
+    m_eFillY = FILL_REPEAT;
     return *this;
 }
 

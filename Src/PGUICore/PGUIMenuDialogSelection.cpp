@@ -89,13 +89,13 @@ bool PGUIMenuDialog::OnButtonPress(Toshi::TInputInterface::InputEvent* event, in
 // The buttons are in the order of the visible items
 void PGUIMenuDialog::SetSelectedItem(PGUIMenuTreeItem* item)
 {
-    m_pRootItem = item->m_pParent;
+    m_pRootItem = item->GetParent();
     m_pSelectedItem = item;
     UpdateMenu();
-    Toshi::TNodeList<PGUIItemData>::Iterator it = m_pRootItem->m_oChildren.Begin();
+    Toshi::TNodeList<PGUIItemData>::Iterator it = m_pRootItem->GetChildren().Begin();
     TGUIWidget* button = m_pMenuPanel->GetChildren().Head();
     TGUIWidget* selectedButton = 0;
-    for (; it != m_pRootItem->m_oChildren.End(); ++it) {
+    for (; it != m_pRootItem->GetChildren().End(); ++it) {
         if (it->GetState() & 4) {
             TGUIWidget* itemButton = button;
             if (button != 0) {

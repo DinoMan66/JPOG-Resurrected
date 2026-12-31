@@ -58,7 +58,7 @@ void ABuildPlacementState::OnInsertion()
     if (LoadTraits())
     {
         CreateDecalArray();
-        AParkManager::GetPlayerInfo()->SetMoneyPreview(m_pPlacement->m_iCost, static_cast<APlayerInfo::MoneyType>(8), m_pPlacement->m_oScreenName);
+        AParkManager::GetPlayerInfo()->SetMoneyPreview(m_pPlacement->m_uiCost, static_cast<APlayerInfo::MoneyType>(8), m_pPlacement->m_oScreenName);
     }
     else
     {

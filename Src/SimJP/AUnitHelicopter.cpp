@@ -11,6 +11,7 @@
 #include "ASimJPTerrain.h"
 #include "AWeatherManager.h"
 
+extern float g_8c51f0;
 extern AApplication g_oTheApp;
 
 TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AUnitHelicopter)

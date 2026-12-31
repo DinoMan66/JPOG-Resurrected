@@ -20,8 +20,7 @@ void AVisViewingComponent::Initialise(AUnit& unit, const PProperties* properties
     {
         int rotateY = 0;
         AUnitFactoryUnitType::GetUnitAttribute(rotateY, "PerceptionRotateY", properties);
-        Toshi::TVector3 direction;
-        unit.GetSteer().GetFacingDir(direction);
+        Toshi::TVector3 direction = unit.GetSteer().GetFacingDir();
         direction.RotateY(rotateY * (Toshi::TMath::PI / 180.0f));
         m_oEnclosureAnalyser.SetPerceptionDirection(direction);
     }

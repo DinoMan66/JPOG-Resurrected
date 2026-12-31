@@ -19,6 +19,9 @@
 #include "PPropertyValue.h"
 #include "TNewDelete.h"
 #include "TSystem.h"
+#include "ASaveData.h"
+#include "AUnitManager.h"
+#include "ABuildingAnimation.h"
 
 extern AApplication g_oTheApp;
 
@@ -29,23 +32,26 @@ void AUnitBuilding::UnitExitBuilding(AUnit& unit, AUnit::LeaveBuildingReason rea
     {
         return;
     }
+    AUnitBuilding* building = this;             // the unit may come out of the linked building
     bool isDying = unit.IsDying();
     if (reason == 2 || reason == 3)
     {
         if (unit.IsVisitor() && !isDying)
         {
-            ARoadPoint* roadPoint = GetRandomRoadPoint();
+            ARoadPoint* roadPoint = building->GetRandomRoadPoint();
             if (roadPoint == 0)
             {
-                AUnitBuilding* linkedBuilding = GetLinkedBuilding();
+                AUnitBuilding* linkedBuilding = building->GetLinkedBuilding();
                 if (linkedBuilding != 0)
                 {
                     roadPoint = linkedBuilding->GetFirstRoadPoint();
+                    building = linkedBuilding;
                 }
             }
             if (roadPoint != 0)
             {
-                unit.GetSteer().SetPosition(Toshi::TVector3((float)roadPoint->m_oPosition.m_sX, 0.0f, (float)roadPoint->m_oPosition.m_sY));
+                Toshi::TVector3 position((float)roadPoint->m_oPosition.m_sX, 0.0f, (float)roadPoint->m_oPosition.m_sY);
+                unit.GetSteer().SetPosition(position);
             }
         }
         if (!isDying && unit.IsA(AVisibleUnit::m_sClass))
@@ -57,39 +63,45 @@ void AUnitBuilding::UnitExitBuilding(AUnit& unit, AUnit::LeaveBuildingReason rea
     }
     if (!isDying)
     {
-        unit.UnitHasExitedBuilding(*this, reason);
+        unit.UnitHasExitedBuilding(*building, reason);
     }
-    GetCommonBuildingComponent()->UnitExitedBuilding(unit);
+    building->GetCommonBuildingComponent()->UnitExitedBuilding(unit);
 }
 
 // The second building of a linked pair shows the dialog of the first.
 AGameDialog* AUnitBuilding::GetDialog() const
 {
-    const AUnitBuilding* building = 0;
+    const AUnitBuilding* building = this;
     if (m_eBuildingType == 1)
     {
-        building = const_cast<AUnitBuilding*>(this)->GetLinkedBuilding();
+        const AUnitBuilding* linkedBuilding = const_cast<AUnitBuilding*>(this)->GetLinkedBuilding();
+        if (linkedBuilding != 0)
+        {
+            building = linkedBuilding;
+        }
     }
-    if (building == 0)
-    {
-        building = this;
-    }
-    if (building != this)
+    if (this != building)
     {
         return building->GetDialog();
     }
 
     AGUISystem* guiSystem = AGUISystem::GetGUISystem();
     Toshi::TPCString dialogName;
+    const Toshi::TClass* dialogClass = 0;
     if (m_pTypeInfo->GetUnitAttribute(dialogName, "GUIDialog", "Unit") == true)
     {
-        const Toshi::TClass* dialogClass = Toshi::TClass::Find(dialogName->GetString(0), &AGameDialog::m_sClass);
-        if (dialogClass != 0)
-        {
-            return guiSystem->GetCachedGameDialog(dialogClass);
-        }
+        dialogClass = Toshi::TClass::Find(dialogName->GetString(0), &AGameDialog::m_sClass);
     }
-    return guiSystem->GetCachedBuildingDialog(m_pTypeInfo);
+    AGameDialog* dialog;
+    if (dialogClass != 0)
+    {
+        dialog = guiSystem->GetCachedGameDialog(dialogClass);
+    }
+    else
+    {
+        dialog = guiSystem->GetCachedBuildingDialog(m_pTypeInfo);
+    }
+    return dialog;
 }
 
 void AUnitBuilding::SetAestheticEffectActive(const PPropertyValue& value)
@@ -170,4 +182,32 @@ void AUnitBuilding::GetAestheticEffectMonthlyCost(PPropertyValue& value)
 void AUnitBuilding::GetAestheticEffectActive(PPropertyValue& value)
 {
     value = m_pAestheticBoostEffect == 0 ? false : m_pAestheticBoostEffect->IsActive();
+}
+
+bool AUnitBuilding::Serialise(ASaveData& data)
+{
+    AVisibleUnit::Serialise(data);
+    data.PutValue("Pos", GetSteer().GetPosition());
+    data.PutValue("Dir", GetSteer().GetFacingDir());
+    data.PutValue("BuildingClosed", m_bClosed);
+    data.PutValue("UpdateTempTime", m_fUpdateTempTime);
+    data.PutValue("OverrideStatus", static_cast<unsigned char>(m_ucOverrideFlags));
+    data.PutValue("AestheticEffectOn", m_pAestheticBoostEffect == 0 ? false : m_pAestheticBoostEffect->IsActive());
+    AUnitManager::GetUnitManager()->SerialiseUnitProxy(data, m_oLinkedBuilding);
+    for (int i = 0; i < m_iNumInteriorNetworks; i++)
+    {
+        data.StartSubSection("InteriorNetwork");
+        GetInteriorNetworkForIndex(i).Serialise(data);
+        data.EndSubSection("InteriorNetwork");
+    }
+    for (int animation = 0; animation < m_iNumBuildingAnimations; animation++)
+    {
+        ABuildingAnimation& buildingAnimation = GetBuildingAnimation(animation);
+        if (buildingAnimation.DoesSerialise())
+        {
+            data.f4c97c0(&buildingAnimation);
+        }
+    }
+    SerialiseComponents(data);
+    return true;
 }

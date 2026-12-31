@@ -152,3 +152,25 @@ const PPropertyValue* ASaveData::GetCurPropertyValue(const char* name)
     }
     return 0;
 }
+
+// not exported: write one class of the class block, or count it (called through TClass::RecurseTree)
+bool __stdcall f47d970(Toshi::TClass* type, void* userData);
+bool __stdcall f47d9e0(Toshi::TClass* type, void* userData);
+bool __stdcall f482f30(Toshi::TClass* type, void* userData);
+
+// The name and the version of every class: as properties, or in front of the data of a binary file
+bool ASaveData::WriteClassBlock()
+{
+    if (!m_eFileType)
+    {
+        Toshi::TObject::m_sClass.RecurseTree(0, 0, f47d970, m_pClassBlock);
+    }
+    else
+    {
+        int count = 0;
+        Toshi::TObject::m_sClass.RecurseTree(0, 0, f482f30, &count);
+        PutValue(0, count);
+        Toshi::TObject::m_sClass.RecurseTree(0, 0, f47d9e0, m_pFile);
+    }
+    return true;
+}

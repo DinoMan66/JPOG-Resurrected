@@ -57,7 +57,13 @@ public:
         return m_pViewport;
     }
     float GetFarClip();
-    float SetFarClip(float farClip);
+    // In-class inline: ARootTask::LoadGameController writes the member directly.
+    __declspec(dllexport) float SetFarClip(float farClip)
+    {
+        float previous = m_fFarClip;
+        m_fFarClip = farClip;
+        return previous;
+    }
     void RenderSea(Toshi::TTerrainSection* section);
     unsigned char* GetScreenCaptureBuffer();
     void InitialiseWindow();
@@ -74,7 +80,7 @@ private:
     /* 0x24 */ float m_fLastRenderTime;
     /* 0x28 */ float m_fCurrentRenderTime;
     /* 0x2C */ Toshi::TViewport* m_pViewport;
-    /* 0x30 */ int m_unk30;
+    /* 0x30 */ Toshi::TScene* m_pSkyScene;               // name: string "SkyScene"
     /* 0x34 */ Toshi::TViewport* m_pSkyViewport;         // name: guess (SetBackgroundColour sets both)
     /* 0x38 */ float m_fFarClip;
     /* 0x3C */ int m_iScreenCaptureState;
@@ -96,6 +102,9 @@ public:
     void AddRenderObject(AGUIRenderObject* object, int priority);
 
 private:
+    static const Toshi::TMatrix44 ms_mLightDir;
+    static const Toshi::TMatrix44 ms_mLightCol;
+
     static bool __stdcall OnOptionLoad(ARenderer* renderer, AOptions* options, AOptionLoadEvent* event);
 
 private:
@@ -137,6 +146,8 @@ public:
 
 private:
     void CheckScreenCapture(Toshi::TRenderInterface*);
+
+    static Toshi::TTerrainSection* ms_pStartOfSectionList;
 };
 
 #endif

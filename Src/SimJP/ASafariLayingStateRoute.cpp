@@ -13,6 +13,8 @@
 #include "TNewDelete.h"
 #include "TSystem.h"
 #include "AWallManager.h"
+#include "AGameController.h"
+#include "ATerrainSelection.h"
 
 extern AApplication g_oTheApp;
 
@@ -21,6 +23,8 @@ extern float g_8c5100;
 extern float g_8c5104;
 
 extern float g_8c5108;
+
+extern float g_8c5124;
 
 ASafariLayingState::ASafariLayingState()
     : m_ucFlags(0), m_unk160(0.0f), m_unk164(0.0f), m_unk198(false), m_unk199(true), m_pCurrentCost(0), m_unk1B4(true), m_pArrow(0)
@@ -136,4 +140,13 @@ void ASafariLayingState::AllocateCostStack()
     {
         m_oCosts.InsertTail(new ACostNode);
     }
+}
+
+void ASafariLayingState::AddDecal(Toshi::TVector2& position, const Toshi::TVector3& colour)
+{
+    ATerrainSelection* terrainSelection = AParkManager::GetTerrainSelection();
+    AGameController* gameController = g_oTheApp.GetRootTask()->GetGameController();
+    float alpha = g_8c5124;
+    terrainSelection->AddUIFootPrint(static_cast<unsigned int>(position.x), static_cast<unsigned int>(position.y), ATerrainSelection::UIROT_0,
+                                     alpha, colour, gameController->GetMaterial(4));
 }

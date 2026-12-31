@@ -26,3 +26,8 @@ ATrigger* ATriggerManager::GetTriggerFromName(const Toshi::TCString& name)
     }
     return 0;
 }
+
+ATriggerManager::~ATriggerManager()
+{
+    m_oTriggers.DeleteAll();
+}

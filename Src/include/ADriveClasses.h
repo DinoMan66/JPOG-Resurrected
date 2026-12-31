@@ -40,6 +40,7 @@ protected:
 
 protected:
     ADriveValue Threshold(ADriveValue const&, float);
+    ADriveValue Clamp(const ADriveValue& value, float maximum);
 };
 
 class ABiologicalDriveGroup : public ADriveGroup

@@ -47,3 +47,26 @@ void ASimJPTerrain::PlaceBuildingRegion(unsigned int x0, unsigned int z0, unsign
     else
         PlaceBuildingOverFence(x0, z0, x1, z1);
 }
+
+// The flags of a building region follow from how many of the four footprint cells of a UI block are obstructed
+void ASimJPTerrain::PlaceBuildingRegion(unsigned int x0, unsigned int z0, unsigned int x1, unsigned int z1,
+                                        ATerrainFootprintObstructionData& data)
+{
+    // by the number of obstructed cells
+    unsigned int flags[5] = { s_uiFreeBuilding, s_uiPartialObstructedBuilding, s_uiPartialObstructedBuilding, s_uiPartialObstructedBuilding,
+                              s_uiBuilding };
+    unsigned int startX = (x0 & ~7u) + 4;
+    int row = 0;
+    for (unsigned int z = (z0 & ~7u) + 4; z < z1; z += 8)
+    {
+        int column = 0;
+        for (unsigned int x = startX; x < x1; x += 8)
+        {
+            int count = data.m_aabObstructed[column][row] + data.m_aabObstructed[column + 1][row] + data.m_aabObstructed[column][row + 1]
+                        + data.m_aabObstructed[column + 1][row + 1];
+            SetUIFlags(x, z, flags[count]);
+            column += 2;
+        }
+        row += 2;
+    }
+}

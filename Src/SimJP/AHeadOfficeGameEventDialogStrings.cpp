@@ -58,8 +58,8 @@ bool AHeadOfficeGameEventDialog::OnDeactivate()
         m_iSoundChannel = -1;
     }
     m_oOKListener.Disconnect();
-    m_oContinueListener.Disconnect();
     m_oLeaveListener.Disconnect();
+    m_oContinueListener.Disconnect();
     m_oSaveListener.Disconnect();
     g_oTheApp.GetRootTask()->GetFeatureInfo()->SetFeatureAvailable(Toshi::TSystem::GetCStringPool()->Get("AHeadOfficeObjectivesDialog"), true);
     AParkManager::GetParkManager()->Pause(false);

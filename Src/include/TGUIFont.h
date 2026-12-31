@@ -9,6 +9,7 @@
 #include "TPString.h"
 #include "TGUIColour.h"
 #include "TGUIAlignment.h"
+#include "TKeyHashMap.h"
 
 namespace Toshi {
 
@@ -21,140 +22,11 @@ class TGUITextureSection;
 class TGUI_API TGUIFont : public TGUIDeserialisable, public TNodeList<TGUIFont>::TNode
 {
 public:
-    // A hash table of linked entries, seen in the destructor; the original does not name it. GetGlyph(character) uses it.
-    class GlyphMap
-    {
-    public:
-        struct Entry
-        {
-            Entry(unsigned short character, TGUIFontGlyph* glyph) : m_usCharacter(character), m_pGlyph(glyph), m_pNext(0) {}
-            ~Entry() { delete m_pNext; }
-
-            unsigned short m_usCharacter;       // +0x00
-            TGUIFontGlyph* m_pGlyph;            // +0x04
-            Entry* m_pNext;                     // +0x08 the entries of one bucket
-        };
-
-        GlyphMap(int bucketCount)
-        {
-            m_ppBuckets = 0;
-            m_iCount = 0;
-            SetBucketCount(bucketCount);
-        }
-        ~GlyphMap()
-        {
-            Clear();
-            if (m_ppBuckets != 0)
-            {
-                delete[] m_ppBuckets;
-                m_ppBuckets = 0;
-            }
-            m_iBucketCount = 0;
-        }
-        void SetBucketCount(int bucketCount)
-        {
-            m_ppBuckets = new Entry*[bucketCount];
-            m_iBucketCount = bucketCount;
-            m_iCount = 0;
-            for (int i = 0; i < m_iBucketCount; i++)
-                m_ppBuckets[i] = 0;
-        }
-        void Clear()
-        {
-            if (m_ppBuckets != 0)
-            {
-                for (int i = 0; i < m_iBucketCount; i++)
-                {
-                    if (m_ppBuckets[i] != 0)
-                    {
-                        delete m_ppBuckets[i];
-                        m_ppBuckets[i] = 0;
-                    }
-                }
-            }
-            m_iCount = 0;
-        }
-
-        unsigned int GetBucket(unsigned short character) const
-        {
-            return character % (unsigned int)m_iBucketCount;
-        }
-
-        bool Contains(unsigned short character) const
-        {
-            for (Entry* entry = m_ppBuckets[GetBucket(character)]; entry != 0; entry = entry->m_pNext)
-            {
-                if (entry->m_usCharacter == character)
-                    return true;
-            }
-            return false;
-        }
-        // Leaves the glyph alone when the character is not in the map
-        bool Find(unsigned short character, TGUIFontGlyph*& glyph) const
-        {
-            for (Entry* entry = m_ppBuckets[GetBucket(character)]; entry != 0; entry = entry->m_pNext)
-            {
-                if (entry->m_usCharacter == character)
-                {
-                    glyph = entry->m_pGlyph;
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        // Replaces the glyph of a character that is already in the map
-        void Insert(const unsigned short& character, TGUIFontGlyph* const& glyph)
-        {
-            unsigned int bucket = GetBucket(character);
-            Entry* previous = 0;
-            for (Entry* entry = m_ppBuckets[bucket]; entry != 0; entry = entry->m_pNext)
-            {
-                if (entry->m_usCharacter == character)
-                {
-                    entry->m_pGlyph = glyph;
-                    return;
-                }
-                previous = entry;
-            }
-            Entry* added = new Entry(character, glyph);
-            if (previous != 0)
-                previous->m_pNext = added;
-            else
-                m_ppBuckets[bucket] = added;
-            m_iCount++;
-        }
-        bool Remove(const unsigned short& character)
-        {
-            unsigned int bucket = GetBucket(character);
-            Entry* previous = 0;
-            for (Entry* entry = m_ppBuckets[bucket]; entry != 0; entry = entry->m_pNext)
-            {
-                if (entry->m_usCharacter == character)
-                {
-                    if (previous != 0)
-                        previous->m_pNext = entry->m_pNext;
-                    else
-                        m_ppBuckets[bucket] = entry->m_pNext;
-                    entry->m_pNext = 0;
-                    delete entry;
-                    m_iCount--;
-                    return true;
-                }
-                previous = entry;
-            }
-            return false;
-        }
-
-    private:
-        int m_iCount;                           // +0x00
-        int m_iBucketCount;                     // +0x04
-        Entry** m_ppBuckets;                    // +0x08
-    };
-
     TGUIFont();
     virtual ~TGUIFont();
     virtual TClass& GetClass() const;      // slot 0
+    virtual bool Deserialise(const PProperties* properties);        // slot 3
+    virtual bool Serialise(PProperties* properties);                // slot 4
     static TClass m_sClass;
 
 private:
@@ -178,9 +50,9 @@ public:
     void GetStringDimensions(const TWString& string, int& width, int& height) const;
     virtual TGUIFont* Clone() const;                                // slot 13
     void SetSpacing(int spacing);
-    int GetSpacing() const;
+    int GetSpacing() const { return m_iSpacing; }
     void SetFontHeight(int height);
-    int GetFontHeight() const;
+    int GetFontHeight() const { return m_iFontHeight; }
     const TPCString& GetName() const
     {
         return m_oName;
@@ -191,7 +63,7 @@ public:
     {
         m_iFontID = id;
     }
-    int GetFontID() const;
+    int GetFontID() const { return m_iFontID; }     // inline: PGUITRDisplayContext::DrawLabel has it and the next two inlined
     static void SetScale(float scaleX, float scaleY);
     static void __stdcall CharToString(unsigned short character, TCString& string);
 
@@ -201,6 +73,21 @@ protected:
 
 private:
     TGUIFont(const TGUIFont& other);
+
+    // the names of the properties of a font definition
+    static TPCString str_name;
+    static TPCString str_height;
+    static TPCString str_width;
+    static TPCString str_spacing;
+    static TPCString str_texture;
+    static TPCString str_glyph;
+    static TPCString str_kernleft;
+    static TPCString str_kernright;
+    static TPCString str_xpos;
+    static TPCString str_ypos;
+    // The characters that may not start a line, and those that may not end one (BreakStringJapanese)
+    static THashMap<unsigned short, bool, THash<unsigned short>, TEqual<unsigned short> > ms_oJpnNoPreBreakTable;
+    static THashMap<unsigned short, bool, THash<unsigned short>, TEqual<unsigned short> > ms_oJpnNoPostBreakTable;
 
     static TSortedArray<TGUIPropertySpec*, TGUIPropertySpec::Comparator>* ms_oPropertySetOrdered;
     static TArray<TGUIPropertySpec*>* ms_oPropertySet;
@@ -212,7 +99,7 @@ private:
     int m_iFontID;                              // +0x18
     TArray<short> m_oTextures;                  // +0x1C
     TNodeList<TGUITextureSection> m_oGlyphs;    // +0x2C
-    GlyphMap m_oGlyphMap;                       // +0x3C name: guess
+    THashMap<unsigned short, TGUIFontGlyph*, THash<unsigned short>, TEqual<unsigned short> > m_oGlyphMap;   // +0x3C name: guess
     int m_iFontHeight;                          // +0x48
     int m_iSpacing;                             // +0x4C
 
@@ -220,6 +107,7 @@ public:
     void AddGlyph(TGUIFontGlyph* glyph);
     void RemoveGlyph(TGUIFontGlyph* glyph);
     void AddTexture(short texture);
+    void CleanupTextures();
     void RemoveTexture(short texture);
     static bool __stdcall StringToChar(const TCString& string, unsigned short& character);
     void BreakString(const TWString& string, TGUIFormattedText* text, TGUIAlignment alignment, const TGUIColour& colour, int& width,

@@ -54,10 +54,6 @@ float AParkTime::GetTotalGameDays() const
     return m_fTotalParkTime * g_8b2cf4;
 }
 
-bool AParkTime::IsNewQuarterSecond()
-{
-    return m_fQuarterSecondTimer >= 0.25f;
-}
 
 bool AParkTime::IsNewSecond()
 {
@@ -106,7 +102,7 @@ bool AParkTime::Serialise(ASaveData& data)
         data.PutValue("TotalParkTime", m_fTotalParkTime);
         data.PutValue("CurrentGameYear", 2000);
         data.PutValue("CurrentGameMonth", 0);
-        data.PutValue("CalMonthChange", AParkManager::GAMEMONTHS_TO_ACTUALSECONDS + m_fTotalParkTime);
+        data.PutValue("CalMonthChange", m_fTotalParkTime + AParkManager::GAMEMONTHS_TO_ACTUALSECONDS);
         data.PutValue("NewMonth", false);
         data.PutValue("SecondTime", m_fSecondTimer);
     }
@@ -148,7 +144,7 @@ void AParkTime::UpdateCalander()
         m_uiMonth = 0;
         m_uiYear++;
     }
-    m_fCalMonthChange = AParkManager::GAMEMONTHS_TO_ACTUALSECONDS + m_fTotalParkTime;
+    m_fCalMonthChange = m_fTotalParkTime + AParkManager::GAMEMONTHS_TO_ACTUALSECONDS;
     CalendarEvent event;
     event.m_iMonth = m_uiMonth;
     event.m_iYear = m_uiYear;

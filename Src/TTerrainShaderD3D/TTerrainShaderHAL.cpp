@@ -15,6 +15,11 @@ TTerrainShaderHAL* TTerrainMaterialHAL::GetShader()
     return static_cast<TTerrainShaderHAL*>(m_pShader);
 }
 
+TRenderD3DInterface* TTerrainMaterialHAL::GetRenderer() const
+{
+    return static_cast<TRenderD3DInterface*>(m_pRenderer);
+}
+
 bool TTerrainMeshHAL::RenderDecal(TTerrainDecal*)
 {
     return true;
@@ -346,6 +351,23 @@ TObject* __stdcall TTerrainMaterialHAL::CreateObjectInPlace(void* p)
 TObject* __stdcall TTerrainMaterialHAL::CreateObject()
 {
     return new TTerrainMaterialHAL;
+}
+
+void TTerrainShaderHAL::DestroyTextureRenderTargets()
+{
+    for (int i = 0; i < 5; i++) {
+        if (m_apEnvMapSurfaces[i] != 0) {
+            SAFE_RELEASE(m_apEnvMapSurfaces[i]);
+            m_apEnvMapSurfaces[i] = 0;
+        }
+        if (m_apEnvMapTextures[i] != 0) {
+            SAFE_RELEASE(m_apEnvMapTextures[i]);
+            m_apEnvMapTextures[i] = 0;
+        }
+    }
+    if (m_unk334 != 0) {
+        SAFE_RELEASE_CLEAR(m_unk334);
+    }
 }
 
 } // namespace Toshi

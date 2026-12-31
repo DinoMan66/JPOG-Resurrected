@@ -26,3 +26,28 @@ bool AScriptMoveManager::Serialise(ASaveData& data)
     }
     return true;
 }
+
+bool AScriptMoveManager::Deserialise(ASaveData& data)
+{
+    ClearTransitions();
+    data.StartSubSection("PtrArray");
+    int count = 0;
+    data.GetValue("ArrayLength", count);
+    for (int i = 0; i < count; i++)
+    {
+        ACameraMove::Transition* transition = 0;
+        bool isNull;
+        data.GetValue("IsNull", isNull);
+        if (!isNull)
+        {
+            Toshi::TCString className;
+            data.GetValue("ClassName", className);
+            transition = static_cast<ACameraMove::Transition*>(
+                Toshi::TClass::Find(className.GetString(0), &ACameraMove::Transition::m_sClass)->CreateObject());
+            data.f512720(transition);
+        }
+        m_oTransitions.Add(transition);
+    }
+    data.EndSubSection("PtrArray");
+    return true;
+}

@@ -39,6 +39,7 @@ public:
 public:
     static void __stdcall SetFadeData(Toshi::TGFXFileInstanceObject* instance, Type type);
     static void __stdcall SetFadeData(AAnimatableObject* object, Type type);
+    static void __stdcall LoadFadeData(int detail);
 };
 
 #endif

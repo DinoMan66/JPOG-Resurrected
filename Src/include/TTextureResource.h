@@ -48,8 +48,10 @@ public:
         return (TTextureResource*)renderer->CreateResource(TClass::Find("TTextureResourceHAL", 0), name, parent);
     }
 
-protected:
+public:
     ADDRESSMODE                 m_eAddressMode;     // +0x30
+
+protected:
     unsigned int                m_uiCreateFlags;    // +0x34
     TTextureFactory::NameEntry* m_pNameEntry;       // +0x38
 

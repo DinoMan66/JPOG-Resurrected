@@ -62,3 +62,26 @@ Newest last. Protected tools change only through `anticheat.py trial/accept`; fr
   memory and string housekeeping is ignored, offsets are compared only in functions of up to 40 instructions, GLOBALS is gone and
   compiler-limited functions are skipped. Same source, PGUICore and TGuiInterface: of 82 new functions that matched it wrongly named 20
   before and 0 now; of 50 new ones that did not match it named 24 before and 7 now. Source of 2026-12-13: 38 of 9,088 verified functions named (0.4%).
+- 2026-12-25 **precheck.py** (free): more Windows and Direct3D names in its stub headers. Still missing: the OSVERSIONINFO names (TKernelInterfaceInfo.cpp).
+- 2026-12-25 **precheck.py** (free): the three false patterns of rounds 977-982 are fixed (jump tables read as slots, one-sided slots, calls inside
+  a callee we cannot resolve). Re-measured: 0 of 82 new matches named wrongly, 30 of 9,144 old ones (0.3%). If fewer than half of its
+  warnings are real in the next session as well, keep only the compile check.
+- 2026-12-25 **next.py** (free): the 10-byte float spill (`fstp xword [esp+n]`) also counts as a sign of `-Op`; 20 of 10,898 matched functions have any sign.
+- 2026-12-25 **precheck.py** (free, session of rounds 983-988): calls through the SafeDisc stub are no longer reported, and a helper without a name that
+  both sides call is not opened up. Stub headers: strrchr, GlobalAlloc, GlobalFree. Still missing: wide-character functions, LARGE_INTEGER::LowPart.
+- 2026-12-26 **precheck.py** (free): only the compile check by default; the comparison of calls, slots and offsets is behind `--calls`. In rounds
+  983-988 only 6 of its 16 warnings were real (38%, as in rounds 977-982).
+- 2026-12-26 **next.py** (free): `jcc L; jmp L2; L:` and `fchs; fadd` count as signs of `-Op`. With all signs: 23 of 10,974 matched SimJP functions
+  have one, 1,244 of 1,552 unwritten ones. The 16 new SimJP functions of round 989 that all missed had these two.
+- 2026-12-26 **srcsum.py** (free, new): sha1 and size of every file under Src\, so a session can see which files differ from its copy.
+- 2026-12-29 **collect_delete.py / .bat** (free, new, asked for by the user): moves the files named in `_delete\LIST.txt` out of the project into
+  `_delete\`. It is the one free tool that takes files out of Src\; it never writes or changes any there.
+- 2026-12-29 **icc6test.py** (free, new): the ICC 6.0 test. Tested with a stand-in compiler only (5 planted fixes and 7 planted breaks all found, no
+  others); not run with ICC 6.0 yet: it needs Intel's unmodified icl.exe and a licence file, and stops when icl.exe differs from icl.exe.bak.
+- 2026-12-30 **precheck.py** (free): the stub of stdio.h knows fopen, fread and fclose.
+- 2026-12-30 **lostdefs.py** (free, new): matched functions without a definition in the build. Tested on round 1019 (15 rows) and 1020 (7 more, all from one
+  overwritten file).
+- 2026-12-31 **next.py** (free): the signs of -Op follow the comparison with all matched SimJP functions: fnstcw / fldcw with `fistp qword` no longer counts (an
+  ordinary conversion to unsigned int); new are `fdiv` by a constant, a store-and-reload or `fchs` + `fadd` with a few instructions in between, and
+  `jcc L; jmp X` with alignment padding between the jmp and L.
+- 2026-12-31 **shapecmp.py** (free, new): compares the test shapes of a Var file with the original. It gives no verdicts.

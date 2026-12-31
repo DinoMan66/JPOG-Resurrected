@@ -15,6 +15,7 @@ class ALocator;
 class AParticles
 {
 public:
+    AParticles();
     virtual ~AParticles();
     virtual void Initialize();
     virtual void Deinitialize();
@@ -57,15 +58,21 @@ protected:
 class AAvoidanceBeconParticles : public AParticles
 {
 public:
+    AAvoidanceBeconParticles();
+    virtual ~AAvoidanceBeconParticles();
     virtual void vf17();
     virtual void vf18();
     virtual void vf19();
     virtual void vf20(bool waterSplash);                      // name: caller (only CreateWaterSplashParticles calls it)
+
+    /* 0x1C */ unsigned char m_unk1C[0x50];
 };
 
 class AFireParticles : public AParticles
 {
 public:
+    AFireParticles();
+    virtual ~AFireParticles();
     void SetStartColour(const float* colour)
     {
         m_afStartColour[0] = colour[0];
@@ -91,11 +98,18 @@ public:
 
 class ASmokeParticles : public AParticles
 {
+public:
+    ASmokeParticles();
+    virtual ~ASmokeParticles();
+
+    /* 0x1C */ unsigned char m_unk1C[0x88];
 };
 
 class ASplashParticles : public AParticles
 {
 public:
+    ASplashParticles();
+    virtual ~ASplashParticles();
     virtual void vf17(const Toshi::TVector3& direction);    // name of the parameter: caller (CreateSplashParticles)
     virtual void vf18(float a);
     virtual void vf19(float a);
@@ -126,23 +140,34 @@ public:
     /* 0xC0 */ float m_unkC0;
     /* 0xC4 */ float m_unkC4;
     /* 0xC8 */ float m_unkC8;
+    /* 0xCC */ unsigned char m_unkCC[0x24];
 };
 
 class AButterflyParticles : public AParticles
 {
+public:
+    AButterflyParticles();
+    virtual ~AButterflyParticles();
+
+    /* 0x1C */ unsigned char m_unk1C[0xB4];
 };
 
 class ACloudParticles : public AParticles
 {
 public:
+    ACloudParticles();
+    virtual ~ACloudParticles();
     /* 0x1C */ unsigned char m_unk1C[0x50];
-    /* 0x6C */ const Toshi::TVector3* m_pUnk6C;
+    /* 0x6C */ float m_fFarDistance;              // name: caller (AWeatherManager::ReInit, 70 before the far clip plane)
     /* 0x70 */ float m_unk70;
+    /* 0x74 */ unsigned char m_unk74[0x48];
 };
 
 class AElectricFenceParticles : public AParticles
 {
 public:
+    AElectricFenceParticles();
+    virtual ~AElectricFenceParticles();
     void f6b52c0(int kind);
 
     /* 0x1C */ int m_unk1C;
@@ -151,28 +176,42 @@ public:
 
 class AFireDisasterParticles : public AParticles
 {
+public:
+    AFireDisasterParticles();
+    virtual ~AFireDisasterParticles();
+
+    /* 0x1C */ unsigned char m_unk1C[0x148];
 };
 
 class ALandModelParticles : public AParticles
 {
 public:
+    ALandModelParticles();
+    virtual ~ALandModelParticles();
     void f6ba020(ARoadPoint* roadPoint);
+
+    /* 0x1C */ unsigned char m_unk1C[0xB8];
 };
 
 class ALensFlareGroupParticles : public AParticles
 {
 public:
+    ALensFlareGroupParticles();
+    virtual ~ALensFlareGroupParticles();
     void f6bb4d0(int type, unsigned char index);
 
     /* 0x1C */ unsigned char m_unk1C[0x30];
     /* 0x4C */ int m_unk4C;
     /* 0x50 */ int m_unk50;
     /* 0x54 */ float m_unk54;
+    /* 0x58 */ unsigned char m_unk58[0x24];
 };
 
 class ALensFlareLocatorParticles : public AParticles
 {
 public:
+    ALensFlareLocatorParticles();
+    virtual ~ALensFlareLocatorParticles();
     virtual void vf17();
     virtual void vf18(AUnit* owner);
 
@@ -192,43 +231,115 @@ public:
     /* 0x20 */ int m_iFadingOut;
     /* 0x24 */ unsigned char m_unk24[0x24];
     /* 0x48 */ float m_fFadeSpeed;
+    /* 0x4C */ unsigned char m_unk4C[0x2C];
 };
 
 class ADebrisParticles : public AParticles
 {
 public:
+    ADebrisParticles();
+    virtual ~ADebrisParticles();
     void f6b3b00(int kind);
     void f6b3bb0(const Toshi::TVector3& direction, float a);
 
     /* 0x1C */ unsigned char m_unk1C[0x40];
     /* 0x5C */ Toshi::TVector3 m_oUnk5C;
     /* 0x68 */ Toshi::TVector3 m_oUnk68;
+    /* 0x74 */ unsigned char m_unk74[0x44];
 };
 
 class AMistParticles : public AParticles
 {
 public:
+    AMistParticles();
+    virtual ~AMistParticles();
     virtual void vf17(float a, float b, float c);
+
+    /* 0x1C */ unsigned char m_unk1C[0xD0];
 };
 
 class APuffCloudParticles : public AParticles
 {
 public:
+    APuffCloudParticles();
+    virtual ~APuffCloudParticles();
     void f6c0b40(bool enabled);
+
+    /* 0x1C */ unsigned char m_unk1C[0xBC];
 };
 
 class ALensFlareParticles : public AParticles
 {
+public:
+    ALensFlareParticles();
+    virtual ~ALensFlareParticles();
+
+    /* 0x1C */ unsigned char m_unk1C[0x44];
 };
 
 class AMusterPulseParticles : public AParticles
 {
+public:
+    AMusterPulseParticles();
+    virtual ~AMusterPulseParticles();
+
+    /* 0x1C */ unsigned char m_unk1C[0x70];
 };
 
 class ATornadoParticles : public AParticles
 {
 public:
+    ATornadoParticles();
+    virtual ~ATornadoParticles();
     void f6cb440(AUnit* unit);
+
+    /* 0x1C */ unsigned char m_unk1C[0x9C];
+};
+
+// names of the next five: export (the return types of AParticleSystem's Create functions)
+class ASparkParticles : public AParticles
+{
+public:
+    ASparkParticles();
+    virtual ~ASparkParticles();
+
+    /* 0x1C */ unsigned char m_unk1C[0xE0];
+};
+
+class ABloodParticles : public AParticles
+{
+public:
+    ABloodParticles();
+    virtual ~ABloodParticles();
+
+    /* 0x1C */ unsigned char m_unk1C[0xF8];
+};
+
+class AFlyingModelParticles : public AParticles
+{
+public:
+    AFlyingModelParticles();
+    virtual ~AFlyingModelParticles();
+
+    /* 0x1C */ unsigned char m_unk1C[0xB4];
+};
+
+class AFishParticles : public AParticles
+{
+public:
+    AFishParticles();
+    virtual ~AFishParticles();
+
+    /* 0x1C */ unsigned char m_unk1C[0xC8];
+};
+
+class ASwarmParticles : public AParticles
+{
+public:
+    ASwarmParticles();
+    virtual ~ASwarmParticles();
+
+    /* 0x1C */ unsigned char m_unk1C[0x90];
 };
 
 #endif

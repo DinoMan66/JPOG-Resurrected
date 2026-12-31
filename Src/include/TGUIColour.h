@@ -28,7 +28,17 @@ public:
         m_ucGreen = green;
         m_ucBlue = blue;
     }
+#ifdef TGUIINTERFACE_EXPORTS
     TGUIColour(float red, float green, float blue, float alpha);            // components in 0..1
+#else   // no other module imports it: SimJP has it inline (AUnitSelection::SetSelectionColour)
+    TGUIColour(float red, float green, float blue, float alpha)
+    {
+        m_ucAlpha = static_cast<unsigned char>(255.0f * alpha);
+        m_ucRed = static_cast<unsigned char>(255.0f * red);
+        m_ucGreen = static_cast<unsigned char>(255.0f * green);
+        m_ucBlue = static_cast<unsigned char>(255.0f * blue);
+    }
+#endif
     TGUIColour(unsigned int argb, FormatARGB format);
     TGUIColour(unsigned int abgr, FormatABGR format);
 #ifdef TGUICOLOUR_IMPLICIT_COPY    // SimJP copies the four bytes inline
@@ -52,14 +62,52 @@ public:
         return *this;
     }
     bool operator==(const TGUIColour& other);
+#ifdef TGUICOLOUR_COMPARE_INLINED   // TGUIElement::Serialise has both of them inlined
+    bool operator!=(const TGUIColour& other)
+    {
+        return *(const unsigned int*)this != *(const unsigned int*)&other;
+    }
+    unsigned int GetARGB() const
+    {
+        return (m_ucAlpha << 24) | (m_ucRed << 16) | (m_ucGreen << 8) | m_ucBlue;
+    }
+#else
     bool operator!=(const TGUIColour& other);
+    unsigned int GetARGB() const;
+#endif
+#ifdef TGUICOLOUR_MODULATE_INLINED  // TGUIElement::Paint has it inlined
+    TGUIColour& operator*=(const TGUIColour& other)
+    {
+        m_ucAlpha = (other.m_ucAlpha * m_ucAlpha) >> 8;
+        m_ucRed = (other.m_ucRed * m_ucRed) >> 8;
+        m_ucGreen = (other.m_ucGreen * m_ucGreen) >> 8;
+        m_ucBlue = (other.m_ucBlue * m_ucBlue) >> 8;
+        return *this;
+    }
+#else
     TGUIColour& operator*=(const TGUIColour& other);                        // channel-wise modulate
+#endif
 
     void SetAlpha(float alpha);
-    unsigned int GetARGB() const;
+    void SetAlpha(unsigned char alpha) { m_ucAlpha = alpha; }      // name: guess (inlined in the components' Paint)
+    void SetARGB(unsigned int argb)         // name: guess (TGUIElement::Deserialise has it inlined)
+    {
+        Set(argb >> 24, argb >> 16, argb >> 8, argb);
+    }
+    void Set(unsigned char alpha, unsigned char red, unsigned char green, unsigned char blue)     // name: guess
+    {
+        m_ucRed = red;
+        m_ucGreen = green;
+        m_ucBlue = blue;
+        m_ucAlpha = alpha;
+    }
     unsigned int GetABGR() const;
     unsigned int GetPlatformColour() const;
     void Get(float& alpha, float& red, float& green, float& blue) const;    // components in 0..1
+
+    void SetRed(unsigned char red) { m_ucRed = red; }                       // names: guess (the constructor of APlayerInfo)
+    void SetGreen(unsigned char green) { m_ucGreen = green; }
+    void SetBlue(unsigned char blue) { m_ucBlue = blue; }
 
     // names: guess (PGUITRDisplayContext::PushModulateColour has them inlined)
     unsigned char GetAlpha() const { return m_ucAlpha; }

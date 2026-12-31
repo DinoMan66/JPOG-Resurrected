@@ -31,6 +31,7 @@ public:
 
 private:
     friend class ACommonBuildingComponent;
+    friend class ADemolishState;
 
     /* 0x04 */ int m_iCapacity;
     /* 0x08 */ int m_iMaxHealth;

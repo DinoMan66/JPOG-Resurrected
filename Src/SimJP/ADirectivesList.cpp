@@ -69,3 +69,8 @@ bool ADirectivesList::NewDirective(unsigned int type)
     m_oList.InsertHead(node);
     return true;
 }
+
+ADirectivesList::ADirectivesList()
+{
+    m_unk14.InsertTail(new ADirectiveNode);
+}

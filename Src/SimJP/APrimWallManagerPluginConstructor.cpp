@@ -2,6 +2,6 @@
 #include "APrimPlugins.h"
 
 APrimWallManagerPlugin::APrimWallManagerPlugin()
-    : m_unk208(0)
+    : m_pWallManager(0)
 {
 }

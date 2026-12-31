@@ -24,7 +24,9 @@ class ASoma : public Toshi::TObject
 
 public:
     float ComputeDeltaError(float target);
+    float ComputeActivationSum();
     ASoma();
+    virtual ~ASoma();
     float GetError();
     float SetError(float error);
     float GetActivation();
@@ -48,6 +50,9 @@ public:
 
 public:
     void DeleteOutputAxons();
+
+public:
+    void AdjustInputWeights(float rate, float momentum);
 };
 
 #endif

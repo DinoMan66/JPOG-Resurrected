@@ -15,6 +15,7 @@ using Toshi::TObject;
 #include "TQList.h"
 #include "TDateTime.h"
 #include "PPropertyValue.h"
+#include "TMap.h"
 
 class AUnitComponent;
 class AEnclosureAnalyser;
@@ -54,6 +55,28 @@ class Transition;
 
 class AFossilHuntGroundSet;
 class AFossilHuntRegion;
+class ABuildingAnimation;
+class ACleanerControllerList;
+class ARangerControllerList;
+class AActualStaffControllerList;
+class ARoadNetwork;
+class AParkTime;
+class AParkInfo;
+class APlayerInfo;
+class ACorporateInfo;
+class ADNAManager;
+class AResearchManager;
+class AAwardManager;
+class AFossilHuntManager;
+class AWallManager;
+class APhotoAlbum;
+class ATriggerManager;
+class AParkEventSystem;
+class AWeatherManager;
+class AMiniGameController;
+class AParkStatistics;
+class AScriptMoveManager;
+class ARootTask;
 
 class __declspec(dllexport) ASaveData : public Toshi::TObject
 {
@@ -63,6 +86,7 @@ public:
     virtual ~ASaveData();
 
 public:
+    bool Deserialise();
     ASaveData(bool unk = false);   // CreateObject passes 0
 
     // Copies of the object templates for the animation links of a safari point. Not exported, names unknown.
@@ -73,6 +97,8 @@ public:
     // Copies of the object templates for the game and mission controllers. Not exported, names unknown.
     bool f47d860(AGameController* controller);    // writes the game controller
     bool f47d7d0(AMissionController* controller); // writes the mission controller
+    bool f47d740(AGameController* controller);    // reads the game controller
+    bool f47d6b0(AMissionController* controller); // reads the mission controller
 
     // Copies of the object templates for an enclosure analyser. Not exported, names unknown.
     bool f4f7820(AEnclosureAnalyser& analyser);
@@ -85,8 +111,59 @@ public:
     bool f4a29f0(AUnitIcons* icons);              // writes the icons
 
     // Copies of the object templates for the parts of the game controller and the active camera. Not exported, names unknown.
+    bool f483160(ARootTask* rootTask);            // reads the root task
     bool f472d90(AParkManager* parkManager);      // write the object
     bool f472d00(ACameraManager* cameraManager);
+    // Copies of the object template for the parts of the park (AParkManager::Serialise). Not exported, names unknown.
+    bool f5d3cf0(ACleanerControllerList* object);
+    bool f5d3c60(ARangerControllerList* object);
+    bool f5d3bd0(AActualStaffControllerList* object);
+    bool f5d3b40(ARoadNetwork* object);
+    bool f5d3ab0(AParkTime* object);
+    bool f5d3a20(AParkInfo* object);
+    bool f5d3990(APlayerInfo* object);
+    bool f5d3900(ACorporateInfo* object);
+    bool f5d3870(ADNAManager* object);
+    bool f5d37e0(AResearchManager* object);
+    bool f5d3750(AAwardManager* object);
+    bool f5d36c0(AFossilHuntManager* object);
+    bool f5d3630(AWallManager* object);
+    bool f5d35a0(APhotoAlbum* object);
+    bool f5d3510(ATriggerManager* object);
+    bool f5d3480(AParkEventSystem* object);
+    bool f5d33f0(AWeatherManager* object);
+    bool f5d3360(AMiniGameController* object);
+    bool f5d32d0(AParkStatistics* object);
+    bool f5d3240(AScriptMoveManager* object);
+    // The same for reading them back (AParkManager::Deserialise)
+    bool f5d31b0(ACleanerControllerList* object);
+    bool f5d3120(ARangerControllerList* object);
+    bool f5d3090(AActualStaffControllerList* object);
+    bool f5d3000(ARoadNetwork* object);
+    bool f5d2f70(AParkTime* object);
+    bool f5d2ee0(AParkInfo* object);
+    bool f5d2e50(APlayerInfo* object);
+    bool f5d2dc0(ACorporateInfo* object);
+    bool f5d2d30(ADNAManager* object);
+    bool f5d2ca0(AResearchManager* object);
+    bool f5d2c10(AAwardManager* object);
+    bool f5d2b80(AFossilHuntManager* object);
+    bool f5d2af0(AWallManager* object);
+    bool f5d2a60(APhotoAlbum* object);
+    bool f5d29d0(ATriggerManager* object);
+    bool f5d2940(AParkEventSystem* object);
+    bool f5d28b0(AWeatherManager* object);
+    bool f5d2820(AMiniGameController* object);
+    bool f5d2790(AParkStatistics* object);
+    bool f5d2700(AScriptMoveManager* object);
+    bool f472be0(AParkManager* parkManager);      // read the object
+    bool f472b50(ACameraManager* cameraManager);
+    bool f472ac0(AUnitManager* unitManager);
+    // Copies of the object template for a dig site and a building animation. Not exported, names unknown.
+    bool f594a70(AFossilHuntRegion* digSite);
+    bool f5949e0(AFossilHuntRegion* digSite);      // reads the dig site
+    bool f4c97c0(ABuildingAnimation* animation);
+    bool f4c9670(ABuildingAnimation* animation);   // reads the animation when its section is there
     // An object of any class in a section that has the name of its class. names: guess
     template <class T>
     void PutObject(T& object)
@@ -116,6 +193,14 @@ public:
     void f5cbd20(AHeadOfficePerformanceData* data);
     bool f50d1a0(ACamera* camera);
     bool f50d110(ACamera* camera);                // reads the camera
+
+    // Copies of the object and list templates for the photographs (APhotoAlbum::Deserialise). Not exported, names unknown.
+    template <class T>
+    bool f5c0340(T* photo);                                 // reads a photograph
+    template <class T>
+    bool f5c0060(Toshi::TNodeList<T>& list);                // reads the list of photographs
+    template <class T>
+    bool f5bfd80(Toshi::TNodeList<T>& list);                // reads the list of objectives
 
     // Copies of the object templates for a dinosaur species. Not exported, names unknown.
     bool f600100(ADinoInfo* info);                // reads the species
@@ -177,7 +262,10 @@ private:
     class OuterSection : public Toshi::TNodeList<OuterSection>::TNode
     {
     public:
-        OuterSection() {}
+        OuterSection()
+            : m_itCurValue(0)
+        {
+        }
         ~OuterSection() {}
 
         /* 0x0C */ Toshi::TQList<PProperties::PProperty>::Iterator m_itCurValue;
@@ -209,9 +297,12 @@ private:
     static Toshi::TPCString sm_psLocalTime2;
     static Toshi::TPCString sm_psFreePlay;
     static Toshi::TPCString sm_psNumBinarySubFiles;
+    static bool sm_bInitialisedStatics;                         // names: guess (Open and CreateNew fill the names on first use)
+    static void InitialiseStatics();
 
 public:
     bool CreateNull(int unk1, int unk2, const Toshi::TCString& name);
+    bool Open(const Toshi::TCString& directory, const Toshi::TCString& fileName, const Toshi::TWString& name);
     bool WriteHeaderBlock();
     bool ReadHeaderBlock();
     bool WriteClassBlock();
@@ -258,7 +349,8 @@ private:
     /* 0x48 */ Toshi::TNodeList<OuterSection> m_oOuterSections; // name: caller (StartSubSection)
     /* 0x58 */ PProperties* m_pProperties;
     /* 0x5C */ Toshi::TQList<PProperties::PProperty>::Iterator m_itCurValue;
-    /* 0x60 */ unsigned char m_unk60[0x14];                     // the versions of the classes, by class name
+    /* 0x60 */ bool m_unk60;
+    /* 0x64 */ Toshi::TMap<Toshi::TPCString, unsigned int, Toshi::TComparator<Toshi::TPCString> > m_oClassVersions;    // names: function (GetClassVersion)
     /* 0x74 */ Toshi::TFile* m_pNullFile;                       // measures the save; name: caller (CreateNull)
     /* 0x78 */ Toshi::TFile* m_pFile;
     /* 0x7C */ int m_iGameYear;                                 // name: string "GameYear"
@@ -304,6 +396,19 @@ public:
         }
         GetValue(name, value);
     }
+    void GetValue(const char* name, Toshi::TPCString& value, const Toshi::TPCString& defaultValue)
+    {
+        // Text save files may lack a label: keep the default then.
+        if (!m_eFileType) {
+            if (IsLabelValid(name)) {
+                GetValue(name, value);
+                return;
+            }
+            value = defaultValue;
+            return;
+        }
+        GetValue(name, value);
+    }
     void GetValue(const char* name, bool& value, bool defaultValue)
     {
         // Text save files may lack a label: keep the default then.
@@ -318,6 +423,32 @@ public:
         GetValue(name, value);
     }
     void GetValue(const char* name, float& value, float defaultValue)
+    {
+        // Text save files may lack a label: keep the default then.
+        if (!m_eFileType) {
+            if (IsLabelValid(name)) {
+                GetValue(name, value);
+                return;
+            }
+            value = defaultValue;
+            return;
+        }
+        GetValue(name, value);
+    }
+    void GetValue(const char* name, unsigned char& value, unsigned char defaultValue)
+    {
+        // Text save files may lack a label: keep the default then.
+        if (!m_eFileType) {
+            if (IsLabelValid(name)) {
+                GetValue(name, value);
+                return;
+            }
+            value = defaultValue;
+            return;
+        }
+        GetValue(name, value);
+    }
+    void GetValue(const char* name, signed char& value, signed char defaultValue)
     {
         // Text save files may lack a label: keep the default then.
         if (!m_eFileType) {

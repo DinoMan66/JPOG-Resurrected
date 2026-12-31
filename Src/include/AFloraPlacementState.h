@@ -43,8 +43,16 @@ private:
 
     void UpdateCursor();
     void UpdateContextButtons();
+    bool PlaceFlora(AGUICommands::eSimJPCommandEnum command);
     void RefreshSteerManager(unsigned int x, unsigned int z);
     bool PayForTree(int cost);
+
+    enum TREETYPE
+    {
+        TREETYPE_PALEO,                         // names: caller (PlaceFlora: the commands of the two buttons)
+        TREETYPE_MODERN
+    };
+    void PlaceTrees(unsigned int x, unsigned int z, TREETYPE type);
 
     static bool sm_bPaleo;
 
@@ -52,7 +60,7 @@ private:
     /* 0x68 */ Toshi::TTerrainDecal* m_apDecals[3][3];  // name: caller (OnDeactivate destroys them)
     /* 0x8C */ int m_aiUnk8C[3][3];
     /* 0xB0 */ int m_aiUnkB0[3][3];
-    /* 0xD4 */ int m_iUnkD4;
+    /* 0xD4 */ int m_iBrushSize;                 // name: guess (1 to 3; ProcessInput changes it)
     /* 0xD8 */ Toshi::TLString m_strUnkD8;
     /* 0xDC */ Toshi::TLString m_strUnkDC;
 

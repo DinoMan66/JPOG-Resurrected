@@ -52,3 +52,13 @@ AInputMap::Property AInputMap::FindProperty(const Toshi::TPCString& name) const
     }
     return static_cast<Property>(-1);
 }
+
+// The label is for the player, the name is the one the settings use
+void AInputMap::AddInputName(int doodad, int labelID, const char* name)
+{
+    Toshi::TLString label = Toshi::TSystem::GetLocale()->Get(labelID);
+    Toshi::TPCString pooledName = Toshi::TSystem::GetCStringPool()->Get(name);
+    m_oDoodadLabels.Insert(doodad, label);
+    m_oDoodadNames.Insert(doodad, pooledName);
+    m_oNamedDoodads.Insert(pooledName, doodad);
+}

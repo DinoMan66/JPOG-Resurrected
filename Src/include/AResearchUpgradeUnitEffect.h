@@ -4,7 +4,10 @@
 #include "AResearchEffect.h"
 #include "TPString.h"
 
+class AResearchItem;
+class AResearchManager;
 class AUnitFactoryUnitType;
+class PPropertyValue;
 namespace Toshi
 {
 class TGUITextureSection;
@@ -20,6 +23,7 @@ class AResearchUpgradeUnitEffect : public AResearchEffect
 public:
     __declspec(dllexport) AResearchUpgradeUnitEffect() {}
     __declspec(dllexport) virtual ~AResearchUpgradeUnitEffect() {}
+    static AResearchEffect* __stdcall Create(const PPropertyValue* value, AResearchItem* item, AResearchManager* manager);
     __declspec(dllexport) Toshi::TGUITextureSection* GetIcon() const
     {
         return m_pIcon;

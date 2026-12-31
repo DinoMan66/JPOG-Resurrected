@@ -5,7 +5,7 @@
 
 bool AWeatherForecastPopup::OnUpdate(float deltaTime)
 {
-    if (m_eShownWeather != AParkManager::GetWeatherManager()->m_eCurrentWeather)
+    if (m_eShownWeather != AParkManager::GetWeatherManager()->GetCurrentWeather())
     {
         UpdateAllLabels();
     }

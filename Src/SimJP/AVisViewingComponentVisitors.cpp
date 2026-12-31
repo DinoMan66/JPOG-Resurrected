@@ -130,3 +130,18 @@ void AVisViewingComponent::AddUserToList(AUnit& unit)
     m_aoUsers[m_iNumUsers] = unit.m_oProxy;
     m_iNumUsers++;
 }
+
+// The last user takes the free place
+void AVisViewingComponent::RemoveUserFromList(int index)
+{
+    if (m_iNumUsers > 1)
+    {
+        m_aoUsers[index] = m_aoUsers[m_iNumUsers - 1];
+        m_aoUsers[m_iNumUsers - 1] = 0;
+    }
+    else
+    {
+        m_aoUsers[0] = 0;
+    }
+    m_iNumUsers--;
+}

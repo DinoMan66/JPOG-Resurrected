@@ -10,7 +10,7 @@ void ATreeAnalyserComponent::LoadAnalyserSettings()
     PPropertyReader reader;
     PProperties settings;
     Toshi::TCStringPool* pool = Toshi::TSystem::GetCStringPool();
-    if (!reader.Load(Toshi::TCString("Data/PhtScore.ini"), settings))
+    if (reader.Load(Toshi::TCString("Data/PhtScore.ini"), settings) == false)
     {
         return;
     }

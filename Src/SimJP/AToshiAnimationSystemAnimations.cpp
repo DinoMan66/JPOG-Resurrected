@@ -265,9 +265,12 @@ bool AToshiAnimationSystem::LoadAnimations(AModelInstanceData* instance, const T
     }
     Toshi::TSkeleton* skeleton = instance->GetSequence()->GetGFXFile()->GetModel()->GetSkeleton();
     int count = skeleton->m_iSequenceCount;
-    for (int i = 0; i < count; i++)
+    int i = 0;
+    while (i < count)
     {
-        objectType->AddAnimation(skeleton->GetSequence(i)->GetResourceName().GetName(), i + 1);
+        Toshi::TSkeletonSequence* sequence = skeleton->GetSequence(i);
+        i++;                // the numbers of the animations start at 1
+        objectType->AddAnimation(sequence->GetResourceName().GetName(), i);
     }
     return true;
 }
@@ -287,11 +290,8 @@ bool AToshiAnimationSystem::LoadKeyFrameLibrary(int library)
     Toshi::TCString fileName;
     fileName.Format("Data/Models/%s.tkl", sm_aszKeyFrameLibraryNames[keyframeLibrary]);
     m_apKeyframeLibraries[keyframeLibrary] = renderer->GetKeyframeLibraryManager().LoadLibrary(fileName.GetString(0));
-    if (m_apKeyframeLibraries[keyframeLibrary])
-    {
-        return true;
-    }
-    return false;
+    bool loaded = m_apKeyframeLibraries[keyframeLibrary] != 0 ? true : false;
+    return loaded;
 }
 
 bool AToshiAnimationSystem::UnLoadKeyFrameLibrary(int library)

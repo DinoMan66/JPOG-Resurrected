@@ -24,8 +24,8 @@ public:
         /* 0x04 */ TSpriteMaterial* m_pMaterial;       // name: caller (InitializeVideoResource)
         /* 0x08 */ float m_fLeft;
         /* 0x0C */ float m_fTop;
-        /* 0x10 */ float m_fWidth;
-        /* 0x14 */ float m_fHeight;
+        /* 0x10 */ float m_fRight;
+        /* 0x14 */ float m_fBottom;
         /* 0x18 */ float m_fU0;
         /* 0x1C */ float m_fV0;
         /* 0x20 */ float m_fU1;

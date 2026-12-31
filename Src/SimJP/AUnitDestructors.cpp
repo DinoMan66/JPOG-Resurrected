@@ -26,6 +26,7 @@
 #include "AActualStaffControllerList.h"
 #include "AUnitArtifact.h"
 #include "AParticleSystem.h"
+#include "AParticles.h"
 #include "AApplication.h"
 #include "ARootTask.h"
 #include "AUnitNNPerception.h"

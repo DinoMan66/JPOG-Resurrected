@@ -327,12 +327,12 @@ void AVisitorInterface::ChangeThought(AVisitorData::VisitorThoughts thought)
     {
         m_ucMsgStyle = static_cast<unsigned char>(g_oTheApp.GetRootTask()->GetRandom().GetInt(0, 0x1E));
         int oldThought = m_cThought;
-        m_cThought = static_cast<signed char>(thought);
         if (m_cState)
         {
             oldThought = m_cState + 0x26;
         }
-        int newThought = static_cast<signed char>(thought);
+        m_cThought = static_cast<signed char>(thought);
+        int newThought = m_cThought;
         if (m_cState)
         {
             newThought = m_cState + 0x26;

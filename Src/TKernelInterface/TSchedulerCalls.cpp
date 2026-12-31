@@ -125,4 +125,20 @@ void TScheduler::DeleteTaskRecurse(TTask* task)
     }
 }
 
+// Walks the task, its siblings and everything below them.  Nothing is printed in this build
+void TScheduler::Debug_PrintTaskTree_Rescurse(const TTask* task, int depth) const
+{
+    const TTask* current = task;
+    while (current != 0) {
+        const TTask* next = current->Next();
+        if (next == task) {
+            next = 0;
+        }
+        if (current->Child() != 0) {
+            Debug_PrintTaskTree_Rescurse(current->Child(), depth + 1);
+        }
+        current = next;
+    }
+}
+
 } // namespace Toshi

@@ -70,4 +70,26 @@ TGenericNodeList::~TGenericNodeList()
     DeleteAll();
 }
 
+// Moves the nodes of the other list to the end of this one
+void TGenericNodeList::Append(TGenericNodeList& other)
+{
+    m_oRoot.Next();
+    TNode* last = m_oRoot.Prev();
+    TNode* otherFirst = other.m_oRoot.Next();
+    TNode* otherLast = other.m_oRoot.Prev();
+    if (other.IsEmpty() == true)
+        return;
+    Iterator it = other.Begin();
+    for (; it != other.End(); ++it)
+        it->SetList(this);
+    m_iCount += other.Count();
+    last->m_pNext = otherFirst;
+    otherFirst->m_pPrev = last;
+    otherLast->m_pNext = &m_oRoot;
+    m_oRoot.m_pPrev = otherLast;
+    other.m_iCount = 0;
+    other.m_oRoot.m_pPrev = &other.m_oRoot;
+    other.m_oRoot.m_pNext = &other.m_oRoot;
+}
+
 } // namespace Toshi

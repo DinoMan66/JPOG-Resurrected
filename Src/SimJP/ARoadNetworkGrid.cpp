@@ -24,8 +24,8 @@ bool ARoadNetwork::Create()
 
 void ARoadNetwork::DestroyRoads()
 {
-    m_unk40 = 0;
-    m_unk44 = 0;
+    m_iCurrentSquare = 0;
+    m_pCurrentPoint = 0;
     for (unsigned int i = 0; i < m_uiGridSize * m_uiGridSize; i++)
     {
         while (m_pGrid[i].Count() > 0)

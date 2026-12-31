@@ -17,6 +17,7 @@
 #include "TManagedPtr.h"
 #include "TVector.h"
 
+class AUnitFactoryUnitType;
 class ASaveData;
 class AActiveUnit;
 class AUnit;
@@ -29,6 +30,34 @@ class AGUIPicture : public Toshi::TObject, public Toshi::TRefCountBase
     TOSHI_DECLARE_CLASS(AGUIPicture)
 
 public:
+    // One texture of a picture that was cut into pieces
+    struct SplitTexture                                         // name: guess, from split_texture_count
+    {
+        SplitTexture() : m_pMaterial(0), m_pTexture(0) {}
+        ~SplitTexture();
+
+        /* 0x0 */ Toshi::TMaterial* m_pMaterial;
+        /* 0x4 */ Toshi::TResource* m_pTexture;
+    };
+
+    // One piece of the picture on the screen
+    struct SplitTile                                            // name: guess, from split_tile_count
+    {
+        SplitTile();
+        ~SplitTile();
+
+        // names: caller (Render)
+        /* 0x00 */ float m_fLeft;
+        /* 0x04 */ float m_fTop;
+        /* 0x08 */ float m_fRight;
+        /* 0x0C */ float m_fBottom;
+        /* 0x10 */ float m_fLeftU;
+        /* 0x14 */ float m_fTopV;
+        /* 0x18 */ float m_fRightU;
+        /* 0x1C */ float m_fBottomV;
+        /* 0x20 */ SplitTexture* m_pTexture;
+    };
+
     AGUIPicture();
     virtual ~AGUIPicture();
 
@@ -42,10 +71,30 @@ public:
     Toshi::TCString& GetFileName();
 
 protected:
-    /* 0x08 */ unsigned short m_unk08;
-    /* 0x0A */ unsigned short m_unk0A;
-    /* 0x0C */ void* m_unk0C;
-    /* 0x10 */ void* m_unk10;
+    // Where each piece of a picture of 512 x 448 lies             names: caller (AGUIMatLibPicture::Cache)
+    struct SplitRule
+    {
+        /* 0x00 */ float m_fLeft;
+        /* 0x04 */ float m_fRight;
+        /* 0x08 */ float m_fTop;
+        /* 0x0C */ float m_fBottom;
+        /* 0x10 */ float m_fLeftU;
+        /* 0x14 */ float m_fRightU;
+        /* 0x18 */ float m_fTopV;
+        /* 0x1C */ float m_fBottomV;
+        /* 0x20 */ int m_iTexture;
+        /* 0x24 */ int m_unk24;
+        /* 0x28 */ int m_unk28;
+    };
+
+    static const SplitRule split_rules[];
+    static const int split_tile_count;
+    static const int split_texture_count;
+
+    /* 0x08 */ unsigned short m_usNumTiles;
+    /* 0x0A */ unsigned short m_usNumTextures;
+    /* 0x0C */ SplitTile* m_pTiles;
+    /* 0x10 */ SplitTexture* m_pTextures;
     /* 0x14 */ Toshi::TCString m_oFileName;
     /* 0x1C */ Toshi::TSpriteShader* m_pShader;
 };
@@ -63,6 +112,9 @@ public:
 private:
     /* 0x20 */ int m_unk20;
     /* 0x24 */ Toshi::TCString m_oName;
+
+protected:
+    void LoadMaterialLibrary();
 
     // virtual functions in the original vtable order
 public:
@@ -105,6 +157,8 @@ public:
     void SetModelAngle(float angle);
     void SetViewAngle(float angle);
     void SetViewRadius(float radius);
+    void Load(AUnitFactoryUnitType* unitType);
+    void AddTreesToPreview(AAnimatableObject* object);
 
 protected:
     AGUIRenderModel(const AGUIRenderModel& other);

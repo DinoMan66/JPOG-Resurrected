@@ -19,6 +19,8 @@ public:
     TMatrix44& GetViewProjectionMatrix() { return m_oViewProjectionMatrix; }
     TRenderD3DInterface& GetRenderer();
 
+    friend class TRenderD3DInterface;
+
 private:
     void ComputePerspectiveProjection();
     void ComputePerspectiveFrustum();

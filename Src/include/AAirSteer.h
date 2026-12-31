@@ -10,10 +10,13 @@ class AAirSteer : public ASteer
 public:
     struct AAvoidedUnit
     {
+        AAvoidedUnit() : m_bUnk04(false), m_unk0C(0)
+        {
+        }
         AAvoidedUnit& f62d8e0(const class AProxUnit& unit);
 
         /* 0x00 */ int m_unk00;
-        /* 0x04 */ int m_unk04;
+        /* 0x04 */ bool m_bUnk04;
         /* 0x08 */ Toshi::TManagedPtr<AUnitProxy> m_oUnit;
         /* 0x0C */ int m_unk0C;
     };
@@ -29,6 +32,11 @@ public:
     virtual float GetAngularVelocity();
     virtual float GetSpeedRatio();
     virtual const ASteerTraits& GetTraits();
+
+protected:
+    void UpdateVelocity(float deltaTime);
+
+public:
     virtual void SetSpeed(float);
     virtual float GetSpeed();
     virtual void GetMovementDir(Toshi::TVector3& direction);
@@ -151,6 +159,7 @@ protected:
 public:
     virtual bool SeekConstant();
 protected:
+    Toshi::TVector3 CalcAirResistance(const Toshi::TVector3& velocity, float area, float dragCoefficient);
     virtual void StopMovement();
     virtual bool Imp_SetSpeedModifier(float);
     virtual float GetMinHeight() const = 0;

@@ -48,12 +48,13 @@ const bool AUIDMap::Exists(unsigned int uid)
 
 AUnit* AUIDMap::RetrieveTempPtr(unsigned int uid)
 {
-    Toshi::TNodeList<AUnitProxy>& bucket = m_aBuckets[uid & (NUM_BUCKETS - 1)];
+    unsigned int index = uid & (NUM_BUCKETS - 1);
+    Toshi::TNodeList<AUnitProxy>& bucket = m_aBuckets[index];
     for (Toshi::TNodeList<AUnitProxy>::Iterator it = bucket.Begin(); it != bucket.End(); ++it)
     {
         if (it->m_uiUID == uid)
         {
-            return it->m_pUnit;
+            return it->GetUnit();
         }
     }
     return 0;
@@ -77,4 +78,33 @@ void AUIDMap::DeleteProxy(AUnitProxy& proxy)
 {
     proxy.GetList()->Remove(&proxy);
     m_oFreeProxies.InsertHead(&proxy);
+}
+
+// The proxy of the number becomes the unit's; a number without one gets a new proxy
+void AUIDMap::Store(AUnit* unit, unsigned int uid, Toshi::TManagedPtr<AUnitProxy>& proxy)
+{
+    Toshi::TNodeList<AUnitProxy>& bucket = m_aBuckets[uid & (NUM_BUCKETS - 1)];
+    Toshi::TNodeList<AUnitProxy>::Iterator it = bucket.Begin();
+    for (; it != Toshi::TNodeList<AUnitProxy>::Iterator(bucket.End()); ++it)
+    {
+        if (it->m_uiUID == uid)
+        {
+            proxy = it.Get();
+            break;
+        }
+    }
+    if (it == Toshi::TNodeList<AUnitProxy>::Iterator(bucket.End()))
+    {
+        AUnitProxy* newProxy = NewProxy(bucket);
+        if (newProxy)
+        {
+            newProxy->m_pUIDMap = this;
+            newProxy->m_uiUID = uid;
+        }
+        proxy = newProxy;
+    }
+    if (proxy != 0)
+    {
+        proxy->m_pUnit = unit;
+    }
 }

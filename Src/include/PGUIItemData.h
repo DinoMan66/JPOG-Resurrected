@@ -6,6 +6,10 @@
 #define PGUIITEMDATA_H
 #include "PGUIAPI.h"
 #include "PGUIPropertyValueFactory.h"
+#ifdef PGUIITEMDATA_VALUE_CTOR_INLINED
+#include "PPropertyValue.h"
+#include "TNewDelete.h"
+#endif
 #include "TNodeList.h"
 #include "TObject.h"
 
@@ -23,19 +27,30 @@ public:
     virtual ~PGUIItemData();                    // slot 0
     virtual PGUIItemData* Clone() const;        // slot 1
 
-#ifdef PGUICORE_EXPORTS
+#if defined(PGUICORE_EXPORTS) && !defined(PGUIITEMDATA_CTOR_INLINED)
     PGUIItemData(int parameterCount, unsigned int state);
 #else
-    // inline here: SimJP does not import the constructor
+    // inline in SimJP, which does not import the constructor, and in PGUIMenuTreeItemConstructors.cpp
     PGUIItemData(int parameterCount, unsigned int state)
     {
         m_pParameterValues = PGUIPropertyValueFactory::GetSingleton()->AllocateValueArray(parameterCount);
         m_uState = state;
     }
 #endif
+#ifdef PGUIITEMDATA_VALUE_CTOR_INLINED
+    // inline in SimJP, which does not import the constructor
+    PGUIItemData(const PPropertyValue& value, unsigned int state)
+    {
+        m_pParameterValues = new PPropertyValue[1];
+        m_uState = state;
+        m_pParameterValues[0] = value;
+    }
+#else
     PGUIItemData(const PPropertyValue& value, unsigned int state);
+#endif
 
-    bool CanSelect() const;
+    // An item can be selected when bit 0 and bit 2 of its state are both set
+    bool CanSelect() const { return (m_uState & 5) == 5; }
     // Replaces the bits in the mask by the same bits of the value
     void SetState(unsigned int mask, unsigned int value) { m_uState = (m_uState & ~mask) | (mask & value); }
     void SetState(unsigned int mask, bool set);
@@ -73,10 +88,11 @@ public:
     virtual ~PGUIMenuTreeItem();                // slot 0
     virtual PGUIMenuTreeItem* Clone() const;    // slot 1
 
-#ifdef PGUICORE_EXPORTS
+#if defined(PGUICORE_EXPORTS) && !defined(PGUIMENUTREEITEM_GETSTYLE_INLINED)
     PGUIMenuTreeItemStyle* GetStyle() const;
 #else
-    // inline here: SimJP reads the member and does not import the function
+    // inline here: SimJP reads the member and does not import the function, and so do the two UpdateMenu functions
+    // (their files define PGUIMENUTREEITEM_GETSTYLE_INLINED)
     PGUIMenuTreeItemStyle* GetStyle() const { return m_pStyle; }
 #endif
     PGUIMenuTreeItem* GetParent() const
@@ -108,6 +124,7 @@ private:
     friend class PGUIMenuBar;
     friend class PGUIMenuDialog;
     friend class PGUIMenuTree;
+    friend class AGUIMenuItem;
 
     PGUIMenuTreeItemStyle* m_pStyle;            // +0x18
     PGUIMenuTreeItem* m_pParent;                // +0x1C
@@ -122,8 +139,17 @@ public:
     {
     };
 
+    // inline: PGUIMenuTree::CreateItemStyleGroup and CreateMenuStyleGroup fill the members in directly
     PGUIMenuTreeItemStyle(Toshi::TGUIStyle* currentItemStyle, Toshi::TGUIStyle* currentItemSelectedStyle, Toshi::TGUIStyle* nextItemStyle,
-        Toshi::TGUIWidget* previousMenuTemplate, Toshi::TGUIWidget* currentMenuTemplate, Toshi::TGUIWidget* nextMenuTemplate);
+                          Toshi::TGUIWidget* previousMenuTemplate, Toshi::TGUIWidget* currentMenuTemplate, Toshi::TGUIWidget* nextMenuTemplate)
+    {
+        m_pCurrentItemStyle = currentItemStyle;
+        m_pCurrentItemSelectedStyle = currentItemSelectedStyle;
+        m_pNextItemStyle = nextItemStyle;
+        m_pPreviousMenuTemplate = previousMenuTemplate;
+        m_pCurrentMenuTemplate = currentMenuTemplate;
+        m_pNextMenuTemplate = nextMenuTemplate;
+    }
     ~PGUIMenuTreeItemStyle();
 
     Toshi::TGUIWidget* GetNextMenuTemplate() const;
@@ -142,6 +168,8 @@ public:
     Toshi::TGUIStyle* GetSelectedItemStyle(DisplayLevel level) const;
 
 private:
+    friend class PGUIMenuTree;      // UpdateMenu reads the templates
+
     Toshi::TGUIStyle* m_pCurrentItemStyle;              // +0x0C
     Toshi::TGUIStyle* m_pCurrentItemSelectedStyle;      // +0x10
     Toshi::TGUIStyle* m_pNextItemStyle;                 // +0x14

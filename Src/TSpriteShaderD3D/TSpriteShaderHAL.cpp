@@ -1,10 +1,13 @@
 // Sprite shader, Direct3D version: class functions, accessors and empty overrides.
+#define TSPRITESHADERD3D_EXPORTS
 #include "TSpriteShaderD3D.h"
+#include "TRenderContext.h"
 #include "TNewDelete.h"
 #include "TRenderD3DInterface.h"
 #include "TRenderPacket.h"
 #include "TVertexPoolResourceInterface.h"
 #include "TIndexPoolResourceInterface.h"
+#include "TTextureResourceHAL.h"
 
 namespace Toshi {
 
@@ -38,6 +41,11 @@ TSpriteShaderOrderTable::~TSpriteShaderOrderTable()
     }
 }
 
+TSpriteShaderHAL* TSpriteShaderOrderTable::GetShader()
+{
+    return m_pShader;
+}
+
 TRenderPacket* TSpriteShaderOrderTable::AllocRenderPacket()
 {
     TRenderPacket* packet = &m_pRenderPackets[m_uiNumRenderPackets++];
@@ -64,17 +72,16 @@ TSpriteShaderHAL::~TSpriteShaderHAL()
 
 void TSpriteShaderHAL::Invalidate()
 {
-    if (IsValid() != true)
+    if (IsValid() == true)
     {
-        return;
+        TRenderD3DInterface* renderer = GetRenderer();
+        if (m_unk12C)
+        {
+            renderer->GetD3DDevice()->DeleteVertexShader(m_dwVertexShader);
+        }
+        m_dwVertexShader = 0xFFFFFFFF;
+        TResource::Invalidate();
     }
-    TRenderD3DInterface* renderer = GetRenderer();
-    if (m_unk12C)
-    {
-        renderer->GetD3DDevice()->DeleteVertexShader(m_dwVertexShader);
-    }
-    m_dwVertexShader = 0xFFFFFFFF;
-    TResource::Invalidate();
 }
 
 TSpriteMaterial* TSpriteShaderHAL::CreateMaterial(const char* name)
@@ -125,7 +132,7 @@ bool TSpriteShaderHAL::SupportsMipMapLODBias()
 
 TSpriteMaterialHAL::TSpriteMaterialHAL()
 {
-    m_pTexture = 0;
+    m_apTextures[0] = 0;
 }
 
 TSpriteMeshHAL::TSpriteMeshHAL()
@@ -158,17 +165,6 @@ TRenderD3DInterface* TSpriteMaterialHAL::GetRenderer() const
 TSpriteMaterialHAL* TSpriteMeshHAL::GetMaterial()
 {
     return static_cast<TSpriteMaterialHAL*>(m_pMaterial);
-}
-
-TSpriteShaderHAL* TSpriteMeshHAL::GetShader()
-{
-    return static_cast<TSpriteShaderHAL*>(m_pShader);
-}
-
-unsigned long TSpriteShaderHAL::GetVertexShaderHandle()
-{
-    Validate();
-    return m_dwVertexShader;
 }
 
 void TSpriteShaderHAL::RenderString(const TWString&, const TVector2&, const TVector2&, float, float)
@@ -217,11 +213,6 @@ void TSpriteShaderHAL::SetAlphaBlendEnabled(bool)
 
 void TSpriteShaderHAL::SetAlphaTestEnabled(bool)
 {
-}
-
-TSpriteShaderOrderTable* TSpriteShaderHAL::GetOrderTable()
-{
-    return &m_oOrderTable;
 }
 
 void TSpriteShaderHAL::BatchRenderRectangle(BatchHandle&, const TVector2&, const TVector2&, float, const TVector2&, const TVector2&)
@@ -317,6 +308,128 @@ void TSpriteMaterialHAL::PostRender()
     static_cast<TRenderD3DInterface*>(m_pRenderer)->SetTextureAddressMode(0, 0);
     device->SetTexture(0, 0);
     device->SetRenderState(D3DRS_ZWRITEENABLE, 1);
+}
+
+extern const unsigned long g_1000a100[];        // the byte code of the vertex shader
+
+bool TSpriteShaderHAL::Validate()
+{
+    if (!IsValid())
+    {
+        m_unk148 = SupportsMipMapLODBias();
+        IDirect3DDevice8* device = GetRenderer()->GetD3DDevice();
+        if (device == 0)
+        {
+            return false;
+        }
+        if (device->CreateVertexShader(SHADERDECL, g_1000a100, &m_dwVertexShader, 0) >= 0)
+        {
+            m_unk12C = true;
+        }
+        else
+        {
+            m_unk12C = false;
+            m_dwVertexShader = 0x142;           // D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1
+        }
+        return TResource::Validate();
+    }
+    return true;
+}
+
+void TSpriteShaderHAL::Flush()
+{
+    IDirect3DDevice8* device = GetRenderer()->GetD3DDevice();
+    TRenderD3DInterface::TD3DAssert(device->SetVertexShader(GetVertexShaderHandle()), 0);
+    device->SetPixelShader(0);
+    device->SetRenderState(D3DRS_ALPHATESTENABLE, 0);
+    device->SetRenderState(D3DRS_ALPHABLENDENABLE, 1);
+    device->SetRenderState(D3DRS_ALPHAREF, 0);
+    device->SetRenderState(D3DRS_ALPHAFUNC, D3DCMP_GREATER);
+    device->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
+    device->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_CURRENT);
+    device->SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_TEXTURE);
+    device->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
+    device->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
+    device->SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_CURRENT);
+    if (m_unk148 == true)
+    {
+        device->SetTextureStageState(0, D3DTSS_MIPMAPLODBIAS, 0xC0000000);      // the bits of -2.0f
+    }
+    device->SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
+    device->SetTextureStageState(1, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
+    device->SetRenderState(D3DRS_SPECULARENABLE, 0);
+    device->SetRenderState(D3DRS_LIGHTING, 0);
+    m_oOrderTable.Render();
+    if (m_unk148 == true)
+    {
+        device->SetTextureStageState(0, D3DTSS_MIPMAPLODBIAS, 0);
+    }
+    device->SetRenderState(D3DRS_ALPHATESTENABLE, 0);
+    device->SetRenderState(D3DRS_ALPHABLENDENABLE, 0);
+}
+
+void TSpriteMaterialHAL::PreRender()
+{
+    IDirect3DDevice8* device = static_cast<TRenderD3DInterface*>(m_pRenderer)->GetD3DDevice();
+    TTextureResourceHAL* texture = static_cast<TTextureResourceHAL*>(m_apTextures[0]);
+    if (texture != 0)
+    {
+        texture->Validate();
+        if (texture->GetD3DTexture() != 0)
+        {
+            device->SetTexture(0, texture->GetD3DTexture());
+            static_cast<TRenderD3DInterface*>(m_pRenderer)->SetTextureAddressMode(0, texture->m_eAddressMode);
+        }
+    }
+    else
+    {
+        device->SetTexture(0, 0);
+    }
+    if (m_uiFlags & 1)
+    {
+        device->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
+    }
+    switch (m_unk48)
+    {
+    case 0:
+        device->SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
+        device->SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
+        device->SetRenderState(D3DRS_ZWRITEENABLE, 1);
+        break;
+    case 2:
+        device->SetRenderState(D3DRS_SRCBLEND, D3DBLEND_ZERO);
+        device->SetRenderState(D3DRS_DESTBLEND, D3DBLEND_SRCCOLOR);
+        device->SetRenderState(D3DRS_ZWRITEENABLE, 0);
+        break;
+    case 3:
+        device->SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
+        device->SetRenderState(D3DRS_DESTBLEND, D3DBLEND_ONE);
+        device->SetRenderState(D3DRS_ZWRITEENABLE, 0);
+        break;
+    case 1:
+        device->SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
+        device->SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
+        device->SetRenderState(D3DRS_ZWRITEENABLE, 0);
+        break;
+    case 6:
+        device->SetRenderState(D3DRS_SRCBLEND, D3DBLEND_ONE);
+        device->SetRenderState(D3DRS_DESTBLEND, D3DBLEND_ZERO);
+        device->SetRenderState(D3DRS_ZWRITEENABLE, 1);
+        break;
+    }
+}
+
+bool TSpriteMeshHAL::Render()
+{
+    if (!TMesh::Render())
+    {
+        return false;
+    }
+    TRenderContext* context = TResource::GetRenderer()->GetCurrentRenderContext();
+    TRenderPacket* packet = GetShader()->GetOrderTable()->AllocRenderPacket();
+    packet->SetMesh(this);
+    packet->SetModelViewMatrix(context->GetModelViewMatrix());
+    return true;
 }
 
 } // namespace Toshi

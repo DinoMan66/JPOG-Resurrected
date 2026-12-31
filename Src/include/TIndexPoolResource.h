@@ -16,6 +16,7 @@ class TRENDERD3D_API TIndexPoolResource : public TIndexPoolResourceInterface
 public:
     TIndexPoolResource();
     virtual ~TIndexPoolResource();
+    virtual bool Validate();
     virtual void Invalidate();
     virtual bool Lock(LockBuffer* buffer);
     virtual void Unlock(unsigned short newNumIndices);
@@ -30,6 +31,8 @@ protected:
     virtual bool Create(TIndexFactoryResourceInterface* factory, unsigned int maxIndices, unsigned int flags);
 
 private:
+    friend bool __stdcall f1000b5a0(TResource* resource, void* userData);
+
     /* 0x3C */ unsigned short  m_usIndexOffset;
     /* 0x40 */ unsigned short* m_pManagedBuffer;    // CPU copy of the indices, only when the flags ask for it
     /* 0x44 */ int             m_unk44;

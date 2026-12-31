@@ -27,11 +27,11 @@ void AUnitManager::InsertTypeLookup(AUnit& unit)
 {
     Toshi::TManagedPtr<AUnitProxy> proxy;
     m_oUIDMap.Retrieve(unit.GetUID(), proxy);
-    if (unit.m_uiUnitFlags & 0x800)
+    if (unit.GetUnitFlags() & 0x800)
     {
         m_aTypeLookupLists[UNITLIST_DINOSAURS].InsertTail(new AUnitProxyNode(proxy));
     }
-    else if (unit.m_uiUnitFlags & 0x8000)
+    else if (unit.GetUnitFlags() & 0x8000)
     {
         m_aTypeLookupLists[UNITLIST_VISITORS].InsertTail(new AUnitProxyNode(proxy));
     }

@@ -1,5 +1,6 @@
 // ADinoPerception: the functions that work on the cache of noticed units.
 #include "ADinoPerception.h"
+#include "AVisitorInterface.h"
 #include "ASaveData.h"
 #include "AUnitManager.h"
 #include "AUnit.h"
@@ -155,4 +156,25 @@ bool ADinoPerception::Deserialise(ASaveData& data)
     m_oUnitCache.f66ad80(data);
     data.EndSubSection("Perception");
     return true;
+}
+
+// The units on the list are noticed by one dinosaur less
+void __stdcall ADinoPerception::DeactivateUnitCache(const Toshi::TNodeList<APUnitAnalysisCacheData>& cache)
+{
+    AUnitManager* manager = AUnitManager::GetUnitManager();
+    Toshi::TManagedPtr<AUnitProxy> proxy;
+    for (Toshi::TNodeList<APUnitAnalysisCacheData>::Iterator it = cache.Begin(); it != cache.End(); ++it)
+    {
+        if (it->m_bActive)
+        {
+            it->m_bActive = false;
+            manager->UnitRetrieveByUID(it->m_uiUID, proxy);
+            AUnit* unit = AUnit::GetUnitFromProxy(proxy);
+            if (unit != 0 && (unit->GetUnitFlags() & AUnit::UNITFLAG_DYING) == 0)
+            {
+                AVisitorInterface* visitor = static_cast<AVisitorInterface*>(unit);
+                visitor->DecrementDinoInterest();
+            }
+        }
+    }
 }

@@ -10,7 +10,7 @@ class AInputMap;
 using Toshi::TClass;
 using Toshi::TObject;
 
-class AFrontEndSplashState : public AFrontEndState
+class __declspec(dllexport) AFrontEndSplashState : public AFrontEndState
 {
     TOSHI_DECLARE_CLASS(AFrontEndSplashState)
 

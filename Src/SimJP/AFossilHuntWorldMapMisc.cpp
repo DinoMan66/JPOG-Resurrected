@@ -22,16 +22,16 @@ Toshi::TObject* __stdcall AFossilHuntWorldMap::CreateObject()
 
 AFossilHuntWorldMap::IconType AFossilHuntWorldMap::GetIconTypeForGround(AFossilHuntGround* ground)
 {
-    if (!ground->m_bEnabled)
+    if (!ground->IsEnabled())
     {
         return static_cast<IconType>(0);
     }
-    if (ground->m_bUnlocked)
+    if (ground->IsUnlocked())
     {
         return static_cast<IconType>(3);
     }
     bool available = false;
-    if (ground->m_bLinkedToGroundSet && AParkManager::GetFossilHuntManager()->FindHuntingGroundSetForGround(ground)->GetStatus() == 2)
+    if (ground->IsLinkedToGroundSet() && AParkManager::GetFossilHuntManager()->FindHuntingGroundSetForGround(ground)->GetStatus() == 2)
     {
         available = true;
     }

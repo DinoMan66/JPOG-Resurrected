@@ -1,5 +1,6 @@
 // AAirSteer: steering of flying units.
 #include "AAirSteer.h"
+#include "TMath.h"
 
 TOSHI_DEFINE_CLASS_FUNCTIONS(AAirSteer)
 
@@ -265,4 +266,31 @@ Toshi::TVector3 AAirSteer::GetRelativeToVehicle(const Toshi::TVector3& offset) c
     relative.x = Toshi::TVector3::DotProduct(right, offset);
     relative.y = Toshi::TVector3::DotProduct(up, offset);
     return relative;
+}
+
+// The forces of the frame change the velocities and are used up
+void AAirSteer::UpdateVelocity(float deltaTime)
+{
+    Toshi::TVector3 acceleration = m_oForce;
+    acceleration /= GetTraits().m_unk0C;
+    m_oVelocity.Add(acceleration * deltaTime);
+    m_oRotationalVelocity.Add(m_oRotationAccum * deltaTime);
+    m_oRotationAccum = Toshi::TVector3::VEC_ZERO;
+    m_oForce = Toshi::TVector3::VEC_ZERO;
+}
+
+// The drag against the velocity: half the density of the air (1.0) times the square of the speed, the coefficient and the area
+Toshi::TVector3 AAirSteer::CalcAirResistance(const Toshi::TVector3& velocity, float area, float dragCoefficient)
+{
+    float speed = velocity.Magnitude();
+    Toshi::TVector3 force(Toshi::TVector3::VEC_ZERO);
+    if (speed <= Toshi::TMath::FLOATEPSILON)
+    {
+        force = Toshi::TVector3::VEC_ZERO;
+    }
+    else
+    {
+        force.Multiply(velocity, -(speed * speed * 1.0f * dragCoefficient / 2.0f) * area / speed);
+    }
+    return force;
 }

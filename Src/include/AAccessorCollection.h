@@ -24,8 +24,9 @@ public:
 private:
     bool FindAccessor(const Toshi::TPCString& name, ABaseAccessor*& accessor, Toshi::TObject*& object);
 
-    struct __declspec(dllexport) AAccessorTableRef
+    class __declspec(dllexport) AAccessorTableRef
     {
+    public:
         /* 0x00 */ AAccessorTable* m_pTable;
         /* 0x04 */ Toshi::TObject* m_pObject;
     };

@@ -17,6 +17,8 @@ public:
         return s_pFileManager;
     }
     TFileSystem* FindFileSystem(const TCString& name);
+    const TCString& GetWorkingDirectory() const;
+    const TCString& GetSystemPath() const;
 
 private:
     static TFileManager* s_pFileManager;

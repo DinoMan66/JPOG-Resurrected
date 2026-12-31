@@ -8,6 +8,14 @@
 #include "AUnitBuilding.h"
 #include "TNewDelete.h"
 #include "TSystem.h"
+#include "AApplication.h"
+#include "ARootTask.h"
+#include "ASoundManager.h"
+#include "ASteer.h"
+#include "ATreeManager.h"
+#include "AUnitDinosaur.h"
+
+extern AApplication g_oTheApp;
 
 AHatcheryComponent::~AHatcheryComponent()
 {
@@ -93,5 +101,83 @@ void AHatcheryComponent::ResetDinoPopLists()
     for (int i = 0; i < m_iNumDinoTypes; i++)
     {
         m_aDinoPopLists[i].Clear();
+    }
+}
+
+// Takes the dinosaurs that are gone or dead out of the lists
+void AHatcheryComponent::UpdateDinoPopList()
+{
+    for (int type = 0; type < m_iNumDinoTypes; type++)
+    {
+        Toshi::TArray<Toshi::TManagedPtr<AUnitProxy> >& dinosaurs = m_aDinoPopLists[type];
+        for (Toshi::TArray<Toshi::TManagedPtr<AUnitProxy> >::Iterator it(dinosaurs); it != -1; ++it)
+        {
+            bool remove = true;
+            AUnitProxy* proxy = (*it).Get();
+            if (proxy && proxy->m_pUnit && !proxy->m_pUnit->IsUnitDead())
+            {
+                remove = false;
+            }
+            if (remove)
+            {
+                if (dinosaurs.Count() == 1)
+                {
+                    dinosaurs.Clear();
+                }
+                else
+                {
+                    *it = dinosaurs[dinosaurs.Count() - 1];
+                    dinosaurs[dinosaurs.Count() - 1] = 0;
+                    dinosaurs.Pop();
+                }
+            }
+        }
+    }
+}
+
+// A helicopter lands or takes off: the trees around the hatchery move
+void AHatcheryComponent::UnitEnteredPath(AUnit& unit, int path)
+{
+    if (path == 0)
+    {
+        Toshi::TVector3 position;
+        m_pOwner->m_pUnit->GetSteer().GetPosition(position);
+        unsigned int x = static_cast<unsigned int>(position.x);
+        unsigned int z = static_cast<unsigned int>(position.z);
+        AParkManager::GetTreeManager()->ApplyAnimation(x, z, static_cast<ATreeManager::TREEANIMATIONTYPE>(3), 3.0f, m_pOwner->m_pUnit->GetSteer().GetPosition(),
+                                    m_pOwner->m_pUnit->GetSteer().GetFacingDir(), 3.0f);
+    }
+}
+
+void AHatcheryComponent::UnitExitedPath(AUnit& unit, int path)
+{
+    if (path == 0)
+    {
+        ForceOpenDoors(false, static_cast<AUnitDinosaur&>(unit).GetDinoInfo());
+    }
+    else if (path == 1)
+    {
+        const ADinoInfo* dinoInfo = GetCurrentDinoInfo();
+        if (dinoInfo && m_iNumberDemanded)
+        {
+            Toshi::TVector3 position;
+            m_pOwner->m_pUnit->GetSteer().GetPosition(position);
+            unsigned int x = static_cast<unsigned int>(position.x);
+            unsigned int z = static_cast<unsigned int>(position.z);
+            AParkManager::GetTreeManager()->ApplyAnimation(
+                x, z, static_cast<ATreeManager::TREEANIMATIONTYPE>(3), 100.0f, m_pOwner->m_pUnit->GetSteer().GetPosition(),
+                m_pOwner->m_pUnit->GetSteer().GetFacingDir(), 9.0f);
+            int sound;
+            switch (dinoInfo->GetFoodGroup())
+            {
+            case 1:
+                sound = 40;
+                break;
+            default:
+                sound = 92;
+                break;
+            }
+            g_oTheApp.GetRootTask()->GetSoundSystem()->PlaySound3D(sound, position);
+        }
     }
 }

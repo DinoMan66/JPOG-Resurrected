@@ -2,9 +2,16 @@
 // Member names follow the exported accessor that reads or writes them.
 #ifndef TSYSSHADERD3D_H
 #define TSYSSHADERD3D_H
-#include "TShader.h"
+#include "TSysShader.h"
 #include "TOrderTable.h"
 #include "TCString.h"
+
+// The mesh and the material are exported whole (their implicit copy constructors are in the export table).
+#ifdef TSYSSHADERD3D_EXPORTS
+#define TSYSSHADERD3D_API __declspec(dllexport)
+#else
+#define TSYSSHADERD3D_API
+#endif
 
 namespace Toshi {
 
@@ -12,55 +19,15 @@ class TRenderD3DInterface;
 class TRenderPacket;
 class TSysShaderHAL;
 class TTerrainShader;
+class TTextureResource;
 
-class TSysShader;
-
-class TSysMaterial : public TMaterial
-{
-public:
-    TSysMaterial();
-    virtual ~TSysMaterial();
-    // the HAL shader sets the shader through the protected base setter
-    friend class TSysShaderHAL;
-
-protected:
-    /* 0x40 */ unsigned long m_unk40[4];
-    /* 0x50 */ unsigned long m_unk50;
-    /* 0x54 */ float m_unk54[4];
-};
-
-class TSysMesh : public TMesh
-{
-public:
-    TSysMesh();
-    virtual ~TSysMesh();
-    // the HAL shader sets the shader through the protected base setter
-    friend class TSysShaderHAL;
-
-protected:
-    /* 0x38 */ unsigned long m_unk38;
-    /* 0x3C */ unsigned short m_unk3C;
-    /* 0x3E */ unsigned short m_unk3E;
-    /* 0x40 */ TCString m_unk40;
-    /* 0x48 */ unsigned long m_unk48;
-    /* 0x4C */ unsigned long m_unk4C;
-    /* 0x50 */ unsigned char m_unk50;
-    /* 0x51 */ unsigned char m_unk51;
-};
-
-class TSysShader : public TShader
-{
-public:
-    TSysShader();
-    virtual ~TSysShader();
-};
-
-class TSysMaterialHAL : public TSysMaterial
+class TSYSSHADERD3D_API TSysMaterialHAL : public TSysMaterial
 {
     TOSHI_DECLARE_CLASS(TSysMaterialHAL)
 public:
     TSysMaterialHAL();
     virtual ~TSysMaterialHAL();
+    virtual void PreRender();
     virtual void PostRender();
     TSysShaderHAL* GetShader();
     // In-class inline: the original never calls it out of line.
@@ -70,7 +37,7 @@ public:
     }
 };
 
-class TSysMeshHAL : public TSysMesh
+class TSYSSHADERD3D_API TSysMeshHAL : public TSysMesh
 {
     TOSHI_DECLARE_CLASS(TSysMeshHAL)
 public:
@@ -83,6 +50,8 @@ public:
     TSysShaderHAL* GetShader();
 
 private:
+    friend class TSysShaderHAL;
+
     /* 0x54 */ unsigned long m_ulZBias;
 };
 
@@ -95,6 +64,7 @@ public:
     virtual bool Validate();
     virtual void Invalidate();
     virtual void Render(TRenderPacket* packet);
+    virtual void Flush();                                               // slot 10
     virtual bool OnResetDevice();
     virtual bool OnLostDevice();
     unsigned long GetVertexShaderHandle();
@@ -105,9 +75,13 @@ public:
     virtual void SetLightScattering(bool enable);
     virtual TSysMaterial* CreateMaterial(const char* name);
     virtual TSysMesh* CreateMesh(const char* name);
+    TRenderD3DInterface* GetRenderer() const;
     void EnableHighEnd(bool enable);
+    static const unsigned long SHADERDECL[];
     bool IsCapableHighEnd();
     bool IsCapableLightScattering();
+
+    void SetVertexShaderScatteringConstants();
 
 private:
     TTerrainShader* GetTerrainShader();

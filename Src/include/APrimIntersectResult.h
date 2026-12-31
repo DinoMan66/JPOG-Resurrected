@@ -23,6 +23,7 @@ public:
 
     // name: guess
     void RemoveAllContacts() { m_oContacts.SetCount(0); }
+    Toshi::TArray<Contact>& GetContacts() { return m_oContacts; }       // name: guess (AWorldCamera::GetCollisionOffset)
 
 private:
     // a byte: the exported copy constructor of AGeomIntersectResult (0x5214c0) copies one byte here

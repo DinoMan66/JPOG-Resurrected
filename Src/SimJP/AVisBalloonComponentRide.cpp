@@ -49,7 +49,7 @@ bool AVisBalloonComponent::AttachVisitorsToRide()
 
 bool AVisBalloonComponent::DetachVisitorsFromRide()
 {
-    for (Toshi::TArray<Toshi::TManagedPtr<AUnitProxy> >::Iterator it = m_aoVisitorsInRide.Begin(); it != m_aoVisitorsInRide.End(); ++it)
+    for (Toshi::TArray<Toshi::TManagedPtr<AUnitProxy> >::Iterator it(m_aoVisitorsInRide); it != m_aoVisitorsInRide.End(); ++it)
     {
         AUnit* visitor = AUnit::GetUnitFromProxy(*it);
         if (visitor)

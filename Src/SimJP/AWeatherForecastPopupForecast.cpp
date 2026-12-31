@@ -16,3 +16,10 @@ AWeatherForecastPopup::Forecast::~Forecast()
         m_apWidgets[2]->SetParameter(0, static_cast<Toshi::TGUITextureSection*>(0));
     }
 }
+
+AWeatherForecastPopup::Forecast::Forecast()
+{
+    m_apWidgets[0] = 0;
+    m_apWidgets[1] = 0;
+    m_apWidgets[2] = 0;
+}

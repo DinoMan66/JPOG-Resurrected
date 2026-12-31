@@ -20,7 +20,7 @@ short PGUITRTextureFactory::GetTextureID(Toshi::TTextureResource* texture)
 // Looks the material up in the material libraries by its name
 void PGUITRTextureFactory::Texture::Validate()
 {
-    if (!m_name->IsEmpty()) {
+    if (!m_name.IsEmpty()) {     // TPCString::IsEmpty: a missing name counts as empty without the shared empty string
         static const TClass* s_pMaterialClass = TClass::Find("TSpriteMaterialHAL", 0);
         Toshi::TMaterial* material = Toshi::TRenderInterface::GetRenderer()->GetMaterialLibraryManager()->GetMaterial(m_name->GetString(0));
         if (material == 0 || !material->IsA(*s_pMaterialClass)) {
@@ -35,7 +35,7 @@ void PGUITRTextureFactory::Texture::Validate()
 
 void PGUITRTextureFactory::TextureSet::Invalidate()
 {
-    for (Iterator it = Begin(); it != End(); ++it) {
+    for (Iterator it = Begin(); it != Iterator(End()); ++it) {
         it->GetObject()->Invalidate();
     }
 }

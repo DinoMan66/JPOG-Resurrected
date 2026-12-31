@@ -2,6 +2,8 @@
 #define TOSHI_LSTRING_DTOR_NOT_INLINED
 #include "AStateClasses.h"
 #include "AMoviePlayer.h"
+#include "AMusicManager.h"
+#include "AVersion.h"
 #include "PGUIDialog.h"
 #include "TGUIRolloverEvent.h"
 #include "TGUIStyle.h"
@@ -75,4 +77,37 @@ bool __stdcall AFrontEndMainMenuState::OnFocusChange(AFrontEndMainMenuState* sta
         state->m_pItemSelected->SetParameter(0, Toshi::TLString());
     }
     return true;
+}
+
+// The movie behind the menu starts again and the version is shown in the lower right corner
+void AFrontEndMainMenuState::OnActivate()
+{
+    ASoundManager::Pause(false);
+    Toshi::AMoviePlayer* movie = g_oTheApp.GetRootTask()->GetMoviePlayer();
+    if (movie && !movie->IsMoviePlaying() && movie->IsInitialized() == true)
+    {
+        movie->SetDoAudio(false);
+        movie->StartMovie("JPGtloop", true, 0, false);
+        m_oHUDState.ClearBackgroundPicture();
+    }
+    if (AMusicManager::GetInstance()->GetCurrentTrack() != 0x1C)
+    {
+        AMusicManager::GetInstance()->PlayTrack(static_cast<AMusic::MUSICID>(0x1C), 0);
+    }
+    m_oRolloverListener.Connect(m_pDialog->GetScreen()->GetRolloverEmitter(), this, OnRollover, 0);
+    m_oFocusChangeListener.Connect(m_pDialog->GetScreen()->GetFocusChangeEmitter(), this, OnFocusChange, 0);
+    AFrontEndDialogState::OnActivate();
+    AGUISystem* gui = AGUISystem::GetGUISystem();
+    m_pVersionDialog = gui->GetSkuDialog("VersionHUD");
+    Toshi::TGUIWidget* message = m_pVersionDialog->FindNamedChild("Message");
+    message->SetParameter(0, Toshi::TSystem::GetLocale()->GetTemporary(Toshi::TWString(AVersion::GetVersionString())));
+    m_pVersionDialog->Layout(-1, -1);
+    m_pVersionDialog->Pack();
+    m_pVersionDialog->SetState(1, false);
+    m_pVersionDialog->SetState(4, false);
+    Toshi::TGUIScreen* screen = gui->GetScreen();
+    m_pVersionDialog->SetPosition(screen->GetWidth() - AGUISystem::SCREEN_MARGIN_RIGHT - m_pVersionDialog->GetWidth(),
+                                  screen->GetHeight() - AGUISystem::SCREEN_MARGIN_BOTTOM - m_pVersionDialog->GetHeight());
+    AGUISystem::GetGUISystem()->GetScreen()->AddWidget(m_pVersionDialog, 0);
+    m_fIdleTime = 0.0f;
 }

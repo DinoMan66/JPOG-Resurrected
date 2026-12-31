@@ -46,8 +46,12 @@ public:
     TLString GetLabel() const { return m_oLabel; }
 
     // actions live in their own free list
+#ifdef TGUIINTERFACE_EXPORTS
     static TFreeList& GetFreeList();
-    static void operator delete(void* p);
+#else
+    static TFreeList& GetFreeList() { return ms_oFreelist; }
+#endif
+    static void operator delete(void* p) { ms_oFreelist.Delete(p); }
     static void* operator new(size_t size, void* p);
     static void* operator new(size_t size) { return ms_oFreelist.New(size); }
     static void* operator new(size_t size, char* file, int line);

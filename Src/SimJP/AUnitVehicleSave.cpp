@@ -40,7 +40,7 @@ bool AUnitVehicle::Deserialise(ASaveData& data)
         data.GetValue("SkinTransition", m_fSkinTransition);
     }
     AUnit::DeserialiseSteeringObject(data);
-    m_unk194 = 0;
+    m_unk194 = 0.0f;
     Toshi::TVector3 position = m_pSteer->GetPosition();
     m_bFrontLeftOnGround = true;
     m_unk148 = 0;

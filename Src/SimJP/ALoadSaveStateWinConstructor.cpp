@@ -4,7 +4,7 @@
 #include "PGUIDialog.h"
 
 ALoadSaveStateWin::ALoadSaveStateWin()
-    : m_unkD0(0)
+    : m_pFileSystem(0)
 {
 }
 

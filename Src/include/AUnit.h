@@ -89,13 +89,18 @@ class AUnit : public Toshi::TObject, public Toshi::TNodeList<AUnit>::TNode
     friend class ASafariSteer;
     friend class AFollowState;
     friend class AMiniBalloonState;
+    friend class AMiniRgrAttackState;
+    friend class AWeatherManager;
     friend class AVisSafariComponent;
     friend class AVisBalloonComponent;
     friend class ARoadSegment;
+    friend class ARoadPairInteraction;
     friend class AAttachmentObject;
     friend class AUnitFactory;
     friend class AMiniSafariState;
     friend class AMission;
+    friend class ADinoSummaryDialog;
+    friend class ADefaultState;
     friend class AUnitDinosaur;
     friend class AVisRideComponent;
     friend class AVisViewingComponent;
@@ -109,6 +114,7 @@ class AUnit : public Toshi::TObject, public Toshi::TNodeList<AUnit>::TNode
     friend class ADinoAnalyserComponent;
     friend class AStructureSummaryDialog;
     friend class AEnclosureAnalyser;
+    friend class AInteriorPath;
     friend class ASteer;
     friend class AServiceTarget;
     friend class AUnitSelection;
@@ -120,7 +126,10 @@ class AUnit : public Toshi::TObject, public Toshi::TNodeList<AUnit>::TNode
     friend class AShootingUnitComponent;
     friend class AInteriorSpecialPath;
     friend class AScopeCamera;
+    friend class AAvoidBeaconComponent;
+    friend class ASelectState;
     friend class AHelicopterSteer;
+    friend class AGameMenuState;
 
 public:
     AUnit();
@@ -378,7 +387,10 @@ public:
     {
         return m_pTypeInfo;
     }
-    void SetTypeInfo(AUnitFactoryUnitType* typeInfo);
+    __declspec(dllexport) void SetTypeInfo(AUnitFactoryUnitType* typeInfo)
+    {
+        m_pTypeInfo = typeInfo;
+    }
     void SwitchToSteering(ASteer* steer);
     bool IsCurrentlySelected() const;
 protected:
@@ -587,6 +599,7 @@ public:
 
 public:
     bool IsLineToUnitObstructed(AUnit& unit);
+    float GetLineToUnitVisiblityRating(AUnit& unit);
     static void __stdcall MakePanicRegion(AUnit* unit, float range);
 };
 

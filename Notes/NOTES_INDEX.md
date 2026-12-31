@@ -1,4 +1,4 @@
-# Index of MATCHING_NOTES.md (109 KB, 57 entries)
+# Index of MATCHING_NOTES.md (133 KB, 67 entries)
 
 Made by Tools/notes_index.py - do not edit; re-run it after adding notes. Read an entry with
 `python3 -I Tools/notes_index.py Notes/MATCHING_NOTES.md --show <id or heading words>`.
@@ -54,11 +54,21 @@ Made by Tools/notes_index.py - do not edit; re-run it after adding notes. Read a
 | section | 402-423 | 2.6 KB | Session 2026-12-16 (second mismatch session, rounds 832-836) - CORRECTION to "-Op" above: |
 | section | 424-471 | 5.6 KB | Session 2026-12-16/17 (mismatch sessions, rounds 837-851) - **Early return kept in place**: |
 | section | 472-545 | 39.3 KB | Session 2026-12-17 (cloud mismatch session, rounds 862-863) - Round 862 (+12): |
-| section | 546-575 | 3.1 KB | Session 2026-12-23 (Opus sessions, rounds 907-918) - **Unit attributes.** The 16 `const char*` overloads of `AUnitFact |
-| section | 576-602 | 2.7 KB | Session 2026-12-23, rounds 920-925 - **Look for `COMPILE ERRORS` in every scoreall output, and `compilation aborted` i |
-| section | 603-621 | 1.9 KB | Session 2026-12-23, evening (rounds 928-935) - **if / else-if chain or switch (open).** VarShapes in round 932, the sa |
-| section | 622-651 | 3.2 KB | Session 2026-12-24 (rounds 936-943) - **A "regalloc" difference at the first instruction is normally a call or an inli |
-| section | 652-674 | 2.8 KB | Session 2026-12-24, second (rounds 944-951) - **Steer positions are returned by value.** A virtual call at slot 0x38 o |
-| section | 675-703 | 3.6 KB | Session 2026-12-24, third (rounds 952-958) - **"regalloc" with a structural distance of 0 is a source spelling.** The  |
-| section | 704-724 | 2.5 KB | Session 2026-12-24, fourth (rounds 959-965) - `switch`: |
-| section | 725-732 | 1.0 KB | Session 2026-12-25 (rounds 966-973) - TArray::SetCapacity(0) calls Clear(); |
+| section | 546-576 | 3.2 KB | Session 2026-12-23 (Opus sessions, rounds 907-918) - **Unit attributes.** The 16 `const char*` overloads of `AUnitFact |
+| section | 577-603 | 2.7 KB | Session 2026-12-23, rounds 920-925 - **Look for `COMPILE ERRORS` in every scoreall output, and `compilation aborted` i |
+| section | 604-622 | 1.9 KB | Session 2026-12-23, evening (rounds 928-935) - **if / else-if chain or switch (open).** VarShapes in round 932, the sa |
+| section | 623-652 | 3.2 KB | Session 2026-12-24 (rounds 936-943) - **A "regalloc" difference at the first instruction is normally a call or an inli |
+| section | 653-675 | 2.8 KB | Session 2026-12-24, second (rounds 944-951) - **Steer positions are returned by value.** A virtual call at slot 0x38 o |
+| section | 676-704 | 3.6 KB | Session 2026-12-24, third (rounds 952-958) - **"regalloc" with a structural distance of 0 is a source spelling.** The  |
+| section | 705-725 | 2.5 KB | Session 2026-12-24, fourth (rounds 959-965) - `switch`: |
+| section | 726-734 | 1.0 KB | Session 2026-12-25 (rounds 966-973) - TArray::SetCapacity(0) calls Clear(); |
+| section | 735-748 | 1.5 KB | Session 2026-12-25, second (rounds 974-976) - `jcc L; |
+| section | 749-770 | 2.5 KB | Session 2026-12-25, third (rounds 977-982) - `TArray::Add` is `AddEmpty(); |
+| section | 771-786 | 1.9 KB | Session 2026-12-25, fourth (rounds 983-988) - A null test of a pointer comes out null case first with `p == 0 ? 0 : |
+| section | 787-807 | 2.3 KB | Session 2026-12-26 (rounds 991-995) - TNodeList: |
+| section | 808-829 | 2.4 KB | Session 2026-12-27 (round 996, cloud) - An exported member that the original calls nowhere (Tools: |
+| section | 830-856 | 3.4 KB | Session 2026-12-30 (rounds 1001-1004) Vector copies, inline boundaries and swapped overloads |
+| section | 857-892 | 4.4 KB | Session 2026-12-30, second (rounds 1006-1009) - **Two array loops exist**: |
+| section | 893-911 | 2.0 KB | Session 2026-12-30, third (rounds 1013-1017) - ICC 5.0.1 has the old scope of `for (int i ...)`: |
+| section | 912-926 | 1.7 KB | Session 2026-12-30, fourth (rounds 1018-1021) - **A new file can replace an old one without a word.** AFossilHuntGroun |
+| section | 927-946 | 2.4 KB | Session 2026-12-31 (rounds 1022-1029): |

@@ -1,6 +1,7 @@
 // An invisible unit used as a marker: it has no drives, no level of detail and cannot die.
 #include "UnitsClasses.h"
 #include "TMath.h"
+#include "TCString.h"
 
 AUnitInvisBeacon::AUnitInvisBeacon()
     : m_fLifeTime(0.0f),
@@ -15,6 +16,30 @@ AUnitInvisBeacon::~AUnitInvisBeacon()
 {
     delete m_pNNPerception;
     m_pNNPerception = 0;
+}
+
+// The beacon lives for the first trait of its type; it gets a perception of its own and its steering object
+bool AUnitInvisBeacon::OnCreate()
+{
+    bool created = AUnit::OnCreate();
+    m_fLifeTime = m_pfTraits[0];
+    m_pNNPerception = new AUnitNNPerception;
+    m_pNNPerception->Create(Toshi::TCString(m_pTypeInfo->GetName()), false);
+    InitialLoadSteeringObject(GetSteerClass());
+    return created;
+}
+
+// The beacon's steering object always runs at level of detail 2, the level GetSimLOD reports
+bool AUnitInvisBeacon::InitialLoadSteeringObject(const Toshi::TClass& steerClass)
+{
+    m_pSteer = static_cast<ASteer*>(steerClass.CreateObject());
+    if (!m_pSteer->Create(Toshi::TVector3::VEC_ZERO, *this, 2))
+    {
+        delete m_pSteer;
+        m_pSteer = 0;
+        return false;
+    }
+    return true;
 }
 
 void AUnitInvisBeacon::DeleteComponents()

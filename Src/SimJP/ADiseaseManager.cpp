@@ -2,6 +2,8 @@
 #include "ADiseaseManager.h"
 #include "AResearchManager.h"
 #include "TNewDelete.h"
+#include "AParkManager.h"
+#include "AParkTime.h"
 
 
 TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ADiseaseManager)
@@ -72,4 +74,16 @@ bool ADiseaseManager::InArray(const int* array, int count, int value)
         }
     }
     return false;
+}
+
+ADiseaseManager::ADiseaseManager()
+{
+    m_iNumDiseasesFound = 0;
+    m_iNumVaccinesFound = 0;
+    m_fLastCheck = AParkManager::GetParkTime()->GetTotalGameMonths();
+    for (int i = 0; i < 7; i++)
+    {
+        m_abDiseaseFound[i] = false;
+        m_abVaccineFound[i] = false;
+    }
 }

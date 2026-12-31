@@ -46,26 +46,6 @@ void TGUIStyleRootComponent::SetMargins(int left, int right, int top, int bottom
     m_iMarginBottom = bottom;
 }
 
-void TGUIStyleRootComponent::SetMarginLeft(int margin)
-{
-    m_iMarginLeft = margin;
-}
-
-void TGUIStyleRootComponent::SetMarginRight(int margin)
-{
-    m_iMarginRight = margin;
-}
-
-void TGUIStyleRootComponent::SetMarginTop(int margin)
-{
-    m_iMarginTop = margin;
-}
-
-void TGUIStyleRootComponent::SetMarginBottom(int margin)
-{
-    m_iMarginBottom = margin;
-}
-
 // Adds copies of the other one's states
 TGUIStyleRootComponent& TGUIStyleRootComponent::operator=(const TGUIStyleRootComponent& other)
 {

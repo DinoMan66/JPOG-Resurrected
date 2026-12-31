@@ -10,6 +10,11 @@
 class PGUI_API PGUIPropertyValueFactory : public Toshi::TObject
 {
 public:
+#ifdef PGUIPROPERTYVALUEFACTORY_CTOR_NOT_INLINED      // the original calls it from the item constructors
+    PGUIPropertyValueFactory();
+#else
+    PGUIPropertyValueFactory() {}
+#endif
     virtual ~PGUIPropertyValueFactory() {}
 
     static PGUIPropertyValueFactory* __stdcall GetSingleton()

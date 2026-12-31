@@ -12,7 +12,20 @@ class TRENDER_API TVertexPoolResourceInterface : public TResource         // 0x3
 {
     TOSHI_DECLARE_CLASS(TVertexPoolResourceInterface)
 public:
-    class LockBuffer;
+    // What Lock fills in: the first vertex and where to write each stream.  names: caller (TVertexBlockResource::Lock)
+    class LockBuffer
+    {
+    public:
+        LockBuffer() : m_uiNumStreams(0), m_uiOffset(0)
+        {
+            for (int i = 0; i < 8; i++)
+                m_apStreams[i] = 0;
+        }
+
+        /* 0x00 */ unsigned int   m_uiNumStreams;
+        /* 0x04 */ unsigned int   m_uiOffset;
+        /* 0x08 */ unsigned char* m_apStreams[8];
+    };
 
     TVertexPoolResourceInterface();
     virtual ~TVertexPoolResourceInterface();

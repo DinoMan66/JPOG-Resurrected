@@ -28,7 +28,7 @@ protected:
 
 private:
     /* 0x94 */ ABuildPreviewPopup* m_pBuildPreviewPopup;     // name: caller (the constructor)
-    /* 0x98 */ bool m_unk98;
+    /* 0x98 */ bool m_bCanBuild;                               // name: caller (UpdateStatus)
     /* 0x99 */ unsigned char m_unk99[3];
     /* 0x9C */ Toshi::TListener<AGameMenuState, AMessagePopupState, AMessagePopupState::ResponseEvent> m_oEmergencyModeListener;
     /* 0xB0 */ float m_unkB0;
@@ -47,6 +47,7 @@ public:
 protected:
 
 private:
+    void UpdateStatus(AGUIMenuItem* item);
     bool IsPreviewTypeItem(AGUIMenuItem* item);
 };
 

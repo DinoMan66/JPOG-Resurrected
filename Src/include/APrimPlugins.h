@@ -2,8 +2,10 @@
 #ifndef APRIMPLUGINS_H
 #define APRIMPLUGINS_H
 #include "APrim.h"
+#include "ATransform.h"
 #include "TObject.h"
 
+class AWallManager;
 class AWallUnitNode;
 
 class ASaveData;
@@ -18,7 +20,7 @@ class APrimPlugin : public APrim
     TOSHI_DECLARE_CLASS(APrimPlugin)
 
 public:
-    APrimPlugin() : APrim(PRIMTYPE_PLUGIN) {}
+    __declspec(dllexport) APrimPlugin() : APrim(PRIMTYPE_PLUGIN) {}
     __declspec(dllexport) APrimPlugin(const APrimPlugin& other) : APrim(other) {}
     __declspec(dllexport) virtual ~APrimPlugin() {}
 
@@ -30,18 +32,19 @@ public:
     virtual bool IsPrimIntersectSupported(APrim const*) const;
 };
 
-class APrimWallManagerPlugin : public APrimPlugin
+class __declspec(dllexport) APrimWallManagerPlugin : public APrimPlugin
 {
     TOSHI_DECLARE_CLASS(APrimWallManagerPlugin)
 
 public:
     APrimWallManagerPlugin();
+    APrimWallManagerPlugin(AWallManager* wallManager);
 
 private:
     int GetWallSize(int wallType) const;
 
-    /* 0x08 */ unsigned char m_unk08[0x200];
-    /* 0x208 */ int m_unk208;
+    /* 0x08 */ ATransform m_aoWallTransforms[8];    // one for each direction a wall can have
+    /* 0x208 */ AWallManager* m_pWallManager;
 
 public:
     virtual ~APrimWallManagerPlugin();

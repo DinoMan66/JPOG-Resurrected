@@ -1,0 +1,213 @@
+// ADinopediaPopularityDialog::UpdatePage: the dinosaurs with five stars to one star, a page for each.
+#define TOSHI_LSTRING_DTOR_NOT_INLINED
+#include "ADinopediaPopularityDialog.h"
+#include "AGUISystem.h"
+#include "PGUIDialog.h"
+#include "TGUIInterface.h"
+#include "TGUIWidget.h"
+#include "TSystem.h"
+
+void ADinopediaPopularityDialog::UpdatePage()
+{
+    Toshi::TSystem::GetCStringPool();
+    Toshi::TLocale* locale = Toshi::TSystem::GetLocale();
+    Toshi::TManagedPtr<Toshi::TGUIInterface> guiInterface = AGUISystem::GetGUISystem()->GetGUIInterface();
+    switch (m_iPage)
+    {
+    case 0:
+        m_unkF4->SetState(4u, 4u);
+        m_unkF8->SetState(4u, 4u);
+        m_unkFC->SetState(4u, 4u);
+        m_unkF4->SetParameter(0, locale->Get("Dinopedia_Popularity5Star"));
+        m_unkA4->SetParameter(0, locale->Get("Unit_spino"));
+        m_unkA4->SetState(4u, 4u);
+        m_unkA8->SetParameter(0, locale->Get("Unit_trex"));
+        m_unkA8->SetState(4u, 4u);
+        m_unkAC->SetParameter(0, locale->Get("Unit_raptor"));
+        m_unkAC->SetState(4u, 4u);
+        m_unkC0->SetParameter(0, locale->Get("Unit_brach"));
+        m_unkC0->SetState(4u, 4u);
+        m_unkC4->SetParameter(0, locale->Get("Unit_tricera"));
+        m_unkC4->SetState(4u, 4u);
+        m_unkC8->SetParameter(0, locale->Get("Unit_allo"));
+        m_unkC8->SetState(4u, 0u);
+        m_unkCC->SetParameter(0, locale->Get("Unit_allo"));
+        m_unkCC->SetState(4u, 0u);
+        m_unkD0->SetParameter(0, locale->Get("Unit_allo"));
+        m_unkD0->SetState(4u, 0u);
+        m_unkD4->SetParameter(0, locale->Get("Unit_allo"));
+        m_unkD4->SetState(4u, 0u);
+        m_unkD8->SetParameter(0, locale->Get("Unit_allo"));
+        m_unkD8->SetState(4u, 0u);
+        m_unkDC->SetState(4u, 4u);
+        m_unkDC->SetState(1u, 1u);
+        m_unkDC->SetPlaceMode(Toshi::TGUIWidget::PLACE_MODE_1);
+        m_unkE0->SetState(4u, 4u);
+        m_unkE0->SetState(1u, 1u);
+        m_unkE0->SetPlaceMode(Toshi::TGUIWidget::PLACE_MODE_1);
+        m_unkE4->SetState(4u, 4u);
+        m_unkE4->SetState(1u, 1u);
+        m_unkE4->SetPlaceMode(Toshi::TGUIWidget::PLACE_MODE_1);
+        m_unkE8->SetState(4u, 4u);
+        m_unkE8->SetState(1u, 1u);
+        m_unkE8->SetPlaceMode(Toshi::TGUIWidget::PLACE_MODE_1);
+        m_unkEC->SetState(4u, 4u);
+        m_unkEC->SetState(1u, 1u);
+        m_unkEC->SetPlaceMode(Toshi::TGUIWidget::PLACE_MODE_1);
+        break;
+    case 1:
+        m_unkF4->SetParameter(0, locale->Get("Dinopedia_Popularity4Star"));
+        m_unkA4->SetParameter(0, locale->Get("Unit_acro"));
+        m_unkA4->SetState(4u, 4u);
+        m_unkA8->SetParameter(0, locale->Get("Unit_carcha"));
+        m_unkA8->SetState(4u, 4u);
+        m_unkAC->SetParameter(0, locale->Get("Unit_allo"));
+        m_unkAC->SetState(4u, 4u);
+        m_unkC0->SetParameter(0, locale->Get("Unit_anky"));
+        m_unkC0->SetState(4u, 4u);
+        m_unkC4->SetParameter(0, locale->Get("Unit_steg"));
+        m_unkC4->SetState(4u, 4u);
+        m_unkC8->SetParameter(0, locale->Get("Unit_allo"));
+        m_unkC8->SetState(4u, 0u);
+        m_unkCC->SetParameter(0, locale->Get("Unit_allo"));
+        m_unkCC->SetState(4u, 0u);
+        m_unkD0->SetParameter(0, locale->Get("Unit_allo"));
+        m_unkD0->SetState(4u, 0u);
+        m_unkD4->SetParameter(0, locale->Get("Unit_allo"));
+        m_unkD4->SetState(4u, 0u);
+        m_unkD8->SetParameter(0, locale->Get("Unit_allo"));
+        m_unkD8->SetState(4u, 0u);
+        m_unkDC->SetState(4u, 0u);
+        m_unkDC->SetState(1u, 0u);
+        m_unkDC->SetPlaceMode(Toshi::TGUIWidget::PLACE_MODE_0);
+        m_unkE0->SetState(4u, 4u);
+        m_unkE0->SetState(1u, 1u);
+        m_unkE0->SetPlaceMode(Toshi::TGUIWidget::PLACE_MODE_1);
+        m_unkE4->SetState(4u, 4u);
+        m_unkE4->SetState(1u, 1u);
+        m_unkE4->SetPlaceMode(Toshi::TGUIWidget::PLACE_MODE_1);
+        m_unkE8->SetState(4u, 4u);
+        m_unkE8->SetState(1u, 1u);
+        m_unkE8->SetPlaceMode(Toshi::TGUIWidget::PLACE_MODE_1);
+        m_unkEC->SetState(4u, 4u);
+        m_unkEC->SetState(1u, 1u);
+        m_unkEC->SetPlaceMode(Toshi::TGUIWidget::PLACE_MODE_1);
+        break;
+    case 2:
+        m_unkF4->SetParameter(0, locale->Get("Dinopedia_Popularity3Star"));
+        m_unkA4->SetParameter(0, locale->Get("Unit_alberto"));
+        m_unkA4->SetState(4u, 4u);
+        m_unkA8->SetParameter(0, locale->Get("Unit_allo"));
+        m_unkA8->SetState(4u, 0u);
+        m_unkAC->SetParameter(0, locale->Get("Unit_allo"));
+        m_unkAC->SetState(4u, 0u);
+        m_unkC0->SetParameter(0, locale->Get("Unit_camara"));
+        m_unkC0->SetState(4u, 4u);
+        m_unkC4->SetParameter(0, locale->Get("Unit_cory"));
+        m_unkC4->SetState(4u, 4u);
+        m_unkC8->SetParameter(0, locale->Get("Unit_edmont"));
+        m_unkC8->SetState(4u, 4u);
+        m_unkCC->SetParameter(0, locale->Get("Unit_galli"));
+        m_unkCC->SetState(4u, 4u);
+        m_unkD0->SetParameter(0, locale->Get("Unit_homalo"));
+        m_unkD0->SetState(4u, 4u);
+        m_unkD4->SetParameter(0, locale->Get("Unit_para"));
+        m_unkD4->SetState(4u, 4u);
+        m_unkD8->SetParameter(0, locale->Get("Unit_allo"));
+        m_unkD8->SetState(4u, 0u);
+        m_unkDC->SetState(4u, 0u);
+        m_unkDC->SetState(1u, 0u);
+        m_unkDC->SetPlaceMode(Toshi::TGUIWidget::PLACE_MODE_0);
+        m_unkE0->SetState(4u, 4u);
+        m_unkE0->SetState(1u, 1u);
+        m_unkE0->SetPlaceMode(Toshi::TGUIWidget::PLACE_MODE_1);
+        m_unkE4->SetState(4u, 4u);
+        m_unkE4->SetState(1u, 1u);
+        m_unkE4->SetPlaceMode(Toshi::TGUIWidget::PLACE_MODE_1);
+        m_unkE8->SetState(4u, 4u);
+        m_unkE8->SetState(1u, 1u);
+        m_unkE8->SetPlaceMode(Toshi::TGUIWidget::PLACE_MODE_1);
+        m_unkEC->SetState(4u, 0u);
+        m_unkEC->SetState(1u, 0u);
+        m_unkEC->SetPlaceMode(Toshi::TGUIWidget::PLACE_MODE_0);
+        break;
+    case 3:
+        m_unkF4->SetParameter(0, locale->Get("Dinopedia_Popularity2Star"));
+        m_unkA4->SetParameter(0, locale->Get("Unit_cerato"));
+        m_unkA4->SetState(4u, 4u);
+        m_unkA8->SetParameter(0, locale->Get("Unit_dilopho"));
+        m_unkA8->SetState(4u, 4u);
+        m_unkAC->SetParameter(0, locale->Get("Unit_allo"));
+        m_unkAC->SetState(4u, 0u);
+        m_unkC0->SetParameter(0, locale->Get("Unit_kentro"));
+        m_unkC0->SetState(4u, 4u);
+        m_unkC4->SetParameter(0, locale->Get("Unit_ourano"));
+        m_unkC4->SetState(4u, 4u);
+        m_unkC8->SetParameter(0, locale->Get("Unit_pachy"));
+        m_unkC8->SetState(4u, 4u);
+        m_unkCC->SetParameter(0, locale->Get("Unit_styrac"));
+        m_unkCC->SetState(4u, 4u);
+        m_unkD0->SetParameter(0, locale->Get("Unit_toro"));
+        m_unkD0->SetState(4u, 4u);
+        m_unkD4->SetParameter(0, locale->Get("Unit_allo"));
+        m_unkD4->SetState(4u, 0u);
+        m_unkD8->SetParameter(0, locale->Get("Unit_allo"));
+        m_unkD8->SetState(4u, 0u);
+        m_unkDC->SetState(4u, 0u);
+        m_unkDC->SetState(1u, 0u);
+        m_unkDC->SetPlaceMode(Toshi::TGUIWidget::PLACE_MODE_0);
+        m_unkE0->SetState(4u, 0u);
+        m_unkE0->SetState(1u, 0u);
+        m_unkE0->SetPlaceMode(Toshi::TGUIWidget::PLACE_MODE_0);
+        m_unkE4->SetState(4u, 4u);
+        m_unkE4->SetState(1u, 1u);
+        m_unkE4->SetPlaceMode(Toshi::TGUIWidget::PLACE_MODE_1);
+        m_unkE8->SetState(4u, 4u);
+        m_unkE8->SetState(1u, 1u);
+        m_unkE8->SetPlaceMode(Toshi::TGUIWidget::PLACE_MODE_1);
+        m_unkEC->SetState(4u, 0u);
+        m_unkEC->SetState(1u, 0u);
+        m_unkEC->SetPlaceMode(Toshi::TGUIWidget::PLACE_MODE_0);
+        break;
+    case 4:
+        m_unkF4->SetParameter(0, locale->Get("Dinopedia_Popularity1Star"));
+        m_unkA4->SetParameter(0, locale->Get("Unit_allo"));
+        m_unkA4->SetState(4u, 0u);
+        m_unkA8->SetParameter(0, locale->Get("Unit_allo"));
+        m_unkA8->SetState(4u, 0u);
+        m_unkAC->SetParameter(0, locale->Get("Unit_allo"));
+        m_unkAC->SetState(4u, 0u);
+        m_unkC0->SetParameter(0, locale->Get("Unit_dryo"));
+        m_unkC0->SetState(4u, 4u);
+        m_unkC4->SetParameter(0, locale->Get("Unit_allo"));
+        m_unkC4->SetState(4u, 0u);
+        m_unkC8->SetParameter(0, locale->Get("Unit_allo"));
+        m_unkC8->SetState(4u, 0u);
+        m_unkCC->SetParameter(0, locale->Get("Unit_allo"));
+        m_unkCC->SetState(4u, 0u);
+        m_unkD0->SetParameter(0, locale->Get("Unit_allo"));
+        m_unkD0->SetState(4u, 0u);
+        m_unkD4->SetParameter(0, locale->Get("Unit_allo"));
+        m_unkD4->SetState(4u, 0u);
+        m_unkD8->SetParameter(0, locale->Get("Unit_allo"));
+        m_unkD8->SetState(4u, 0u);
+        m_unkDC->SetState(4u, 0u);
+        m_unkDC->SetState(1u, 0u);
+        m_unkDC->SetPlaceMode(Toshi::TGUIWidget::PLACE_MODE_0);
+        m_unkE0->SetState(4u, 0u);
+        m_unkE0->SetState(1u, 0u);
+        m_unkE0->SetPlaceMode(Toshi::TGUIWidget::PLACE_MODE_0);
+        m_unkE4->SetState(4u, 4u);
+        m_unkE4->SetState(1u, 1u);
+        m_unkE4->SetPlaceMode(Toshi::TGUIWidget::PLACE_MODE_1);
+        m_unkE8->SetState(4u, 0u);
+        m_unkE8->SetState(1u, 0u);
+        m_unkE8->SetPlaceMode(Toshi::TGUIWidget::PLACE_MODE_0);
+        m_unkEC->SetState(4u, 0u);
+        m_unkEC->SetState(1u, 0u);
+        m_unkEC->SetPlaceMode(Toshi::TGUIWidget::PLACE_MODE_0);
+        break;
+    }
+    m_pDialog->Layout(-1, -1);
+    m_pDialog->Pack();
+}

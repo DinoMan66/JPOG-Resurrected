@@ -15,7 +15,11 @@ public:
     class __declspec(dllexport) TSysPathIter
     {
     public:
-        TSysPathIter(const TCString& path);
+        TSysPathIter(const TCString& path)
+        {
+            m_pPath = &path;
+            m_iPosition = -1;
+        }
         TSysPathIter(const TSysPathIter& other);
         bool First(TCString& result);
         bool Next(TCString& result);
@@ -47,6 +51,7 @@ private:
     friend class TNullFileSystem;
     friend class TMemFile;
     friend class TMemFileSystem;
+    friend class TCStringPool;
     friend class TISOFileSystem;
 
     static TFileSystem* __stdcall FindFileSystem(TDList<TFileSystem, 0>& fileSystems, const TCString& name);

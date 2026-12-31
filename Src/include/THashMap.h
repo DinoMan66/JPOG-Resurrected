@@ -12,6 +12,13 @@ public:
     struct Node
     {
         Node(const Toshi::TPCString& key, const V& value) : m_oKey(key), m_oValue(value), m_pNext(0) {}
+        ~Node()
+        {
+            if (m_pNext)
+            {
+                delete m_pNext;
+            }
+        }
 
         /* 0x00 */ Toshi::TPCString m_oKey;
         /* 0x04 */ V m_oValue;
@@ -91,6 +98,19 @@ public:
             }
         }
         return 0;
+    }
+    // Copies the value of the key; false when there is none
+    bool Get(const Toshi::TPCString& key, V& value) const
+    {
+        for (const Node* node = m_ppBuckets[GetBucket(key)]; node; node = node->m_pNext)
+        {
+            if (node->m_oKey == key)
+            {
+                value = node->m_oValue;
+                return true;
+            }
+        }
+        return false;
     }
     void Set(const Toshi::TPCString& key, const V& value)
     {

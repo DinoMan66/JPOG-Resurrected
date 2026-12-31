@@ -204,6 +204,7 @@ protected:
     Iterator Begin() const;
     bool IsValid(const TNode* n) const;
     bool IsEmpty() const;
+    void Append(TGenericNodeList& other);
     int Count() const;
     void InsertTail(TNode& n);
     void InsertHead(TNode& n);

@@ -10,14 +10,15 @@
 
 bool ABuildPlacementState::DoRemoveState()
 {
-    AUnitFactoryUnitType* type = AUnitManager::GetUnitManager()->GetUnitFactory()->GetUnitType(Toshi::TSystem::GetCStringPool()->Get(m_pPlacement->m_oUnitName.GetString(0)));
+    AUnitFactoryUnitType* type = AUnitManager::GetUnitManager()->GetUnitType(m_pPlacement->m_oUnitName.GetString(0));
     if (type->m_iNumUnitsAllowed > 0 && static_cast<int>(type->m_uiNumUnits) >= type->m_iNumUnitsAllowed)
     {
         return true;
     }
     int placeOnce = 0;
-    static Toshi::TPCString s_sPlaceOnce = Toshi::TSystem::GetCStringPool()->Get("PlaceOnce");
-    static Toshi::TPCString s_sUnitSpecific = Toshi::TSystem::GetCStringPool()->Get("UnitSpecific");
+    Toshi::TCStringPool* pool = Toshi::TSystem::GetCStringPool();
+    static Toshi::TPCString s_sPlaceOnce = pool->Get("PlaceOnce");
+    static Toshi::TPCString s_sUnitSpecific = pool->Get("UnitSpecific");
     if (type->GetUnitAttribute(placeOnce, s_sPlaceOnce, s_sUnitSpecific) && placeOnce == 1)
     {
         return true;

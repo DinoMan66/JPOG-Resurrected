@@ -15,7 +15,7 @@ void AVisBalloonComponent::Initialise(AUnit& unit, const PProperties* properties
 
 Toshi::TLString AVisBalloonComponent::GetUnitName()
 {
-    AUnitFactoryUnitType* type = AUnitManager::GetUnitManager()->GetUnitFactory()->GetUnitType(Toshi::TSystem::GetCStringPool()->Get("balloon"));
+    AUnitFactoryUnitType* type = AUnitManager::GetUnitManager()->GetUnitType("balloon");
     return type->GetScreenName();
 }
 

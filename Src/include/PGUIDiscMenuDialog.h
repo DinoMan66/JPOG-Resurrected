@@ -24,6 +24,7 @@ public:
     virtual bool Serialise(PProperties* properties);             // slot 4
     virtual bool OnButtonPress(Toshi::TInputInterface::InputEvent* event, int doodad);      // slot 24
     virtual bool OnButtonRelease(Toshi::TInputInterface::InputEvent* event, int doodad);    // slot 26
+    virtual bool OnAxisMove(Toshi::TInputInterface::InputEvent* event, int doodad);         // slot 28
     virtual PGUIDiscMenuDialog* Clone() const;                          // slot 13
     virtual void Pack();                                                // slot 33
     virtual void Layout(short width, short height);                     // slot 34 (pure in TGUIWidget, not declared there yet)

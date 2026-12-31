@@ -61,14 +61,13 @@ void ASafariPoint::PlayLinkedAnimations()
 
 void ASafariPoint::SetDecalVisible(bool visible)
 {
-    if (!visible && IsFlag(0x80) == true && m_unk1C != 0)
+    if (visible || IsFlag(0x80) != true || m_unk1C == 0)
     {
-        return;
-    }
-    if (visible == true && !IsFlag(0x80))
-    {
-        m_ucFlags &= ~0x10;
-        m_ucFlags |= 0x80;
+        if (visible == true && !IsFlag(0x80))
+        {
+            m_ucFlags &= ~0x10;
+            m_ucFlags |= 0x80;
+        }
     }
 }
 

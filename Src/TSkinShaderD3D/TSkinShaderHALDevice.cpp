@@ -5,6 +5,7 @@
 #include "TRenderAdapter.h"
 #include "TTextureResource.h"
 #include "TCString.h"
+#include "TMath.h"
 
 namespace Toshi {
 
@@ -125,6 +126,46 @@ void TSkinMaterialHAL::InitAlphaMaterial()
         }
         m_pAlphaMaterial->SetFlags(GetFlags() | 2);
     }
+}
+
+// The alphas are kept as factors (0x80 = 1): the smallest first alpha so far, and the second one. With more than one
+// stage the second factor only says whether the first stage is in use
+unsigned int TSkinShaderHAL::SetTextureAlphas(unsigned char alpha0, unsigned char alpha1, unsigned char alpha2, unsigned char alpha3)
+{
+    if ((unsigned char)(m_uiTextureStages >> 8) >= 2U) {
+        if ((unsigned char)m_uiTextureStages == 0) {
+            m_unk3C = 1.0f;
+        } else {
+            m_unk3C = 0.0f;
+        }
+    } else {
+        m_unk3C = alpha1 * 0.0078125f;
+    }
+    float alpha = alpha0 * 0.0078125f;
+    float current = m_unk38;
+    m_unk38 = TMath::Min(current, alpha);
+    return m_uiTextureAlphas;
+}
+
+TSkinShaderHAL::TSkinShaderHAL()
+    : m_dwVertexShader(0xFFFFFFFF),
+      m_unk5C(0xFFFFFFFF),
+      m_unk60(0xFFFFFFFF),
+      m_unk64(0xFFFFFFFF),
+      m_dwCurAlphaRef(0x80),
+      m_oOrderTable(this, 1000, 5000),
+      m_bHighEndSkinning(true),
+      m_bLightScattering(true),
+      m_bAlphaBlendMaterial(false),
+      m_fBlendMin(0.0f),
+      m_fBlendMax(1.0f),
+      m_unkBC(false),
+      m_unkBD(false)
+{
+}
+
+TSkinShaderHAL::~TSkinShaderHAL()
+{
 }
 
 } // namespace Toshi

@@ -44,5 +44,5 @@ void AVisRideComponent::ConfirmUnitPurchase(const Toshi::TLString& message)
         static_cast<AGUICommands::eSimJPCommandEnum>(0x12), static_cast<AGUICommands::eSimJPCommandEnum>(0x13),
         static_cast<AGUICommands::eSimJPCommandEnum>(0), static_cast<AGUICommands::eSimJPCommandEnum>(0), false, 60.0f);
     m_oPurchaseListener.Connect(&popup->m_oResponseEmitter, this, OnPurchaseMessage, 0);
-    g_oApplication.GetRootTask()->GetRootStateController()->GetCurrentGameState().TransferControlTemporary(popup);
+    g_oApplication.GetRootTask()->GetRootStateController()->GetCurrentGameState().TransferControl(popup);
 }

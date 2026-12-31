@@ -3,6 +3,201 @@
 The "Current state" section of CLAUDE.md as it was on 2026-11-12, kept whole when CLAUDE.md was shortened.
 The newest session is in CLAUDE.md, one short entry; the round-by-round record is kept here, newest first.
 
+## Session 2026-12-30/31, fifth (rounds 1022-1029, Opus): the 39 functions without a sign of -Op
+- **1033** (1 file): 0 new, 0 lost. AGameMenuState::DoMenuCommand: the empty branch for "Freeform" became `else if (command != freeformCommand) { ... }`; same bytes.
+- **1030, 1031, 1032**: no source change (1031 tested whether the compiler works out arithmetic between constants: it does).
+- **1029** (full build): 17,353 -> 17,355, 0 lost. New: AHatcheryComponent::UnitExitedPath, AWallManager::DestroyPost. Second attempt: AWallLayingState::ProcessCommand (one jump differs).
+  TVector.h: TVECTOR_USER_COPY works again as its comment says. All Var files emptied.
+- **1026, 1027, 1028** (test shapes only, about 3 minutes each).
+- **1025** (full build): 17,342 -> 17,353, 0 lost: ScanForSickOrEnragedDino, CanCrashBalloon, UnitEnteredPath, SetSelectionColour, SetTargetColour, UpdateSelectedUnit,
+  ASafariLayingState::AddDecal, AddPost, RemoveWallDirFromPost, IsPositionObstructed, IsAreaObstructed.
+- **1023, 1024** (test shapes): 1 new, the TGenericEmitter constructor (protected in the original).
+- **1022** (full build): 17,322 -> 17,341, 19 new, 0 lost, all at the first attempt: GetSelectionColour, IsInGrazeArea, EatFromTree, IsLineToUnitObstructed,
+  GetLineToUnitVisiblityRating, AddToTerrainScore, SetSurroungTreeMag, CheckForTrees, AArtifactPlacementState::IsPositionValid, APathLayingState::AddDecal, SetType,
+  UpgradeAsNonAddon, UpgradeAsAddon, AddWall, AddAddon, RecalcPost, PlaceGateOverSafariNetwork, SetBackGroundColour, UpdateThirst.
+
+## Session 2026-12-30, fourth (rounds 1018-1021, Opus): the end of Stage 1
+- **1021** (full build): 0 new, 0 lost. Back: LoadDinoList, DestroyModels, GetAnimatableMesh, GetExclusiveAnimatableMesh, FreeExclusiveAnimatableMesh, FormatTags x7
+  (their files had been replaced by new files with the same names in rounds 1014, 1018 and 1020; the new code is now in AFossilHuntGroundLoad.cpp,
+  AParticleSystemEffects.cpp and ALocaleFormatTags.cpp). Written again, all matched at once: SetOrientation x2 and SetScrollBarPosition (PGUICore),
+  ~PGUITRViewportHandler, ~TGUITextureSection, TGUIWidget::NotifyFocusGained, AUnitBalloon::GetBalloonSteer, ACameraMove::Camera(const ACamera&),
+  AMiniGameState::GetUnitCollisionRadius (the tracker called them matched, but no source file defined them).
+- **1020** (345 files): 3 new (AMiniGameState SetCurrentTarget, UpdateTarget, FindTarget). First attempt: ALocale::FormatTags. Second attempts: the five functions of
+  ASimJPHeightFieldLevel.cpp left, CreateMeshes, DestroyMeshes, ~AMiniGameState (filed).
+- **1019** (full build): 0 new, 0 lost. Second attempts of eleven functions, first ones of eight. Tesselate filed.
+- **1018**: 0 new, 0 lost; two files did not compile.
+- Deferred, because they contain inlined original assembly: CreateRivers, AUnitBalloon::Imp_UpdateAesthetics, AUnitTornado::CheckForUnitsInRange, LoadVolumeTextures,
+  TSkinShaderHAL::Render. TTerrainMaterialHAL::PreRender is deferred by the user.
+- Tracker rows corrected from matched to todo: TMath Round, SetFPUControlWord, GetFPUControlWord, FloatToInt, RoundToInt (no source: they look like original
+  assembly) and the TGenericEmitter constructor (public in our header, protected in the game).
+
+## Rounds 1013-1017 (2026-12-30, third Opus session: Stage 1, only unwritten functions)
+- **1013** (scored with 1012): 17,307 -> 17,308 (constructor of ADinopediaSpeciesListDialog); six files did not compile (old scope of `for (int i ...)`), repaired in 1014.
+- **1014**: 17,308 -> 17,316, 9 new: AApplication::OnCreate, AMiniRgrAttackState::OnInsertion, constructor of AUnitVaccinationOrderPopup, UpdatePage of the
+  diseases and the popularity dialog, ADinopediaSpeciesDialog::OnActivate, ADinoAnalyserComponent::IsDinosaurVisible, AParkInfo::Create, AMission::Create.
+  One lost (conversion operator of AAttachedTransform), back in 1015.
+- **1015** (full build): 17,316 -> 17,323, 7 new, none lost: AttachmentTransition GetFrameData and GetBoneTransform, AMiniSafariState::PushOutOfGeometry, constructor of
+  AParkManager, ACreatureSteer::Imp_Create, AMissionFnPtrWrapper::operator=.
+- **1016** (full build): 17,323 -> 17,322. New: copy constructor of TGUIFont, RemoveGlyph. Lost: GetGlyph, IsCharacterDefined, GetCharacterDimensions, because the
+  glyph map became Toshi::THashMap (its buckets were read before their count). 14 large functions of the terrain DLLs and PGUIRenderer were built
+  for the first time: open, one attempt left each.
+- **1017** (full build): 17,322 -> 17,325: the three TGUIFont functions are back (GetBucket takes the key by value), none lost. 17 functions were built for the first time,
+  none exact: RenderComplex, DrawTexturePie, ten of ASimJPHeightFieldGeneration, ActivateTerrainSection, TMatrix44::InvertArbitrary, InitHeavyRain,
+  ABuildPlacementState::ProcessCommand, ADialogLabelField::UpdateImpl. One attempt left each.
+- Session: 94 functions written, 15 exact at the first build (16%), 18 matches gained in all, none lost. The first-try rate falls because what is left is large.
+
+## Rounds 1008-1012 (2026-12-30, second Opus session)
+- **1008** (full build): 17,257 -> 17,267, 10 new, none lost (DeleteAllContainedVisitors, both AHeadOfficeDialogState constructors, ~AParticleSystem, InitializeVideoResource,
+  StartCurrentMission ...). 17 new functions, 4 at the first try.
+- **1009** (full build): 17,267 -> 17,297, 30 new, none lost. The `reader.Load(...) == false` form (Load of AResearchManager / AAwardManager, LoadDinoList, LoadAddonNames,
+  SaveOptions, Create of the ambient sound and steer interaction managers), GetAnimatableObject() in eight AActiveUnit "Target" functions, the AGUISystem constructor.
+  ABuildingCamState::OnActivate, AMiniSafariState::SetState_TakePhoto and AGameMenuState::DoMenuChange differ only by `fdiv` (-Op): moved to WAITING_FOR_OP.md in 1011.
+- **1010** (incremental, 32 files, under two minutes): 17,297 -> 17,306, 9 new, none lost: FindUnitType, CanLatchTarget, Imp_UpdateControl (AUnitHelicopterCommon) and
+  NumPossibleTargets (empty cases from the jump tables), ProcessCommand (ADinoMoveState), OnAction (AWindowsVideoOptionsDialog), CreateInitialDinosaurs, AParam::operator!=,
+  CreateMiniGame.
+- **1011** (incremental): 17,306 -> 17,307, AParam::operator==. GetRoadPoint's condition, cut down by mistake in 1010, is whole again.
+- **1012** (sent, not scored): TPriList.h, constructor and destructor out of line for ARendererRenderObjects.cpp only.
+- Prechecks covered the staged files, not all of the about 1,700 SimJP sources.
+
+## Round 1007 (2026-12-30, Opus)
+- 17,257 matched, 0 lost against round 1005 (48 new); the 58 matches lost in round 1006 are back.
+- Array loops that need `Iterator it(array)`: FindFontID, ResolveMaterials, AddStateVars, IfDef x2, FindTemporary, TWStringPool::Dump, UpdatePassengers, DetachVisitorsFromRide,
+  IsUnitRescued, RemoveRescuedUnits, FindUserInList, AttachVisitorsToRide, UpdateVisitorsOnRide, FindDoodad, FindDisplayDoodad.
+- Copy constructors and assignments that the original exports although they are trivial (written out, or a class-level export): TMatrix44, TMatrix44ID, TPlane, TSkeletonBone,
+  TSkeletonInstanceBone, TAnimVector, TAnimQuaternion, TKeyFrame, APerlinNoise, ASimJPSingleTendril, PGUITRViewportHandler, AWallUnitNode, AUnitCreationEvent, AVisitorStateThoughtData,
+  AModelInstanceData, ASteerInteractionNode, AUnitSelectionHudElement, APrimWallManagerPlugin, ARopeParticles; `??_F` of AMission and AFrontEndSplashState.
+- Others: AKinematicsObstructionArray::Initialise and DeleteAll, ARopeParticles constructor and Initialize.
+- Close misses, second attempt in round 1008: AParticleSystem::LoadTexture, AToolbarHudElement::Init (one instruction in another place), AMiniGameState::Initialise, AWeatherHudElement copy.
+- Bookkeeping: the header change of round 1006 and its removal in 1007 counted as two attempts for 47 functions whose code is now the same as in round 1005. Twenty-three of them changed
+  from open to limited or needs-human that way. attempts.csv is left as verdict.py wrote it; those are NOT added to COMPILER_LIMITED.md. The user decides whether the count is put back.
+
+## Round 1006 (2026-12-30, Opus): UNSENT_1005 built
+- 21 new matches (AGameController::LoadTextures, GetBoundingSphere, PredictFuturePosition, MoveForwardsHorizontal, MoveRightHorizontal and 16 array loops).
+- 58 lost: `Begin() { return Iterator(*this); }` is wrong for the loops of the static property sets. Both forms exist in the original: `Iterator it(array)` and `it = array.Begin()`.
+  Round 1007 takes the header change back and writes `Iterator it(array)` in the 18 functions (and in 4 near misses that came closer).
+
+## Session 2026-12-30 (rounds 1001-1004)
+84 matched, 2 lost (scoreall: 17,208 in the tracker after round 1004, 17,126 before the session). New functions: 7 of 43 at the first try.
+- **1005** (clears the 6 hard-rule violations of the 2026-12-29 21:51 run): 1 matched (UnitSelected is back), 0 lost. TMatrix44Invert.cpp has its 16
+  long lines wrapped; the five deleted source files no longer have results.
+- **1004** (every file compiled): 39 matched, 1 lost (AMission::UnitSelected: GetUnitType(name) in place of the pool lookup; taken back afterwards,
+  not built). From the variants of 1003: SetInterpolation, CanHaveNormalVisitors, CanHaveScaredVisitors, InsertTypeLookup, SendBuildingEvent,
+  AUnitHelicopter::InitialiseUnit, CommenceRide, GetMappedName, AddTerritoryFactor, AMiniRgrAttackState::OnActivate. From reading: ASaveData
+  GetSubProperty x2 and CreateSubProperty x2, the AUnitFactory, AMission, ARandomAnimations, ALoadTimeProfiler and Font destructors, the
+  AResearchManager constructor, ARoadAddonType::Initialise, BuildAdapterDatabase, ShowMissionFailure, OnDeleteButton, EmitLureGas.
+  Test copies: `TArray::Begin() { return Iterator(*this); }` is exact for three functions (Notes\UNSENT_1005.txt). No form found for the wrap tests
+  (TickLODCounter, UpdateTimeStamp), the node list destructors and RotateX (96 orders).
+- **1003** (three variant files did not compile, no real source): 14 matched, 1 lost (SwapType2Tree). TMath and TQuaternion copies by assignment,
+  Invert4, CreateDisplay, TSkinMeshHAL::Render, AAnimationState::AddAnimation, GetUIFlags. 26 new functions, 4 at the first try.
+- **1002**: 18 matched, 0 lost: the seven Pack functions, FindFileSystem, TD3DAssert, the TTerrainMeshHAL copy constructor. 16 new, 2 at the first try.
+- **1001**: 13 matched, 0 lost: the four TGUIStyle list functions, ReserveTextureID, GetTextureID, the TVector constructors, TGUIFont::InitialiseStatic.
+- The cloud rounds before (996-1000): 17,063 to 17,140 matched; the 17 matches lost in 997 (AVisFoodData.cpp did not compile) came back in 998.
+  Round 1000 left one file uncompiled (TGUIFontStatics.cpp, `node` declared twice in TKeyHashMap.h); repaired in 1001, with the wrong target in
+  ASaveData::WriteHeaderBlock that the anti-cheat had reported.
+
+## Session 2026-12-26/28 (rounds 996-, cloud)
+- **998** (17,111 matched by scoreall, 17,091 before; every file compiled): the 17 AVisFoodData.cpp matches came back, 3 new
+  (AVisData::Initialise and InitialiseNames after the TLString dtor macro, AFoodDispComp::Initialise after SetFlag became an in-class
+  dllexport inline), 0 lost. New functions 0 of 7: GetShadow, IsSafeToLevelCircleRegionUI / SquareRegionUI (SimJPTerrain), AVisFoodData::Initialise
+  (branch), TSkeletonInstance::AddAnimationFull and TQuaternion::GetEulerXYZ (stack slots), TTerrainShaderHAL::SetTerrainScatteringConstants (regalloc).
+  Decoration fixes now build under the right name but differ: TSysShaderHAL::SetVertexShaderScatteringConstants and TLocale::Remove (regalloc),
+  the TGUIStyle copy ctor (stack); the TTerrainDecal polygon ctor is filed limited. Second attempts: InitTornado, ABuildingExit::Create still
+  differ (branch); AActiveUnit::SetHurt still differs (stack) with IsHurt inline; filed limited after two tries: ACheatActivator::IsMatchCheatCode,
+  ATreeManager::GetNextType1PointInRegion, AVisitorAllTypes::LoadAttachmentDataSection. All files: 1,062 open, 678 limited, 38 need a human, 1,576 not written.
+- **997** (17,091 matched by scoreall, 17,096 before): 12 matched, 17 lost. First try 8 of 49 new (ALocale::MagicFormat,
+  AFossilHuntManager::LoadData, ADinoInfo::operator=, the AActionValues ctor in SimJP and Units, AMusicManager::OpenStream,
+  AUnitBalloon::IsOrderAllowed_JumpToBalloonRideDepot, AUnitInvisBeacon::OnCreate); access fixes 3 of 3 (TryToFindRoad, GetStaticWidgetInfo,
+  AWindowsVideoOptionsDialog::OnSlider); second attempts 1 of 3 (ACheatActivator::ActivateCheat). Filed limited: AAttachmentObject::AttachObject,
+  AGUIMenu::ResolveUnits / RefreshHints, TTerrainDecal polygon ctor. Lost: the 17 functions of AVisFoodData.cpp, which failed to compile
+  ("i" declared twice in one scope); AVisFoodData::Initialise was not built. The 0x1C animation stride did not make OnRenderChange match
+  (now "condition inverted"). Most other new misses are register or stack-frame differences.
+- **996** (17,096 matched by scoreall, 17,063 before; build 17 min 22 s): 33 matched, 0 lost, every file compiled. First try 20 of 37 new
+  (ARootTask ctor, ASky ctor, AFossilHuntGroundMap ctor, AMiniRgrAttackState::UpdateMusterTarget, ACRIMoviePlayer::InitializeAudioResource,
+  AMissionController Deserialise / SetObjectiveCount, AActiveUnit::Serialise, ARootState::OnDeactivate, AShellParticles dtor, AAnimParticleLibrary
+  ctor/dtor, AMoviePlayer ctor, TGUIWidgetInfo::SetWidgetLabel, TTerrainMeshHAL::Render, TGrassMeshHAL::Deallocate, the Grass/Skin/Sys
+  GetRenderer, TWaterShaderHAL::CreateMaterial, TSpriteShaderOrderTable::GetShader). Second attempts 13 of 24 (the PGUIRENDERER_API dllimport
+  fixes: AMinimap dtor, ATacMapState::OnRemoval, AGraphHudElement dtor / CreateTexture; ARootTask::UnloadMaterialLibrary, HGetPrivateProfileString,
+  AUnitRoadBuilding InitialiseUnitSpecific and dtor (was limited), ADemolishState ctor, AFossilHuntGround::LoadDinoList, AVisitorAllTypes::LoadTypeSection,
+  ASimJPTerrain::IsLineObstructed). Filed limited: SetInitialJeepOrientation, AssignOptionalDinosaur, GetWindMagAtPos, ExpandDinoMask,
+  MultipleBuffersGetData. Two read as not written (declaration decoration wrong): TryToFindRoad (private), GetStaticWidgetInfo (public static).
+
+## Session 2026-12-26 (rounds 991-995, Opus with the PC)
+- **995** (17,049 matched): 1 of 21 at the first try (AGUIRenderObject::Clear). The list header is back in round 992's form: 87 of the 92 regained; the other 5 (~ANeuralNet, AUnitManager::DestroyAllUnits, ASafariLayingState::DestroyDecals, TGUIInterface DeleteAllTopLevelInstances / DeleteAllScreenInstances) had matched for the first time in round 993 and need another form. Several destructors were filed as limited by the attempts that these two header changes used up, not by a finding about the compiler.
+- **994** (16,961 matched): 13 matched, of these 8 regained from round 993; first try 2 of 34 (ASimJPHeightField::InvalidateSections, TTerrainShaderHAL::RenderInscattering), second attempts 3 (PGUIDiscMenuDialog::OnAxisMove, AUnitHatchery::CreatePowerBoxUnit, AUnitHatcheryDialog::TranslateNumber). 92 lost, nearly all destructors, because TNodeList::DeleteAll() read the head through m_oRoot.Next().
+- **993** (17,040 matched): 24 new, 8 lost. New at the first attempt (8 of 35): PGUISliderBar::LayoutComponents, TKernelInterface ctor, TRenderContextD3D
+  perspective / orthographic frustum, TTerrainDecalMesh::SetMaterials, AUnitBalloon::ExecuteOrder_TakePhotos, AUnitBuilding::AttachPaths,
+  AParkManager::CreateDebugIsland. Second attempts (16): TGUIInterface DeleteAllTopLevelInstances / DeleteAllScreenInstances, TGUIWidget copy ctor,
+  TGUIComponent / TGUIElement Deserialise, both lexers' Token::tostring, TSpriteMeshHAL::Render, TSkinShaderHAL::Validate, TSkinMaterialHAL::PreRender,
+  TTerrainShaderHAL Invalidate / CreateLowEndTextures_TerrainSky, AUnitManager::DestroyAllUnits, ~ANeuralNet, ASafariLayingState::DestroyDecals,
+  AUnitBalloon::InitialiseStatic (the one that round 992 lost). Lost: eight functions with IsEmpty() followed by a loop (APhotoAlbum
+  HasTakenPhotoOfDinosaur*, ASafariNetwork ResetNetwork / GetSafariPoint, AAnimationRepos::UnloadAnimationSet, AMiniGameController::FindNodeByID,
+  PGUIMenuTree::PropagateState), because TNodeList::Begin() had been changed; regained in round 994.
+- **992** (17,024 matched): 21 new (10 of 33 first try, 11 second attempts), 1 lost (AUnitBalloon::InitialiseStatic: its callee got inlined, back in 993).
+- **991** (17,004 matched): 14 new (14 of 49 first try), none lost; second part of UNSENT_991 and the first of the functions without a sign of -Op.
+
+## Round 990 (cloud session, 2026-12-26)
+- **990** (scored 2026-12-26 from the user's ALL990: 17,002 matched in all files, 33 new, 2 lost; 967 open, 620 limited, 32 need a
+  human, 1,844 not written): 60 new functions and 11 written ones put under the right decorated name. Of the 60: 26 matched, 31
+  mismatches at attempt 1/2, RotateVector(TVector4) filed limited, AConstants::Initialise not compiled. Lost: AConstants ctor / dtor,
+  because AConstants.cpp declared "int i" in three for loops (ICC 5 keeps the loop variable in the enclosing scope); the fix is the
+  first part of Notes\UNSENT_991.txt. Also filed limited by scoreall: TQuaternion::SetFromEulerYX, AUnitBalloon::InsertOrders.
+  Before scoring, the entry read:
+- **990** (sent, not scored; based on 989 as built): 60 new functions and 11 written ones put under the right decorated name.
+  First part: ADinopedia{Eras,Companions,Visitor,SecurityMeasures,Diet,Environment,Experience,DNA}Dialog::UpdatePage, AResearchManager
+  OnCreate / FindItemByUID, ALocale::FormatMoney, TTask::GetKernel, TGUIDeserialisable Serialise / Deserialise, ~ADinoMoveState,
+  AGUIRenderObject copy ctor, ARandomAnimations::GetClass. Second part (SafeDisc list and TGuiInterface): HGetPrivateProfileString,
+  HUnloadFile, GetTraitString, SaveOptions, PutOption(array), CalcDriveGroup (self preservation), ADialogVisibleDinosField::Update,
+  ??_F of AFrontEndSplashState and AMission, IsSpeciesInSet, FocusRequirementsMet, AConstants::Initialise, LoadAmbientAndDiffuse,
+  OnRowChange, AAwardTrophyEffect::Create, LoadDinoList, ChooseVoice, ADoorAnimation / ALiftAnimation Create, SetParameterCount.
+  Access fixes: AResearchDialog::OnItemSelect, AWindowsVideoOptionsDialog::OnSelection, AUnitOrdersPopup::OnActionEvent,
+  AMessagePopup::Initialise, AParkManager Serialise / DebugPlaceVisitors, TKernelMemory::MemRecurseR, TTerrainShaderD3D low-end caps /
+  fog / sky colours; GetSectionDataRaw takes signed char*.
+  Third part (DLLs): TGUIFont::CleanupTextures, TVector3 / TVector4 RotateZ, TQuaternion operator*= / RotateVector(TVector4),
+  TBitArray FindFirstSetBit / FindFirstClearBit, TLocale::Dump, TTerrainInterface::SetLODDetail (+ LOD statics),
+  TTerrainMaterialHAL::GetRenderer, TTextureFactoryHAL CreateTextureFromMemory / CreateEx, AUnitTornado ctor / dtor / HurtUnit /
+  OnCreate / MoveUnitsInLayerUp, AUnitBalloon ctor, ~AUnitHatcheryDialog, AUnitHatcheryPowerBox::HurtUnit.
+  Read and left: TClass::RecurseTree (calls a null visit function when none is given: needs a construct that is not plain code),
+  TProfiler::operator> (compares a parent pointer with 1), ASimJPTerrain::IsInRegionFast, AUnitInvisBeacon OnCreate (GetSteerClass is
+  slot 103, not in the slim headers), AUnitBalloon::IsOrderAllowed_JumpToBalloonRideDepot (GetDepot, slot 139), the tornado's
+  PickUpUnit / InitUnitForFling / CheckForUnitsInRange / Imp_UpdateControl (FPU), the hatchery dialog ctor (render model setup).
+
+## Round 989 (cloud session, 2026-12-26)
+- **989** (scored 2026-12-26 from the user's ALL989: 3 new, 1 lost; 16,971 matched in all files; a full rebuild, about 12 minutes):
+  matched: AVisibleUnit::OnCreate (the anti-cheat's wrong target, fixed), TGUIInterface dtor and OnReaderError (UNSENT_989).
+  Lost: AWindowsScreenResDialog ctor (fakematch local removed; now "the original keeps a call here, ours inlined it").
+  AOptionLogic::EnumerateModes stays a mismatch. TGUIStyle / TGUIWidget / TGUIElement Serialise and TGUIElement::InitialiseStatic: branch
+  inversions, attempt 1/2. The 16 new SimJP functions all missed: every one has -Op signs (jcc + jmp, fchs + fadd) that next.py does not
+  drop; they are taken out again in round 990 and kept in Notes\WAITING_FOR_OP.md (attempt 1/2, not filed limited).
+  First try: 2 of 22 new functions.
+- As sent: UNSENT_989 (TGUIElement Serialise and its names, TGUIWidget / TGUIInterface / TGUIStyle pieces);
+  the anti-cheat's wrong target in AVisibleUnit::OnCreate (unsigned int flags); the two fakematch locals removed
+  (AOptionLogic::EnumerateModes, AWindowsScreenResDialog ctor: both now expected mismatches, in FOR_OPUS.md); 19 new functions.
+  precheck: 0 warnings on the changed files; layoutcheck clean.
+
+## Rounds 983-988 (Opus session, 2026-12-25, third part)
+- **983** (19 new, 1 lost and back in 984): UNSENT_983 and second attempts; 8 of 21 new functions at the first try.
+- **984** (20 new, none lost): 15 of 30 at the first try. **985** (26 new, none lost): 24 of 51.
+- **986** (13 new, 1 lost and back in 987): 13 of 40 at the first try. A `private:` put into ASoundManager.h kept AFrontEndNewGameStateControls.cpp from
+  compiling: after a header change run precheck over every .cpp of the DLL, not only over the changed files (about 3 minutes with two processes).
+- **987** (24 new, none lost): 7 of 23 at the first try, 17 second attempts, 10 filed limited; both repairs of round 986 hold.
+- **988** (scored 2026-12-26 in a cloud session from the user's ALL.txt: 8 new, 19 mismatches, 5 filed limited, none lost; 16,969 matched): 24 new functions (SimJP dialogs, managers and commands; TGUIWidget, TGUIInterface and TGUIFont in
+  TGuiInterface) and second attempts of 9. It touches TArray.h and TMath.h, so it is a full build.
+- Not built: Notes\UNSENT_989.txt, a diff against the source of round 988.
+- precheck over 983-987: 13 warnings, 5 of them real mistakes.
+
+## Rounds 977-982 (Opus session, 2026-12-25, second part)
+- **977** (25 new): UNSENT_977 with the ~AUnitBuilding fix; the three matches lost since round 974 are back. 18 of 47 new functions at the first try.
+- **978** (30 new, none lost): 22 of 37 at the first try, 10 filed limited.
+- **979** (51 new, 5 lost and back in 980, 21 filed limited): mostly second attempts; 3 of 4 new functions at the first try.
+- **980** (42 new, 1 lost and back in 981, 2 filed limited): TArray::Add through operator[] brought 12 functions back from the compiler-limited list.
+  9 of 43 new functions at the first try: 13 of them had the 10-byte float spill, a sign of -Op not known until then (WAITING_FOR_OP.md).
+- **981** (27 new, 1 lost, 2 filed limited): save-game functions, dialog and state constructors; 19 of 46 at the first try. Lost: ADinoMoveState::OnActivate
+  (its member at 0x60 became a pointer), not back yet.
+- **982** (32 new, none lost, 1 filed limited; 16,847 matched in all files): TRenderD3DInterface (device, windows, order table, Validate of blocks and pools),
+  TTerrainDecal, TGUIElement, dialogs, model repository; 23 of 50 at the first try, 9 second attempts.
+- precheck over the six rounds: 37 new functions flagged, 14 of them real mistakes (a wrong slot, access level, overload or call); the rest were gaps of the tool.
+- Emptied files for the user to delete: Src\SimJP\VarFloat.cpp, Src\PGUICore\VarArrayAdd.cpp, Src\SimJP\AnimNotifyNode.cpp, Src\SimJP\AnimNotifyNodeAssignment.cpp.
+
 ## Rounds 966-973 (Opus session, 2026-12-25)
 - **966** (16,289 matched in all files; 147 new of 194 written, none lost): first round filled with next.py --round 200: PGUICore, TGuiInterface,
   TKernelInterface, TSpriteShaderD3D, TRenderInterface, TTerrainInterface, TSkeleton, SimJP.
@@ -829,3 +1024,18 @@ The newest session is in CLAUDE.md, one short entry; the round-by-round record i
   TKernelMemory.h; fixed in round 784). ACamera.h had 66 vtable slots, retail 61 (GetAimCursorInScreenCoords is slot 57, SetFacing first
   appears in AFreeCamera); fixed in round 784. Every round now covers all game files at once (user's rule, 2026-12-15).
   Next: score round 784 (TTerrainShaderD3D HAL classes need their real TTerrainMesh/TTerrainShader bases before their ctors can match).
+
+## Current state as of round 998 scored (moved 2026-12-29)
+- **2026-12-26/28 cloud session (rounds 996-999).** Two counts, do not mix them: scoreall's all-files total after round 998 is 17,111
+  matched (NOT anti-cheat verified; 17,091 after 997); the tracker counts template copies once. All files compiled in round 998.
+  SimJP.exe 11,037 (767 open, 400 limited, 1,439 not written). All files: 1,062 open, 678 limited, 38 need a human, 1,576 not written.
+  Last anti-cheat run (VERIFIED_PROGRESS.md, 2026-12-25 23:24): 17,063 verified (readable 16,634 + partial 429), 0 hard-rule violations.
+  Round 998: the 17 AVisFoodData.cpp matches came back, 3 new (AVisData::Initialise, InitialiseNames, AFoodDispComp::Initialise),
+  0 lost. New functions 0 of 7 at the first try (GetShadow, both IsSafeToLevel...RegionUI, AddAnimationFull, GetEulerXYZ,
+  SetTerrainScatteringConstants, AVisFoodData::Initialise); 3 filed limited (IsMatchCheatCode, GetNextType1PointInRegion, LoadAttachmentDataSection).
+  User (2026-12-28): write all remaining workable functions; when only -Op/deferred functions, open mismatches and compiler-limited
+  ones are left, stage 1 ends and stage 2 (the Mismatch stage) begins. Round 999 (in progress): the AFossilHuntDialog and
+  ALoadSaveState(Win) clusters; the 93 blocked SimJP functions are in progress as layouts and helpers are worked out.
+  Before sending a round: Tools/layoutcheck.py, Tools/precheck.py, and no repeated for-loop variable in one scope (ICC 5 for-scope).
+  A full rebuild takes 17 minutes 22 seconds, so every round must be as big as the workable pool allows.
+  Details: Notes\HISTORY.md; findings: Notes\MATCHING_NOTES.md, session 2026-12-27.

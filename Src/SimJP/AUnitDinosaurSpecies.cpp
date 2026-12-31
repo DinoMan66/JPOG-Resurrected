@@ -123,6 +123,6 @@ const Toshi::TSphere& AUnitDinosaur::GetBoundingSphere() const
     }
     Toshi::TVector3 centre;
     AMiniGameState::GetUnitCollisionCentre(const_cast<AUnitDinosaur*>(this), centre);
-    m_oBoundingSphere = Toshi::TSphere(centre, AMiniGameState::GetUnitCollisionRadius(const_cast<AUnitDinosaur*>(this)));
+    m_oBoundingSphere.Set(centre, AMiniGameState::GetUnitCollisionRadius(const_cast<AUnitDinosaur*>(this)));
     return m_oBoundingSphere;
 }

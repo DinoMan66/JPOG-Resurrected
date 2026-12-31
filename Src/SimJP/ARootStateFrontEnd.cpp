@@ -6,6 +6,12 @@
 #include "AStateClasses.h"
 #include "AGUISystem.h"
 #include "TGUIScreen.h"
+#include "AApplication.h"
+#include "ARootTask.h"
+#include "AInputHandler.h"
+#include "TInputInterface.h"
+
+extern AApplication g_oTheApp;
 
 bool ARootState::ReturnToFrontEnd()
 {
@@ -18,6 +24,12 @@ void ARootState::OnActivate()
 {
     AGUISystem::GetGUISystem()->GetScreen()->SetPointerVisible(true);
     m_oHUDState.OnActivate();
+}
+
+void ARootState::OnDeactivate()
+{
+    m_oHUDState.OnDeactivate();
+    g_oTheApp.GetRootTask()->GetInputSystem()->f667e60()->StopAllRepeats();
 }
 
 AGUICommands::eSimJPCommandEnum ARootState::InputToCommand(int input)

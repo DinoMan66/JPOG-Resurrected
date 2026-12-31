@@ -153,6 +153,7 @@ public:
     Toshi::TCString GetMissionFilename(int mission) const;
     Toshi::TCString GetMissionPreviewName(int mission) const;
     void SetObjectiveParameters(int objective, int count, PPropertyValue* values);
+    void SetObjectiveCount(int count);
     bool SetCurrentMission(int mission);
     bool StartCurrentMission(bool resumed);
     bool EndCurrentMission();

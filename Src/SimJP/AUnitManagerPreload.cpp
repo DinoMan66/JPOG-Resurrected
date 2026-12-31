@@ -11,8 +11,7 @@ extern AApplication g_oTheApp;
 // A unit is made and thrown away again, so that everything it needs is there
 void AUnitManager::PreloadUnit(const char* name)
 {
-    Toshi::TCStringPool* pool = Toshi::TSystem::GetCStringPool();
-    AUnitFactoryUnitType* unitType = GetUnitManager()->GetUnitFactory()->GetUnitType(pool->Get(name));
+    AUnitFactoryUnitType* unitType = GetUnitManager()->GetUnitType(name);
     AAnimationSystem* animationSystem = g_oTheApp.GetRootTask()->GetAnimationSystem();
     Toshi::TPCString model;
     unitType->GetUnitAttribute(model, "Model", "Animations");

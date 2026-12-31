@@ -19,6 +19,7 @@ class TLString;
 class TOSHI_LSTRING_CLASS TLocalisedString
 {
     friend class TLString;
+    friend class TLocale;
 public:
     TOSHI_API bool IsTemporary() const;
     TOSHI_API const TPWString& GetLocalisedString() const;
@@ -42,11 +43,41 @@ private:
 class TOSHI_LSTRING_CLASS TLString
 {
 public:
-    TOSHI_API TLString();
-    TOSHI_API TLString(TLocalisedString* data);
-    TOSHI_API TLString(const TLString& other);
-    TOSHI_API ~TLString();
-    TOSHI_API TLString& operator=(const TLString& other);
+    TLString() { m_pData = 0; }
+    TLString(TLocalisedString* data)
+    {
+        m_pData = data;
+        if (m_pData) {
+            m_pData->m_iRefCount++;
+        }
+    }
+    TLString(const TLString& other)
+    {
+        m_pData = 0;
+        if (other.m_pData) {
+            m_pData = other.m_pData;
+            if (m_pData) {
+                m_pData->m_iRefCount++;
+            }
+        }
+    }
+    ~TLString();
+    TLString& operator=(const TLString& other)
+    {
+        TLocalisedString* data = other.m_pData;
+        if (m_pData != data) {
+            if (m_pData) {
+                if (--m_pData->m_iRefCount == 0) {
+                    m_pData->Delete();
+                }
+            }
+            m_pData = other.m_pData;
+            if (m_pData) {
+                m_pData->m_iRefCount++;
+            }
+        }
+        return *this;
+    }
     TOSHI_API bool operator<(const TLString& other) const;
     TOSHI_API bool operator!=(const TLString& other) const;
     TOSHI_API bool operator==(const TLString& other) const;
@@ -94,6 +125,25 @@ private:
 
     TLocalisedString* m_pData;
 };
+
+// TLString.cpp has the exported copy; the functions of TLocale have it expanded in them.
+#ifndef TOSHI_LSTRING_DTOR_NOT_INLINED
+inline TLString::~TLString()
+{
+    if (m_pData) {
+        Release();
+    }
+}
+#endif
+
+// TLocale's functions have Delete expanded in them; the exported copies of ~TLString and operator= call it
+// (TLocalisedStringDelete.cpp).
+#ifdef TOSHI_LSTRING_DELETE_INLINED
+inline void TLocalisedString::Delete()
+{
+    delete this;
+}
+#endif
 
 } // namespace Toshi
 #endif

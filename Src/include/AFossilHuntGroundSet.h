@@ -6,6 +6,8 @@
 #include "TPString.h"
 #include "TArray.h"
 
+class PProperties;
+class AFossilHuntManager;
 class ASaveData;
 
 class AFossilHuntGround;
@@ -45,6 +47,7 @@ public:
     bool OnUpdate(float deltaTime);
     bool IsGroundInSet(AFossilHuntGround* ground) const;
     bool Serialise(ASaveData& data);
+    bool Deserialise(ASaveData& data);
 
 private:
     /* 0x10 */ Toshi::TPCString m_oName;
@@ -68,6 +71,7 @@ private:
 
 public:
     void GiveInitialSite();
+    bool Load(const Toshi::TPCString& name, PProperties* properties, AFossilHuntManager* manager);
 };
 
 #endif

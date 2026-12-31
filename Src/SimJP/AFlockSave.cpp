@@ -5,6 +5,51 @@
 #include "AUnitManager.h"
 #include "AUnit.h"
 
+bool AFlock::Serialise(ASaveData& data)
+{
+    Toshi::TManagedPtr<AUnitProxy> proxy;
+    data.StartSubSection("FlockGroup");
+    proxy = 0;
+    int count = 0;
+    for (Toshi::TNodeList<AFlockUnit>::Iterator it = m_oFlockUnits.Begin(); it != Toshi::TNodeList<AFlockUnit>::Iterator(m_oFlockUnits.End()); ++it)
+    {
+        if (it->GetProxy()->m_pUnit != 0 && it->GetProxy()->m_pUnit->IsDying() != true)
+        {
+            bool save = it->GetProxy()->m_pUnit->IsSerialiseable() == true ? true : false;
+            if (save)
+            {
+                count++;
+            }
+        }
+    }
+    data.PutValue("NumUnits", count);
+    if (count > 0)
+    {
+        unsigned int mode = m_eMode;
+        data.PutValue("Mode", mode);
+        data.PutValue("Cohesion", m_fCohesionRange);
+        data.PutValue("Separation", m_fSeparationRange);
+        data.PutValue("Radius", m_fFlockRadius);
+        data.PutValue("MaxSize", m_iMaxFlockSize);
+        data.PutValue("Centre", m_oCentreMass);
+        data.PutValue("Alignment", m_oAlignmentDir);
+        for (Toshi::TNodeList<AFlockUnit>::Iterator it = m_oFlockUnits.Begin(); it != Toshi::TNodeList<AFlockUnit>::Iterator(m_oFlockUnits.End()); ++it)
+        {
+            if (it->GetProxy()->m_pUnit != 0 && it->GetProxy()->m_pUnit->IsDying() != true)
+            {
+                bool save = it->GetProxy()->m_pUnit->IsSerialiseable() == true ? true : false;
+                if (save)
+                {
+                    proxy = it->GetProxy();
+                    AUnitManager::GetUnitManager()->SerialiseUnitProxy(data, proxy);
+                }
+            }
+        }
+    }
+    data.EndSubSection("FlockGroup");
+    return true;
+}
+
 bool AFlock::Deserialise(ASaveData& data)
 {
     Toshi::TManagedPtr<AUnitProxy> proxy;

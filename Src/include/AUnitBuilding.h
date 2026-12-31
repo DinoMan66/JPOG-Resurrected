@@ -106,6 +106,8 @@ private:
 
 void f4e3530(); // the last step of AUnitBuilding::InitialiseStatic
 
+struct ATerrainFootprintObstructionData;
+
 class AUnitBuilding : public AVisibleUnit
 {
     friend class ABuildingAnimationSystem;
@@ -129,6 +131,9 @@ public:
         /* 0x0C */ Toshi::TVector3 m_oFacing;
     };
     static FacingDirection __stdcall ConvertVectorToFacing(const Toshi::TVector3& direction);
+private:
+    ATerrainFootprintObstructionData* LoadObstructionMask(FacingDirection facing);
+public:
     int GetBuildingAnimIndexForAnimName(const Toshi::TCString& name);
     bool ExecuteOrder_StructureSummary();
     static const Toshi::TVector3& __stdcall ConvertFacingToVector(FacingDirection facing);
@@ -153,6 +158,7 @@ public:
     const ACommonBuildingComponent* GetCommonBuildingComponent() const;
 
     AUnitBuilding();
+    virtual ~AUnitBuilding();
 public:
     __declspec(dllexport) bool IsBuildingOnFence()
     {
@@ -252,18 +258,18 @@ private:
     /* 0xC0 */ bool m_bHasTrees;
     /* 0xC1 */ unsigned char m_unkC1[0x3];
     /* 0xC4 */ Toshi::TNodeList<ABuildingParticlesNode> m_oBuildingParticles;
+    void UpdateHelipadList(const Toshi::TVector3& unk1, const Toshi::TVector3& unk2);
     /* 0xD4 */ AParticles* m_pParticles;
     /* 0xD8 */ unsigned int m_uiUnitCountIdentifier;
     /* 0xDC */ int m_aiHelipadLocators[2];       // name: string "HelipadLocator%i"
     /* 0xE4 */ Toshi::TVector2 m_oRestPoint;
     /* 0xEC */ bool m_bClosed;
     /* 0xED */ bool m_bOnFence;
-    /* 0xEE */ unsigned char m_unkEE;
+    /* 0xEE */ bool m_bDeserialising;               // name: guess (Deserialise sets it while it loads the building)
     /* 0xEF */ unsigned char m_unkEF[0x1];
     /* 0xF0 */ float m_fUpdateTempTime;          // name: string "UpdateTempTime"
     /* 0xF4 */ AUnitAestheticBoostEffect* m_pAestheticBoostEffect;
-    /* 0xF8 */ float m_unkF8;
-    /* 0xFC */ float m_unkFC;
+    /* 0xF8 */ Toshi::TVector2 m_unkF8;
     /* 0x100 */ unsigned char m_ucOverrideFlags;
     /* 0x101 */ bool m_bVisitorsAllowed;
 
@@ -279,11 +285,9 @@ public:
     float GetHealthRatio();
 
 private:
-    /* 0x104 */ int m_unk104;
-    /* 0x108 */ int m_iNumHelipads;
-    /* 0x10C */ int m_unk10C;
-    /* 0x110 */ HelipadPosition* m_pHelipads;
+    /* 0x104 */ Toshi::TArray<HelipadPosition> m_aHelipads;
     /* 0x114 */ int m_unk114;
+    void ChangeHealth(int change);
 
 public:
     void GetAestheticEffectActive(PPropertyValue&);

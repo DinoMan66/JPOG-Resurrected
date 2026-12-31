@@ -1,6 +1,7 @@
 // ADinoMoveState: the state of moving a dinosaur.
 #include "ASoundManager.h"
 #include "ADinoMoveState.h"
+#include "AAnimatableObject.h"
 #include "TNewDelete.h"
 #include "AGUISystem.h"
 #include "ARootStateController.h"
@@ -8,6 +9,13 @@
 #include "ATerrainSelection.h"
 #include "AApplication.h"
 #include "ARootTask.h"
+#include "ACamera.h"
+#include "ACameraManager.h"
+#include "AFeatureInfo.h"
+#include "AGameController.h"
+#include "AParticleSystem.h"
+#include "AUnitDinosaur.h"
+#include "TSystem.h"
 
 extern AApplication g_oTheApp;
 
@@ -42,7 +50,7 @@ bool ADinoMoveState::ProcessInput(Toshi::TInputInterface::InputEvent const* even
 void ADinoMoveState::OnActivate()
 {
     AScrollingState::OnActivate();
-    if (m_unk60 == 0)
+    if (!HasDinosaur())
     {
         RemoveSelf();
         return;
@@ -55,6 +63,13 @@ bool ADinoMoveState::ProcessCommand(AGUICommands::eSimJPCommandEnum command, Tos
 {
     switch (command)
     {
+    case 4:
+    case 5:
+        if (m_unk110 != 3 && m_unk110 != 4)
+        {
+            RemoveSelf();
+        }
+        return true;
     case 0x71:
         if (m_bCanPlace)
         {
@@ -70,13 +85,11 @@ bool ADinoMoveState::ProcessCommand(AGUICommands::eSimJPCommandEnum command, Tos
             g_oTheApp.GetRootTask()->GetSoundSystem()->PlaySound(11);
         }
         return true;
-    case 4:
-    case 5:
-        if (m_unk110 != 3 && m_unk110 != 4)
-        {
-            RemoveSelf();
-        }
-        return true;
     }
     return AGameState::ProcessCommand(command, widget);
+}
+
+ADinoMoveState::~ADinoMoveState()
+{
+    delete m_pHelicopterModel;
 }

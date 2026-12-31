@@ -3,6 +3,7 @@
 #include "ASaveData.h"
 #include "TNewDelete.h"
 #include "AParkStatistics.h"
+#include "APhotoAnalyser.h"
 
 TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(APhotoAlbum)
 
@@ -109,4 +110,74 @@ bool APhotoAlbum::Serialise(ASaveData& data)
 void APhotoAlbum::AddPlayerRewardScore(const int& score)
 {
     m_aiRewardScores.Add(score);
+}
+
+APhotoAlbum::~APhotoAlbum()
+{
+    if (m_pAnalyser)
+    {
+        delete m_pAnalyser;
+    }
+    FreeCachedPhotoTextures();
+    RunScheduledDeletions();
+    m_oPhotos.DeleteAll();
+    m_oObjectives.DeleteAll();
+}
+
+// The photographs themselves are gone after loading: what an older version of the file holds is read and dropped.
+bool APhotoAlbum::Deserialise(ASaveData& data)
+{
+    m_oPhotos.DeleteAll();
+    m_aiRewardScores.RemoveAll();
+    m_ucFlags |= 1;
+    unsigned int minorVersion = data.GetClassVersionMinor(m_sClass);
+    unsigned int majorVersion = data.GetClassVersionMajor(m_sClass);
+    if (majorVersion <= 1)
+    {
+        int photosStored;
+        data.GetValue("m_iPhotosStored", photosStored);
+        if (minorVersion < 1)
+        {
+            APhoto* photo = new APhoto;
+            for (int i = 0; i < m_iCurrentPhoto; i++)
+            {
+                data.f5c0340(photo);
+            }
+            delete photo;
+        }
+        if (minorVersion >= 1)
+        {
+            Toshi::TNodeList<APhoto> photos;
+            data.f5c0060(photos);
+            photos.DeleteAll();
+        }
+        if (minorVersion >= 2)
+        {
+            float penaltyScore;
+            data.GetValue("m_fPenaltyScore", penaltyScore);
+        }
+        if (minorVersion >= 3)
+        {
+            unsigned int flags;
+            data.GetValue("Flags", flags);
+            Toshi::TNodeList<APhotoObjective> objectives;
+            data.f5bfd80(objectives);
+            objectives.DeleteAll();
+        }
+    }
+    if (majorVersion > 1)
+    {
+        data.StartSubSection("RewardScores");
+        int count;
+        data.GetValue("NumElements", count);
+        for (int i = 0; i < count; i++)
+        {
+            int score;
+            data.GetValue("Score", score);
+            m_aiRewardScores.Add(score);
+        }
+        data.EndSubSection("RewardScores");
+    }
+    m_ucFlags |= 3;
+    return true;
 }

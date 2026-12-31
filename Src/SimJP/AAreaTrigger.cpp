@@ -53,3 +53,38 @@ void AAreaTrigger::DestroyParticles()
     }
     m_apParticles.SetCount(0);
 }
+
+// The edges of the area are drawn as lens flares
+void AAreaTrigger::SetVisible(bool visible)
+{
+    if (visible)
+    {
+        if (m_apParticles.Count() != 0)
+        {
+            return;
+        }
+        m_apParticles.SetCount(4);
+        int i;
+        for (i = 0; i < 4; i++)
+        {
+            m_apParticles[i] = g_oTheApp.GetRootTask()->GetGameController()->GetParticleSystem()->CreateLensFlareParticles();
+        }
+        Toshi::TVector2 corners[5];
+        corners[0] = m_oAreaTrigger.GetPosition(0);
+        corners[1] = m_oAreaTrigger.GetPosition(1);
+        corners[2] = m_oAreaTrigger.GetPosition(2);
+        corners[3] = m_oAreaTrigger.GetPosition(3);
+        corners[4] = m_oAreaTrigger.GetPosition(0);
+        for (i = 0; i < 4; i++)
+        {
+            if (m_apParticles[i] != 0)
+            {
+                AddEdge(m_apParticles[i], corners[i], corners[i + 1]);
+            }
+        }
+    }
+    else
+    {
+        DestroyParticles();
+    }
+}

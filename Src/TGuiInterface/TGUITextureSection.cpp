@@ -1,5 +1,5 @@
 // Z:\Toshi\Source\TGUI - TGUITextureSection. The original file name is not in the binary's strings.
-// The default constructor and the destructor are still to do.
+// The default constructor and the destructor are in TGUIConstructors.cpp.
 #define TGUIINTERFACE_EXPORTS
 #include "TGUITextureSection.h"
 #include "TNewDelete.h"
@@ -87,12 +87,13 @@ TGUITextureSection::TGUITextureSection(short texture, const TPCString& name, int
 
 bool TGUITextureSection::operator==(const TGUITextureSection& other)
 {
-    if (m_sTexture != other.m_sTexture || !(m_oName == other.m_oName) || m_usX != other.m_usX || m_usY != other.m_usY ||
-        m_usWidth != other.m_usWidth || m_usHeight != other.m_usHeight || m_ucRotation != other.m_ucRotation ||
-        m_bWrap != other.m_bWrap || m_bMirrorX != other.m_bMirrorX || m_bMirrorY != other.m_bMirrorY) {
-        return false;
+    // Written as one test for all equal: the original falls through to true after the last field.
+    if (m_sTexture == other.m_sTexture && m_oName == other.m_oName && m_usX == other.m_usX && m_usY == other.m_usY &&
+        m_usWidth == other.m_usWidth && m_usHeight == other.m_usHeight && m_ucRotation == other.m_ucRotation &&
+        m_bWrap == other.m_bWrap && m_bMirrorX == other.m_bMirrorX && m_bMirrorY == other.m_bMirrorY) {
+        return true;
     }
-    return true;
+    return false;
 }
 
 } // namespace Toshi

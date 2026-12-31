@@ -10,7 +10,7 @@ ATreeDistribution::ATreeDistribution()
     m_pType2Squares = 0;
     m_usNumType1Points = 0;
     m_usNumType2Points = 0;
-    m_unk10 = 0;
+    m_pfUnk10 = 0;
     m_pType1Points = 0;
     m_pType2Points = 0;
     m_bUnk1C = false;

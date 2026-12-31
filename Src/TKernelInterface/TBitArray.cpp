@@ -1,5 +1,4 @@
 // Z:\Toshi\Source\TKernel\TBitArray.cpp - bit set stored as 32-bit words.
-// Not written: FindFirstSetBit, FindFirstClearBit.
 #define TOSHI_API __declspec(dllexport)
 #include "TKernelMisc.h"
 #include "TMemory.h"
@@ -29,6 +28,40 @@ void TBitArray::Reset()
     for (int i = 0; i < wordCount; i++) {
         m_pBuffer[i] = m_uFill;
     }
+}
+
+// The index of the first bit that is set, or -1 when none is
+int TBitArray::FindFirstSetBit()
+{
+    int wordCount = (m_iSize + 31) >> 5;
+    for (int i = 0; i < wordCount; i++) {
+        unsigned int word = m_pBuffer[i];
+        if (word != 0) {
+            for (int bit = 0; bit < 32; bit++) {
+                if (word & (1 << bit)) {
+                    return i * 32 + bit;
+                }
+            }
+        }
+    }
+    return -1;
+}
+
+// The index of the first bit that is clear, or -1 when none is
+int TBitArray::FindFirstClearBit()
+{
+    int wordCount = (m_iSize + 31) >> 5;
+    for (int i = 0; i < wordCount; i++) {
+        unsigned int word = m_pBuffer[i];
+        if (word != 0xFFFFFFFF) {
+            for (int bit = 0; bit < 32; bit++) {
+                if (!(word & (1 << bit))) {
+                    return i * 32 + bit;
+                }
+            }
+        }
+    }
+    return -1;
 }
 
 void TBitArray::SetBit(int index, int value)

@@ -42,6 +42,8 @@ public:
     // one scored candidate for the territory, kept in m_oFactors sorted by rating (highest first)
     struct ATerritoryFactor : public Toshi::TNodeList<ATerritoryFactor>::TNode
     {
+        ~ATerritoryFactor() {}
+
         /* 0x0C */ TERRITORY_FACTORS m_eFactor;
         /* 0x10 */ Toshi::TVector3 m_oPosition;
         /* 0x1C */ float m_fWeight; // name: guess (the float argument of AddTerritoryFactor)
@@ -76,7 +78,7 @@ private:
     /* 0x20 */ Toshi::TVector3 m_oCentre;
     /* 0x2C */ float m_fRadius;
     /* 0x30 */ float m_fRadiusSq;
-    /* 0x34 */ float m_unk34;
+    /* 0x34 */ float m_unk34;                     // one over the square of the radius, 1 for no radius
     /* 0x38 */ float m_fRating;                  // name: string "Rating"
     /* 0x3C */ Toshi::TVector3 m_oDecalCentre; // name: guess (UpdateTerritory copies the centre here after redrawing the decal)
     /* 0x48 */ Toshi::TNodeList<ATerritoryDecal> m_oDecals;
@@ -86,6 +88,7 @@ private:
 
 public:
     bool Serialise(ASaveData &);
+    bool Deserialise(ASaveData& data);
 
 public:
     void EnableDecal(bool);
@@ -95,6 +98,9 @@ private:
 
 private:
     bool IsValidPosition(const Toshi::TVector3& position);
+
+public:
+    float GetTerritoryRating(const Toshi::TVector3& position);
 };
 
 #endif

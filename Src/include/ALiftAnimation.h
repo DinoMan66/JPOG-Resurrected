@@ -51,10 +51,10 @@ public:
     virtual bool DoesMatchAnimationName(const Toshi::TCString& name);
 
 private:
-    /* 0x20 */ float m_unk20;
-    /* 0x24 */ float m_unk24;
-    /* 0x28 */ float m_unk28;
-    /* 0x2C */ unsigned char m_unk2C;
+    /* 0x20 */ float m_fCloseTime;                   // names: strings (LiftCloseTime, LiftMoveTime, LiftArrivalDelay, MaxLiftUsers)
+    /* 0x24 */ float m_fMoveTime;
+    /* 0x28 */ float m_fArrivalDelay;
+    /* 0x2C */ unsigned char m_ucMaxUsers;
 public:
     virtual void Update(float);
 

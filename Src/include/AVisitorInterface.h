@@ -14,7 +14,7 @@ class AMoveAnimationSet;
 class AEQualities : public AQualities
 {
 public:
-    AEQualities();
+    __declspec(dllexport) AEQualities() {}
     __declspec(dllexport) virtual ~AEQualities()
     {
     }
@@ -34,11 +34,42 @@ public:
     float GetDinosaurExperience(const class AExperienceModifiers& modifiers) const;
 };
 
+class ANamedAnimation;
 class AExperienceModifiers;
 class AVisComponent;
 
-struct AVisitorData
+// The text, the icon and the chance of a state or a thought of a visitor
+struct __declspec(dllexport) AVisitorStateThoughtData
 {
+    /* 0x00 */ const char* m_szName;
+    /* 0x04 */ int m_unk04;
+    /* 0x08 */ int m_unk08;                  // -1: none
+    /* 0x0C */ int m_unk0C;                  // -1: none
+    /* 0x10 */ float m_unk10;
+    /* 0x14 */ int m_unk14;
+    /* 0x18 */ int m_iTextID;                // name: guess (the values are numbers of the text file)
+    /* 0x1C */ int m_unk1C;
+
+    AVisitorStateThoughtData& operator=(const AVisitorStateThoughtData& other)
+    {
+        m_szName = other.m_szName;
+        m_unk04 = other.m_unk04;
+        m_unk08 = other.m_unk08;
+        m_unk0C = other.m_unk0C;
+        m_unk10 = other.m_unk10;
+        m_unk14 = other.m_unk14;
+        m_iTextID = other.m_iTextID;
+        m_unk1C = other.m_unk1C;
+        return *this;
+    }
+};
+
+class AVisitorData
+{
+public:
+    static const AVisitorStateThoughtData sm_caVisitorStateData[];
+    static const AVisitorStateThoughtData sm_caVisitorThoughtData[];
+
     enum VisitorStates { };
     enum VisitorThoughts { };
 
@@ -51,6 +82,8 @@ class AAttachmentObjectTypeData;
 class __declspec(dllexport) AVisitorTypeInfo
 {
 public:
+    AVisitorTypeInfo();
+    ~AVisitorTypeInfo();
     const Toshi::TPCString& GetTypeName() const;
 
 public:
@@ -109,7 +142,11 @@ struct AVisitorGuestbookEntry
 // Indices into the texts that make up the name of a visitor
 struct __declspec(dllexport) AVisitorNameInfo
 {
-    enum Style { };
+    enum Style
+    {
+        STYLE_FULL_NAME = 0,        // names: guess (AVisitorAllTypes::GetVisitorName)
+        STYLE_NAME_AND_LOCATION = 1
+    };
 
     /* 0x00 */ unsigned char m_ucFirstNameIndex; // name: string "FirstNameIndex"
     /* 0x01 */ unsigned char m_ucLastNameIndex;  // name: string "LastNameIndex"
@@ -159,6 +196,9 @@ private:
 
 private:
     void Create();
+    void LoadTypeSection(const PProperties* properties, AVisitorTypeInfo::VisitorExperienceType experienceType);
+    void LoadAttachments(const PProperties* properties);
+    void LoadAttachmentDataSection(int type, int set, int index, const PProperties* properties);
 
 public:
     __declspec(dllexport) void CreateIfNeeded()
@@ -187,6 +227,7 @@ class AUnitDinosaur;
 class AVisitorInterface : public AVisibleUnit
 {
     friend class ASecurityCameraComponent;
+    friend class ARoadPairInteractionNode;
     TOSHI_DECLARE_CLASS(AVisitorInterface)
 
 public:
@@ -220,14 +261,35 @@ public:
             m_usFlags |= flag;
         }
     }
-    bool GetVisitorFlag(VisitorFlags flag) const;
+    // In-class inline: the original never calls it out of line (TryToFindRoad).
+    __declspec(dllexport) bool GetVisitorFlag(VisitorFlags flag) const
+    {
+        return (m_usFlags & flag) != 0;
+    }
     void SetHasUmbrella(bool hasUmbrella);
     virtual void SetUnitIsAttached(bool attached);
     virtual int GetNumTraits() const;
     bool IsWanderingRandomly() const;
-    void DecrementDinoInterest();
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) void DecrementDinoInterest()
+    {
+        if (m_ucDinoInterest > 0)
+        {
+            m_ucDinoInterest--;
+        }
+    }
     void IncrementDinoInterest();
-    void SpendCash(int amount);
+    __declspec(dllexport) void SpendCash(int amount)
+    {
+        if (m_uiCash >= static_cast<unsigned int>(amount))
+        {
+            m_uiCash -= amount;
+        }
+        else
+        {
+            m_uiCash = 0;
+        }
+    }
     unsigned int GetExpectedPayment();
     // In-class inline: the original never calls it out of line.
     __declspec(dllexport) void SetExpectedPayment(unsigned int payment)
@@ -404,6 +466,7 @@ public:
 
 protected:
     static const Toshi::TClass& sm_rRoadSteerClass;
+    static const ANamedAnimation sm_oHitBackAnim;
 
 public:
     void SetDontRenderIcons(bool dontRender);
@@ -519,6 +582,9 @@ public:
     Toshi::TLString GetVisitorComment() const;
     void ChangeVisitorDrive(VisitorDrive, float, AVisitorData::VisitorThoughts);
     void SnapToNearestRoad();
+
+private:
+    void TryToFindRoad();
 
 private:
     AVisitorData::VisitorThoughts GetPriorityThought(AVisitorData::VisitorThoughts, AVisitorData::VisitorThoughts);

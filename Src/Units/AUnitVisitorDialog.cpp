@@ -6,10 +6,17 @@
 #include "PGUITableBox.h"
 #include "TSystem.h"
 
+// The constants are SimJP's (AConstants.h); only the accessor is needed here.
 class SIMJP_API AConstants
 {
 public:
-    static float* m_aFloatConstants;
+    static float GetFloatConstant(int constant)
+    {
+        return m_aFloatConstants[constant];
+    }
+
+private:
+    static float m_aFloatConstants[];
 };
 
 AUnitVisitorDialog::AUnitVisitorDialog()
@@ -64,7 +71,7 @@ bool AUnitVisitorDialog::OnDeactivate()
 bool AUnitVisitorDialog::OnUpdate(float deltaTime)
 {
     bool result = AUnitDialog::OnUpdate(deltaTime);
-    static float s_fRefreshPeriod = AConstants::m_aFloatConstants[0x23D];
+    static float s_fRefreshPeriod = AConstants::GetFloatConstant(0x23D);
     m_fRefreshTime += deltaTime;
     if (m_fRefreshTime > s_fRefreshPeriod)
     {
@@ -96,6 +103,66 @@ ADialogField* AUnitVisitorDialog::FindField(const char* name)
         }
     }
     return 0;
+}
+
+// Lists the species the visitor has seen, best first, under a heading for each star rating, and keeps the row that was selected.
+void AUnitVisitorDialog::RefreshDinoList()
+{
+    m_fRefreshTime = 0.0f;
+    ADNAManager* dnaManager = AParkManager::GetDNAManager();
+    ADinoList* dinoList = dnaManager->GetDinoList();
+    AUnit* unit = GetAttachedUnit();
+    if (unit == 0)
+    {
+        return;
+    }
+    unsigned int seen = static_cast<AVisitorInterface*>(unit)->GetDinoExperience().GetDinoSeenMask();
+    Toshi::TLString selectedName;
+    if (m_pDinoList->GetSelectedItem() != 0)
+    {
+        selectedName = m_pDinoList->GetSelectedItem()->GetParameterValues()[0]->GetTLString();
+    }
+    PGUIRowData* selectedRow = 0;
+    if (seen == m_uiShownDinos && m_uiShownDinos != 0)
+    {
+        return;
+    }
+    m_pDinoList->RemoveAllItems();
+    if (seen == 0)
+    {
+        return;
+    }
+    Toshi::TArray<int> types(10);
+    dinoList->ExpandDinoMask(seen, types);
+    dinoList->SortDinoArray(types, ADinoList::DinoCompareWorthReverse, ADinoList::DinoCompareName);
+    int lastWorth = -1;
+    int count = types.Count();
+    for (int i = 0; i < count; i++)
+    {
+        const ADinoInfo* info = dinoList->GetDinoInfo(types[i]);
+        int worth = info->GetWorth();
+        if (worth != lastWorth)
+        {
+            PGUIRowData* heading = CreateDinoListStarRatingBreak(worth);
+            m_pDinoList->AddItem(heading);
+            lastWorth = worth;
+            if (selectedName == heading->GetParameterValues()[0]->GetTLString())
+            {
+                selectedRow = heading;
+            }
+        }
+        PGUIRowData* row = CreateDinoListRow(info);
+        m_pDinoList->AddItem(row);
+        m_pDinoList->RefreshItemList();
+        if (selectedName == row->GetParameterValues()[0]->GetTLString())
+        {
+            selectedRow = row;
+        }
+    }
+    if (selectedRow != 0)
+    {
+        m_pDinoList->SelectItem(selectedRow);
+    }
 }
 
 PGUIRowData* AUnitVisitorDialog::CreateDinoListRow(const ADinoInfo* dinoInfo)

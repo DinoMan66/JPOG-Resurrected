@@ -129,7 +129,7 @@ void ACamera::MoveForwardsHorizontal(float distance)
     direction.y = 0.0f;
     direction.Normalise();
     direction.Multiply(distance);
-    if ((m_uiCameraFlags & 1) == true)
+    if (IsMovingToTarget() == true)
     {
         m_oTargetPosition.Add(direction);
     }
@@ -149,7 +149,7 @@ void ACamera::MoveRightHorizontal(float distance)
     Toshi::TVector3 right;
     right.CrossProduct(forwards, Toshi::TVector3::VEC_NEGY);
     right.Multiply(distance);
-    if ((m_uiCameraFlags & 1) == true)
+    if (IsMovingToTarget() == true)
     {
         m_oTargetPosition.Add(right);
     }

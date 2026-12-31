@@ -36,17 +36,27 @@ public:
         const char* GetCopyrightFileID() const;
         const char* GetVolumeSetID() const;
         const char* GetVolumeID() const;
+        void ReadInFromISO(TFile* file);
+
+        static TISOFileSystem* m_pFileSys;
 
     private:
-        char m_aPad0[6];                    // +0x00
+        friend class TISOFileSystem;
+
+        // The fields of the descriptor on the disc. Both-endian numbers are kept with both of their halves.
+        char m_acStandardID[6];             // +0x00
         char m_acVolumeID[0x20];            // +0x06
-        char m_acVolumeSetID[0xA8];         // +0x26
+        char m_acVolumeSetID[0x80];         // +0x26
+        char m_acSystemID[0x20];            // +0xA6
+        unsigned short m_auVolumeSetSize[2];        // +0xC6
+        unsigned short m_auVolumeSequence[2];       // +0xCA
         unsigned short m_uSectorSize;       // +0xCE
-        char m_aPadD0[4];                   // +0xD0
+        unsigned short m_uSectorSizeBE;     // +0xD0
         unsigned int m_uPathTableSize;      // +0xD4
-        char m_aPadD8[4];                   // +0xD8
+        unsigned int m_uPathTableSizeBE;    // +0xD8
         unsigned short m_uPathTablePos;     // +0xDC
-        char m_aPadDE[6];                   // +0xDE
+        unsigned short m_uPathTablePosHigh; // +0xDE
+        unsigned int m_uOptionalPathTablePos;       // +0xE0
     };
 
     // Nothing of its contents is known: the binary only exports its implicit assignment.
@@ -59,9 +69,13 @@ public:
     public:
         unsigned int GetLength() const;
         unsigned int GetLocation() const;
-        const char* GetName() const;
+        const char* GetName() const { return m_acName; }
+        void ReadFromBuffer(unsigned char* data, unsigned char length);
+        static void __stdcall Swap(ISO9660File& a, ISO9660File& b);
 
     private:
+        friend class TISOFileSystem;
+
         unsigned int m_uLocation;           // +0x00
         unsigned int m_uPad4;               // +0x04
         unsigned int m_uLength;             // +0x08
@@ -77,8 +91,16 @@ public:
         const char* GetName() const;
         ISO9660Directory* GetSubDir(const TCString& name);
         void SetSubDirs(ISO9660Directory* subDirs, unsigned char count);
+        ISO9660File* GetFile(const TCString& name);
+        unsigned int ReadInFromPathTable(unsigned char* data, unsigned char& parent);
+        void ReadFileList();
+        void PrintDirs(bool recurse, bool readFiles, unsigned int indent);
+
+        static TISOFileSystem* m_pFileSys;
 
     private:
+        friend class TISOFileSystem;
+
         unsigned int m_uLocation;           // +0x00 first sector of the directory's extent
         ISO9660Directory* m_pSubDirs;       // +0x04
         unsigned char m_ucSubDirCount;      // +0x08
@@ -87,11 +109,14 @@ public:
         char m_acName[0x24];                // +0x14
     };
 
+    TISOFileSystem(const char* name, const TCString& path);
     virtual ~TISOFileSystem();
     virtual TFile* CreateFile(const TCString& path, unsigned int flags);
     virtual void DestroyFile(TFile* file);
+    virtual TCString MakeInternalPath(const TCString& path) const;
     bool GetSubISOFile(TISOFile* file, const TCString& path);
     TFile* GetISOFile();
+    unsigned int GetBytePos(unsigned int sector) const;
     const ISO9660PVD& GetPVD();
 
 private:
@@ -112,12 +137,16 @@ inline TISOFileSystem* TISOFile::GetFileSystem() const
 class __declspec(dllexport) TKernelInterfaceDLL : public TDLL, public TNodeList<TKernelInterfaceDLL>::TNode
 {
 public:
-    TKernelInterfaceDLL();
+    TKernelInterfaceDLL() {}
 };
 
-class __declspec(dllexport) TKernelInterface
+class __declspec(dllexport) TKernelInterface : public TObject, public TRefCounted
 {
 public:
+    TKernelInterface(int argc, char** const argv, bool dumpInfo);
+    virtual ~TKernelInterface();
+    virtual TClass& GetClass() const;
+
     bool Update();
     bool Pause(bool pause);
     bool IsPaused() { return m_bPaused; }
@@ -128,8 +157,12 @@ public:
     float GetFPS();
     THPTimer* GetSystemTimer();
     TKernelInterfaceDLL* FindInterface(const TCString& name);
+    TKernelInterfaceDLL* LoadInterface(const TCString& name);
     void UnloadInterface(TKernelInterfaceDLL& dll);
     void UnloadInterface(const TCString& name);
+    void DumpInfo();
+
+    static TClass m_sClass;
 
 private:
     static void __stdcall InitialiseStatic();
@@ -137,14 +170,12 @@ private:
     static TObject* __stdcall CreateObject();
     static TObject* __stdcall CreateObjectInPlace(void* memory);
 
-    void* m_pVTable;                        // +0x00
-    char m_aPad04[4];                       // +0x04
     THPTimer m_oSystemTimer;                // +0x08
-    TScheduler* m_pScheduler;               // +0x30
+    TRef<TScheduler> m_pScheduler;          // +0x30
     TNodeList<TKernelInterfaceDLL> m_oInterfaces;   // +0x34
     float m_fFPSTimer;                      // +0x44 (seconds since the average was last updated)
     float m_fAverageFPS;                    // +0x48
-    char m_aPad4C[4];                       // +0x4C
+    bool m_bDumpInfo;                       // +0x4C name: function (the constructor)
     HINSTANCE__* m_hInstance;               // +0x50
     bool m_bPaused;                         // +0x54
 };
@@ -173,6 +204,7 @@ public:
     static TClass m_sClass;
 
 private:
+    void Debug_PrintTaskTree_Rescurse(const TTask* task, int depth) const;
     template <class T> friend class TRef;
 
     // the topmost tasks have the tree's root node as their parent; name: guess

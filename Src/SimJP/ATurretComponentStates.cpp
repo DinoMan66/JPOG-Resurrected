@@ -12,6 +12,11 @@
 #include "ARootTask.h"
 #include "AApplication.h"
 #include "AGameController.h"
+#include "AInstanceNode.h"
+#include "ALocatorSet.h"
+#include "TGFXFileInstanceObject.h"
+#include "TLightingNode.h"
+#include "TTransformObject.h"
 #include "PPropertyValue.h"
 #include "TMath.h"
 #include "TNewDelete.h"
@@ -80,6 +85,37 @@ void ATurretComponent::CreateCameraObject()
     AUnit* unit = AUnitManager::GetUnitManager()->CreateUnit(m_sTurretUnitName, position, Toshi::TVector3::VEC_POSY);
     m_pCameraProxy = unit->m_oProxy;
     AttachTurretToParent();
+}
+
+void ATurretComponent::CreateMuzzleFlashObject()
+{
+    AActiveUnit* gun = static_cast<AActiveUnit*>(m_pCameraProxy->m_pUnit);
+    m_unkD8 = gun->m_pAnimatableObject->GetLocatorSet()->GetLocator("bld_loc2");
+    m_unkDC = gun->m_pAnimatableObject->GetLocatorSet()->GetLocator("bld_loc3");
+    m_unkE0 = gun->m_pAnimatableObject->GetLocatorSet()->GetLocator("bld_loc5");
+    m_unkE4 = gun->m_pAnimatableObject->GetLocatorSet()->GetLocator("bld_loc6");
+    Toshi::TVector3 position = m_pOwner->m_pUnit->m_pSteer->GetPosition();
+    position.y += 20.0f;
+
+    // One flash for each barrel, hidden until the gun fires.
+    AUnit* flash = AUnitManager::GetUnitManager()->CreateUnit(m_sMuzzleFlashUnitName, position, Toshi::TVector3::VEC_POSY);
+    m_pMuzzleFlashA = flash->m_oProxy;
+    static_cast<AActiveUnit*>(flash)->m_pAnimatableObject->SetVisible(false);
+    static_cast<AActiveUnit*>(flash)->m_pAnimatableObject->AttachToUnit(gun->m_pAnimatableObject, m_unkD8, 0);
+    Toshi::TGFXFileInstanceObject* instance = static_cast<AActiveUnit*>(flash)->m_pAnimatableObject->GetModelInstance()->m_pInstanceNode->GetInstance();
+    if (instance)
+    {
+        instance->GetTransformObject()->SetParent(g_oTheApp.GetRootTask()->GetGameController()->GetSceneGraphGroup(10));
+    }
+    flash = AUnitManager::GetUnitManager()->CreateUnit(m_sMuzzleFlashUnitName, position, Toshi::TVector3::VEC_POSY);
+    m_pMuzzleFlashB = flash->m_oProxy;
+    static_cast<AActiveUnit*>(flash)->m_pAnimatableObject->SetVisible(false);
+    static_cast<AActiveUnit*>(flash)->m_pAnimatableObject->AttachToUnit(gun->m_pAnimatableObject, m_unkDC, 0);
+    instance = static_cast<AActiveUnit*>(flash)->m_pAnimatableObject->GetModelInstance()->m_pInstanceNode->GetInstance();
+    if (instance)
+    {
+        instance->GetTransformObject()->SetParent(g_oTheApp.GetRootTask()->GetGameController()->GetSceneGraphGroup(10));
+    }
 }
 
 void ATurretComponent::AttachTurretToParent()
@@ -176,7 +212,7 @@ void ATurretComponent::DoGunEmergingState(float deltaTime, const float& waitTime
         switch (m_iTurretState)
         {
         case TURRET_EMERGING:
-            m_unk10C->CreateSound(m_pOwner->m_pUnit->m_pSteer->GetPosition());
+            m_unk10C->CreateSound(m_pOwner->GetUnit()->GetSteerPointer()->GetPosition());
             m_iTurretState = TURRET_TARGETTING;
             break;
         case TURRET_SUBMERGING:

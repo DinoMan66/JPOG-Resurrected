@@ -20,7 +20,7 @@ class TGUIScreenPaintEvent;
 class TGUITextureSection;
 }
 
-class AUnitSelectionHudElement : public AHudElement
+class __declspec(dllexport) AUnitSelectionHudElement : public AHudElement
 {
     TOSHI_DECLARE_CLASS(AUnitSelectionHudElement)
 
@@ -50,7 +50,7 @@ public:
     AUnitSelectionHudElement();
     virtual ~AUnitSelectionHudElement();
     void ResetSelection();
-    SelectedItem* AddBoxSelectionUnit(const Toshi::TManagedPtr<AUnitProxy>& unit, const Toshi::TGUIColour& colour, const Toshi::TCString& text);
+    SelectedItem* AddBoxSelectionUnit(const Toshi::TManagedPtr<AUnitProxy>& unit, const Toshi::TGUIColour& colour, const Toshi::TCString& text = m_scoEmpty);
     void DrawSelectionBoxItem(const SelectedItem& item, Toshi::TGUIDisplayContext& context);
     static bool __stdcall OnUnitSelection(AUnitSelectionHudElement* element, AUnitSelection* selection, AUnitSelection::UnitSelectionEvent* event);
 
@@ -75,7 +75,7 @@ public:
     /* 0x24 */ Toshi::TGUITextureSection* m_apCorners[4];       // top left, top right, bottom left, bottom right
     /* 0x34 */ Toshi::TGUIFont* m_pFont;
     /* 0x38 */ Toshi::TListener<AUnitSelectionHudElement, AUnitSelection, AUnitSelection::UnitSelectionEvent> m_oUnitSelectionListener;
-    __declspec(dllexport) Toshi::TListener<AUnitSelectionHudElement, AUnitSelection, AUnitSelection::UnitSelectionEvent>& GetUnitSelectionListener()
+    Toshi::TListener<AUnitSelectionHudElement, AUnitSelection, AUnitSelection::UnitSelectionEvent>& GetUnitSelectionListener()
     {
         return m_oUnitSelectionListener;
     }

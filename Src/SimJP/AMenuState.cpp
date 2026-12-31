@@ -74,3 +74,44 @@ void AMenuState::PositionInfoPanel(Toshi::TGUIWidget* panel)
     int height = guiSystem->m_pScreen->GetHeight();
     panel->SetFixedSize(width - (AGUISystem::SCREEN_MARGIN_RIGHT + centre + 0x10), height - AGUISystem::SCREEN_MARGIN_TOP - guiSystem->GetMenu()->m_iMarginBottom);
 }
+
+// The menu opens in a corner of the screen or at the pointer
+void AMenuState::OnActivate()
+{
+    ARootState::OnActivate();
+    AGUISystem* guiSystem = g_oTheApp.GetRootTask()->GetGUISystem();
+    AGUIMenu* menu = guiSystem->GetMenu();
+    int x;
+    int y;
+    switch (GetMenuPosition())
+    {
+    case 0:
+        x = AGUISystem::DIALOG_MARGIN_LEFT;
+        y = AGUISystem::DIALOG_MARGIN_TOP;
+        break;
+    case 1:
+        x = guiSystem->GetScreen()->GetWidth() - AGUISystem::DIALOG_MARGIN_RIGHT;
+        y = AGUISystem::DIALOG_MARGIN_TOP;
+        break;
+    case MENUPOSITION_2:
+        x = AGUISystem::DIALOG_MARGIN_LEFT;
+        y = guiSystem->GetScreen()->GetHeight() - AGUISystem::DIALOG_MARGIN_BOTTOM;
+        break;
+    case 3:
+        guiSystem->GetScreen()->GetPointerPosition(x, y);
+        break;
+    }
+    m_oPreSelectListener.Connect(&menu->m_unk70, this, OnPreSelectEvent, 0);
+    m_oActionListener.Connect(&menu->m_unk7C, this, OnActionEvent, 0);
+    m_oItemChangeListener.Connect(&menu->m_unk88, this, OnItemChangeEvent, 0);
+    AGUIMenuItem* currentItem = m_pCurrentItem;
+    m_bMenuActive = guiSystem->ActivateMenu(m_pMenuItem, x, y);
+    if (m_bMenuActive)
+    {
+        if (currentItem && (currentItem->GetState() & 5) == 5)
+        {
+            menu->SetSelectedItem(currentItem);
+        }
+        UpdateContextButtons();
+    }
+}

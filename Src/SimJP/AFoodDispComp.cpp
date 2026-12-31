@@ -6,6 +6,8 @@
 #include "TNewDelete.h"
 #include "TSystem.h"
 #include "TLString.h"
+#include "PProperties.h"
+#include "AUnitFactoryUnitType.h"
 
 TOSHI_DEFINE_CLASS_FACTORY_CONCRETE(AFoodDispComp)
 
@@ -14,16 +16,35 @@ bool AFoodDispComp::GetFlag(Flags flag)
     return (m_ucFlags & flag) != 0;
 }
 
-void AFoodDispComp::SetFlag(Flags flag, bool value)
+void AFoodDispComp::Initialise(AUnit& unit, const PProperties* properties)
 {
+    AUnitComponent::Initialise(unit, properties);
+    Toshi::TCStringPool* pool = Toshi::TSystem::GetCStringPool();
+    const PPropertyValue* value = properties->GetProperty(pool->Get("Enabled"));
     if (value)
     {
-        m_ucFlags |= flag;
+        SetFlag(static_cast<Flags>(1), value->GetBoolean());
     }
-    else
+    value = properties->GetProperty(pool->Get("InitialFrequency"));
+    if (value)
     {
-        m_ucFlags &= ~flag;
+        m_fFrequency = value->GetFloat();
     }
+    AUnitFactoryUnitType::GetUnitAttribute(m_iDoorAnimation, "DoorAnim", properties);
+    int carnivore = 0;
+    AUnitFactoryUnitType::GetUnitAttribute(carnivore, "CarnivoreType", properties);
+    SetFlag(static_cast<Flags>(4), carnivore != 0);
+    int throwUnits = 0;
+    AUnitFactoryUnitType::GetUnitAttribute(throwUnits, "ThrowUnits", properties);
+    SetFlag(static_cast<Flags>(8), throwUnits != 0);
+    AUnitFactoryUnitType::GetUnitAttribute(m_fThrowInitialSpeed, "ThrowInitialSpeed", properties);
+    AUnitFactoryUnitType::GetUnitAttribute(m_fThrowVarInitialSpeed, "ThrowVarInitialSpeed", properties);
+    AUnitFactoryUnitType::GetUnitAttribute(m_fThrowInitialUp, "ThrowInitialUp", properties);
+    AUnitFactoryUnitType::GetUnitAttribute(m_fThrowVarInitialUp, "ThrowVarInitialUp", properties);
+    AUnitFactoryUnitType::GetUnitAttribute(m_fThrowInitialYPos, "ThrowInitialYPos", properties);
+    AUnitFactoryUnitType::GetUnitAttribute(m_fNextReleaseDelay, "NextReleaseDelay", properties);
+    AUnitFactoryUnitType::GetUnitAttribute(m_fDoorClosedDelay, "DoorClosedDelay", properties);
+    ResetReleaseTime();
 }
 
 const Toshi::TClass* AFoodDispComp::GetStaticDataClass()
@@ -38,8 +59,8 @@ AAccessorTable* AFoodDispComp::GetAccessorTable()
 
 void AFoodDispComp::UnitExitedPath(AUnit& unit, int path)
 {
-    m_fDelayForDoorClosed = m_unk58;
-    m_fDelayForNextRelease = m_unk54;
+    m_fDelayForDoorClosed = m_fDoorClosedDelay;
+    m_fDelayForNextRelease = m_fNextReleaseDelay;
 }
 
 bool AFoodDispComp::IsPathAllowed(const AUnit& unit, int path)

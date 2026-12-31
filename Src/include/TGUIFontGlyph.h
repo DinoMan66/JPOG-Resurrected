@@ -7,7 +7,11 @@
 #include "TGUIAPI.h"
 #include "TGUITextureSection.h"
 
+class PPropertyValueArray;
+
 namespace Toshi {
+
+class TGUIFont;
 
 class TGUI_API TGUIFontGlyph : public TGUITextureSection
 {
@@ -19,6 +23,9 @@ public:
     virtual ~TGUIFontGlyph();
 
     virtual TGUIFontGlyph* Clone() const;
+
+    bool Deserialise(TGUIFont* font, const PPropertyValueArray& values);
+    bool Serialise(TGUIFont* font, PPropertyValueArray& values);
 
     void SetKerningRight(short kerning) { m_sKerningRight = kerning; }
     void SetKerningLeft(short kerning) { m_sKerningLeft = kerning; }

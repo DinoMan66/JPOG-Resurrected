@@ -23,8 +23,8 @@ void ARoadAddonType::Initialise(const PProperties* properties)
         }
     }
     m_iParticleType = f2bb290(*m_oModelName);
-    if (m_iParticleType == 0)
+    if (m_iAutoWeight == 0)
     {
-        m_pUnitFactoryType = AUnitManager::GetUnitManager()->GetUnitFactory()->GetUnitType(m_oModelName);
+        m_pUnitFactoryType = AUnitManager::GetUnitManager()->GetUnitType(m_oModelName);
     }
 }

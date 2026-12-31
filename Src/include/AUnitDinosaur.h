@@ -1,6 +1,7 @@
 // AUnitDinosaur (SimJP.exe): a dinosaur in the park.
 #ifndef AUNITDINOSAUR_H
 #define AUNITDINOSAUR_H
+#include "AWeatherManager.h"
 #include "AActiveUnit.h"
 #include "ASteer.h"
 #include "ADinoInfo.h"
@@ -52,6 +53,7 @@ protected:
     }
 public:
     static void __stdcall ToggleDinoDebugDialogs();
+    void SetSurroungTreeMag(float magnitude);
 
     __declspec(dllexport) unsigned int GetKillCause() const
     {
@@ -144,7 +146,6 @@ protected:
 
 private:
 
-    /* 0x190 */ unsigned char m_unk190[0x80];
     /* 0x210 */ float m_fMaxSize;                // name: string "MaxSize"
     /* 0x214 */ signed char m_cDNA;
     /* 0x215 */ unsigned char m_unk215[3];
@@ -164,7 +165,7 @@ private:
     /* 0x25C */ unsigned int m_uiKillCause;
     /* 0x260 */ EMUSTERPRIORITY m_eMusterPriority;
     /* 0x264 */ float m_fHealthFlashTime;
-    /* 0x268 */ unsigned char m_unk268[4];
+    /* 0x268 */ float m_fUnk268;
     /* 0x26C */ unsigned int m_uiCurrentSerum;
     /* 0x270 */ float m_fSerumEndTime;           // name: string "SerumEndTime"
     /* 0x274 */ float m_fRampageTime;
@@ -311,6 +312,20 @@ public:
 
 public:
     void EnableShadow(bool enable);
+
+private:
+    enum EDINOWEATHERBIAS                           // names: function (IsWetWeatherBiased, IsDryWeatherBiased)
+    {
+        WEATHERBIAS_DRY,
+        WEATHERBIAS_WET,
+        WEATHERBIAS_NONE
+    };
+
+    static float sm_fDriveModifers[2][3][13];       // two diets, three biases, the drives
+    static EDINOWEATHERBIAS sm_eWeatherBias;
+
+public:
+    static void __stdcall SetWeatherBias(AWeatherManager::WEATHERTYPE weather);
 };
 
 #endif

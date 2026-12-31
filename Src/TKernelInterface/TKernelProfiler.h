@@ -14,6 +14,15 @@ struct COUNTER_STRUCT
 class __declspec(dllexport) TProfiler
 {
 public:
+    enum TProfiler_Sorting                  // names of the values: guess (operator>)
+    {
+        SORT_NONE,
+        SORT_ELAPSED,
+        SORT_OWN_TIME,
+        SORT_AVERAGE,
+        SORT_CALLS
+    };
+
     TProfiler(char* name, char* parentName, int id);
     ~TProfiler();
 
@@ -25,6 +34,7 @@ public:
     static TProfiler* __stdcall GetProfilerWithParentID(int id);
     static void __stdcall GetHardwareCounterValues(COUNTER_STRUCT& counter);
     static void __stdcall PrintHeader();
+    static void __stdcall PrintSummary();
     static bool __stdcall Out(char* text, char* format);
     static void __stdcall RecursiveReport(int id);
 
@@ -32,6 +42,7 @@ public:
     static int m_sOutput;           // bit 0: write to the file
     static int m_sOutputFilter;     // the columns to leave out
     static int m_sCurrentID;
+    static TProfiler_Sorting m_sSortBy;
     static TFile* m_pFile;
 
 protected:
@@ -40,6 +51,8 @@ protected:
 
 private:
     friend class TProfilerStarter;
+
+    bool operator>(TProfiler& other);
 
     double ElapsedInMS();
     void AddCounterStructs(COUNTER_STRUCT& first, COUNTER_STRUCT& second);
@@ -57,9 +70,8 @@ private:
     /* 0x98 */ char m_unk98[8];
     /* 0xA0 */ __int64 m_i64DeltaB2;
     /* 0xA8 */ __int64 m_i64DeltaC2;
-    /* 0xB0 */ __int64 m_unkB0;
-    /* 0xB8 */ int m_unkB8;
-    /* 0xBC */ int m_unkBC;
+    /* 0xB0 */ __int64 m_i64Longest;
+    /* 0xB8 */ __int64 m_i64Shortest;          // names of the two: function (Report prints them as MIN and MAX)
     /* 0xC0 */ __int64 m_i64CallCount;
     /* 0xC8 */ int m_unkC8;
     /* 0xCC */ TProfiler* m_pNext;
@@ -72,6 +84,7 @@ private:
     static bool m_sProfilerStopped;
     static TProfiler* m_sChainHead;
     static __int64 m_sFrequency;
+    static __int64 m_sProgramTime;
 };
 
 // Times one scope: the starters of nested scopes form a chain through m_pParent while they run.
@@ -86,13 +99,11 @@ private:
 
     /* 0x00 */ TProfiler* m_pProfiler;
     /* 0x04 */ TProfilerStarter* m_pParent;
-    /* 0x08 */ __int64 m_i64Start;
-    /* 0x10 */ __int64 m_unk10;
-    /* 0x18 */ __int64 m_unk18;
-    /* 0x20 */ __int64 m_unk20;
-    /* 0x28 */ __int64 m_unk28;
-    /* 0x30 */ __int64 m_unk30;
-    /* 0x38 */ __int64 m_unk38;
+    /* 0x08 */ COUNTER_STRUCT m_oStart;
+    /* 0x20 */ __int64 m_i64Nested;                 // names: function (the destructor): what the nested scopes took
+    /* 0x28 */ COUNTER_STRUCT m_oNested;
+
+    friend class TProfiler;
 
     static TProfilerStarter* m_sLastActive;
 };

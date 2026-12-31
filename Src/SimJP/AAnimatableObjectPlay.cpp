@@ -48,7 +48,7 @@ void AAnimatableObject::PlayAnim(OBJECT_ANIM_STATES state, const Toshi::TCString
 {
     StopAllUserAnimations(false);
     SetAutoMovementBlending(false);
-    const AAnimationRef* animation = PlayAnimExplicit(state, name, AAnimationRef::DEFAULT_ANIM_WEIGHT, AAnimationRef::DEFAULT_ANIM_SPEED, loop ? -1.0 : AAnimationRef::DEFAULT_ANIM_LOOP, AAnimationRef::DEFAULT_NOTIFY_MODE,
+    const AAnimationRef* animation = PlayAnimExplicit(state, name, AAnimationRef::DEFAULT_ANIM_WEIGHT, AAnimationRef::DEFAULT_ANIM_SPEED, loop ? -1.0f : AAnimationRef::DEFAULT_ANIM_LOOP, AAnimationRef::DEFAULT_NOTIFY_MODE,
         AAnimationRef::DEFAULT_ANIM_PRIORITY, AAnimationRef::DEFAULT_ANIM_BLENDIN_DURATION, AAnimationRef::DEFAULT_ANIM_BLENDOUT_DURATION, AAnimationRef::DEFAULT_ANIM_START, AAnimationRef::DEFAULT_ANIM_END);
     if (animation && lockLastPose)
     {
@@ -60,7 +60,7 @@ void AAnimatableObject::PlayAnim(const ANamedAnimation& named, bool loop, bool l
 {
     if (named.m_iState != NUM_OBJECT_ANIM_STATES)
     {
-        const AAnimationRef* animation = PlayAnimExplicit(static_cast<OBJECT_ANIM_STATES>(named.m_iState), named.m_oName, AAnimationRef::DEFAULT_ANIM_WEIGHT, AAnimationRef::DEFAULT_ANIM_SPEED, loop ? -1.0 : AAnimationRef::DEFAULT_ANIM_LOOP,
+        const AAnimationRef* animation = PlayAnimExplicit(static_cast<OBJECT_ANIM_STATES>(named.m_iState), named.m_oName, AAnimationRef::DEFAULT_ANIM_WEIGHT, AAnimationRef::DEFAULT_ANIM_SPEED, loop ? -1.0f : AAnimationRef::DEFAULT_ANIM_LOOP,
             AAnimationRef::DEFAULT_NOTIFY_MODE, AAnimationRef::DEFAULT_ANIM_PRIORITY, 0.0f, 0.0f, AAnimationRef::DEFAULT_ANIM_START, AAnimationRef::DEFAULT_ANIM_END);
         if (animation && lockLastPose)
         {

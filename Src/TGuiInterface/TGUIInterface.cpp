@@ -89,11 +89,6 @@ TKernelInterface* TGUIInterface::GetKernelInterface() const
     return m_pKernelInterface;
 }
 
-void TGUIInterface::SetKernelInterface(TKernelInterface* kernel)
-{
-    m_pKernelInterface = kernel;
-}
-
 TGUIScreen* TGUIInterface::GetDefaultScreen() const
 {
     return m_pDefaultScreen;
@@ -217,13 +212,13 @@ static bool __stdcall InitialiseClassStatic(TClass* cls, void* data)
 // Sets up the element tables and the static data of every widget, style, layout and component class, once
 void __stdcall TGUIInterface::InitialiseStatic()
 {
-    if (ms_bStaticInitialised == true) {
-        return;
+    // One block under the test: the original jumps over it to the one exit.
+    if (ms_bStaticInitialised != true) {
+        TGUIElement::InitialiseStatic();
+        ((TClass*)TClass::Find("TGUIDeserialisable", 0))->RecurseTree(0, 0, InitialiseClassStatic, 0);
+        ((TClass*)TClass::Find("TGUIComponent", 0))->RecurseTree(0, 0, InitialiseClassStatic, 0);
+        ms_bStaticInitialised = true;
     }
-    TGUIElement::InitialiseStatic();
-    ((TClass*)TClass::Find("TGUIDeserialisable", 0))->RecurseTree(0, 0, InitialiseClassStatic, 0);
-    ((TClass*)TClass::Find("TGUIComponent", 0))->RecurseTree(0, 0, InitialiseClassStatic, 0);
-    ms_bStaticInitialised = true;
 }
 
 void __stdcall TGUIInterface::DeinitialiseStatic()
@@ -279,6 +274,22 @@ bool TGUIInterface::LoadDefinitionFile(const TCString& fileName)
 {
     if (!m_pPropertyReader->Open(fileName)) {
         return false;
+    }
+    if (!m_pPropertyReader->Load()) {
+        return false;
+    }
+    m_pPropertyReader->Close();
+    return true;
+}
+
+// The same with names that are defined for the file's conditional parts
+bool TGUIInterface::LoadDefinitionFile(const TCString& fileName, const TArray<TPCString>& defines)
+{
+    if (!m_pPropertyReader->Open(fileName)) {
+        return false;
+    }
+    for (TArray<TPCString>::Iterator it = const_cast<TArray<TPCString>&>(defines).Begin(); it.IsValid(); ++it) {
+        m_pPropertyReader->GetLexer()->Define(it->GetCString().GetString(0));
     }
     if (!m_pPropertyReader->Load()) {
         return false;

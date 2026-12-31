@@ -1,20 +1,22 @@
 // AWeatherManager (SimJP.exe): weather, wind, rain and seasons of the park.
 #ifndef AWEATHERMANAGER_H
 #define AWEATHERMANAGER_H
+class ASky;
 #include "TObject.h"
 #include "TTask.h"
 #include "TVector.h"
 #include "AUnit.h"
-#include "ASky.h"
 
-class TSysMesh;
 
 using Toshi::TClass;
 using Toshi::TObject;
 
+class ASimJPRiverGeneration;
+
 class ARain
 {
 public:
+    ~ARain();
     void f5fcb80(float maxDrops);
 
     /* 0x00 */ unsigned char m_unk00[8];
@@ -27,7 +29,9 @@ extern int g_8c56c0;  // passed on by UpdateHeatWave
 
 namespace Toshi
 {
+    class TMaterial;
     class TPlane;
+    class TSysMesh;
 }
 
 class AWeatherManager : public Toshi::TTask
@@ -74,6 +78,8 @@ public:
     // The light, sky and water of one weather type (0xF0 bytes). name: from LoadWeatherVals
     struct WeatherVals : public Toshi::TNodeList<WeatherVals>::TNode
     {
+        ~WeatherVals() {}
+
         /* 0x0C */ unsigned char m_unk0C[0x50];
         /* 0x5C */ Toshi::TVector3 m_oAmbient;
         /* 0x68 */ unsigned char m_unk68[0x64];
@@ -91,6 +97,7 @@ public:
 
 public:
     AWeatherManager();
+    virtual ~AWeatherManager();
 public:
     const ASky& GetSky();
     void LockCurrentWeatherType(bool lock);
@@ -146,11 +153,14 @@ private:
     void DeinitTornado();
     void DeinitWeather(WEATHERTYPE weather);
     void ResetModiferVars();
+    void SetLightColour(const Toshi::TVector3& ambient, const Toshi::TVector3& diffuse);
 public:
     void RenderSky();
+    void LoadAmbientAndDiffuse();
     void GetLightDirection(WEATHERTYPE weather, Toshi::TVector3& direction);
 private:
     void InitNormal();
+    void InitTornado();
 public:
     static void __stdcall SetScatteringNearFarOffset(float offset);
     float GetRainMag();
@@ -164,6 +174,8 @@ public:
 
 private:
     int GetMonth(float time);
+
+    void SetBackGroundColour(const Toshi::TVector3& colour);
 
     /* 0x24 */ Toshi::TEmitter<AWeatherManager, AWeatherChangedEvent> m_oWeatherChangeEmitter;
     /* 0x30 */ float m_fCurWeatherTime;
@@ -229,14 +241,12 @@ private:
     /* 0x288 */ float m_fThunderLength;          // name: string "ThunderLength"
     /* 0x28C */ float m_fTimeToDecTreeDensity;   // name: string "TimeToDecTreeDensity"
     /* 0x290 */ int m_unk290;
-    /* 0x294 */ int m_unk294;
-    /* 0x298 */ int m_unk298;
-    /* 0x29C */ int m_unk29C;
-    /* 0x2A0 */ TSysMesh* m_unk2A0;
-    /* 0x2A4 */ TSysMesh* m_unk2A4;
-    /* 0x2A8 */ int m_unk2A8;
-    /* 0x2AC */ int m_unk2AC;
-    /* 0x2B0 */ int m_unk2B0;
+    /* 0x294 */ ASimJPRiverGeneration* m_apLightning[3];        // the shape of a lightning flash; name: caller (RenderLightning)
+    /* 0x2A0 */ Toshi::TSysMesh* m_unk2A0;
+    /* 0x2A4 */ Toshi::TSysMesh* m_unk2A4;
+    /* 0x2A8 */ Toshi::TMaterial* m_unk2A8;
+    /* 0x2AC */ Toshi::TMaterial* m_unk2AC;
+    /* 0x2B0 */ int* m_unk2B0;
     /* 0x2B4 */ ARain* m_pRain;
     /* 0x2B8 */ bool m_bWeatherChanged;  // set by SetWeather (name invented)
     /* 0x2B9 */ unsigned char m_unk2B9[0x3];
@@ -321,6 +331,7 @@ public:
 private:
     WEATHERTYPE GetNewWeatherType(WEATHERSEASON season);
     void InitLightRain();
+    void InitHeavyRain();
     void InitHeatwave();
     void UpdateLightRain(float deltaTime, WEATHERFADE fade);
 
@@ -329,6 +340,11 @@ public:
 
 private:
     void UpdateFadeLighting();
+
+public:
+    void ReInit();
 };
+
+#include "ASky.h"      // needs WEATHERTYPE
 
 #endif

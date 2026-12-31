@@ -2,6 +2,8 @@
 #define TTERRAINSHADERD3D_EXPORTS
 #include "TTerrainShaderD3D.h"
 #include "TNewDelete.h"
+#include "TIndexPoolResourceInterface.h"
+#include "TVertexPoolResourceInterface.h"
 #include "TRenderInterface.h"
 #include "TRegMaterial.h"
 
@@ -19,7 +21,7 @@ TGrassMesh* TGrassShaderHAL::CreateMesh(const char* name)
 {
     TGrassMeshHAL* mesh = (TGrassMeshHAL*)m_pRenderer->CreateResource(&TGrassMeshHAL::m_sClass, name, this);
     mesh->SetShader(this);
-    mesh->SetMaterial(m_unkAC);
+    mesh->SetMaterial(m_pGrassMaterial);
     return mesh;
 }
 
@@ -29,7 +31,7 @@ TGrassShaderHAL::~TGrassShaderHAL()
 
 TGrassMaterialHAL::TGrassMaterialHAL()
 {
-    m_unk40 = 0;
+    m_apTextures[0] = 0;
     m_unk44 = 0;
 }
 
@@ -48,16 +50,6 @@ TGrassShaderHAL* TGrassMaterialHAL::GetShader()
 TRenderD3DInterface* TGrassMaterialHAL::GetRenderer() const
 {
     return (TRenderD3DInterface*)m_pRenderer;
-}
-
-IDirect3DVertexBuffer8* TGrassMeshHAL::GetDynamicVertexBuffer()
-{
-    return m_pDynamicVertexBuffer;
-}
-
-TVector3& TGrassMeshHAL::GetAverageWorldspaceCentre()
-{
-    return m_oAverageWorldspaceCentre;
 }
 
 TGrassMaterialHAL* TGrassMeshHAL::GetMaterial()
@@ -155,21 +147,6 @@ float TGrassShaderHAL::GetSunTheta()
 void TGrassShaderHAL::SetReflectance(float reflectance)
 {
     ms_fReflectance = reflectance;
-}
-
-TVector2* TGrassShaderHAL::GetType1CentreArray()
-{
-    return m_pType1Centres;
-}
-
-unsigned long TGrassShaderHAL::GetPixelShaderHandle()
-{
-    return m_dwPixelShader;
-}
-
-bool TGrassShaderHAL::HighEndGrassStatus()
-{
-    return m_bHighEndGrass;
 }
 
 bool TGrassShaderHAL::IsLightScattering()
@@ -288,6 +265,16 @@ TGrassMeshHAL::~TGrassMeshHAL()
 {
 }
 
+void TGrassMeshHAL::Deallocate()
+{
+    if (m_pDynamicVertexBuffer)
+    {
+        m_pDynamicVertexBuffer->Release();
+        m_pDynamicVertexBuffer = 0;
+    }
+    m_unk38 = 0;
+}
+
 bool TGrassMeshHAL::Render()
 {
     if (!Validate())
@@ -325,25 +312,25 @@ TObject* __stdcall TGrassMaterialHAL::CreateObject()
 
 void TGrassShaderHAL::ValidateMeshType1()
 {
-    if (m_unkE4 != 0)
+    if (m_pType1VertexPool != 0)
     {
-        m_unkE4->Validate();
+        m_pType1VertexPool->Validate();
     }
-    if (m_unkE8 != 0)
+    if (m_pType1IndexPool != 0)
     {
-        m_unkE8->Validate();
+        m_pType1IndexPool->Validate();
     }
 }
 
 void TGrassShaderHAL::InvalidateMeshType1()
 {
-    if (m_unkE4 != 0)
+    if (m_pType1VertexPool != 0)
     {
-        m_unkE4->Invalidate();
+        m_pType1VertexPool->Invalidate();
     }
-    if (m_unkE8 != 0)
+    if (m_pType1IndexPool != 0)
     {
-        m_unkE8->Invalidate();
+        m_pType1IndexPool->Invalidate();
     }
 }
 

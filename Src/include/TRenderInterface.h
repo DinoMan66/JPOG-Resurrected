@@ -31,6 +31,12 @@ public:
     class DisplayParams
     {
     public:
+        DisplayParams() {}
+        DisplayParams(int width, int height, unsigned int colourDepth, unsigned int depthStencilFormat, bool windowed)
+            : iWidth(width), iHeight(height), uiColourDepth(colourDepth), eDepthStencilFormat(depthStencilFormat), bWindowed(windowed)
+        {
+        }
+
         int          iWidth;                // +0x00
         int          iHeight;               // +0x04
         unsigned int uiColourDepth;         // +0x08
@@ -47,7 +53,10 @@ public:
     class TRENDER_API BeginSceneEvent { };
     class TRENDER_API EndSceneEvent { };
     enum SYSRESOURCES { SYSRESOURCE_NUMOF = 19 };
-    enum PRIMITIVETYPE { };
+    enum PRIMITIVETYPE
+    {
+        PRIMITIVETYPE_LINES = 1     // name: caller (TLineShaderHAL::RenderLine)
+    };
 
     TRenderInterface();
     virtual ~TRenderInterface();

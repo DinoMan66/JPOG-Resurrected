@@ -2,6 +2,7 @@
 // direct base class (declared as Toshi::TObject, the root of every registered class) are not recovered yet.
 #ifndef ADIALOGCLASSES_H
 #define ADIALOGCLASSES_H
+#include "TListenerList.h"
 #include "AOptionLogic.h"
 #include "PGUIRowData.h"
 #include "TMap.h"
@@ -24,10 +25,13 @@
 #include "ADinopediaDialog.h"
 #include "TGUIRolloverEvent.h"
 
+class AUnitOrder;
 class ADNAManager;
 class AFossilHuntRegionMap;
 
 class PGUIPushButton;
+class PGUIToggleButton;
+class PGUISliderBar;
 
 class AResearchManager;
 
@@ -78,6 +82,9 @@ class ADNAInventoryDialog : public AFullScreenDialog
 
 public:
     ADNAInventoryDialog();
+    virtual ~ADNAInventoryDialog();
+    virtual bool OnActivate();
+    virtual bool OnDeactivate();
 
 protected:
     // An entry of the list of stored items
@@ -97,18 +104,37 @@ protected:
 private:
     /* 0x68 */ PGUIListBox* m_pStoredItems;                 // names: caller (UpdateAll, RegenerateInventory)
     /* 0x6C */ Toshi::TGUIWidget* m_unk6C;                  // shown when nothing is stored
-    /* 0x70 */ unsigned char m_unk70[4];
+    /* 0x70 */ Toshi::TGUIWidget* m_pCurrentItemProgress;   // name: caller (the constructor finds "CurrentProgress")
     /* 0x74 */ Toshi::TGUIWidget* m_pCurrentItemName;       // names: caller (UpdateCurrentItem)
     /* 0x78 */ Toshi::TGUIWidget* m_pCurrentItemIcon;
     /* 0x7C */ Toshi::TGUIWidget** m_ppQueueIcons;          // name: caller (RegenerateQueue)
-    /* 0x80 */ unsigned char m_unk80[0x18];
+    /* 0x80 */ Toshi::TGUIWidget* m_pUnk80;                 // texts of the selected item
+    /* 0x84 */ int m_unk84;
+    /* 0x88 */ Toshi::TGUIWidget* m_pUnk88;
+    /* 0x8C */ Toshi::TGUIWidget* m_pUnk8C;
+    /* 0x90 */ Toshi::TGUIWidget* m_pUnk90;
+    /* 0x94 */ Toshi::TGUIWidget* m_pUnk94;
     /* 0x98 */ Toshi::TGUIWidget* m_pItemType;              // name: caller (UpdateInfo sets the name of the type)
-    /* 0x9C */ unsigned char m_unk9C[0x18];
+    /* 0x9C */ Toshi::TGUIWidget* m_pUnk9C;
+    /* 0xA0 */ Toshi::TGUIWidget* m_pRating;                // names: caller (the constructor finds them by name)
+    /* 0xA4 */ Toshi::TGUIWidget* m_pUnkA4;
+    /* 0xA8 */ Toshi::TGUIWidget* m_pUnkA8;
+    /* 0xAC */ Toshi::TGUIWidget* m_pUnkAC;
+    /* 0xB0 */ int m_unkB0;
     /* 0xB4 */ int m_iSelectedUID;                          // -1 when nothing is selected
     /* 0xB8 */ ADNAItem* m_pSellItem;                       // the item that waits for the answer of the sell question
-    /* 0xBC */ unsigned char m_unkBC[0xC];
+    /* 0xBC */ Toshi::TGUIWidgetAction* m_pUnkBC;
+    /* 0xC0 */ Toshi::TGUIWidgetAction* m_pUnkC0;
+    /* 0xC4 */ Toshi::TGUIWidgetAction* m_pUnkC4;
     /* 0xC8 */ bool m_unkC8;
-    /* 0xC9 */ unsigned char m_unkC9[0x8B];
+    /* 0xC9 */ unsigned char m_unkC9[3];
+    /* 0xCC */ Toshi::TListener<ADNAInventoryDialog, Toshi::TGUIScreen, Toshi::TGUIRolloverEvent> m_oRolloverListener;                    // names: caller (OnActivate connects the listeners)
+    /* 0xE0 */ Toshi::TListener<ADNAInventoryDialog, PGUIListBox, Toshi::TGUIActionEvent> m_oItemSelectListener;
+    /* 0xF4 */ Toshi::TListenerList<ADNAInventoryDialog, Toshi::TGUIWidget, Toshi::TGUIWidgetInputEvent> m_oQueueListeners;        // name: caller (constructor)
+    /* 0x104 */ Toshi::TListener<ADNAInventoryDialog, Toshi::TGUIScreen, Toshi::TGUIFocusChangeEvent> m_oFocusChangeListener;
+    /* 0x118 */ Toshi::TListener<ADNAInventoryDialog, PGUIListBox, Toshi::PGUIItemChangeEvent> m_oItemChangeListener;
+    /* 0x12C */ Toshi::TListener<ADNAInventoryDialog, ADNAManager, ADNAManager::AcquisitionEvent> m_oAcquisitionListener;
+    /* 0x140 */ Toshi::TListener<ADNAInventoryDialog, ADNAManager, ADNAManager::SequencingCompletedEvent> m_oSequencingListener;
     /* 0x154 */ Toshi::TListener<ADNAInventoryDialog, AMessagePopupState, AMessagePopupState::ResponseEvent> m_oSellConfirmListener;
     /* 0x168 */ Toshi::TListener<ADNAInventoryDialog, AMessagePopupState, AMessagePopupState::ResponseEvent> m_oSequenceConfirmListener;
 
@@ -323,6 +349,7 @@ class ADialogVisibleDinosField : public ADialogField
 
 public:
     ADialogVisibleDinosField();
+    virtual ~ADialogVisibleDinosField();
 
 private:
     // One species that can be seen from the building
@@ -384,6 +411,10 @@ private:
     class RowData : public PGUIRowData
     {
     public:
+        RowData(int numColumns, const ADinoInfo* dinoInfo) : PGUIRowData(numColumns, ms_aiParameterCounts, 5), m_pDinoInfo(dinoInfo) {}
+
+        static const int ms_aiParameterCounts[];
+
         /* 0x1C */ const ADinoInfo* m_pDinoInfo;
     };
 
@@ -617,13 +648,24 @@ public:
 private:
     /* 0x68 */ AFossilHuntRegionMap* m_pWorldMap;        // names: caller (OnButtonBackAction)
     /* 0x6C */ AFossilHuntRegionMap* m_pGroundMap;
-    /* 0x70 */ unsigned char m_unk70[0xC];
-    /* 0x7C */ Toshi::TGUIWidget* m_unk7C;
-    /* 0x80 */ unsigned char m_unk80[0x4];
-    /* 0x84 */ Toshi::TGUIWidget* m_unk84;                  // name: unknown; its first parameter is the page that ProcessCommand opens
-    /* 0x88 */ unsigned char m_unk88[0x8];
-    /* 0x90 */ Toshi::TGUIWidget* m_unk90;
-    /* 0x94 */ unsigned char m_unk94[0x70];
+    // names: string (the child widgets the constructor finds by name)
+    /* 0x70 */ Toshi::TGUIWidget* m_pTeamsBar;
+    /* 0x74 */ Toshi::TGUIWidget* m_pTeamsPanel;
+    /* 0x78 */ Toshi::TGUIWidget* m_pUnlockedSitesLabel;
+    /* 0x7C */ Toshi::TGUIWidget* m_unk7C;                  // "UnlockedSites"
+    /* 0x80 */ Toshi::TGUIWidget* m_pProgress;
+    /* 0x84 */ Toshi::TGUIWidget* m_unk84;                  // "Location"; its first parameter is the page that ProcessCommand opens
+    /* 0x88 */ Toshi::TGUIWidget* m_pQuality;
+    /* 0x8C */ Toshi::TGUIWidget* m_pPeriod;
+    /* 0x90 */ Toshi::TGUIWidget* m_unk90;                  // "Teams"
+    /* 0x94 */ Toshi::TGUIWidget* m_pButtonBuyTeam;
+    /* 0x98 */ Toshi::TListener<AFossilHuntDialog, PGUIPushButton, Toshi::TGUIActionEvent> m_oUnk98;     // not seen connected, types are a guess
+    /* 0xAC */ Toshi::TListener<AFossilHuntDialog, PGUIPushButton, Toshi::TGUIActionEvent> m_oUnkAC;
+    /* 0xC0 */ Toshi::TListener<AFossilHuntDialog, AMessagePopupState, AMessagePopupState::ResponseEvent> m_oResponseListener;    // name: caller (OnBuyTeam)
+    /* 0xD4 */ Toshi::TListener<AFossilHuntDialog, AMessagePopupState, AMessagePopupState::ResponseEvent> m_oUnkD4;
+    /* 0xE8 */ Toshi::TListener<AFossilHuntDialog, PGUIPushButton, Toshi::TGUIActionEvent> m_oBuyTeamListener;    // name: caller (the constructor)
+    /* 0xFC */ Toshi::TGUIWidgetAction* m_pUnkFC;            // its label and state follow whether the site can be chosen (OnActivate)
+    /* 0x100 */ Toshi::TGUIWidgetAction* m_pUnk100;         // the action the constructor adds to the world map
     /* 0x104 */ int m_iAmbientSound;                        // name: guess (OnDeactivate stops it)
 
 private:
@@ -678,6 +720,7 @@ class AFossilMarketDialog : public AFullScreenDialog
 
 public:
     AFossilMarketDialog();
+    virtual ~AFossilMarketDialog();
 
 protected:
     // An entry of the list of items for sale
@@ -695,21 +738,32 @@ protected:
 private:
     /* 0x68 */ PGUIListBox* m_pMarketItems;                 // names: caller (RegenerateInventory)
     /* 0x6C */ Toshi::TGUIWidget* m_unk6C;                  // shown when nothing is for sale
-    /* 0x70 */ unsigned char m_unk70[0x18];
+    /* 0x70 */ Toshi::TGUIWidget* m_pUnk70;                // texts and pictures of the selected item
+    /* 0x74 */ int m_unk74;
+    /* 0x78 */ Toshi::TGUIWidget* m_pUnk78;
+    /* 0x7C */ Toshi::TGUIWidget* m_pUnk7C;
+    /* 0x80 */ Toshi::TGUIWidget* m_pUnk80;
+    /* 0x84 */ Toshi::TGUIWidget* m_pUnk84;
     /* 0x88 */ Toshi::TGUIWidget* m_pItemType;              // name: caller (ProcessCommand opens the dinopedia with its text)
-    /* 0x8C */ unsigned char m_unk8C[0x1C];
+    /* 0x8C */ Toshi::TGUIWidget* m_pUnk8C;
+    /* 0x90 */ Toshi::TGUIWidget* m_pRating;                // names: caller (the constructor finds them by name)
+    /* 0x94 */ Toshi::TGUIWidget* m_pUnk94;
+    /* 0x98 */ Toshi::TGUIWidget* m_pUnk98;
+    /* 0x9C */ Toshi::TGUIWidget* m_pUnk9C;
+    /* 0xA0 */ Toshi::TGUITextureSection* m_pAmberPicture;   // "Fossil_Amber_1"; name: caller (the constructor)
+    /* 0xA4 */ Toshi::TGUITextureSection* m_pUnkA4;          // also "Fossil_Amber_1"
     /* 0xA8 */ int m_iSelectedUID;                          // -1 when nothing is selected
     /* 0xAC */ ADNAItem* m_pBuyItem;                        // the item that waits for the answer of the buy question
-    /* 0xB0 */ int m_unkB0;
+    /* 0xB0 */ Toshi::TGUIWidgetAction* m_pUnkB0;
     /* 0xB4 */ Toshi::TGUIWidgetAction* m_pBuyAction;       // name: caller (OnFocusChange)
     // names: the handlers that OnActivate connects
     /* 0xB8 */ Toshi::TListener<AFossilMarketDialog, PGUIListBox, Toshi::TGUIActionEvent> m_oItemSelectListener;
-    /* 0xCC */ Toshi::TListener<AFossilMarketDialog, PGUIListBox, Toshi::PGUIItemChangeEvent> m_oItemChangeListener;
+    /* 0xCC */ Toshi::TListener<AFossilMarketDialog, PGUIListBox, Toshi::TGUIActionEvent> m_oUnkCC;                  // never connected, its type is not known
     /* 0xE0 */ Toshi::TListener<AFossilMarketDialog, Toshi::TGUIScreen, Toshi::TGUIFocusChangeEvent> m_oFocusChangeListener;
-    /* 0xF4 */ unsigned char m_unkF4[0x14];
+    /* 0xF4 */ Toshi::TListener<AFossilMarketDialog, PGUIListBox, Toshi::PGUIItemChangeEvent> m_oItemChangeListener;    // name: caller (the constructor connects it)
     /* 0x108 */ Toshi::TListener<AFossilMarketDialog, ADNAManager, ADNAManager::MarketUpdateEvent> m_oMarketUpdateListener;
     /* 0x11C */ Toshi::TListener<AFossilMarketDialog, ADNAManager, ADNAManager::SequencingCompletedEvent> m_oSequencingListener;
-    /* 0x130 */ unsigned char m_unk130[0x14];
+    /* 0x130 */ Toshi::TListener<AFossilMarketDialog, AMessagePopupState, AMessagePopupState::ResponseEvent> m_oBuyConfirmListener;    // name: caller (OnBuyItem)
 
 protected:
     virtual void UpdateFields();
@@ -759,15 +813,16 @@ private:
     /* 0x71 */ unsigned char m_unk71[0x3];
     /* 0x74 */ float m_fFadeAlpha;
     /* 0x78 */ AFeatureLock m_oFeatureLock;
-    /* 0x80 */ Toshi::TListener<AHeadOfficeGameEventDialog, PGUIPushButton, Toshi::TGUIActionEvent> m_oOKListener;           // names: guess (the four button handlers)
-    /* 0x94 */ Toshi::TListener<AHeadOfficeGameEventDialog, PGUIPushButton, Toshi::TGUIActionEvent> m_oContinueListener;
+    /* 0x80 */ Toshi::TListener<AHeadOfficeGameEventDialog, PGUIPushButton, Toshi::TGUIActionEvent> m_oOKListener;           // names: caller (SetupWinUIButtons)
+    /* 0x94 */ Toshi::TListener<AHeadOfficeGameEventDialog, PGUIPushButton, Toshi::TGUIActionEvent> m_oLeaveListener;
     /* 0xA8 */ Toshi::TListener<AHeadOfficeGameEventDialog, PGUIPushButton, Toshi::TGUIActionEvent> m_oSaveListener;
-    /* 0xBC */ Toshi::TListener<AHeadOfficeGameEventDialog, PGUIPushButton, Toshi::TGUIActionEvent> m_oLeaveListener;
+    /* 0xBC */ Toshi::TListener<AHeadOfficeGameEventDialog, PGUIPushButton, Toshi::TGUIActionEvent> m_oContinueListener;
     /* 0xD0 */ Toshi::TListener<AHeadOfficeGameEventDialog, AMessagePopupState, AMessagePopupState::ResponseEvent> m_oResponseListener;
     /* 0xE4 */ Toshi::TListener<AHeadOfficeGameEventDialog, PGUIPushButton, Toshi::TGUIActionEvent> m_oUnkE4Listener;
 
 public:
     void SetShouldFadeIn(bool);
+    void SetEventType(const EventType& type);
 public:
     virtual bool OnActivate();
 
@@ -987,6 +1042,7 @@ class APhotoAnalyserDialog : public AGameDialog
     TOSHI_DECLARE_CLASS(APhotoAnalyserDialog)
 
 public:
+    virtual ~APhotoAnalyserDialog();
     APhotoAnalyserDialog();
 
 private:
@@ -1040,10 +1096,13 @@ private:
     };
 
     /* 0x68 */ Toshi::TListener<AResearchDialog, Toshi::TGUIScreen, Toshi::TGUIFocusChangeEvent> m_oFocusListener;
-    /* 0x7C */ unsigned char m_unk7C[0x4C];
+    /* 0x7C */ Toshi::TListener<AResearchDialog, PGUIListBox, Toshi::PGUIItemChangeEvent> m_oRowListener;       // names: caller (constructor)
+    /* 0x90 */ Toshi::TListener<AResearchDialog, PGUIListBox, Toshi::TGUIActionEvent> m_oItemListener;
+    /* 0xA4 */ Toshi::TListenerList<AResearchDialog, PGUIButton, Toshi::TGUIActionEvent> m_oGroupListeners;     // name: caller (constructor)
+    /* 0xB4 */ Toshi::TListener<AResearchDialog, PGUISliderBar, Toshi::TGUIValueChangeEvent> m_oTeamSizeListener;
     /* 0xC8 */ Toshi::TListener<AResearchDialog, AResearchManager, AResearchManager::ResearchCompletionEvent> m_oCompletionListener;
     /* 0xDC */ Toshi::TListener<AResearchDialog, AResearchManager, AResearchManager::NewResearchAvailableEvent> m_oNewResearchListener;
-    /* 0xF0 */ unsigned char m_unkF0[0x14];
+    /* 0xF0 */ Toshi::TListener<AResearchDialog, AMessagePopupState, AMessagePopupState::ResponseEvent> m_oChangeResearchListener;     // name: function (OnItemSelect)
     // name: caller (AResearchDialog::FindResearchCategory)
     /* 0x104 */ Toshi::TGUIWidget* m_apCategoryWidgets[7];
     /* 0x120 */ int m_unk120;
@@ -1052,8 +1111,8 @@ private:
     /* 0x12C */ int m_unk12C;
     /* 0x130 */ PGUIListBox* m_pItemList;             // name: caller (UpdateAvailableList fills it)
     /* 0x134 */ unsigned char m_unk134[0x4];
-    /* 0x138 */ int m_unk138;
-    /* 0x13C */ int m_unk13C;
+    /* 0x138 */ Toshi::TGUIWidget* m_unk138;
+    /* 0x13C */ Toshi::TGUIWidget* m_unk13C;
     /* 0x140 */ Toshi::TGUIWidget* m_pItemInfo;           // names: caller (UpdateInfo shows one of the two)
     /* 0x144 */ Toshi::TGUIWidget* m_pCategoryHelp;
     /* 0x148 */ bool m_bListFocused;                  // name: caller (OnGroupSelect)
@@ -1082,6 +1141,9 @@ protected:
     void UpdateInfo(AResearchManager::Category);
     void UpdateInfo(AResearchItem *);
 
+public:
+    static bool __stdcall OnItemSelect(AResearchDialog* dialog, PGUIListBox* listBox, Toshi::TGUIActionEvent* event);
+
 protected:
     static bool __stdcall OnChangeResearchResponse(AResearchDialog *, AMessagePopupState *, AMessagePopupState::ResponseEvent *);
 
@@ -1097,6 +1159,7 @@ class ATutorialPopup : public AMessagePopup
     TOSHI_DECLARE_CLASS(ATutorialPopup)
 
 public:
+    void SetVictoryPanelEnabled(const bool& enabled, const bool& victory);
     ATutorialPopup();
     void SetFace(const Toshi::TCString& name);
     void SetHelperIcons(const Toshi::TPCString& first, const Toshi::TPCString& second, const Toshi::TPCString& third);
@@ -1216,32 +1279,14 @@ public:
     AUnitDinosaurDialog();
 
 private:
-    /* 0x6C */ int m_unk6C;
-    /* 0x70 */ int m_unk70;
-    /* 0x74 */ int m_unk74;
-    /* 0x78 */ int m_unk78;
-    /* 0x7C */ int m_unk7C;
-    /* 0x80 */ int m_unk80;
-    /* 0x84 */ int m_unk84;
-    /* 0x88 */ int m_unk88;
-    /* 0x8C */ int m_unk8C;
-    /* 0x90 */ int m_unk90;
-    /* 0x94 */ int m_unk94;
-    /* 0x98 */ int m_unk98;
-    /* 0x9C */ int m_unk9C;
-    /* 0xA0 */ int m_unkA0;
-    /* 0xA4 */ int m_unkA4;
-    /* 0xA8 */ int m_unkA8;
-    /* 0xAC */ int m_unkAC;
-    /* 0xB0 */ int m_unkB0;
-    /* 0xB4 */ int m_unkB4;
-    /* 0xB8 */ int m_unkB8;
-    /* 0xBC */ int m_unkBC;
-    /* 0xC0 */ int m_unkC0;
-    /* 0xC4 */ int m_unkC4;
-    /* 0xC8 */ int m_unkC8;
-    /* 0xCC */ int m_unkCC;
-    /* 0xD0 */ int m_unkD0;
+    /* 0x6C */ Toshi::TGUIWidget* m_apVaccinated[6];          // names: caller (UpdateFields); one for every disease
+    /* 0x84 */ Toshi::TGUIWidget* m_apVaccinatedTexts[6];     // name: guess
+    /* 0x9C */ Toshi::TGUIWidget* m_pDiseaseIcon;             // the disease of a sick dinosaur, the cause of death of a dead one
+    /* 0xA0 */ Toshi::TGUIWidget* m_pDiseaseName;             // names: caller (the constructor finds "CurrDiseaseName", "SpeciesPanel")
+    /* 0xA4 */ Toshi::TGUIWidget* m_pSpeciesPanel;
+    /* 0xA8 */ Toshi::TGUIWidget* m_pAlive;                   // names: caller (UpdateFields shows one of the two)
+    /* 0xAC */ Toshi::TGUIWidget* m_pDead;
+    /* 0xB0 */ Toshi::TGUITextureSection* m_apKillCauseIcons[9];
 
 public:
     virtual ~AUnitDinosaurDialog();
@@ -1260,15 +1305,16 @@ public:
     AUnitOrdersPopup();
 
 private:
-    /* 0x6C */ unsigned char m_unk6C[0x44];
+    /* 0x6C */ int m_iNumOrders;                                  // names: caller (AttachUnit)
+    /* 0x70 */ AUnitOrder* m_apOrders[8];
+    /* 0x90 */ PGUIButton* m_apButtons[8];
     /* 0xB0 */ Toshi::TListener<AUnitOrdersPopup, PGUIButton, Toshi::TGUIActionEvent> m_aoActionListeners[8];     // name: caller (OnActionEvent)
 
 public:
     static bool __stdcall OnActionEvent(AUnitOrdersPopup*, PGUIButton*, Toshi::TGUIActionEvent*);
 
-private:
-    bool OnActionEvent(PGUIButton*, Toshi::TGUIActionEvent*);
 public:
+    bool OnActionEvent(PGUIButton*, Toshi::TGUIActionEvent*);
     virtual void AttachUnit(Toshi::TManagedPtr<AUnitProxy>);
 };
 
@@ -1317,7 +1363,11 @@ public:
     // The widgets of one of the three forecasts
     struct Forecast
     {
+        Forecast();
         ~Forecast();
+
+        // Not exported: the function at 0x586890
+        void f586890(Toshi::TGUIWidget* dialog, int index);
 
         // Not exported: the function at 0x5869E0
         void f5869e0(int weather, float temperature, int month);
@@ -1353,6 +1403,7 @@ public:
     AWindowsControlsOptionsDialog();
 
 protected:
+    static bool __stdcall OnAcceptButtonAction(AWindowsControlsOptionsDialog* dialog, PGUIButton* button, Toshi::TGUIActionEvent* event);
     static bool __stdcall OnCancelButtonAction(AWindowsControlsOptionsDialog* dialog, PGUIButton* button, Toshi::TGUIActionEvent* event);
 
 private:
@@ -1368,7 +1419,9 @@ private:
     };
 
     /* 0x64 */ PGUITableBox* m_pTable;              // name: caller (OnRowSelect)
-    /* 0x68 */ unsigned char m_unk68[0xC];
+    /* 0x68 */ PGUIToggleButton* m_pInvertButton;      // names: guess (input map flags 2 and 1, and its first property)
+    /* 0x6C */ PGUIToggleButton* m_pUnk6C;
+    /* 0x70 */ PGUISliderBar* m_pSensitivitySlider;
     /* 0x74 */ Toshi::TListener<AWindowsControlsOptionsDialog, PGUIButton, Toshi::TGUIActionEvent> m_oAcceptListener;     // name: caller (OnAcceptButtonAction)
     /* 0x88 */ Toshi::TListener<AWindowsControlsOptionsDialog, PGUIButton, Toshi::TGUIActionEvent> m_oCancelListener;     // name: caller (OnCancelButtonAction)
     /* 0x9C */ Toshi::TListener<AWindowsControlsOptionsDialog, PGUIButton, Toshi::TGUIActionEvent> m_oListener9C;
@@ -1438,7 +1491,12 @@ private:
     class ModeListData : public PGUIItemData
     {
     public:
-        /* 0x18 */ int m_unk18;
+        ModeListData(const Toshi::TLString& label, int mode)
+            : PGUIItemData(1, 5), m_oLabel(label), m_iMode(mode)
+        {
+        }
+
+        /* 0x18 */ Toshi::TLString m_oLabel;
         /* 0x1C */ int m_iMode;                // name: caller (OnAcceptButtonAction)
     };
 
@@ -1473,7 +1531,7 @@ private:
     /* 0x74 */ int m_unk74;
     /* 0x78 */ Toshi::TGUIWidget* m_apSliderLabels[4];
     /* 0x88 */ PGUIListBox* m_pHardwareList;      // names: caller (OnHardwareChange)
-    /* 0x8C */ int m_unk8C;
+    /* 0x8C */ PGUIItemData* m_pSoftwareItem;         // name: guess (the other line of the list)
     /* 0x90 */ PGUIItemData* m_pHardwareItem;
     /* 0x94 */ Toshi::TListener<AWindowsSoundOptionsDialog, PGUISliderBar, Toshi::TGUIValueChangeEvent> m_oMusicListener;
     /* 0xA8 */ Toshi::TListener<AWindowsSoundOptionsDialog, PGUISliderBar, Toshi::TGUIValueChangeEvent> m_oSFXListener;
@@ -1483,7 +1541,7 @@ private:
     /* 0xF8 */ Toshi::TListener<AWindowsSoundOptionsDialog, Toshi::TGUIScreen, Toshi::TGUIFocusChangeEvent> m_oFocusListener;
     /* 0x10C */ Toshi::TGUIWidget* m_pVoiceWidget;         // name: guess (its focus starts the voice sample)
     /* 0x110 */ int m_unk110;
-    /* 0x114 */ int m_iSFXSample;                               // name: guess, from m_iVoiceSample
+    /* 0x114 */ int m_iAmbientSample;                               // name: caller (OnAmbientVolumeValueChange)
     /* 0x118 */ int m_iVoiceSample;            // name: caller (OnVoiceVolumeValueChange)
     /* 0x11C */ Toshi::TListener<AWindowsSoundOptionsDialog, PGUIListBox, Toshi::PGUIItemChangeEvent> m_oHardwareListener;
     /* 0x130 */ bool m_bRestartNotified;          // name: caller (OnHardwareChange)
@@ -1511,6 +1569,9 @@ protected:
 
 protected:
     static bool __stdcall OnHardwareChange(AWindowsSoundOptionsDialog*, PGUIListBox*, Toshi::PGUIItemChangeEvent*);
+
+protected:
+    static bool __stdcall OnAmbientVolumeValueChange(AWindowsSoundOptionsDialog* dialog, PGUISliderBar* slider, Toshi::TGUIValueChangeEvent* event);
 };
 
 class AWindowsVideoOptionsDialog : public AGameDialog
@@ -1519,20 +1580,37 @@ class AWindowsVideoOptionsDialog : public AGameDialog
 
 public:
     AWindowsVideoOptionsDialog();
+    virtual ~AWindowsVideoOptionsDialog();
 
 protected:
     // One choice of a list box; only the value is known.
     class ParamData : public PGUIItemData
     {
     public:
+#ifdef PGUIITEMDATA_VALUE_CTOR_INLINED
+        ParamData(const Toshi::TLString& name, int value) : PGUIItemData(name, 5), m_iValue(value) {}
+#endif
+
         /* 0x18 */ int m_iValue;                    // name: caller (FindIndex)
     };
+    void FillListBoxLowMedHi(PGUIListBox* listBox);
+    void FillListBoxOnOff(PGUIListBox* listBox);
     ParamData* FindIndex(PGUIListBox* listBox, int value);
 
 private:
-    /* 0x64 */ unsigned char m_unk64[0x74];
+    /* 0x64 */ PGUIListBox* m_apOptionLists[8];     // name: function (OnSelection has one option per list)
+    /* 0x84 */ PGUIButton* m_pScreenResButton;       // names: caller (OnAction)
+    /* 0x88 */ PGUIButton* m_pAcceptButton;
+    /* 0x8C */ PGUIButton* m_pCancelButton;
+    /* 0x90 */ PGUISliderBar* m_pContrastSlider;       // names: caller (OnSlider sets the option of each)
+    /* 0x94 */ PGUISliderBar* m_pBrightnessSlider;
+    /* 0x98 */ PGUISliderBar* m_pGammaSlider;
+    /* 0x9C */ unsigned char m_unk9C[0xC];
+    /* 0xA8 */ Toshi::TListenerList<AWindowsVideoOptionsDialog, PGUIListBox, Toshi::PGUIItemChangeEvent> m_oSelectionListeners;    // names: caller (constructor)
+    /* 0xB8 */ Toshi::TListenerList<AWindowsVideoOptionsDialog, PGUIButton, Toshi::TGUIActionEvent> m_oActionListeners;
+    /* 0xC8 */ Toshi::TListenerList<AWindowsVideoOptionsDialog, PGUISliderBar, Toshi::TGUIValueChangeEvent> m_oSliderListeners;
     /* 0xD8 */ bool m_unkD8;
-    /* 0xD9 */ bool m_unkD9;
+    /* 0xD9 */ bool m_bRestartNoticeShown;           // name: caller (OnAction)
     /* 0xDA */ unsigned char m_unkDA[2];
     /* 0xDC */ AOptionLogic::State m_oState;        // the options before the dialog changed them. name: caller (OnActivate)
 
@@ -1553,19 +1631,16 @@ public:
 protected:
     static bool __stdcall OnSlider(AWindowsVideoOptionsDialog*, PGUISliderBar*, Toshi::TGUIValueChangeEvent*);
 
-private:
     bool OnSlider(PGUISliderBar*, Toshi::TGUIValueChangeEvent*);
 
 protected:
     static bool __stdcall OnAction(AWindowsVideoOptionsDialog*, PGUIButton*, Toshi::TGUIActionEvent*);
-
-private:
     bool OnAction(PGUIButton*, Toshi::TGUIActionEvent*);
 
 protected:
     static bool __stdcall OnSelection(AWindowsVideoOptionsDialog*, PGUIListBox*, Toshi::PGUIItemChangeEvent*);
 
-private:
+protected:
     bool OnSelection(PGUIListBox*, Toshi::PGUIItemChangeEvent*);
 };
 

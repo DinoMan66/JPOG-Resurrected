@@ -129,6 +129,7 @@ public:
     virtual Toshi::TLString GetUnitName() = 0;
 protected:
     virtual void GetGUIBuildingStatus(PPropertyValue& value);
+    static const int sm_aStatusLabels[];
     virtual void CanModifyBuildingStatus(bool& visible, bool& enabled);
     virtual void ModifyBuildingStatus(const PPropertyValue& value);
     virtual void GetLastDinoEvent(PPropertyValue& value);
@@ -154,6 +155,7 @@ public:
     void RescueUnit(AVisibleUnit* unit);
 
 protected:
+    void EjectVisitorsFromUnit(AUnit* unit, float distance, bool);
     void DeleteAllContainedVisitors();
     void RemoveVisitor(AUnit& unit);
     void AddStrandedVisitor(AUnit& unit);

@@ -88,8 +88,14 @@ protected:
     void RotateVPUp(float amount);
     void RotateVPRight(float amount);
     bool GetFlag(FLAGS flag) const;
+    // name: guess (MoveForwardsHorizontal and MoveRightHorizontal move m_oTargetPosition when it is set)
+    bool IsMovingToTarget() const
+    {
+        return (m_uiCameraFlags & 1) != 0;
+    }
 public:
     static const float DEFAULT_FIELDOFVIEW;
+    static const Toshi::TVector3 START_POSITION;
     static void __stdcall GetGuiScreenSize(Toshi::TVector2& size);
     void SetDistance(float distance, bool snap);
     // In-class inline: the original never calls it out of line.
@@ -115,10 +121,10 @@ protected:
     /* 0x38 */ float m_afEulerShake[3];          // name: string "EulerShake"
     /* 0x44 */ int m_iZoomLevel;
     /* 0x48 */ int m_iDirection;
-    /* 0x4C */ unsigned char m_unk4C[0xC];
+    /* 0x4C */ Toshi::TVector3 m_unk4C;
     /* 0x58 */ unsigned int m_uiCameraFlags;
     /* 0x5C */ Toshi::TQuaternion m_oDesiredOrientation;
-    /* 0x6C */ Toshi::TQuaternion m_oPreviousOrientation;   // name: guess (SetFacing sets it with the others)
+    /* 0x6C */ mutable Toshi::TQuaternion m_oPreviousOrientation;   // name: guess (SetFacing sets it with the others)
     /* 0x7C */ Toshi::TQuaternion m_oTargetOrientation;     // name: caller (StopAllInterpolations)
     /* 0x8C */ Toshi::TQuaternion m_oStartOrientation;      // name: caller (SetRotation)
     /* 0x9C */ float m_fOrientationProgress;                // name: caller (SetRotation)
@@ -148,7 +154,8 @@ protected:
     /* 0x12C */ float m_fPitchProgress;                     // name: caller (SetPitch)
     /* 0x130 */ float m_fRotationVelocity;       // name: string "RotationVelocity"
     /* 0x134 */ float m_fFieldOfView;
-    /* 0x138 */ unsigned char m_unk138[0x238];
+    /* 0x138 */ unsigned char m_unk138[0x234];
+    /* 0x36C */ int m_unk36C;
 
 public:
     void SetFieldOfViewDegrees(float);

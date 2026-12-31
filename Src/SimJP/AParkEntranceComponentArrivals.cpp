@@ -75,7 +75,7 @@ void AParkEntranceComponent::ArrivalEvent()
 {
     if (m_uiEntryFee > 0)
     {
-        GetCommonBuildingComponent()->HaveIncome(m_uiEntryFee, static_cast<APlayerInfo::MoneyType>(1));
+        static_cast<AUnitBuilding*>(GetOwner())->GetCommonBuildingComponent()->HaveIncome(m_uiEntryFee, static_cast<APlayerInfo::MoneyType>(1));
     }
     AVisitorInterface* visitor = AVisitorInterface::SpawnNewVisitor(m_uiEntryFee, -1);
     if (m_bUpgradeUmbrellas)

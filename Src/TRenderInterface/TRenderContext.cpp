@@ -22,7 +22,7 @@ TRenderContext::TRenderContext(TRenderInterface& renderer)              // 0x9c9
     , m_oSun(1.28f, 1.0f)
     , m_oAtmosphere(2.0f, 1.7f, 2.25f, 0.5f, -0.2f)
 {
-    double fNear;
+    float fNear;
     if (renderer.GetCurrentDevice() != 0)
     {
         unsigned int width = renderer.GetCurrentDevice()->GetMode()->GetWidth();
@@ -48,15 +48,15 @@ TRenderContext::TRenderContext(TRenderInterface& renderer)              // 0x9c9
 
     // projection from a 90 degree field of view, near 1, far 1000
     float fFOV = TMath::PI / 180.0f * 90.0f;
-    double fWidth = m_oViewportParams.fWidth;
-    double fHeight = m_oViewportParams.fHeight;
-    double fHalfHeight = fHeight * 0.5f;
-    double fProj = fHalfHeight * (fNear / tan(fFOV * 0.5f));
-    m_oProjParams.m_Centre.x = (float)(fWidth * 0.5f);
-    m_oProjParams.m_Centre.y = (float)fHalfHeight;
-    m_oProjParams.m_Proj.x = (float)fProj;
-    m_oProjParams.m_Proj.y = (float)fProj;
-    m_oProjParams.m_fNearClip = (float)fNear;
+    float fWidth = m_oViewportParams.fWidth;
+    float fHeight = m_oViewportParams.fHeight;
+    float fHalfHeight = fHeight * 0.5f;
+    float fProj = fHalfHeight * (fNear / tan(fFOV * 0.5f));
+    m_oProjParams.m_Centre.x = fWidth * 0.5f;
+    m_oProjParams.m_Centre.y = fHalfHeight;
+    m_oProjParams.m_Proj.x = fProj;
+    m_oProjParams.m_Proj.y = fProj;
+    m_oProjParams.m_fNearClip = fNear;
     m_oProjParams.m_fFarClip = 1000.0f;
 
     m_oModelViewMatrix.Identity();

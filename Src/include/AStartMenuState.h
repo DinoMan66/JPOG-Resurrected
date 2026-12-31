@@ -30,6 +30,7 @@ public:
 
 protected:
     virtual MenuPosition GetMenuPosition();
+    static void __stdcall GenerateDinoDebugList(AGUIMenuItem* menu);
 
 private:
     static bool __stdcall OnLeaveParkResponse(AStartMenuState* state, AMessagePopupState* popup, AMessagePopupState::ResponseEvent* event);
@@ -41,7 +42,7 @@ private:
     /* 0x9C */ AGUIMenuItem* m_pLeaveParkItem;
     /* 0xA0 */ AGUIMenuItem* m_pOptionsItem;
     /* 0xA4 */ Toshi::TListener<AStartMenuState, AMessagePopupState, AMessagePopupState::ResponseEvent> m_oLeaveParkListener;     // name: guess
-    /* 0xB8 */ Toshi::TListener<AStartMenuState, AMessagePopupState, AMessagePopupState::ResponseEvent> m_unkB8;
+    /* 0xB8 */ Toshi::TListener<AStartMenuState, AMessagePopupState, AMessagePopupState::ResponseEvent> m_oLoadGameListener;     // name: caller (DoMenuCommand)
 public:
     virtual bool ProcessCommand(AGUICommands::eSimJPCommandEnum, Toshi::TGUIWidget *);
 

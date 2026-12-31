@@ -27,6 +27,12 @@ public:
 public:
     AVisFoodComponent();
 
+protected:
+    static bool sm_bInitialisedBonusNames;
+    static Toshi::TLString sm_aBonusNames[4];
+
+public:
+
 public:
     int GetCurrentFoodType() const;
 

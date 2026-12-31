@@ -20,6 +20,8 @@ class ABuildPlacementState : public AScrollingState
     TOSHI_DECLARE_CLASS(ABuildPlacementState)
 
 protected:
+    static const unsigned int BLOCKFLAGS_ALL_BLOCKED;
+
     void MakeCursor();
 
 public:
@@ -39,6 +41,14 @@ protected:
 private:
 public:
     // One thing that can be placed
+    // names: guess
+    struct PlacementExit
+    {
+        /* 0x00 */ int m_iX;
+        /* 0x04 */ int m_iZ;
+        /* 0x08 */ int m_iDirection;
+    };
+
     struct PlacementInfo
     {
         PlacementInfo()
@@ -50,9 +60,9 @@ public:
         /* 0x00 */ Toshi::TCString m_oUnitName;     // name: guess
         /* 0x08 */ int m_iSizeX;                    // names: caller (CreateDecalArray)
         /* 0x0C */ int m_iSizeZ;
-        /* 0x10 */ int m_iCost;                     // name: caller (OnInsertion shows it as the money preview)
+        /* 0x10 */ unsigned int m_uiCost;           // name: caller (OnInsertion shows it as the money preview)
         /* 0x14 */ int m_iNumExits;                 // name: guess
-        /* 0x18 */ void* m_pExits;                  // name: guess (freed with the state)
+        /* 0x18 */ PlacementExit* m_pExits;                  // name: guess (freed with the state)
         /* 0x1C */ int m_iMinX;                     // names: caller (DeterminePosition)
         /* 0x20 */ int m_iMinZ;
         /* 0x24 */ int m_iMaxX;

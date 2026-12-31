@@ -34,9 +34,9 @@ public:
     virtual ~TGUIFunction() {}
 
     virtual TClass& GetClass() const;                           // slot 0
-    virtual bool Deserialise(const PProperties* properties);    // slot 3
-    virtual bool Serialise(PProperties* properties);            // slot 4
-    virtual TGUIFunction* Clone() const = 0;                    // slot 5
+    virtual TGUIFunction* Clone() const = 0;                    // slot 3
+    virtual bool Deserialise(const PProperties* properties);    // slot 4
+    virtual bool Serialise(PProperties* properties);            // slot 5
     virtual float ComputeNormalised(float x) const = 0;         // slot 6
 
     float Compute(float x) const

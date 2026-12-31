@@ -5,12 +5,6 @@
 #include "TGUIStyle.h"
 #include "TGUIWidget.h"
 
-PGUIItemData::PGUIItemData(int parameterCount, unsigned int state)
-{
-    m_pParameterValues = PGUIPropertyValueFactory::GetSingleton()->AllocateValueArray(parameterCount);
-    m_uState = state;
-}
-
 // An item with a single parameter value
 PGUIItemData::PGUIItemData(const PPropertyValue& value, unsigned int state)
 {
@@ -30,12 +24,6 @@ PGUIItemData::~PGUIItemData()
     if (m_pParameterValues != 0) {
         PGUIPropertyValueFactory::GetSingleton()->DeallocateValueArray(m_pParameterValues);
     }
-}
-
-// An item can be selected when bit 0 and bit 2 of its state are both set
-bool PGUIItemData::CanSelect() const
-{
-    return (m_uState & 5) == 5;
 }
 
 void PGUIItemData::SetState(unsigned int mask, bool set)
@@ -114,11 +102,6 @@ Toshi::TGUIStyle* PGUIMenuTreeItemStyle::GetCurrentItemStyle() const
     return m_pCurrentItemStyle;
 }
 
-int PGUIMenuTreeItemStyle::GetParameterCount() const
-{
-    return m_pCurrentItemStyle->GetParameterCount();
-}
-
 bool PGUIMenuTreeItem::IsParentOf(PGUIMenuTreeItem* item) const
 {
     // walks up from the item through its ancestors
@@ -131,17 +114,6 @@ bool PGUIMenuTreeItem::IsParentOf(PGUIMenuTreeItem* item) const
     }
 
     return false;
-}
-
-PGUIMenuTreeItemStyle::PGUIMenuTreeItemStyle(Toshi::TGUIStyle* currentItemStyle, Toshi::TGUIStyle* currentItemSelectedStyle, Toshi::TGUIStyle* nextItemStyle,
-    Toshi::TGUIWidget* previousMenuTemplate, Toshi::TGUIWidget* currentMenuTemplate, Toshi::TGUIWidget* nextMenuTemplate)
-{
-    m_pCurrentItemStyle = currentItemStyle;
-    m_pCurrentItemSelectedStyle = currentItemSelectedStyle;
-    m_pNextItemStyle = nextItemStyle;
-    m_pPreviousMenuTemplate = previousMenuTemplate;
-    m_pCurrentMenuTemplate = currentMenuTemplate;
-    m_pNextMenuTemplate = nextMenuTemplate;
 }
 
 PGUIMenuTreeItemStyle::~PGUIMenuTreeItemStyle()
@@ -288,35 +260,6 @@ void PGUIPropertyValueFactory::DeallocateValueArray(int count, PPropertyValue** 
         }
     }
     delete[] values;
-}
-
-PGUIMenuTreeItem::PGUIMenuTreeItem(PGUIMenuTreeItemStyle* style, int parameterCount, unsigned int state)
-    : PGUIItemData(parameterCount, state), m_pStyle(style), m_pParent(0)
-{
-}
-
-PGUIMenuTreeItem::PGUIMenuTreeItem(PGUIMenuTreeItemStyle* style, const Toshi::TLString& label)
-    : PGUIItemData(style != 0 ? style->GetParameterCount() : 0, 4), m_pStyle(style), m_pParent(0)
-{
-    if (style != 0) {
-        m_pParameterValues[0] = label;
-    }
-}
-
-// The copy gets its own values and copies of all the items below it
-PGUIMenuTreeItem::PGUIMenuTreeItem(const PGUIMenuTreeItem& other) : PGUIItemData(0, 5), m_pStyle(other.m_pStyle), m_pParent(0)
-{
-    if (m_pStyle != 0) {
-        m_pParameterValues = new PPropertyValue[m_pStyle->GetParameterCount()];
-    }
-    for (int i = 0; i < m_pStyle->GetParameterCount(); i++) {
-        m_pParameterValues[i] = other.m_pParameterValues[i];
-    }
-    for (Toshi::TNodeList<PGUIItemData>::Iterator it = other.m_oChildren.Begin(); it != other.m_oChildren.End(); ++it) {
-        PGUIMenuTreeItem* child = static_cast<PGUIMenuTreeItem*>(it->Clone());
-        child->m_pParent = this;
-        m_oChildren.InsertTail(child);
-    }
 }
 
 // Returns the child item with the label, which is made when there is none yet

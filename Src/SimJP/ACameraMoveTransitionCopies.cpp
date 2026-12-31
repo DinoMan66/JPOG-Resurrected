@@ -12,6 +12,11 @@ Camera::Camera(const Camera& other)
 {
 }
 
+Camera::Camera(const ACamera& camera)
+{
+    SetFrom(camera);
+}
+
 BlendOutTransition::BlendOutTransition(const BlendOutTransition& other)
     : BlendTransition(other)
 {

@@ -67,9 +67,9 @@ bool AFlock::RemoveUnitInternal(unsigned int uid)
         delete m_oFlockUnits.Remove(unit);
         if (alpha == true && m_oFlockUnits.Count() > 0)
         {
-            if (m_oFlockUnits.Head()->GetProxy() != 0 && m_oFlockUnits.Head()->GetProxy()->m_pUnit)
+            if (m_oFlockUnits.Head()->GetProxy() != 0 && m_oFlockUnits.Head()->GetProxy()->GetUnit())
             {
-                SetAlpha(m_oFlockUnits.Head()->GetProxy()->m_pUnit->GetUID());
+                SetAlpha(m_oFlockUnits.Head()->GetProxy()->GetUnit()->GetUID());
             }
         }
         return true;
@@ -92,7 +92,7 @@ AFlockUnit* AFlock::FindUnit(unsigned int uid)
 {
     for (Toshi::TNodeList<AFlockUnit>::Iterator it = m_oFlockUnits.Begin(); it != Toshi::TNodeList<AFlockUnit>::Iterator(m_oFlockUnits.End()); ++it)
     {
-        AUnit* unit = it->GetProxy() != 0 ? it->GetProxy()->m_pUnit : 0;
+        AUnit* unit = AUnit::GetUnitFromProxy(it->GetProxy());
         if (unit && uid == unit->GetUID())
         {
             return it.Get();

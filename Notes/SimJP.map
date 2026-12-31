@@ -169,3 +169,14 @@
 ?ms_pVisitorAllTypes@AVisitorInterface@@0PAVAVisitorAllTypes@@A = 0x852c90
 ?ms_ucMaxUsers@ARoadSegment@@0EA = 0xd3a6e8
 ?ms_uiDebugFlags@ASteer@@0IA = 0x841820
+# ---- unexported, read in the disassembly: the node destructor 0xc93c0 calls 0xe51a0 (FOR_OPUS.md, 2026-12-25)
+??1ABuildingParticles@@QAE@XZ = 0xe51a0
+??0ABuildingParticles@@QAE@PAVALocator@@@Z = 0xe3030
+??0Forecast@AWeatherForecastPopup@@QAE@XZ = 0x187230
+??0AParticles@@QAE@XZ = 0x2c0160
+# ---- unexported: ~AMinimap 0x11ccc0 and ~AGraphHudElement 0x1ad670 both end with this call
+??1AHudElement@@UAE@XZ = 0x1ae920
+# ---- unexported: the constructor that AreaIteratorBegin 0x1f21e0 returns; the class object that the static initialiser 0x1ae3a0 names AHelpMessageHudElement
+??0AreaIterator@AWallManager@@QAE@HHHHPAV1@@Z = 0x1f0340
+?m_sClass@AHelpMessageHudElement@@2VTClass@Toshi@@A = 0x8b37e0
+??0AGeneticMod@@QAE@XZ = 0x202660

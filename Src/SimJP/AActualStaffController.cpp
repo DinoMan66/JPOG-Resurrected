@@ -54,15 +54,17 @@ bool AActualStaffController::StaffFireRef(AUnitStaff* staff)
 
 bool AActualStaffController::CanJumpToStaff()
 {
+    bool canJump = false;
     for (int i = 0; i < m_iNumStaff; i++)
     {
         AUnit* unit = m_aoStaff[i] == 0 ? 0 : m_aoStaff[i]->GetUnit();
         if (unit && unit->IsSelectable())
         {
-            return true;
+            canJump = true;
+            break;
         }
     }
-    return false;
+    return canJump;
 }
 
 void AActualStaffController::JumpToStaff()

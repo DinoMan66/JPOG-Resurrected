@@ -15,7 +15,7 @@ class TVector3;
 using Toshi::TClass;
 using Toshi::TObject;
 
-class AParticles;
+class ASplashParticles;
 
 class AUnitArtifact : public AVisibleUnit
 {
@@ -49,7 +49,7 @@ public:
 
 private:
     /* 0xE8 */ float m_fDinoCheckTime;                  // name: caller (CheckForNearbyDinos)
-    /* 0xEC */ AParticles* m_pParticles;
+    /* 0xEC */ ASplashParticles* m_pParticles;
 public:
     virtual void InitialiseUnit(Toshi::TVector3 const &, Toshi::TVector3 const &);
 

@@ -84,7 +84,3 @@ AAccessorTable::~AAccessorTable()
     }
 }
 
-AVisFoodData::~AVisFoodData()
-{
-}
-

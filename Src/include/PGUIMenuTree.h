@@ -76,10 +76,10 @@ public:
     PGUIMenuDialog* GetCurrentMenu();
     Toshi::TGUIScreen* GetScreen() const;
 
-    int GetScreenMarginLeft() const;
-    int GetScreenMarginRight() const;
-    int GetScreenMarginTop() const;
-    int GetScreenMarginBottom() const;
+    int GetScreenMarginLeft() const { return m_iMarginLeft; }
+    int GetScreenMarginRight() const { return m_iMarginRight; }
+    int GetScreenMarginTop() const { return m_iMarginTop; }
+    int GetScreenMarginBottom() const { return m_iMarginBottom; }
 
     void SetScreenMarginLeft(int margin);
     void SetScreenMarginRight(int margin);
@@ -98,6 +98,10 @@ public:
 
 private:
     void DiscardDialog(PGUIMenuDialog* dialog);
+
+public:
+    // name: guess (AToolbarHudElement::Init connects its listener to it)
+    Toshi::TEmitter<PGUIMenuTree, Toshi::TGUIActionEvent>* GetActionEmitter() { return &m_unk7C; }
 
 protected:
     PGUIMenuTree(const PGUIMenuTree& other);

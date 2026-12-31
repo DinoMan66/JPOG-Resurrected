@@ -1,8 +1,14 @@
 // AEnvironmentManager: the manager of the park environment.
 #include "AEnvironmentManager.h"
+#include "AGameController.h"
+#include "AParticleSystem.h"
 #include "AUnit.h"
 #include "AUnitManager.h"
 #include "TNewDelete.h"
+#include "AApplication.h"
+#include "ARootTask.h"
+
+extern AApplication g_oTheApp;
 
 TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(AEnvironmentManager)
 
@@ -61,5 +67,35 @@ void AEnvironmentManager::RemoveExcretement(AUnit* unit)
             }
             it = next;
         }
+    }
+}
+
+AEnvironmentManager::AEnvironmentManager()
+    : m_unk04(0), m_unk08(0), m_pTerrainScores(0)
+{
+    m_unk28 = 0;
+    m_iScoreWidth = 0;
+    m_fButterflyMag = 1.0f;
+    m_fButterflyStartMag = 0.0f;
+    m_fButterflyTargetMag = 0.0f;
+    m_fButterflyBlendTime = 0.0f;
+    m_fButterflyElapsed = 0.0f;
+    m_bButterflyBlending = false;
+    m_unk30 = g_oTheApp.GetRootTask()->GetRandom().GetFloat() * 30.0f + 30.0f;
+}
+
+AEnvironmentManager::~AEnvironmentManager()
+{
+    AParticleSystem* particleSystem = g_oTheApp.GetRootTask()->GetGameController()->GetParticleSystem();
+    for (unsigned int i = 0; i < 0x40; i++)
+    {
+        particleSystem->StopParticles(m_unk04[i]);
+        particleSystem->StopParticles(m_unk08[i]);
+    }
+    delete[] m_unk04;
+    delete[] m_unk08;
+    if (m_pTerrainScores)
+    {
+        delete[] m_pTerrainScores;
     }
 }

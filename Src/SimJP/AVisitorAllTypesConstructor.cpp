@@ -12,7 +12,7 @@ AVisitorAllTypes::AVisitorAllTypes() : m_apTypeInfo(10), m_unk14(0), m_unk18(0),
 
 AVisitorAllTypes::~AVisitorAllTypes()
 {
-    int numTypes = m_apTypeInfo.m_count;
+    int numTypes = m_apTypeInfo.Count();
     for (int i = 0; i < numTypes; i++)
     {
         delete m_apTypeInfo.m_data[i];

@@ -1,6 +1,7 @@
 // ADinoAnalyserComponent (SimJP.exe): the part of a building that rates dinosaurs.
 #ifndef ADINOANALYSERCOMPONENT_H
 #define ADINOANALYSERCOMPONENT_H
+#include "AGeom.h"
 #include "TObject.h"
 #include "TArray.h"
 #include "TLString.h"
@@ -36,6 +37,21 @@ public:
     };
 
     const Toshi::TArray<DinoInfo>& GetDinoScoreArray() const;
+
+private:
+    // Finds out if a part of the dinosaur is on the right side of all six planes of the view. The class is not
+    // exported; name: guess (IsDinosaurVisible)
+    class AVisibleGeomVisitor : public AGeom::ConstVisitor
+    {
+    public:
+        AVisibleGeomVisitor(Toshi::TPlane* planes) : m_pPlanes(planes), m_bVisible(false) {}
+        virtual void Visit(const AGeom* geom, const ATransform& transform);
+
+        /* 0x04 */ Toshi::TPlane* m_pPlanes;
+        /* 0x08 */ bool m_bVisible;
+    };
+
+    bool IsDinosaurVisible(class AUnitDinosaur* dinosaur, Toshi::TPlane* planes);
 
 private:
     bool IsDinoSleeping(class AUnitDinosaur* dinosaur);

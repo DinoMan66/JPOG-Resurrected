@@ -32,13 +32,15 @@ public:
     {
         ELEMENT_NONE = 0,
         ELEMENT_TEXTURE = 1,    // m_pTextureSection is valid
-        ELEMENT_TEXT = 2        // m_pFont and the label are valid
+        ELEMENT_TEXT = 2,       // m_pFont and the label are valid
+        ELEMENT_SOLID = 3       // only the colour (DeserialiseSolid)
     };
 
     enum Fill
     {
-        FILL_VALUE_0 = 0,       // placeholder names
-        FILL_VALUE_1 = 1        // the default
+        FILL_NONE = 0,          // names: string (the values of "fillx" in a definition file)
+        FILL_REPEAT = 1,        // the default
+        FILL_STRETCH = 2
     };
 
     TGUIElement();
@@ -55,7 +57,8 @@ public:
 
     static const TPCString& GetElementTypeName(ElementType type);
     static int GetElementTypeCount();
-    static void InitialiseStatic();
+    static void __stdcall InitialiseStatic();
+    bool Serialise(PProperties* properties);
     static void DeinitialiseStatic();
 
     TGUIElement& Reset();
@@ -64,11 +67,22 @@ public:
     void GetPreferredSize(PPropertyValue* value, int& width, int& height) const;
     void FormatText(PPropertyValue* value, int& width, int& height, int maxWidth, int maxHeight,
                     TGUIFormattedText* text) const;
+    bool Deserialise(TGUIInterface* gui, const PProperties* properties);
     bool DeserialiseSolid(TGUIInterface* gui, const PProperties* properties);
+    bool DeserialiseTexture(TGUIInterface* gui, const PProperties* properties);
+    bool DeserialiseLabel(TGUIInterface* gui, const PProperties* properties);
 
+#ifdef TGUIELEMENT_TYPE_INLINED     // TGUIComponent::Serialise reads the parameter in place too
+    int GetParameterID() const { return m_iParameter - 1; }
+#else
     int GetParameterID() const;
+#endif
     const TClass* GetParameterType() const;
+#ifdef TGUIELEMENT_TYPE_INLINED     // TGUIComponent::Serialise reads the member itself
+    ElementType GetElementType() const { return m_eType; }
+#else
     ElementType GetElementType() const;
+#endif
     Fill GetFillX() const;
     Fill GetFillY() const;
     TGUIAlignment GetAlignX() const;
@@ -90,6 +104,8 @@ public:
     TGUIElement& SetLabel(const TLString& label);
 
 protected:
+    void PaintTextureSection(TGUIDisplayContext* context, const TGUITextureSection* section, const TGUIRectangle* rect,
+                             const TGUIColour& colour) const;
     TLString& GetLabelInternal();
     void Assign(const TGUIElement& other);
 
@@ -102,6 +118,7 @@ private:
     // The label, or the value of the parameter that replaces it. name: guess (GetPreferredSize and FormatText have it inlined)
     inline TLString GetText(PPropertyValue* values) const;
 
+    static const char* ms_csaElementTypeNameStr[];
     static TPCString* ms_saElementTypeName;
     static int ms_iElementTypeCount;
 

@@ -2,6 +2,13 @@
 #include "AParticleSystem.h"
 #include "AAnimatableObject.h"
 #include "TNewDelete.h"
+#include "AApplication.h"
+#include "AGameController.h"
+#include "AInstanceNode.h"
+#include "ARootTask.h"
+#include "TGFXFileInstanceObject.h"
+#include "TLightingNode.h"
+#include "TTransformObject.h"
 
 AAnimatableObject* AParticleSystem::GetAnimatableMesh(MESH mesh)
 {
@@ -66,4 +73,49 @@ bool AParticleSystem::DestroyModels()
         m_aoFreeMeshes[i].DeleteAll();
     }
     return true;
+}
+
+extern AApplication g_oTheApp;
+
+// The models of each mesh hang under one of the first three scene groups of the game controller, the free ones and the
+// ones in use alike
+void AParticleSystem::InitModelParents()
+{
+    AGameController* controller = g_oTheApp.GetRootTask()->GetGameController();
+    Toshi::TLightingNode* group0 = 0;
+    Toshi::TLightingNode* group2 = 0;
+    Toshi::TLightingNode* group1 = 0;
+    if (controller != 0)
+    {
+        group0 = controller->GetSceneGraphGroup(0);
+        group2 = controller->GetSceneGraphGroup(2);
+        group1 = controller->GetSceneGraphGroup(1);
+    }
+    Toshi::TLightingNode* parents[17] = { group1, group1, group0, group0, group0, group0, group2, group2, group0,
+                                          group0, group0, group0, group0, group0, group2, group2, group0 };
+    for (int i = 0; i < 17; i++)
+    {
+        if (parents[i] != 0)
+        {
+            for (Toshi::TNodeList<AAnimatableObjectNode>::Iterator it = m_aoFreeMeshes[i].Begin(); it != m_aoFreeMeshes[i].End(); ++it)
+            {
+                it->m_pObject->GetModelInstance()->m_pInstanceNode->m_pParentResource = parents[i];
+                if (it->m_pObject->GetModelInstance()->m_pInstanceNode->GetInstance() != 0)
+                {
+                    it->m_pObject->GetModelInstance()->m_pInstanceNode->GetInstance()->GetTransformObject()->SetParent(parents[i]);
+                }
+            }
+        }
+    }
+    for (Toshi::TNodeList<AAnimatableObjectNode>::Iterator it = m_oUsedMeshes.Begin(); it != m_oUsedMeshes.End(); ++it)
+    {
+        if (parents[it->m_eMesh] != 0)
+        {
+            it->m_pObject->GetModelInstance()->m_pInstanceNode->m_pParentResource = parents[it->m_eMesh];
+            if (it->m_pObject->GetModelInstance()->m_pInstanceNode->GetInstance() != 0)
+            {
+                it->m_pObject->GetModelInstance()->m_pInstanceNode->GetInstance()->GetTransformObject()->SetParent(parents[it->m_eMesh]);
+            }
+        }
+    }
 }

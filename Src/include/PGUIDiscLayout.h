@@ -41,9 +41,10 @@ public:
     };
 
     SlotAllocation GetSlotAllocation() const;
-    FlowDirection GetFlowDirection() const;
-    int GetSlotCount() const;
-    float GetOffsetAngle() const;
+    // In-class inline: PGUIDiscMenuDialog::OnAxisMove reads the members directly
+    FlowDirection GetFlowDirection() const { return m_eFlowDirection; }
+    int GetSlotCount() const { return m_iSlotCount; }
+    float GetOffsetAngle() const { return m_fOffsetAngle; }
     float GetRadiusY() const;
     float GetRadiusX() const;
     bool GetForceSameHeight() const;
@@ -87,7 +88,7 @@ public:
     void Set_samewidth_property(const PPropertyValue& value);
 
 protected:
-    void CalculateLayoutSizes(Toshi::TGUIWidget* widget, Toshi::TGUIRectangle& box, int& arg1, int& arg2, int& arg3) const;
+    void CalculateLayoutSizes(Toshi::TGUIWidget* widget, Toshi::TGUIRectangle& box, int& widest, int& highest, int& childCount) const;
     PGUIDiscLayout(const PGUIDiscLayout& other);
     virtual const Toshi::TArray<Toshi::TGUIPropertySpec*>* GetPropertyInfoSet() const;      // slot 11
     virtual const Toshi::TSortedArray<Toshi::TGUIPropertySpec*, Toshi::TGUIPropertySpec::Comparator>* GetPropertyInfoOrderedSet() const;   // slot 12

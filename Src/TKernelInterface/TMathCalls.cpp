@@ -51,7 +51,8 @@ bool __stdcall TMath::LineSegmentVsLineSegment2D(const TVector2& a, const TVecto
 // Which part of a capsule a point lies in: 0 = start cap, 1 = middle, 2 = end cap.
 int __stdcall TMath::GetCapsuleZone(const TVector2& point, const TVector2& start, const TVector2& end, float radius)
 {
-    TVector2 axis = end;
+    TVector2 axis;
+    axis = end;
     axis.Subtract(start);
     if (PointVsPlane2D(axis, end, point)) {
         return 2;

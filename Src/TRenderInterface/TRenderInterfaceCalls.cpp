@@ -17,8 +17,8 @@ void TRenderInterface::DeleteResourceAtomic(TResource* resource)        // 0xc12
 {
     if (resource)
     {
-        if (resource->m_pChild)
-            DeleteResourceRecurse(resource->m_pChild);
+        if (resource->Child())
+            DeleteResourceRecurse(resource->Child());
         if (resource->IsCreated() == true)
             resource->OnDestroy();
         m_Resources.Remove(*resource, false);

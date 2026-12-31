@@ -34,7 +34,8 @@ public:
     Toshi::TGUIWidget* GetSelectedButton();
     PGUIMenuTreeItem* GetRootItem() const;
     PGUIMenuTree* GetMenuTree() const;
-    void SetMenuTree(PGUIMenuTree* tree);
+    // In-class inline: AToolbarHudElement::Init has it inlined.
+    __declspec(dllexport) void SetMenuTree(PGUIMenuTree* tree) { m_pMenuTree = tree; }
     void SetRootItem(PGUIMenuTreeItem* item);
     void SetSelectedItem(PGUIMenuTreeItem* item);
     void UpdateMenu();

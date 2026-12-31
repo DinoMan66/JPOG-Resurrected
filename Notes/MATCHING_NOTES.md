@@ -567,7 +567,8 @@ scoreall: 22 at round 192 -> 219 at round 207 (903 not written yet). One header 
   `GetFacingDir()` slot 0x40; the by-reference overloads are 0x34 / 0x3C.
 - **Check every offset comment after a member changes size.** Turning ACamera's `int` at 0x10C into `float[3]` without removing the two
   members it covers moved every camera class by 8 bytes and lost 47 matches in round 917.
-- **`-Op` signs** (deferred, do not attempt): `fnstcw`, `fstp [x]` + `fld [x]`, `fstp xw[esp..]` + `fld xw[esp..]` (80-bit spill),
+- **`-Op` signs** (deferred, do not attempt): `fistp dword` (NOT `fistp qword` with fnstcw / fldcw, which is a plain
+  `static_cast<unsigned int>(aFloat)`), `fstp [x]` + `fld [x]`, `fstp xw[esp..]` + `fld xw[esp..]` (80-bit spill),
   `jcc +2; jmp`. About 1,300 of the unwritten SimJP functions have one.
 - Open: the TManagedPtr temporary of `GetGUIInterface()` (84 callers). The original reloads the pointer and keeps `mov [esp],0`; twelve
   shapes (rounds 914 and 915) did not reproduce it. The same extra store appears when a local TManagedPtr is set to 0 (AFlock and
@@ -718,7 +719,7 @@ scoreall: 22 at round 192 -> 219 at round 207 (903 not written yet). One header 
 - ICC instantiates the destructor of a TNodeList member as soon as the class is used: the header needs the full node type, a forward declaration fails (AUnitBuilding.h, round 963).
 - An exported function without any caller in the binary is an in-class inline (`callers.py` count 0): GetController / CreateNewStaff, AGeom::SetTransform, ASteer commands.
 - `size` in function_tracker.csv runs to the next export. Unnamed functions in between make many "large" functions small.
-- `-Op` signs, skip these: fnstcw / fldcw / fistp, `fstp [x]` + `fld [x]`, fstp xword, `jcc +2; jmp`.
+- `-Op` signs, skip these: `fistp dword` (2026-12-30: not fnstcw / fldcw with `fistp qword`), `fstp [x]` + `fld [x]`, fstp xword, `jcc +2; jmp`.
 - Evidence for compiler-limited: AUIDMap Exists / RetrieveTempPtr (12 spellings in VarBuckets.cpp), ADiseaseManager::Deserialise `proxy = 0` (6 spellings).
 - Bugs of the original that were kept: BlendInOutTransition::Deserialise calls PutValue("Length"); AOptionLogic::GetCurrentOptionMax seems to call itself.
 
@@ -730,3 +731,216 @@ scoreall: 22 at round 192 -> 219 at round 207 (903 not written yet). One header 
 - `mov [m],0` next to `xor reg,reg` stores: that member is a float.
 - Temporaries at the other end of the frame in two blocks: `if / else` against early return. The first block of an if / else gets the higher addresses.
 - An exported constructor or getter the callers fill in directly belongs in the class (ADebugProfile, TOrderTable::GetNumRendPackets).
+
+## Session 2026-12-25, second (rounds 974-976)
+- `jcc L; jmp L2; L:` is a likely sign of `-Op` in SimJP: matched functions 20 of 10,748, mismatches 146 of 556, limited 31 of 301, unwritten 793 of 1,069; almost none in the DLLs.
+  Counts unmatched / matched of the others: `fld/fstp xword [esp+n]` 428 / 0, a float stored and loaded back from the same slot 815 / 2, `fistp dword` 255 / 2,
+  `fst dword [esp+n]` 215 / 0. A correlation, not proof. The functions left alone for it: Notes\WAITING_FOR_OP.md.
+- A non-template overload `TMath::Clip(int&, int, int)` next to the template takes over the calls that need the inline template. Writing `Clip<int>` was not enough
+  for ModifyEntryFee (round 976 still calls the import).
+- Making one overload inline changes every caller: FindLocaleInfo(const TPCString&) inline lost FindLocaleInfo(const char*), which calls it out of line in the original.
+- A call to an unexported function or template instantiation does verify; it is no reason to skip a function.
+- An exported SimJP function that moves into the class needs `__declspec(dllexport)` there, or the export disappears.
+- `delete p` written out as `~T(); FreeList::Delete(p)` = the class-level export switch in that .cpp (TOSHI_EXPORT_LSTRING, TOSHI_EXPORT_PSTRING).
+- A doubled `je` before `delete[]` = `if (p) delete[] p;`.
+- An implicit copy constructor shows whether members are an array (copied through `lea`) or separate members.
+- AUnitVehicle 0xB4 holds the four wheels (AVisibleUnit, made by LoadWheel), not particles.
+
+## Session 2026-12-25, third (rounds 977-982)
+- `TArray::Add` is `AddEmpty(); (*this)[m_count - 1] = value;`, through operator[]. It brought back 12 functions filed as limited (round 980) and about 20 others.
+- `it != Iterator(list.End())` (a temporary per comparison) gives `mov [esp],end ... jmp L; mov [esp],reg`; plain `it != list.End()` does not.
+- `TArray::FindUnsorted` compares with `Iterator(this)` in every step.
+- A call through the SafeDisc stub `[0xd8cec0]` is no obstacle: symcheck calls it unverified and the function still matches.
+- `fstp xword [esp+n]` (10-byte spill) is a sign of `-Op`: 461 unwritten SimJP functions have it, 1 matched one.
+- An empty `~X() {}` in a list node struct makes `delete` go through the deleting helper; a class-level dllexport or no destructor gives `~X(); tfree`.
+- Constructors that call TLString's / TPCString's operator= or destructor out of line go into a file of their own with TOSHI_LSTRING_ASSIGN_NOT_INLINED,
+  TOSHI_LSTRING_DTOR_NOT_INLINED or TOSHI_STRING_ASSIGN_NOT_INLINED. There is no such switch for TPCString's destructor.
+- A new constructor or inline that other functions of the same .cpp can see changes those functions (ARoadIntersection, round 980; ADinoMoveState::OnRemoval,
+  round 981): put it in a file of its own when it is called out of line.
+- `if (!a) { x } else { y }` instead of `if (a) { y } else { x }` does change which body falls through when both only store a constant.
+- Dividing by an int global needs `static_cast<float>(g)`; `g * m_int` (that order) gives `fld g ... fmulp`.
+- A function declared with the wrong access level stays "not written" in the tracker: compare names without the access letter.
+- PGUICore InitialiseStatic: the original calls TPCString::operator= out of line; ms_widget_info is protected.
+- precheck.py: "SLOTS original -" (jump table), "ours -" (virtual call on a member object) and calls "only the original" that sit inside an unexported callee are
+  gaps of the tool. "only the original: X" together with a declared X is usually X with the wrong access level: a real mistake.
+- A null test of a pointer: ICC lays the null case out last, whether it is written `if (!p) { A } B` or `if (p) { B } else { A }`; the same test of an int keeps A first
+  (ADinoMoveState::OnActivate, rounds 980 / 981).
+- Constructors: `m_x(a), ... , m_oEmitter(this)` in the initialiser list when the original stores the values before the member constructors run (ADissolveState).
+- A constant map or array growth shows in the constructor as an immediate (ASaveData: 10, not the default 4).
+
+## Session 2026-12-25, fourth (rounds 983-988)
+- A null test of a pointer comes out null case first with `p == 0 ? 0 : p->x`, a bool accessor, an early return or a switch; `p ? p->x : 0` puts it last.
+- A doubled `je` after a null test = `if (p) { delete p; }`; one `je` = plain `delete p;`. An array whose elements have a declared ctor or dtor gets its own null test
+  from `delete[]`: write it without the `if` (ASoundManager::OnDestroy).
+- Deleting a node whose class has no destructor calls tfree directly; declaring an empty destructor for it costs the match (AINSTANCENODEMODEL_NO_DTOR).
+- `sete` for the empty test of a list = TQLIST_FORM 2. TPointerMap / THashMap nodes delete their successor in their destructor (recursive).
+- `TNodeTree::Insert` sets `m_pChild` of the parent only in the else branch; InsertFirst is another function (TTerrainShaderHAL::Create, GetShaders).
+- A TVector2 pushed as two dwords = TVECTOR_IMPLICIT_COPY. Both getters called before either result is stored = `v.Set(a, b)`, not `v = TVector2(a, b)`.
+- AUnitFactoryUnitType::GetUnitAttribute has int&, unsigned&, float& and bool forms: "relocation target differs" on it means that our member has the wrong type.
+- ASteer has a SetPosition(TVector3&) and one for const TVector3&: passing a local or a call's result picks the other slot.
+- `switch`: the tests come in source order, the bodies of all but the last case in reverse order at the end.
+- `for (...; x += b, i++)`: the increments are evaluated in the order written. `-a - b` and `-(a + b)` differ.
+- An exported in-class inline does not inline callees defined later in the class. A class-level dllexport must not get new members we cannot find in the export table.
+- Exported inline functions without a caller in the original belong in the class body as `__declspec(dllexport)`.
+- Strings: Ghidra's label names write `_` for `/`, `.` and spaces. Take the text from the DLL (`strings -t x`, show.py) or spell the path out.
+
+## Session 2026-12-26 (rounds 991-995)
+- TNodeList: IsEmpty() and Begin() read the head in the same way (the original tests once and goes into the loop).
+  Begin() through `m_oRoot.Next()` cost eight matches (round 993), DeleteAll() through it cost 92, nearly all destructors (round 994); round 995 has the
+  header of round 992 again. AUnitManager::DestroyAllUnits, ASafariLayingState::DestroyDecals and TGUIInterface DeleteAllTopLevelInstances /
+  DeleteAllScreenInstances match only with the changed forms, so their source differs in some other way. Test a list header form in a small Var file
+  that also holds a destructor and an IsEmpty() + loop function, never in the shared header.
+- A loop that steps with a null check is a `TNodeList::Iterator`; `setne; test` = one Begin() != End() comparison shared by two loops.
+- `TPCString::operator*` / `->` and `GetCString()` give different code for the empty string.
+- The receiver is loaded before the arguments: an inline accessor or a local was called first.
+- A result copied from one stack slot to another = declared first and assigned later (`TVector3 v; v = a - b;`); an initialisation has no copy
+  (TMath::SphereIntersectionDynamic).
+- A string destroyed before the last message of a function lives in an inner block.
+- Overloaded virtual functions lie in reverse order in the vtable: a call one slot off = the other overload (ASteer::GetFacingDir by value).
+- The last lines `if (!X) return false; return true;` and `return X;` differ.
+- A `static const` that shows as an immediate: the function is in the .cpp that defines the constant (ASimJPTerrain::s_uiWater); a load from memory: another .cpp.
+- `TCString x = TFile::ConcatPath(a, b)` leaves no copy in our build, but AAttachmentObject::AttachObject, ARoadAddonType::LoadModelFile and
+  AGUIRenderObject::InsertAnimatable copy the result into another string: the spelling is still open (round 995 tried `TCString x(...)`: see HISTORY.md).
+- Ghidra names no string under five characters: an unnamed string address in SimJP's .rdata may be a short name ("Name", "Type"), not an encrypted one.
+- `and cl,8; test cl,cl` = an inline `GetFlag(unsigned char flag)`, so the caller is in the same .cpp (ARoadPoint::BuildDecals).
+- ICC 5 keeps a `for` variable in the enclosing scope; precheck does not notice two `for (int i ...)` in one scope.
+
+## Session 2026-12-27 (round 996, cloud)
+- An exported member that the original calls nowhere (Tools: no `call` to its address) is an in-class `__declspec(dllexport)` inline: every
+  caller inlines it and the copy is emitted where it is used (AParkManager::IsPaused, AGUISystem::GetShader, AVisitorInterface::GetVisitorFlag).
+  Count the direct calls of the original before you write a caller that reads the member.
+- SimJP calls the PGUIRenderer functions through the import table (`call dword [imp]`): a SimJP file that calls one needs
+  `#define PGUIRENDERER_API __declspec(dllimport)` before PGUIRenderer.h, and the function needs PGUIRENDERER_API in the header.
+- PPropertyValue::GetTPCString: the element of an array loop is the non-const one (`PPropertyValue& value = (*names)[i]`), the single
+  value from GetProperty / GetRequiredProperty the const one. ADinoList::LoadDinoList is the other way round (const array).
+- A class whose `delete` the original expands into `~X(); tfree(p)` is exported as a whole (AKinematicsObstructionArray).
+- Wrap tests like `if (x > x + 1)` / `if (counter > counter + 0x2000)` are folded away by our compiler and kept by the original's
+  (AUnitHash::UpdateTimeStamp, TTerrainSection::TickLODCounter): no spelling found, likely the compiler build.
+- AFSMState::Update: our compiler turns the self-call at the end into a loop, the original's keeps the call.
+- next.py's -Op tests look at neighbouring instructions only; `fchs` ... `fadd` and `fstp [x]` ... `fld [x]` a few instructions apart are
+  signs too (PitchTurret, EndLoadingProgress, PlaceDecal, GetCurrentThought's `jne; jmp`).
+- `fdiv` by a constant in SimJP (`fdiv dword [const]`, e.g. `PI / 180.0f`, `PI / 16.0f`) is a sign of -Op too: without it our compiler
+  multiplies by the reciprocal. Round 996 lost four functions to it (AUnitBuilding::Deserialise, AVisSafariComponent CreatePath / SpawnJeep,
+  the AHelicopterSteer constructor); the cloud helper opscan.py checks it.
+- The scorer reads a function as not written when its access level differs (decorated `QAE` public, `AAE` private, `SG` public static,
+  `KG` protected static): AVisitorInterface::TryToFindRoad and TGUIScreen::GetStaticWidgetInfo in round 996.
+- A loop whose end the original computes once before a `switch` (ActivateCheat: `add ebp,0x19070` before the jump table) needs a named
+  end pointer before the switch; inside each case `it != units.End()` makes our compiler add the offset again in every case.
+
+## Session 2026-12-30 (rounds 1001-1004)
+Vector copies, inline boundaries and swapped overloads. How they were found: diffs of every near miss with the naming differences removed, and
+automatic spellings of the near misses compiled as derived classes in Var files (1,142 in round 1002, 1,584 in round 1003).
+- **`TVector2 u; u = b;` instead of `TVector2 u = b;`**: the original interleaves the loads and stores of the copy. Exact for ClosestPointOnLine2D,
+  PointVsPlane3D, DistancePointToLineSq and GetCapsuleZone in a Var file (round 1002); matched functions with `T x = y;` exist too (PointVsPlane2D).
+- **Overloaded virtuals get their slots in reverse order of declaration.** TSysMesh had its two Create functions the wrong way round: the call went through
+  slot 11 instead of 12 in every caller. A diff that shows `call [edx+0x30]` against `call [edx+0x2c]` is a header error or the wrong overload, never
+  scheduling: GetFacingDir() by value is slot 16 and GetFacingDir(TVector3&) slot 15, GetPosition() 14 and GetPosition(TVector3&) 13.
+- Inline accessors are evaluated before the other arguments. A member loaded late (`add esi,0x28` after the arguments) was read inside an inline function:
+  `AUnitManager::GetUnitManager()->GetUnitType("jeep")`, not `->GetUnitFactory()->GetUnitType(GetCStringPool()->Get("jeep"))`. A member loaded
+  before a later call was passed through an accessor or stands in a named local.
+- A list end kept in a stack slot during a loop: a reference local, `TNodeList<X>& states = object->m_oStates;` (4 TGUIStyle functions).
+- `while (!list.IsEmpty()) list.RemoveHead();` reads the head twice, `list.RemoveAll();` once.
+- PGUI Pack functions read m_sWidth and m_sHeight directly; the getters return int and change the widening.
+- `if (IsValid() != true) return;` and `if (IsValid() == true) { ... }` give different code (TSysShaderHAL::Invalidate). `FAILED(result)` and `result < 0` too.
+- Our constant is a qword (`fld q`) and the original's a dword: the variable is a float, or the constant lacks its `f`.
+- `movsx ebx,ax` right after a call that returns a short: the local is an int.
+- The temporaries of several `return AParam(...)` get their stack slots in source order, so the slot numbers show which return was written first.
+- `xor edx,edx` followed by stores of edx into [eax] and [eax+0xc] behind a `new`: the constructor of the list node sets a member (OuterSection, UIMesh).
+- A component constructor that calls Set needs Set in another .cpp. The original's ~TTerrainSection does not unlink its base node.
+- Constant divisions stay `fdiv` and `x * 2.0f` stays `fmul` in functions built with -Op, and fabs / atan2 are real calls there (0x730f70, 0x730f7c): signs of -Op.
+- **TArray::Begin** is `return Iterator(*this);` (the constructor that takes the array): exact for FindUserInList, IsUnitRescued and FindDoodad in test
+  copies of round 1004; the old two-return form stores m_index and m_array the wrong way round. Not in the header yet: Notes\UNSENT_1005.txt.
+- Block placement: where the original has `cmp; jne; <body>` for `if (x == constant)` our compiler often moves the body to the end of the function, in
+  the DLLs too, so it is no sign of -Op. A few of them match with the guard turned round (GetMappedName tests the null case first); most do not.
+- AUnitFactory's `GetUnitType(const char*)` in AUnitManager is for literals; AMission::UnitSelected does the pool lookup itself (round 1004 lost it).
+
+## Session 2026-12-30, second (rounds 1006-1009)
+- **Two array loops exist**: `TArray<T>::Iterator it(array)` (the constructor that takes the array) and `it = array.Begin()` (index and array set by hand).
+  Changing Begin itself lost the 58 loops over the static property sets (round 1006); write the first form in the function instead.
+- `if (reader.Load(name, properties) == false)` and not `if (!...)` or `bool failed = !...`: the original's `jne; mov bl,1; jmp; xor bl,bl` belongs to a
+  compared result that lives while a temporary (the file name) is destroyed. Model: ACreditsState::Load, AFossilMarketDialog::OnFocusChange.
+- An exported getter that is inline in its class (`target->GetAnimatableObject()`) and the member itself can place the blocks of a function
+  differently: SetAutoLinkAnimOffTarget matches with the getter. Try it for a near miss that differs only in where a `return` stands, when the
+  class exports the getter and the original never calls it.
+- `it != Toshi::TNodeList<X>::Iterator(list.End())` keeps one more stack slot than `it != list.End()` (an extra `mov [esp+n],reg` before the compare). For
+  PProperties: `it != properties.GetPropertySet().End()` instead of `properties.End()`, whose copy shows the same way.
+- `TArray(10)` followed by `SetCount(70); SetCount(0);` leaves the store of the count only in the branch for a negative capacity.
+- A trivial copy constructor or assignment that the original exports has to be written out: the class-level export does not emit it. A `??_F` needs the
+  class-level export and a constructor whose arguments all have defaults.
+- A function can look "not written" only because its access level differs in the decorated name.
+- `call X` against `call dword [X]` for a constructor or destructor of another DLL's class: the declaration lacks the import macro.
+- `jcc M; jmp L` in place of one inverted jcc: about 48 near misses with one attempt, all with a float parameter or float code: a sign of -Op, leave them.
+- Possible sign of -Op: the address of the same imported constant is loaded twice for two copies next to each other (APrimBox, ABuildingExit).
+- `xor al,al` behind a far `je` for a flag that is saved: `x == true ? true : false` (ADiseaseManager / AFlock Serialise; not built yet, round 1010).
+- `state.TransferControl(new X(...))` destroys the constructor's temporaries after the call; `X* popup = new X(...); state.TransferControl(popup);` before it.
+- A pointer that is loaded before a local gets its value was a named local declared before it.
+- Members stored before a list member's constructor runs belong in the initialiser list (AEnvironmentManager).
+- A `static const` array whose elements the original compares as constants has to be defined in the same .cpp (AMiniRgrAttackState::sm_ceModeOrder).
+- ARendererRenderObjects.cpp calls the constructor and destructor of TPriList out of line (macro TOSHI_PRILIST_NOT_INLINED in TPriList.h).
+- **Empty cases are real source.** Where the original has a jump table and ours a chain of compares, the original listed the other values too
+  (`case 8: case 9: case 10: break;`): NumPossibleTargets and AUnitHelicopterCommon::Imp_UpdateControl match since then (round 1010). Read the table:
+  entries that point to the end of the switch are the empty cases.
+- The same without a table: `cmp a,1; je B1; cmp a,2; ...; B2; B1` comes from a third, empty case BEHIND the two (test shape v8, round 1010). `default: break;`
+  and empty cases in front change nothing.
+- Several compares that end in one `return x`: `AParam::operator!=` and `==` are a `switch`, not a chain of ifs.
+- `if (x > x + 1)` on an unsigned counter (UpdateTimeStamp, NewVisitID, TickLODCounter): our compiler removes the test in all five spellings tried
+  (round 1010: local copy, `x + 1 < x`, unsigned long, an inline helper with references, turned round). The original keeps it. Open: do not retry these spellings.
+- A round without header changes is built incrementally: 32 files took under two minutes (round 1010). Put header changes in a round of their own.
+- Test shapes of round 1011: two cases with bodies and three separate empty cases behind them give `je B1; je B2; <epilogue>; B2; B1`; one or two give
+  `je B1; cmp; jne`. The original has the first form in CheckScreenCapture, UpdatePosition (PGUIDiscMenuDialog) and nearly in RequestTargetPosition.
+  Which empty cases the source had is not known, and adding some only to move the blocks is not allowed: find the enum's values first.
+
+## Session 2026-12-30, third (rounds 1013-1017)
+- ICC 5.0.1 has the old scope of `for (int i ...)`: the variable lives on behind the loop. A second `for (int i ...)` in the same block does not
+  compile, and precheck.py does not see it (five files of round 1013). Name the second variable differently.
+- A list's `delete` tests for null only for class types, not for a list of char pointers.
+- The original's class template THashMap<K, V, Hash, Equal> is also the glyph map of TGUIFont: its Insert is a template member that stands outside the
+  class body, so it is called out of line. Before writing a nested class, look whether an exported static already names the template.
+- "Never called out of line" has to be checked for every caller: AAttachedTransform::Transform is inline everywhere except in the conversion operator.
+  A macro before the include (ATTACHEDTRANSFORM_TRANSFORM_NOT_INLINED) keeps both.
+- Sizes in function_tracker.csv run to the next exported name: the copy constructor of TGUIFont is 326 bytes, not 1,840.
+- A static function in the header that the original calls as `call dword [X]` needs its import macro; TFreeList uses TOSHI_KERNEL_BUILD in the kernel and
+  TOSHI_PSTRING_FREELIST_API elsewhere.
+- Before a new source file is sent, list the folder on the PC: a file with the same name may exist that is not staged (TTerrainShaderHALWater.cpp).
+- An inline helper that takes the key BY VALUE and gives the bucket (`m_ppBuckets[GetBucket(key)]`) reads the bucket count before the bucket pointer;
+  the same expression written out, with the key by reference, reads the pointer first (THashMap, three matches lost in round 1016).
+- The int constant 1065353216.0 (0x3F800000) beside `fild` of a float's memory is a quick power: `bits * exponent + (1 - exponent) * 1065353216.0`,
+  read back as a float (CreateIslandShape).
+- To find what is really left, follow the code from the entry point and look for the signs of -Op in that range only: the size in the tracker runs into the
+  neighbour and gives false signs (12 readable functions were found that way for round 1017).
+
+## Session 2026-12-30, fourth (rounds 1018-1021)
+- **A new file can replace an old one without a word.** AFossilHuntGroundLoad.cpp (round 1014), AParticleSystemMeshes.cpp (1018) and ALocaleTags.cpp (1020)
+  existed on the PC; twelve matched functions were gone, and scoreall.py said "0 lost", because it only compares functions that the build has.
+  List the folder on the PC for the exact name before a new .cpp is sent, and run `python3 -I Tools/lostdefs.py Results` after every scored round.
+- A vtable pointer at offset 0 and a base's members from offset 4: the base has no virtuals and the derived class declares the first one
+  (AMiniGameState::Target is a ProxUnit; three functions matched at once). A class invented for "vptr plus those members" hides that.
+- When only one vtable is ever stored for an object, only one of its classes has virtuals.
+- `mov ebp,eax` BEHIND the test of a call's result, and the same call again at the end of the loop: `while ((pos = text.Find(c, start)) != -1)`.
+- A bound that is worked out inside the outer loop, behind other statements, is a `?:` in the inner loop's condition (CreateTerrain).
+- `fcompp` against `fcomp [mem]`: the side that is written first in the comparison is loaded last. Turn `a < b` into `b > a` to swap them.
+- `fsub qword [literal]` in ours, `fsub dword [static const]` in the original: a double (fabs) in the expression; cast it to float.
+- Missing `#define SIMJPTERRAIN_EXPORTS` shows as `call dword [X]` for functions of the same DLL.
+- `GetHeight(int, int)` is ambiguous for ICC between the (unsigned, unsigned) and (float, float) overloads; clang accepts it.
+- `mov al,1; jmp; xor al,al; cmp al,1`: an inline bool function compared with `== true`.
+
+## Session 2026-12-31 (rounds 1022-1029): the 39 functions without a sign of -Op
+- **Test shapes cost no attempt and settle most walls.** Src\SimJP\Var_<File>.cpp with `#define private public` and up to 20 spellings
+  (`namespace vN { struct Shape : AFoo { ... }; }`), an incremental round of about 3 minutes, then `Tools\shapecmp.py`. Do this after every first miss.
+- A Var file gives one spelling per question only if its other lines equal the original already: fix the call set and the branches first.
+- ICC branches: a `switch` compares its last two cases with `jne`, the earlier ones with `je far`; `if (x == c) ... else if` gives `je far` for each. So
+  `cmp; jne else` around a large first block is a `switch` with one case and a default (AHatcheryComponent::UnitExitedPath).
+- Separate `if (a == true) return true;` lines give one `je` each to a shared `return true`; a `||` chain ends in `jne`.
+- `if (!m_oPtr.IsValid())` gives `jne over; return`; `if (!m_oPtr)` or `== 0` gives `je far`.
+- Floats: `if (a <= b) A; else B;` gives `jbe`, `if (a > b)` gives `ja`.
+- **TVECTOR_USER_COPY** (define before the includes): the vector types copy member by member. Needed when a TVector3 passed by value is pushed from three
+  registers and the frame has one vector more than ours (AWallLayingState::ProcessCommand).
+- `255.0f * x` against `x * 255.0f`: the constant first keeps `fld x; fmulp`, the other folds to `fmul [mem]` (TGUIColour's float constructor, inline in SimJP).
+- A list pointer loaded last: work out the index in a local first (`unsigned int index = ...; m_pPostList[index]`).
+- The order of `mov ecx,[global]` and the first `fld` follows the order of the locals: `ASimJPTerrain* terrain = GetTerrain();` before or after x and z.
+- HUD hints: `Toshi::TLocale* locale = Toshi::TSystem::GetLocale(); GetHUDState().SetHintMessage(locale->Get(id), t);` gives `add this,0x10; add esp,-8`.
+- A whole else-branch moved to an inline member gave the exact registers of AWallManager::DestroyPost: too many locals in one body are a sign of a helper.
+- `it != Toshi::TNodeList<AUnit>::Iterator(units.End())` leaves dead stores of the end pointer.
+- `GetUnitAttribute(out, name, section)`: the original's order is ("BuildCost", "Traits").
+- A shape is exact only when the jump TARGETS agree too: the one jump in which AWallLayingState::ProcessCommand differs was overlooked in the shape listing and cost its
+  last attempt. `shapecmp.py` compares them.

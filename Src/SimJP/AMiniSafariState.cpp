@@ -23,23 +23,6 @@ extern "C" double __cdecl fabs(double value);
 
 TOSHI_DEFINE_CLASS_FUNCTIONS(AMiniSafariState)
 
-bool AMiniSafariState::IsFlagged(const unsigned short& flag)
-{
-    return (m_usFlags & flag) != 0;
-}
-
-void AMiniSafariState::SetFlag(const unsigned short& flag, bool enable)
-{
-    if (enable)
-    {
-        m_usFlags |= flag;
-    }
-    else
-    {
-        m_usFlags &= ~flag;
-    }
-}
-
 bool AMiniSafariState::IsValidTarget(AUnit* unit) const
 {
     if (unit->GetUnitFlags() & 0x800)

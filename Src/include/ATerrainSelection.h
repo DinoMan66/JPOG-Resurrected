@@ -5,10 +5,14 @@
 #include "TObject.h"
 #include "TTask.h"
 #include "TVector.h"
+#include "TQList.h"
+#include "TNodeList.h"
 
 namespace Toshi
 {
 class TMaterial;
+class TSysMaterial;
+class TSysMesh;
 class TTerrainDecal;
 class TVector2;
 }
@@ -18,10 +22,15 @@ using Toshi::TObject;
 
 class ATerrainSelection : public Toshi::TTask
 {
+private:
+    void UnlockUISquareMesh(Toshi::TSysMesh* mesh, unsigned short* indices, int numVertices, int numSquares);
+
+public:
     TOSHI_DECLARE_CLASS(ATerrainSelection)
 
 public:
     ATerrainSelection();
+    virtual ~ATerrainSelection();
 
 public:
     static const Toshi::TVector3 sm_vValidCol;
@@ -33,6 +42,40 @@ public:
         TERRAIN_SELECT_CIRCLE
     };
 
+    enum eUIRot
+    {
+        UIROT_0                                 // name: guess, the values are not known
+    };
+
+    // A picture on the ground that is drawn for one frame.  The list is in the order of the materials
+    class UIFootPrint : public Toshi::TQList<UIFootPrint>::TNode
+    {
+    public:
+        UIFootPrint() : m_pMaterial(0), m_eRotation(UIROT_0), m_oColour(Toshi::TVector3::VEC_ZERO), m_fAlpha(4.0f), m_usX(0), m_usY(0) {}
+
+        /* 0x08 */ Toshi::TMaterial* m_pMaterial;
+        /* 0x0C */ eUIRot m_eRotation;
+        /* 0x10 */ Toshi::TVector3 m_oColour;
+        /* 0x1C */ float m_fAlpha;              // name: guess
+        /* 0x20 */ unsigned short m_usX;
+        /* 0x22 */ unsigned short m_usY;
+    };
+
+    // A mesh that holds the pictures of one material for one frame
+    class UIMesh : public Toshi::TNodeList<UIMesh>::TNode       // name: guess, from RenderUIMeshes
+    {
+    public:
+        UIMesh()
+            : m_pMesh(0)
+        {
+        }
+        ~UIMesh();
+        bool f5260f0(Toshi::TSysMaterial* material);            // creates the mesh
+
+        /* 0x0C */ Toshi::TSysMesh* m_pMesh;
+    };
+
+    void AddUIFootPrint(unsigned int x, unsigned int y, eUIRot rotation, float alpha, const Toshi::TVector3& colour, Toshi::TMaterial* material);
     const Toshi::TVector2& GetCenter();
     bool IsSquareSelection();
     bool IsCircleSelection();
@@ -67,12 +110,14 @@ private:
     /* 0x45 */ unsigned char m_unk45[3];
     /* 0x48 */ eTerrainSelectTypeEnum m_eSelectionType;
     /* 0x4C */ Toshi::TTerrainDecal* m_pDecal;
-    /* 0x50 */ Toshi::TMaterial* m_pMaterial;       // name: caller (CreateTexture)
-    /* 0x54 */ unsigned char m_unk54[0x20];
+    /* 0x50 */ Toshi::TSysMaterial* m_pMaterial;       // name: caller (CreateTexture)
+    /* 0x54 */ Toshi::TNodeList<UIMesh> m_oFreeUIMeshes;                // names: guess (Render frees the meshes of the last frame)
+    /* 0x64 */ Toshi::TNodeList<UIMesh> m_oUIMeshes;
     /* 0x74 */ float m_afMeshBounds[8];             // name: caller (RenderTerrainMesh)
     /* 0x94 */ bool m_bRenderMesh;
     /* 0x98 */ int m_eMeshTerrainType;
-    /* 0x9C */ unsigned char m_unk9C[0x10];
+    /* 0x9C */ Toshi::TQList<UIFootPrint> m_oFootPrints;         // names: function (AddUIFootPrint)
+    /* 0xA4 */ Toshi::TQList<UIFootPrint> m_oFreeFootPrints;
     /* 0xAC */ unsigned int m_uiNumTerraformObstructions;
 
 public:
@@ -107,6 +152,7 @@ public:
     bool Level(bool);
 
 private:
+    void CreateTexture();
     void RenderMesh();
     void RenderUIMeshes();
 

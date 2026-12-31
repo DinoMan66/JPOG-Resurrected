@@ -26,7 +26,7 @@ public:
     // Copies the accessors of the base class's table (none for a class at the top) before the class adds its own.
     void Initialise(AAccessorTable* baseTable);
     void AddAccessor(ABaseAccessor* accessor);
-    void AddAccessor(const char* name, AAccessor::GetFunction get, AAccessor::SetFunction set = 0,
+    __declspec(dllexport) void AddAccessor(const char* name, AAccessor::GetFunction get, AAccessor::SetFunction set = 0,
                      AAccessor::CanModifyFunction canModify = 0, AAccessor::SetFunction modify = 0)
     {
         AddAccessor(new AAccessor(name, get, set, canModify, modify));

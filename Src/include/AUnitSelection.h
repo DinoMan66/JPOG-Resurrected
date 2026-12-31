@@ -190,6 +190,13 @@ public:
 private:
     static float m_afSelectionColour[][4];
 
+public:
+    __declspec(dllexport) static Toshi::TGUIColour __stdcall GetSelectionColour(UnitSelectionColour colour)
+    {
+        return Toshi::TGUIColour(m_afSelectionColour[colour][0], m_afSelectionColour[colour][1], m_afSelectionColour[colour][2], m_afSelectionColour[colour][3]);
+    }
+    void GenerateCallouts();
+
 protected:
     void UpdateSelectionListeners();
     void UpdateTargetListeners();

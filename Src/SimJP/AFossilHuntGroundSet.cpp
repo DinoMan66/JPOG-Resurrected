@@ -62,3 +62,35 @@ void AFossilHuntGroundSet::GiveInitialSite()
         UserChosen(m_apInitialGrounds[index]);
     }
 }
+
+bool AFossilHuntGroundSet::Deserialise(ASaveData& data)
+{
+    unsigned short version = data.GetClassVersionMajor(m_sClass);
+    data.GetValue("Name", m_oName);
+    if (version == 1)
+    {
+        data.GetValue("StarRatingToUnlock", m_aiStarRatingToUnlock[0]);
+    }
+    else
+    {
+        data.GetValue("StarRatingToUnlock", m_aiStarRatingToUnlock, 10);
+    }
+    int status;
+    data.GetValue("Status", status);
+    m_eStatus = static_cast<Status>(status);
+    int numGrounds = 0;
+    data.GetValue("NumGrounds", numGrounds);
+    AFossilHuntManager* fossilHuntManager = AParkManager::GetFossilHuntManager();
+    for (int i = 0; i < numGrounds; i++)
+    {
+        int ground;
+        data.GetValue("Ground", ground);
+        m_oHuntingGrounds.Add(fossilHuntManager->GetHuntingGroundForIndex(ground));
+    }
+    if (version >= 2)
+    {
+        data.GetValue("ChosenNumber", m_iNumUnlocked);
+        data.GetValue("MaxChosen", m_iMaxUnlocked);
+    }
+    return true;
+}

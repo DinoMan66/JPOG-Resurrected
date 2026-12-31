@@ -57,6 +57,8 @@ private:
     {
         return m_uiYear;
     }
+    friend class AGameController;
+    friend class AHeadOfficeGameEventDialog;
     friend class AMission;
     friend class AMiniGameState;
     friend class ADinoLureComponent;
@@ -83,7 +85,10 @@ private:
     /* 0x24 */ Toshi::TEmitter<AParkTime, CalendarEvent> m_oCalendarEmitter;
 
 public:
-    bool IsNewQuarterSecond();
+    __declspec(dllexport) bool IsNewQuarterSecond()
+    {
+        return m_fQuarterSecondTimer >= 0.25f;
+    }
 
 public:
     bool IsNewSecond();

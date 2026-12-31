@@ -16,11 +16,29 @@ extern ASteerManager* g_85008c;
 using Toshi::TClass;
 using Toshi::TObject;
 
+// A line along the edge of an obstacle, in world units.
+struct ASteerLine
+{
+    // Each makes the line of one square; ComputeLineDatabase lengthens it. names: address
+    static void __stdcall f492f60(ASteerLine* line, int x, int z, float scale);
+    static void __stdcall f492f90(ASteerLine* line, int x, int z, float scale);
+    static void __stdcall f492fc0(ASteerLine* line, int x, int z, float scale);
+    static void __stdcall f492ff0(ASteerLine* line, int x, int z, float scale);
+    static void __stdcall f493040(ASteerLine* line, int x, int z, float scale);
+
+    /* 0x00 */ Toshi::TVector2 m_oStart;            // names: guess (ComputeLineDatabase moves m_oEnd)
+    /* 0x08 */ Toshi::TVector2 m_oEnd;
+    /* 0x10 */ bool m_unk10;
+};
+
 class ASteerManager : public Toshi::TTask
 {
+    friend class ACreatureSteer;
+
     TOSHI_DECLARE_CLASS(ASteerManager)
 
 public:
+    void SaveRegionsAsPPM(const Toshi::TCString& fileName, unsigned int layer);
     ASteerManager();
     virtual ~ASteerManager();
 
@@ -38,13 +56,15 @@ public:
     void UpdatePathfinding(unsigned int startX, unsigned int startZ, unsigned int endX, unsigned int endZ, bool unk);
     float AStarHeuristic(unsigned short fromX, unsigned short fromZ, unsigned short toX, unsigned short toZ);
     void PFToPos(Toshi::TVector2& position, unsigned int layer, int x, int z) const;
+    void ComputeLineDatabase(ASteerLine lines[], unsigned int layer, int startX, int startZ, int endX, int endZ, int& numLines, int& numRowLines,
+                             int& numColumnLines);
 
 private:
     /* 0x24 */ unsigned int m_uiVisitStamp;
     /* 0x28 */ Toshi::TRandom m_oRandom;
     /* 0xBC */ int m_unkBC[2];
     /* 0xC4 */ int m_unkC4[2];
-    /* 0xCC */ int m_unkCC;
+    /* 0xCC */ APathElement* m_pElements;                                 // name: guess (all elements; the lists hold them)
     /* 0xD0 */ Toshi::TNodeList<APathElement> m_oFreeElements;       // name: caller (GetPathElement, FreePath)
     /* 0xE0 */ Toshi::TNodeList<APathElement> m_oClosedElements;     // name: caller (AStarCloseAnOpenElement)
     /* 0xF0 */ Toshi::TNodeList<APathElement> m_oPathElements;       // name: caller (PopPathElement)
@@ -63,6 +83,21 @@ public:
         return m_apucPassability[layer][cell];
     }
     unsigned char GetBytePassability(int x, int y, unsigned int layer) const;
+    // The nearest square of the land when the position is outside. name: guess (ComputeLineDatabase)
+    int GetClampedPassability(unsigned int layer, unsigned int x, unsigned int z) const
+    {
+        unsigned int width = m_iPassabilityWidth;
+        if (x >= width)
+        {
+            x = width - 1;
+        }
+        unsigned int height = m_iLandSizeZ;
+        if (z >= height)
+        {
+            z = height - 1;
+        }
+        return m_apucPassability[layer][x + z * width];
+    }
 
 protected:
     void NewVisitID();

@@ -20,10 +20,12 @@ private:
     static void __stdcall DeinitialiseStatic();
 
 public:
-    bool GetForceSameHeight() const;
-    bool GetForceSameWidth() const;
-    int GetPadY() const;
-    int GetPadX() const;
+    bool GetForceSameHeight() const { return m_bForceSameHeight; }
+    bool GetForceSameWidth() const { return m_bForceSameWidth; }
+    bool GetFillHorizontal() const { return m_bFillHorizontal; }
+    bool GetFillVertical() const { return m_bFillVertical; }
+    int GetPadY() const { return m_sPadY; }
+    int GetPadX() const { return m_sPadX; }
     void SetForceSameHeight(bool force);
     void SetForceSameWidth(bool force);
     void SetPad(int padX, int padY);

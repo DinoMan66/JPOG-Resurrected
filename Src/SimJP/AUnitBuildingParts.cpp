@@ -6,6 +6,8 @@
 #include "ABuildingExit.h"
 #include "AGameController.h"
 #include "AInteriorPath.h"
+#include "ALocator.h"
+#include "ALocatorSet.h"
 #include "AParkEventSystem.h"
 #include "AParkManager.h"
 #include "AParticleSystem.h"
@@ -14,6 +16,9 @@
 #include "ASafariPoint.h"
 #include "ASteer.h"
 #include "AUnitFactoryUnitType.h"
+#include "ASimJPTerrain.h"
+#include "PPropertyValue.h"
+#include "TSystem.h"
 #include "AUnitInfoState.h"
 #include "AUnitManager.h"
 #include "TNewDelete.h"
@@ -83,15 +88,15 @@ void AUnitBuilding::FillAccessorCollection(AAccessorCollection& collection)
 
 void AUnitBuilding::GetHelipadPosition(Toshi::TVector3& position, Toshi::TVector3& facing, int index) const
 {
-    if (index >= m_iNumHelipads)
+    if (index >= m_aHelipads.Count())
     {
         m_pSteer->GetPosition(position);
         m_pSteer->GetFacingDir(facing);
     }
     else
     {
-        position = m_pHelipads[index].m_oPosition;
-        facing = m_pHelipads[index].m_oFacing;
+        position = m_aHelipads[index].m_oPosition;
+        facing = m_aHelipads[index].m_oFacing;
     }
 }
 
@@ -179,6 +184,111 @@ void AUnitBuilding::CreateBuildingAnimations(const PProperties* properties)
     }
 }
 
+// The unit file gives the footprint's obstruction as one value per cell, row by row as the building faces 0;
+// the mask for another facing walks the same values turned to that facing. A footprint cell is half a UI cell.
+ATerrainFootprintObstructionData* AUnitBuilding::LoadObstructionMask(FacingDirection facing)
+{
+    if (facing > 3)
+    {
+        return 0;
+    }
+    AUnitFactoryUnitType* type = m_pTypeInfo;
+    if (type->m_abCalcFootprintData[facing])
+    {
+        return type->m_apFootprintData[facing];
+    }
+    Toshi::TCStringPool* pool = Toshi::TSystem::GetCStringPool();
+    Toshi::TPCString key = pool->Get("ObstructionMask");
+    Toshi::TPCString section = pool->Get("Building");
+    const PPropertyValue* value = m_pTypeInfo->GetUnitAttribute(key, section);
+    PPropertyValueArray* values;
+    if (value && (values = value->GetArray()) != 0)
+    {
+        ATerrainFootprintObstructionData* mask = static_cast<ATerrainFootprintObstructionData*>(tmalloc(sizeof(ATerrainFootprintObstructionData), 0, -1));
+        m_pTypeInfo->m_apFootprintData[facing] = mask;
+        m_pTypeInfo->m_abCalcFootprintData[facing] = true;
+        bool* cells = &mask->m_aabObstructed[0][0];
+        for (int cell = 0; cell < 16 * 16; cell++)
+        {
+            cells[cell] = false;
+        }
+        int startX = 0;
+        int startY = 0;
+        int columnStepX = 0;
+        int columnStepY = 0;
+        int rowStepX = 0;
+        int rowStepY = 0;
+        int rows = 0;
+        int columns = 0;
+        if (facing == 2)
+        {
+            columns = m_iUIFootPrintX * 2;
+            startX = m_iUIFootPrintX * 2 - 1;
+            startY = 0;
+            columnStepX = -1;
+            columnStepY = 0;
+            rowStepX = 0;
+            rowStepY = 1;
+            rows = m_iUIFootPrintY * 2;
+        }
+        else if (facing == 1)
+        {
+            startX = 0;
+            startY = 0;
+            columnStepX = 0;
+            columnStepY = 1;
+            rowStepX = 1;
+            rowStepY = 0;
+            rows = m_iUIFootPrintX * 2;
+            columns = m_iUIFootPrintY * 2;
+        }
+        else if (facing == 0)
+        {
+            rows = m_iUIFootPrintY * 2;
+            startX = 0;
+            startY = m_iUIFootPrintY * 2 - 1;
+            columnStepX = 1;
+            columnStepY = 0;
+            rowStepX = 0;
+            rowStepY = -1;
+            columns = m_iUIFootPrintX * 2;
+        }
+        else if (facing == 3)
+        {
+            rows = m_iUIFootPrintX * 2;
+            columns = m_iUIFootPrintY * 2;
+            startX = m_iUIFootPrintX * 2 - 1;
+            startY = m_iUIFootPrintY * 2 - 1;
+            columnStepX = 0;
+            rowStepX = -1;
+            columnStepY = -1;
+            rowStepY = 0;
+        }
+        int index = 0;
+        for (int row = 0; row < rows; row++)
+        {
+            int x = startX;
+            int y = startY;
+            startX += rowStepX;
+            startY += rowStepY;
+            for (int column = 0; column < columns; column++)
+            {
+                if ((*values)[index].GetInteger())
+                {
+                    mask->m_aabObstructed[x][y] = true;
+                }
+                x += columnStepX;
+                index++;
+                y += columnStepY;
+            }
+        }
+        return mask;
+    }
+    type->m_apFootprintData[facing] = 0;
+    type->m_abCalcFootprintData[facing] = true;
+    return 0;
+}
+
 void AUnitBuilding::DestroyBuildingTrees()
 {
     g_oTheApp.GetRootTask()->GetAnimationSystem();
@@ -193,15 +303,42 @@ void AUnitBuilding::SendBuildingEvent(int event)
 {
     AParkEventSystem* events = AParkManager::GetParkEventSystem();
     events->AddUnitEvent(149, m_oProxy);
-    if (events->GetParkEventInfo(event)->m_unk24 == 0)
+    if (events->GetParkEventInfo(event)->m_aParams.Count() == 0)
     {
         events->AddUnitEvent(event, m_oProxy);
     }
     else
     {
-        const Toshi::TLString& screenName = m_pTypeInfo->m_oScreenName;
+        const Toshi::TLString& screenName = m_pTypeInfo->GetScreenName();
         PPropertyValue name(screenName);
         PPropertyValue number(GetUnitCountIdentifier());
         events->AddUnitEvent(event, m_oProxy, name, number);
+    }
+}
+
+// The locators of the model give the places where a helicopter lands. The arguments are not used
+void AUnitBuilding::UpdateHelipadList(const Toshi::TVector3&, const Toshi::TVector3&)
+{
+    m_aHelipads.Clear();
+    int numHelipads;
+    for (numHelipads = 0; numHelipads < 2; numHelipads++)
+    {
+        if (m_aiHelipadLocators[numHelipads] == -1)
+        {
+            break;
+        }
+    }
+    if (numHelipads == 0)
+    {
+        return;
+    }
+    ALocatorSet* locators = GetAnimatableObject()->GetLocatorSet();
+    for (int i = 0; i < numHelipads; i++)
+    {
+        ALocator* locator = locators->GetLocator(m_aiHelipadLocators[i]);
+        HelipadPosition helipad;
+        locator->GetTranslate(helipad.m_oPosition);
+        locator->GetForwardX(helipad.m_oFacing);
+        m_aHelipads.Add(helipad);
     }
 }

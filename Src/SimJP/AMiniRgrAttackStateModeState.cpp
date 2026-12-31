@@ -1,6 +1,11 @@
 // AMiniRgrAttackState: the modes of the ranger's helicopter.
 #define TOSHI_STRING_ASSIGN_NOT_INLINED
+#define TOSHI_LSTRING_DTOR_NOT_INLINED
 #include "AMiniRgrAttackState.h"
+#include "PPropertyValue.h"
+#include "AUnitManager.h"
+#include "ALocale.h"
+#include "ADiseaseManager.h"
 #include "AAnimatableObject.h"
 #include "AApplication.h"
 #include "ACamera.h"
@@ -14,17 +19,32 @@
 #include "AUnitHelicopterCommon.h"
 #include "TGUIScreen.h"
 #include "TSystem.h"
+#include "AAnimationState.h"
+#include "AAnimatableObjectType.h"
+#include "AAnimParticleLibrary.h"
+#include "AGameController.h"
+#include "ALocator.h"
+#include "ALocatorSet.h"
+#include "AMissionController.h"
+#include "AParticleSystem.h"
+#include "AUnitBuilding.h"
+#include "TAnimation.h"
+#include "TGFXFileInstanceObject.h"
+#include "TGFXFileObject.h"
+#include "TGUIInterface.h"
+#include "TMath.h"
+#include "TModel.h"
+#include "TNewDelete.h"
 
 extern AApplication g_oTheApp;
+extern const unsigned int g_d0e564[];       // the text IDs of the diseases
 
 void AMiniRgrAttackState::OnActivate()
 {
     AMiniGameState::OnActivate();
-    int screenWidth = AGUISystem::GetGUISystem()->GetScreen()->GetWidth();
-    int hudWidth = m_oModeHud.GetWidth();
-    int screenHeight = AGUISystem::GetGUISystem()->GetScreen()->GetHeight();
-    int hudHeight = m_oModeHud.GetHeight();
-    m_oModeHud.SetPosition(screenWidth - AGUISystem::SCREEN_MARGIN_RIGHT - hudWidth, screenHeight - AGUISystem::SCREEN_MARGIN_BOTTOM - hudHeight);
+    m_oModeHud.SetPosition(
+        AGUISystem::GetGUISystem()->GetScreen()->GetWidth() - AGUISystem::SCREEN_MARGIN_RIGHT - m_oModeHud.GetWidth(),
+        AGUISystem::GetGUISystem()->GetScreen()->GetHeight() - AGUISystem::SCREEN_MARGIN_BOTTOM - m_oModeHud.GetHeight());
     m_oModeHud.f5ae5e0(0.0f);
     m_oStatsHud.f5ae5e0(0.0f);
 }
@@ -393,4 +413,143 @@ void AMiniRgrAttackState::ShowOutOfItemMsg(AUnitHelicopterCommon::ItemType item)
 {
     int message = m_aeOutOfItemMsg[item];
     ShowHintMessage(Toshi::TSystem::GetLocale()->GetTemporary(Toshi::TWString().Format(L"%s %s", Toshi::TSystem::GetLocale()->Get(message).GetLocalisedString().GetString(0), Toshi::TSystem::GetLocale()->Get(0x1461).GetLocalisedString().GetString(0))), -1.0f);
+}
+
+// The settings for the type of the dinosaur, if there are any
+void AMiniRgrAttackState::UpdateMusterTarget(AUnit* unit)
+{
+    if (unit && unit->IsDinosaur())
+    {
+        Toshi::TPCString typeName = static_cast<AUnitDinosaur*>(unit)->GetDinoInfo()->GetTypeName();
+        if (m_oMusterSettings.Get(typeName, m_oMusterSetting))
+        {
+            m_bHasMusterSetting = true;
+        }
+        else
+        {
+            m_bHasMusterSetting = false;
+        }
+    }
+}
+
+// Names the disease of the dinosaur in the sights, and says when no vaccine for it has been found yet.
+void AMiniRgrAttackState::UpdateVaccinateMessage()
+{
+    AUnit* unit = GetShootAimUnit();
+    if (unit != 0 && unit->IsDinosaur() && !unit->IsUnitDead())
+    {
+        Toshi::TLString message;
+        unsigned int disease = static_cast<AUnitDinosaur*>(unit)->GetDisease();
+        if (disease != 0)
+        {
+            bool vaccineFound = AUnitManager::GetUnitManager()->GetDiseaseManager()->IsVaccineFound(static_cast<DISEASE_TYPES>(disease));
+            PPropertyValue diseaseName(Toshi::TSystem::GetLocale()->Get(g_d0e564[disease]));
+            message = ALocale::FormatTags(0x1432, diseaseName,
+                                          vaccineFound ? PPropertyValue(Toshi::TLString()) : PPropertyValue(Toshi::TSystem::GetLocale()->Get(0x1435)));
+        }
+        else
+        {
+            message = Toshi::TSystem::GetLocale()->Get(0x1437);
+        }
+        ShowHintMessage(message, 0.5f);
+    }
+}
+
+AMiniRgrAttackState::~AMiniRgrAttackState()
+{
+    delete m_pRescueCamera;
+    delete m_pStartTransition;
+    delete m_pEndTransition;
+    for (int i = 0; i < NUM_CAMERA_POSITIONS; i++)
+    {
+        for (int j = 0; j < NUM_CAMERA_POSITIONS; j++)
+        {
+            delete m_apTransitions[i][j];
+        }
+    }
+    delete m_pCameraMove;
+    delete m_unk9B4;
+}
+
+// Sets the cameras, the list of the modes and the music up and starts in the first mode that is allowed
+void AMiniRgrAttackState::OnInsertion()
+{
+    AMiniGameState::OnInsertion();
+    AAnimatableObject* object = GetCopter()->GetAnimatableObject();
+    Toshi::TSkeleton* skeleton = object->GetModelInstance()->GetSequence()->GetGFXFile()->GetModel()->GetSkeleton();
+    int sequence = object->GetObjectType()->GetState(static_cast<OBJECT_ANIM_STATES>(ms_oAboveToRescueVisitorAnim.m_iState))
+                       ->GetAnimationID(ms_oAboveToRescueVisitorAnim.m_oName.GetString(0)) - 1;
+    int bone = object->GetLocatorSet()->GetLocator(ms_oRescueAnimLocator)->GetID();
+    Toshi::TMatrix44 transform;
+    skeleton->GetBoneTransform(bone, sequence, 0.0f, transform);
+    transform.RotateY(Toshi::TMath::HALF_PI);
+    m_pRescueCamera->SetFrom(transform);
+    SetProxRange(120.0f);
+    m_oCopterListener.Disconnect();
+    m_oCopterListener.Connect(GetCopter()->GetMiniGameEmitter(), this, OnCopterMiniGameEventHandler, 0);
+    m_pBloodSetting =
+        g_oTheApp.GetRootTask()->GetGameController()->GetParticleSystem()->GetAnimParticleLibrary()->GetSetting("Blood_Impact");
+    SetCurrTargetDrawDist(120.0f);
+    SetOtherTargetDrawDist(120.0f);
+    m_unk9F4 = Toshi::TClass::Find("AUnitAvoidBeacon", &AUnitBuilding::m_sClass);
+    m_unk9F8 = Toshi::TClass::Find("AUnitHatcheryPowerBox", &AVisibleUnit::m_sClass);
+    m_bShowStats = true;
+    m_bShowRadar = true;
+    m_bUnk5A = false;
+    m_unk7B4 = true;
+    m_oModeHud.Init();
+    AGUISystem::GetGUISystem()->AddHudElement(&m_oModeHud);
+    m_oStatsHud.f5b0e00(0.3f);
+    EnableWeaponSelection(static_cast<AShootingUnitComponent::Weapon>(5), true);
+    EnableWeaponSelection(static_cast<AShootingUnitComponent::Weapon>(1), true);
+    m_unk7B3 = 0;
+    Toshi::TGUIInterface* guiInterface = g_oTheApp.GetRootTask()->GetGUISystem()->GetGUIInterface();
+    Toshi::TCStringPool* pool = Toshi::TSystem::GetCStringPool();
+    for (int i = 0; i < NUM_TEXTURES; i++)
+    {
+        m_apTextures[i] = guiInterface->FindTextureSection(pool->Get(m_aoTextureName[i]));
+    }
+    for (int j = 0; j < NUM_MODES; j++)
+    {
+        Mode mode = sm_ceModeOrder[j];
+        if (mode != NUM_MODES)
+        {
+            Toshi::TGUITextureSection* icon = guiInterface->FindTextureSection(pool->Get(m_scaModeTextureName[mode]));
+            m_oModeHud.f5af2d0(mode, Toshi::TSystem::GetLocale()->Get(m_scaModeName[mode]), icon, true, sm_ceModeCommand[mode]);
+        }
+    }
+    m_unk9E0 = m_oRadarHud.f5b5ab0();
+    m_unk9E4 = m_oRadarHud.f5b5ab0();
+    SetScopeCameraAttachPoint(GetOwner(), m_scoScopeLocatorName, true);
+    CheckUpgrades();
+    // The next mode that is allowed, starting with the current one
+    int mode = m_eMode;
+    do
+    {
+        if (m_abModeEnabled[mode])
+        {
+            m_eMode = static_cast<Mode>(mode);
+            break;
+        }
+        mode++;
+        if (mode >= NUM_MODES)
+        {
+            mode = 0;
+        }
+    } while (mode != m_eMode);
+    m_unk78C = m_eMode;
+    SetMode(m_eMode, STATE_USER_DRIVE_VEHICLE, NUM_CAMERA_POSITIONS);
+    UpdateModeHudElement();
+    m_oModeHud.f5afa60(m_eMode);
+    if (!AMissionController::GetInstance()->IsMissionRunning() || !AMissionController::GetInstance()->IsMissionAction(-1))
+    {
+        if (g_oTheApp.GetRootTask()->GetRandom().GetInt(2) == 0)
+        {
+            AMusicManager::GetInstance()->PlayTrack(static_cast<AMusic::MUSICID>(13), 0x80);
+        }
+        else
+        {
+            AMusicManager::GetInstance()->PlayTrack(static_cast<AMusic::MUSICID>(14), 0x80);
+        }
+    }
 }

@@ -56,3 +56,11 @@ bool ADinoPerception::GetClosestWaterHeight(const AUnit& unit, Toshi::TVector3& 
     }
     return false;
 }
+
+unsigned int ADinoPerception::GetHighestUnitUID(const AUnit& unit, bool (__stdcall *filter)(const AUnit&, const AUnit&, const AUnit*, bool&))
+{
+    const APUnitAnalysisCacheData* data = m_oUnitCache.f66a0e0(unit, filter);
+    if (data)
+        return data->m_uiUID;
+    return 0;
+}

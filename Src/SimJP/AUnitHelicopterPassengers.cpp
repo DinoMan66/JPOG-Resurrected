@@ -34,7 +34,7 @@ void AUnitHelicopter::UpdatePassengers() const
 {
     Toshi::TVector3 position = m_pSteer->GetPosition();
     Toshi::TArray<Toshi::TManagedPtr<AUnitProxy> >& passengers = const_cast<AUnitHelicopter*>(this)->m_aoPassengers;
-    for (Toshi::TArray<Toshi::TManagedPtr<AUnitProxy> >::Iterator it = passengers.Begin(); it != passengers.End(); ++it)
+    for (Toshi::TArray<Toshi::TManagedPtr<AUnitProxy> >::Iterator it(passengers); it != passengers.End(); ++it)
     {
         AUnit* unit = (*it).Get() == 0 ? 0 : (*it)->GetUnit();
         if (unit && (unit->GetUnitFlags() & 0x8000))

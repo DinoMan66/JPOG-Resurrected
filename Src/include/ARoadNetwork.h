@@ -22,7 +22,6 @@ class ASimJPTerrain;
 class ASaveData;
 class ARoadNetwork;
 
-extern ARoadNetwork* g_850058;
 
 using Toshi::TClass;
 using Toshi::TObject;
@@ -77,8 +76,8 @@ private:
     /* 0x30 */ Toshi::TArray<ARoadAddonType*> m_apAddonTypes;
 
 private:
-    /* 0x40 */ int m_unk40;
-    /* 0x44 */ int m_unk44;
+    /* 0x40 */ int m_iCurrentSquare;           // where ProcessUnknowns goes on; names: caller (ProcessUnknowns)
+    /* 0x44 */ ARoadPoint* m_pCurrentPoint;    // 0 at the start of a square
 
     static AUnitFactoryUnitType* sm_pRoadUnitType;
 public:

@@ -24,11 +24,6 @@ const TCString& TFileSystem::GetPrefix() const
     return m_oPrefix;
 }
 
-const TCString& TFileSystem::GetName() const
-{
-    return m_oName;
-}
-
 bool TFileSystem::RemoveFile(const TCString& path)
 {
     return true;
@@ -56,12 +51,6 @@ void TFileSystem::SetPrefix(const TCString& prefix)
 }
 
 // ---- TFileManager::TSysPathIter
-TFileManager::TSysPathIter::TSysPathIter(const TCString& path)
-{
-    m_pPath = &path;
-    m_iPosition = -1;
-}
-
 TFileManager::TSysPathIter::TSysPathIter(const TSysPathIter& other)
 {
     m_pPath = other.m_pPath;
@@ -188,10 +177,10 @@ void TFileManager::DestroyFile(TFile* file)
 TFileSystem* TFileManager::FindFileSystem(const TCString& name)
 {
     TFileSystem* fileSystem = FindFileSystem(m_oPrefixedSystems, name);
-    if (fileSystem != 0) {
-        return fileSystem;
+    if (fileSystem == 0) {
+        fileSystem = FindFileSystem(m_oMountedSystems, name);
     }
-    return FindFileSystem(m_oMountedSystems, name);
+    return fileSystem;
 }
 
 } // namespace Toshi

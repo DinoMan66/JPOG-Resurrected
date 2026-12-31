@@ -15,7 +15,7 @@ ADebugCamera::ADebugCamera()
 }
 
 // Only the flags of this camera are set again; nothing is taken over from the other one
-ADebugCamera& ADebugCamera::operator=(const ACamera& other)
+const ACamera& ADebugCamera::operator=(const ACamera& other)
 {
     SetCameraFlags();
     return *this;

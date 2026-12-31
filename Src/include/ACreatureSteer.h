@@ -125,8 +125,10 @@ private:
     /* 0x30 */ float m_fFieldWeight;
     /* 0x34 */ float m_fTurnSpeedDampener;
     /* 0x38 */ float m_fNHRMin;
-    /* 0x3C */ unsigned char m_unk3C[4];
+    /* 0x3C */ float m_fPushTime;                       // name: function (Imp_Command_SetPushed)
     /* 0x40 */ Toshi::TNodeList<APathElement> m_oPath;
+    bool BresCheckConnected(int fromX, int fromZ, int toX, int toZ);
+
     /* 0x50 */ unsigned int m_uiLevel;
     /* 0x54 */ int m_unk54;
     /* 0x58 */ Toshi::TVector3 m_oPreviousPosition;
@@ -237,11 +239,19 @@ private:
 private:
     bool GetFlockImpulses(Toshi::TVector3&);
 
+public:
+    void ObjectObstructedPush(unsigned char& obstructed, unsigned char sides, Toshi::TVector2& push);
+
 private:
+    void HardAvoidWorldAsSphere(ASteerManager& steerManager, float radius);
+    void HardAvoidWorld(ASteerManager& steerManager, float deltaTime);
     void HardAvoidSphereSphere(float, ASteer&, float);
 
 private:
     void HardAvoidSphereCapsule(float, ASteer&, float, float);
+
+private:
+    bool IsPathObstructed(ASteerManager& manager, unsigned int startX, unsigned int startZ, unsigned int endX, unsigned int endZ, int& lastX, int& lastZ);
 };
 
 #endif

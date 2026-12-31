@@ -245,13 +245,7 @@ bool AFSMParser::ParseTransition()
         {
             return false;
         }
-        if (PeekToken(s_sOpenBrace))
-        {
-            // no comparison: the result has to be true
-            transition->m_pCompare = &AParam::operator==;
-            transition->m_oValue = true;
-        }
-        else
+        if (!PeekToken(s_sOpenBrace))
         {
             if (PeekToken(s_sEqual) == true)
             {
@@ -291,6 +285,12 @@ bool AFSMParser::ParseTransition()
             {
                 return false;
             }
+        }
+        else
+        {
+            // no comparison: the result has to be true
+            transition->m_pCompare = &AParam::operator==;
+            transition->m_oValue = true;
         }
     }
     if (!GetToken(s_sOpenBrace, false))

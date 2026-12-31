@@ -12,6 +12,8 @@
 extern AWallManager* g_8500a8;
 #include "AUnitDinosaur.h"
 #include "AUnitTerritory.h"
+#include "ABehavoirSimLOD.h"
+#include "ASaveData.h"
 #include "AUnitTraits.h"
 
 // Per unit type (by unit flag ID), a 40-bit mask of the unit types it plays with / prefers as prey,
@@ -1314,12 +1316,12 @@ AParam AActiveUnit::SetInterpolation(const AParams& params)
     if (params.GetParam(0).GetBool() != true)
     {
         m_iSteerEffect = 0;
-        m_pSteer->StopSteeringEffect();
+        GetSteerPointer()->StopSteeringEffect();
     }
     else
     {
         m_iSteerEffect = 6;
-        m_pSteer->StartSteeringEffect();
+        GetSteerPointer()->StartSteeringEffect();
     }
     return AParam(true);
 }
@@ -1483,13 +1485,65 @@ bool AActiveUnit::IsHumanUnitCompare(const AUnit& unit, const AUnit& other, cons
     return false;
 }
 
-bool AActiveUnit::IsHurt() const
+inline bool AActiveUnit::IsHurt() const
 {
     if ((m_uiActiveFlags & 0x100) != 0)
     {
         return true;
     }
     return false;
+}
+
+static const Toshi::TCString s_sHurtAnim0("rcl");    // name: guess (SetHurt's first anim param)
+static const Toshi::TCString s_sHurtAnim1("lt");     // name: guess (SetHurt's second anim param)
+
+AParam AActiveUnit::SetHurt(const AParams& params)
+{
+    if (params.GetParam(0).GetBool() == false)
+    {
+        m_uiActiveFlags &= ~0x100;
+        return AParam(true);
+    }
+    if (IsUnitDead() == true || IsLatchedOn() == true)
+    {
+        m_uiActiveFlags &= ~0x100;
+        return AParam(false);
+    }
+    if (m_pAnimatableObject->IsAutoMovementBlendOn() == false || m_pAnimatableObject->IsStationaryLockActive() == true)
+    {
+        return AParam(false);
+    }
+    if (m_pAnimatableObject->IsAnimStatePlaying(static_cast<OBJECT_ANIM_STATES>(0x30), false) == false)
+    {
+        AParams anim;
+        anim.SetNumParams(3);
+        anim.SetParam(0, AParam(s_sHurtAnim0));
+        anim.SetParam(1, AParam(s_sHurtAnim1));
+        anim.SetParam(2, AParam(false));
+        PlayAnim(anim);
+    }
+    if (IsMachineLocked() == true)
+    {
+        return AParam(false);
+    }
+    if (IsHurt() == true)
+    {
+        return AParam(true);
+    }
+    bool beacon = true;
+    if (params.NumParams() == 3)
+    {
+        beacon = params.GetParam(2).GetBool();
+    }
+    if (beacon == true)
+    {
+        Toshi::TVector3 position = m_pSteer->GetPosition();
+        position.y += 1.0f;
+        AUnit* unit = m_pUnitManager->CreateUnit("ainvbeac", position, Toshi::TVector3::VEC_POSX);
+        unit->SetSize(0.05f);
+    }
+    m_uiActiveFlags |= 0x100;
+    return AParam(true);
 }
 
 bool AActiveUnit::HasMusterTarget() const
@@ -1652,13 +1706,9 @@ bool AActiveUnit::IsPreferredPrey(unsigned short type) const
 
 AParam AActiveUnit::IsFacingTarget(const AParams& params)
 {
-    Toshi::TVector3 position;
-    Toshi::TVector3 facing;
-    m_pSteer->GetPosition(position);
-    Toshi::TVector3 direction = m_oTargetPosition - position;
+    Toshi::TVector3 direction = m_oTargetPosition - m_pSteer->GetPosition();
     direction.Normalise();
-    m_pSteer->GetFacingDir(facing);
-    float cosine = Toshi::TVector3::DotProduct(facing, direction);
+    float cosine = Toshi::TVector3::DotProduct(m_pSteer->GetFacingDir(), direction);
     return AParam(cosine >= 0.7f ? true : false);
 }
 
@@ -1725,3 +1775,155 @@ AParam AActiveUnit::SeekTarget(const AParams& params)
     }
     return AParam(false);
 }
+
+bool AActiveUnit::Serialise(ASaveData& data)
+{
+    if (m_pDriveManager)
+    {
+        m_pDriveManager->Serialise(data);
+    }
+    if (m_ucDrive == ADrivesEnumeration::DRIVE_COMMUNICATE || m_ucDrive == ADrivesEnumeration::DRIVE_DIRECTIVE || m_ucDrive == ADrivesEnumeration::DRIVE_COMMAND)
+    {
+        m_ucDrive = ADrivesEnumeration::DRIVE_IDLE;
+    }
+    data.PutValue("PrimaryDrive", m_ucDrive);
+    data.StartSubSection("Vars");
+    for (int i = 0; i < 13; i++)
+    {
+        data.PutValue(m_szVarNames[i], m_afVar[i]);
+    }
+    data.EndSubSection("Vars");
+    data.StartSubSection("DriveRates");
+    for (int j = 0; j < 7; j++)
+    {
+        data.PutValue(g_83db88[j], m_afDriveRate[j]);
+    }
+    data.EndSubSection("DriveRates");
+    unsigned short flags = static_cast<unsigned short>(m_uiActiveFlags & 0x3024);
+    data.PutValue("RTFlags", flags);
+    {
+        Toshi::TCString anim;
+        bool dead = false;
+        if (IsUnitDead() == true)
+        {
+            dead = m_pAnimatableObject->GetLastLockedPose(anim);
+        }
+        data.PutValue("IsDead", dead);
+        if (dead == true)
+        {
+            data.PutValue("Anim", anim);
+        }
+    }
+    data.PutValue("HackCountDownTime", m_unk20C);
+    int lod = m_eSimLOD;
+    data.PutValue("SimLOD", lod);
+    SerialiseSteeringObject(data);
+    if (m_pPerception)
+    {
+        m_pPerception->Serialise(data);
+    }
+    if (m_pTerritory)
+    {
+        m_pTerritory->Serialise(data);
+    }
+    return true;
+}
+
+bool AActiveUnit::Deserialise(ASaveData& data)
+{
+    if (m_pDriveManager)
+    {
+        m_pDriveManager->Deserialise(data);
+    }
+    data.GetValue("PrimaryDrive", m_ucDrive);
+    data.StartSubSection("Vars");
+    // The last of the variables came with version 1
+    if (data.GetClassVersionMinor(m_sClass) > 0)
+    {
+        for (int i = 0; i < 13; i++)
+        {
+            data.GetValue(m_szVarNames[i], m_afVar[i]);
+        }
+    }
+    else
+    {
+        for (int i = 0; i < 12; i++)
+        {
+            data.GetValue(m_szVarNames[i], m_afVar[i]);
+        }
+        m_afVar[12] = 1.0f;
+    }
+    data.EndSubSection("Vars");
+    data.StartSubSection("DriveRates");
+    for (int j = 0; j < 7; j++)
+    {
+        data.GetValue(g_83db88[j], m_afDriveRate[j]);
+    }
+    data.EndSubSection("DriveRates");
+    if (data.GetClassVersionMinor(m_sClass) < 1)
+    {
+        unsigned short flags;
+        data.GetValue("RTFlags16", flags);
+        m_uiActiveFlags = flags;
+    }
+    else
+    {
+        data.GetValue("RTFlags", m_uiActiveFlags);
+    }
+    {
+        Toshi::TCString anim;
+        Toshi::TCString name;
+        bool dead;
+        data.GetValue("IsDead", dead);
+        // A dead unit lies in the last pose of its death animation again
+        if (dead == true)
+        {
+            data.GetValue("Anim", anim);
+            m_ucDrive = ADrivesEnumeration::DRIVE_DEAD;
+            OBJECT_ANIM_STATES state;
+            unsigned int id;
+            if (m_pAnimatableObject->FindAnimation(anim, state, id) == true && m_pAnimatableObject->GetAnimName(state, id, name) == true)
+            {
+                m_pAnimatableObject->SetAutoMovementBlending(false);
+                AAnimationRef* animation = const_cast<AAnimationRef*>(m_pAnimatableObject->PlayAnimExplicitInstant(
+                    state, id, AAnimationRef::DEFAULT_ANIM_WEIGHT, AAnimationRef::DEFAULT_ANIM_SPEED, AAnimationRef::DEFAULT_ANIM_LOOP,
+                    AAnimationRef::DEFAULT_NOTIFY_MODE, AAnimationRef::DEFAULT_ANIM_PRIORITY, AAnimationRef::DEFAULT_ANIM_BLENDIN_DURATION,
+                    AAnimationRef::DEFAULT_ANIM_BLENDOUT_DURATION, AAnimationRef::DEFAULT_ANIM_START, AAnimationRef::DEFAULT_ANIM_END, false));
+                if (animation)
+                {
+                    m_pAnimatableObject->SetAutoLinkOff(state, name, true);
+                    m_pAnimatableObject->SetAnimParamsDirect(animation, 1.0f, 1.0f, m_pAnimatableObject->GetAnimLength(animation));
+                    m_pAnimatableObject->SetLockLastPose(state, name, true);
+                    m_uiActiveFlags |= 1;
+                }
+            }
+        }
+    }
+    data.GetValue("HackCountDownTime", m_unk20C);
+    int lod;
+    data.GetValue("SimLOD", lod);
+    m_eSimLOD = static_cast<AUnitLOD>(lod);
+    if (data.GetClassVersionMinor(m_sClass) < 2)
+    {
+        Toshi::TVector3 position;
+        Toshi::TVector3 direction;
+        data.GetValue("Pos", position);
+        data.GetValue("Dir", direction);
+        InitialiseUnit(position, direction);
+    }
+    else
+    {
+        DeserialiseSteeringObject(data);
+        SetCreatureSteerTraits();
+    }
+    if (m_pPerception)
+    {
+        m_pPerception->Deserialise(data);
+    }
+    if (m_pTerritory)
+    {
+        m_pTerritory->Deserialise(data);
+    }
+    return true;
+}
+

@@ -1,7 +1,7 @@
 // Z:\Toshi\Source\TTerrain\TTerrainInterface.cpp - the terrain: owns the height field and the
 // section array, hands out strata/shadow buffers to active sections, creates decals.
 // Not written yet: the constructor, destructor and Destroy, section activation and culling,
-// GetSectionSetSphere, GetLODHeight, the buffer computations.
+// GetLODHeight, the buffer computations.
 #define TTERRAININTERFACE_EXPORTS
 #include "TTerrainInterface.h"
 #include "TTerrainShader.h"
@@ -15,15 +15,100 @@ TOSHI_DEFINE_CLASS(TTerrainInterface, TObject)
 TTerrainInterface* TTerrainInterface::ms_pTerrainInterface;
 unsigned int TTerrainInterface::s_ui32TStamp;
 TTerrainVertexCache TTerrainInterface::s_oTTerrainVertexCache[TTerrainInterface::VERTEX_CACHE_SIZE];
-TTerrainInterface::TERRAINLOD TTerrainInterface::sm_eLOD;
+TTerrainInterface::TERRAINLOD TTerrainInterface::sm_eLOD = TTerrainInterface::TERRAINLOD(2);
+float TTerrainInterface::sm_fLowLODDist = 120.0f;
+float TTerrainInterface::sm_fLev2LODDist = 70.0f;
+float TTerrainInterface::sm_fLev1LODDist = 40.0f;
+float TTerrainInterface::sm_fLowMountLODDist = 100000000.0f;
+float TTerrainInterface::sm_fLev2MountLODDist = 150.0f;
+float TTerrainInterface::sm_fLev1MountLODDist = 100.0f;
+float TTerrainInterface::sm_fMountainBounds = 4.0f;
+float TTerrainInterface::sm_fWaterHeight = 2.1f;
+float TTerrainInterface::sm_fLowLODHeightChange = 2.0f;
 
-static int s_iNumThrashedStrata;                                          // 0x10012524
-static int s_iNumThrashedShadow;                                          // 0x10012528
+extern int s_iNumThrashedStrata;                                          // 0x10012524
+extern int s_iNumThrashedShadow;                                          // 0x10012528
 
 void TTerrainInterface::DiscardSectionList(TQList<TTerrainSectionSetElem>& list)
 {
     while (!list.IsEmpty())
         m_oFreeSetElems.InsertTail(list.RemoveHead());
+}
+
+// Lists the sections under the rectangle that a sphere covers on the ground. It is as wide as the sphere and, along the
+// direction of the light, as long as the sphere's shadow; behind the centre it ends at the sphere.
+void TTerrainInterface::GetSectionSetSphere(TVector3& centre, float radius, TVector3& lightDirection, TVector2& forward,
+                                            TQList<TTerrainSectionSetElem>& list)
+{
+    float slope = lightDirection.y;
+    if (slope < 0.0f)
+        slope = -slope;
+    float scale = (radius + radius) / slope;
+    TVector2 shadow(lightDirection.x * scale, lightDirection.z * scale);
+    TVector2 back(forward.x * -radius, forward.y * -radius);
+    TVector2 side(forward.y * radius, forward.x * -radius);
+    TVector2 corner1(centre.x, centre.z);
+    TVector2 corner2(centre.x, centre.z);
+    TVector2 corner3(centre.x, centre.z);
+    TVector2 corner4(centre.x, centre.z);
+    corner1.Add(shadow - side);
+    corner2.Add(shadow + side);
+    corner3.Add(back - side);
+    corner4.Add(back + side);
+
+    float minX = TMath::Min(corner1.x, corner2.x);
+    minX = TMath::Min(minX, corner3.x);
+    minX = TMath::Min(minX, corner4.x);
+    float maxX = TMath::Max(corner1.x, corner2.x);
+    maxX = TMath::Max(maxX, corner3.x);
+    maxX = TMath::Max(maxX, corner4.x);
+    float minZ = TMath::Min(corner1.y, corner2.y);
+    minZ = TMath::Min(minZ, corner3.y);
+    minZ = TMath::Min(minZ, corner4.y);
+    float maxZ = TMath::Max(corner1.y, corner2.y);
+    maxZ = TMath::Max(maxZ, corner3.y);
+    maxZ = TMath::Max(maxZ, corner4.y);
+
+    int startX = TMath::FloorToInt(minX * 0.0625f);
+    int startZ = TMath::FloorToInt(minZ * 0.0625f);
+    int endX = TMath::CeilToInt(maxX * 0.0625f);
+    int endZ = TMath::CeilToInt(maxZ * 0.0625f);
+    if (startX < 0)
+        startX = 0;
+    if (startX >= m_pHeightField->GetFieldSectionsX())
+        startX = m_pHeightField->GetFieldSectionsX() - 1;
+    if (endX < 0)
+        endX = 0;
+    if (endX >= m_pHeightField->GetFieldSectionsX())
+        endX = m_pHeightField->GetFieldSectionsX() - 1;
+    if (startZ < 0)
+        startZ = 0;
+    if (startZ >= m_pHeightField->GetFieldSectionsZ())
+        startZ = m_pHeightField->GetFieldSectionsZ() - 1;
+    if (endZ < 0)
+        endZ = 0;
+    if (endZ >= m_pHeightField->GetFieldSectionsZ())
+        endZ = m_pHeightField->GetFieldSectionsZ() - 1;
+
+    for (int z = startZ; z < endZ; z++)
+    {
+        for (int x = startX; x < endX; x++)
+        {
+            TTerrainSection* pSection = GetSection(x, z);
+            if (pSection)
+            {
+                TTerrainSectionSetElem* pElem = m_oFreeSetElems.RemoveHead();
+                if (!pElem)
+                    pElem = new TTerrainSectionSetElem;
+                if (pElem)
+                {
+                    pElem->m_pSection = pSection;
+                    pElem->m_unk08 = 1.0f;
+                    list.InsertTail(pElem);
+                }
+            }
+        }
+    }
 }
 
 TTerrainSection* TTerrainInterface::ActivateTerrainSection(TTerrainSection* pSection, TVector3* pPos)
@@ -38,12 +123,12 @@ TTerrainSection* TTerrainInterface::ActivateTerrainSection(TTerrainSection* pSec
 TTerrainSection* TTerrainInterface::ActivateTempSection(TVector3* pPos)
 {
     TTerrainSection* pSection;
-    if (!m_unkA0[0].IsEmpty())
-        pSection = m_unkA0[0].Head();
-    else if (!m_unkA0[1].IsEmpty())
-        pSection = m_unkA0[1].Head();
-    else if (!m_unkA0[2].IsEmpty())
-        pSection = m_unkA0[2].Head();
+    if (!m_unkA0.IsEmpty())
+        pSection = m_unkA0.Head();
+    else if (!m_unkA8.IsEmpty())
+        pSection = m_unkA8.Head();
+    else if (!m_unkB0.IsEmpty())
+        pSection = m_unkB0.Head();
     else
         return 0;
 
@@ -82,7 +167,7 @@ void TTerrainInterface::DeactivateTerrainSectionShadow(TTerrainSection* pSection
     if (pBuffer)
     {
         pBuffer->Remove();
-        pBuffer->m_unk0A = 0xFF;
+        pBuffer->m_ucLOD = 0xFF;
         pSection->SetShadowBuffer(0);
         m_oFreeShadowBuffers.InsertHead(pBuffer);
         m_iNumUsedShadow--;
@@ -95,7 +180,7 @@ void TTerrainInterface::DeactivateTerrainSectionStrata(TTerrainSection* pSection
     if (pBuffer)
     {
         pBuffer->Remove();
-        pBuffer->m_unk0A = 0xFF;
+        pBuffer->m_ucLOD = 0xFF;
         pSection->SetStrataBuffer(0);
         m_oFreeStrataBuffers.InsertHead(pBuffer);
         m_iNumUsedStrata--;
@@ -329,5 +414,35 @@ void TTerrainInterface::ComputeAuxBuffer(unsigned int x, unsigned int z)
 }
 
 TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(TTerrainInterface)
+
+// No strata: every sample of the 17x17 block is 0
+void TTerrainInterface::ComputeStrataBuffer(TStrataFieldBuffer& buffer, unsigned int sectionX, unsigned int sectionZ,
+                                            unsigned int, unsigned int)
+{
+    unsigned int startX = sectionX * 16;
+    unsigned int startZ = sectionZ * 16;
+    int index = 0;
+    unsigned int endZ = startZ + 17;
+    for (unsigned int z = startZ; z < endZ; z++)
+    {
+        unsigned int endX = startX + 17;
+        for (unsigned int x = startX; x < endX; x++)
+            buffer.m_aucStrata[index++] = 0;
+    }
+}
+
+void TTerrainInterface::OutputIndex(TTPatchStrip* pStrips, unsigned int& numStrips, TTerrainSection* pSection,
+                                    unsigned char a, unsigned char b, unsigned char c, unsigned char d,
+                                    unsigned char e, unsigned char f, unsigned char g)
+{
+    pStrips[numStrips].m_aucUnk00[0] = a;
+    pStrips[numStrips].m_aucUnk00[1] = b;
+    pStrips[numStrips].m_aucUnk00[2] = c;
+    pStrips[numStrips].m_aucUnk00[3] = d;
+    pStrips[numStrips].m_aucUnk00[4] = e;
+    pStrips[numStrips].m_aucUnk00[5] = f;
+    pStrips[numStrips].m_aucUnk00[6] = g;
+    numStrips++;
+}
 
 } // namespace Toshi

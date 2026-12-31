@@ -10,12 +10,235 @@ Tick with `- [x] ... -> MATCH (round N)` or `- [x] ... -> parked in OPEN_WALLS.m
 week, then delete them.
 
 ## Open
+- [ ] Left of the 39 SimJP functions without a sign of `-Op` (32 matched in rounds 1022-1029, one waits for -Op) | one attempt left for each except the first; two bodies are
+  in `Notes\NEAR_SHAPES.md`; test further ideas as shapes first (`Tools\shapecmp.py`):
+  AWallLayingState::ProcessCommand 0x16b050: both attempts used, ONE jump differs: the road test (+0x4f2) jumps to the `return true` of the building test, ours
+  to an identical one further down. Not tried: both tests in one condition (`IsBuildingFlag(flags) || IsRoadFlag(flags) == true`). (Attempts are unlimited in mismatch sessions.)
+  APathLayingState::ProcessCommand 0x157410: structure solved by `switch (m_usFlags & 0xA)`; left: the original keeps playerInfo in edi and spills camera and
+  roadNetwork, ours keeps all three in registers. Tried without effect: declarations at the top, a helper for the "single piece" test, `== 0`, `== true`.
+  AFloraPlacementState::PlaceFlora 0x136ec0: left: at the two Clip calls the original reads the field size before the address of the value, ours after it.
+  Tried: size in a local (int and float), helpers on the vector, references.
+  APlayerInfo::APlayerInfo 0x1d5d20: 4 instructions, the first `colour = g_8c5908` is copied strictly one member at a time. Tried: user-defined copy, Set, members, loop,
+  helpers by value and by reference. In the permuter list.
+  AMusicManager::LoadMusicConfig 0x28b6a0: `it->GetName().GetName() == musicName`, `reader.Load(...) == false`; left: TPCString destructors out of line, one xor.
+  AUnitSelection::GenerateCallouts 0x126fc0: `!it->IsDying() && it->IsAesthetics() && (it->IsDinosaur() || it->IsVisitor())` with `Iterator(units.End())`; left: the
+  order of the colour's fmul, the TLString destructor out of line, the direction of the last branch.
+- [ ] AWallUnitNode::GetHealthRatio 0x1e2b50 | mismatch session | probably GetUnitAttribute's name and section are swapped in our call: the original's order is
+  `GetUnitAttribute(health, AUnitTraits::GetTraitString(0), "Traits")`.
+- [ ] The last functions of Stage 1 (rounds 1018-1021), written, both attempts used; share of the instructions that agree in brackets | leads for the mismatch sessions
+  - TSkinShaderHAL::Flush 0x1b60 (0.98): only stack slots: the original has the low end's fogStart / fogEnd at the end of the frame (0x38), ours at the start.
+  - TGrassShaderHAL::Flush 0x11f50 (0.97): the fog vector (its z and w are stored before the division), order of three reads of the fog colour.
+  - AParticleSystem::DestroyMeshes 0x2d40c0 (0.97), CreateMeshes 0x2d2ad0 (0.88: other slots for the count of the kind) | AParticleSystemEffects.cpp
+  - CalcBlendArea 0x6ac0 (0.96): ours works out &m_ausBlendXStart[i] once for the store and for the Max / Min reference, the original twice.
+  - ~AMiniGameState 0x1447d0 (0.96): `delete[]` of the target pool is a loop in the original, ours calls the vector deleting destructor.
+  - CreateMountain 0x4b80 (0.94), TGrassShaderHAL::Render 0x12d70 (0.91), RenderToTexture 0x5e30 (0.89), Tesselate 0x3fb0 (0.89), InitSkyMesh 0xcad0 (0.88),
+    LevelSquareRegion 0x4020 (0.87), LevelCircleRegion 0x37b0 (0.86), IsSafeToLevelSquareRegion 0x192a0 (0.84), AddHills 0x13a70 (0.82),
+    ComputeHeightStream 0x13f20 (0.80), CreateTerrain 0x5690 (0.72), AddDeepOcean 0x111a0 (0.72).
+  - AUnitTornado::Imp_UpdateControl 0x264a0 (0.79): the list loops compare with `Iterator(list.End())` (leftover stores of the end pointer): not tried yet.
+  - ALocale::FormatTags 0x11b890: block order: the `switch (numParts)` of round 1020 gives the order of the tag blocks, `while ((pos = ...) != -1)` of 1021 the loop; not built together.
+    Besides, the original adds `values` from memory to `index * 8 - 0x188`, ours loads it first.
+- [x] TGenericEmitter::TGenericEmitter(void*) 0xb2b0 (TKernelInterface) | Src\include\TObject.h | protected in the original (`IAE`), public in ours; the code is the same. Put an access label around it in the next round with header changes. -> MATCH (round 1023)
+- [ ] What is left of Stage 1 without a sign of -Op (third session of 2026-12-30, disassembly read) | all files
+  - ~AMiniGameState (0x1447d0): order seen in the disassembly: m_oTargets and m_oFreeTargets are emptied first, then the members. Missing in our header:
+    the emitter and the listener at the end, a TManagedPtr at 0x748, a virtual destructor of the target class (8 bytes: vtable, TManagedPtr), m_pOwner (0x68)
+    and m_pShootAim (0x1BC) as TManagedPtr<AUnitProxy>, a TLString at 0x88 (destructor 0x54bd80), and the inline destructors of the three hud elements at
+    0x2F4, 0x364 and 0x384 that call the base one (0x5ae800).
+  - AParticleSystem::CreateMeshes / DestroyMeshes: a switch over 24 particle classes. Sizes for the kinds 0-23: a4, fc, 90, 164, f0, b8, 114, b8, d0, e4, 58,
+    ec, bc, 6c, 8c, 70, 24, 60, 7c, 78, ac, d4, d0, d8; materials 0,1,1,1,0,3,2,d,d,d,d,0,a,5,8,5,6,6,6,6,0,d,9,a. The classes have to be declared first.
+  - AMiniGameState.h is used by more than 110 files: a round with ~AMiniGameState is a big one.
+  - ATCString `char& operator[](int)` (TKernelInterface, 16 bytes): stores m_pBuffer into itself; the source is unknown.
+  - TTerrainMaterialHAL::PreRender (0xe450): deferred by the user, see DEFERRED_DECISIONS.md D.
+  - 21 DLL functions that were wrongly set aside for a sign of -Op (the DLLs were built without it):
+    SimJPTerrain: ASimJPHeightField LevelCircleRegion 0x37b0, LevelSquareRegion 0x4020, CreateMountain 0x4b80, CreateTerrain 0x5690, CalcBlendArea 0x6ac0;
+      ASimJPHeightFieldGeneration AddDeepOcean 0x111a0, CreateRivers 0x122f0, AddHills 0x13a70; ASimJPTerrain::IsSafeToLevelSquareRegion 0x192a0
+    TTerrainInterface: TTerrainDecalSection::Tesselate 0x3fb0
+    Units: AUnitBalloon::Imp_UpdateAesthetics 0xde60, AUnitTornado Imp_UpdateControl 0x264a0 and CheckForUnitsInRange 0x272f0
+    TTerrainShaderD3D: TTerrainShaderHAL RenderToTexture 0x5e30, LoadVolumeTextures 0x8d30, InitSkyMesh 0xcad0; TGrassShaderHAL Flush 0x11f50 and
+      Render 0x12d70; TGrassMeshHAL::ComputeHeightStream 0x13f20
+    TSkinShaderD3D: TSkinShaderHAL Flush 0x1b60, Render 0x2570 (8,912 bytes; look for hand-written SSE before writing it)
+- [ ] ARenderer::CheckScreenCapture: m_iScreenCaptureState has the values 0 to 4 (3 = ready, 4 = failed), so the empty cases are 0, 3 and 4.
+- [ ] AParam::operator<, <=, >, >= | SimJP 0x260110, 0x2601b0, 0x2602c0, 0x2603d0 | SimJP/AParam.cpp | their two attempts are used up, three are filed limited
+  - operator== and != match since rounds 1010 / 1011 as a `switch` on m_eType instead of a chain of ifs. The other four still have the chain: very likely the
+    same fix. Ask the user for one more attempt each.
+- [ ] Two-case switches with `je; je; <end>` | CheckScreenCapture, PGUIDiscMenuDialog::UpdatePosition, RequestTargetPosition, PGUISliderBar::PackComponents / UpdateKnob,
+  ATriggerPlaceState::SetHUDMessage | one attempt left each | the original switch has more, empty cases (MATCHING_NOTES, rounds 1010-1011): find the enum's values.
+- [ ] TProfiler's comparison (TKernelInterface 0x22300) | only the block of the own-time case stands elsewhere (6 instructions).
+- [ ] Unsigned counters: `x > x + 1` is removed by our compiler, not by the original (UpdateTimeStamp 1 attempt left, NewVisitID, TickLODCounter); five spellings excluded.
+- [ ] Leads from the rounds 1006-1009 (disassembly read, not written or parked) | all files
+  - AUnitFactory::LoadCollisionGeom (0x9b6d0): an unused static "Geom_Max"; the helpers at 0x99b70 and 0x998e0 have no names yet.
+  - ACreatureSteer::Imp_Create(ASteer&, int) (0x23d3c0): the members 0x58-0x9B are one struct of 0x44 bytes that is copied whole.
+  - ACreatureSteer::GetFlockImpulses (0x23bfb0), ASafariSteer::CreateGarageColliders (0x241bf0): readable, but constants are added at run time (-Op?).
+  - ~AMiniRgrAttackState: 8 elements of 0x14 bytes from 0x8C on (AModeHudElement, vtable 0xd190c0, base destructor 0x5ae800).
+  - ~AWallManager (0x1e3f10): real members needed for 0x28-0x58 (three TCStrings at 0x3C), lists at 0x59C / 0x5AC / 0x5D8; the array elements have a destructor (0x5e2580).
+  - AToshiAnimationSystem::UpdateAttachments (0x25b6c0): TransformExists and Transform inline in AAttachedTransform; TScheduler +0x30 is a frame counter.
+  - ACommonBuildingData::Initialise calls ~PPropertyName out of line (0x4ef870): PPropertyName.h needs a NOT_INLINED macro like TLString.h.
+  - ~ARenderer (0x77320) calls ~TPriList<AGUIRenderObject> out of line (0x479510): the same kind of macro in TPriList.h.
+  - ADinoAnalyserComponent::IsDinosaurVisible (0x1bc3b0): a tree visitor (vtable 0xd2be40: planes, bool) given to a resource's RecurseTree-like slot 5.
+  - AMiniSafariState::ProcessCommand: the original tests `state == 7` twice in case 0x18; no honest spelling found.
+  - AVisBalloonComponent::Deserialise: m_pCurrentWaypoint is probably an Iterator. AResearchManager::OnCreate: one more GetRootTask() call after Load.
+  - ADNAModificationDialog constructor (0x170ee0), AParticleSystem::GetMesh (0x2d21c0), ARootTask::LoadGameController, APhotoAlbum::Deserialise,
+    AApplication::OnCreate, ASky::LoadTextures: readable, not started.
+- [ ] Leads from the rounds 1001-1004 (disassembly read, not written) | all files
+  - AUnitBehaviour: the members from 0x38 are one object (ForceBehaviour adds 0x38 first and 0x150 for the free list): a stack class with the 16
+    calls, the used list (0x140) and the free list (0x150), whose inline Clear appends the one to the other. SetBehaviour, PushCall and PopCall use it too.
+  - ARootStateController constructor stores its static pointer before the vtable: that store belongs to a base class (a singleton base).
+  - AMiniRgrAttackState::SetMode (0x1512e0): only the order of the last `if` differs; SetStateWithCameraMove stands first (`position != m_eCameraPosition`).
+  - TGUITextureAnimationBlock::Load (0x2c210): the original calls the token test at 0x2d7b0 out of line, ours has it inline everywhere.
+  - Not written yet, no sign of -Op: ActivateTerrainSection (TTerrainInterface 0x9900), TSkinShaderHAL::Flush (0x1b60), TGrassShaderHAL Flush and
+    CreateMeshType1, TSkeleton::Create (0x5930), AApplication::OnCreate (0x846c0, readable), ASky::LoadTextures (0x11fad0),
+    AMiniRgrAttackState::OnInsertion, AFrontEndScenarioState::OnInsertion, DestroyAllModels.
+  - About 60 near misses differ only in where the body of an `if (x == constant)` or an early `return` stands (`jne; body` in the original, a block
+    at the end in ours), also in the DLLs. Guard and nested forms were compiled for most of them: probably the compiler build.
+- [ ] 31 small unwritten functions hidden by wrong sizes | all files | round 996 wrote 17 of them (the shaders, GetStaticWidgetInfo, the particle
+  libraries, AMoviePlayer, SetWidgetLabel, Deallocate, TTerrainMeshHAL::Render, RefreshHints, ActivateCheat, OnSlider, AttemptOptionSet moved
+  to WAITING_FOR_OP). Left: the ??_F closures and copy constructors/operator= (compiler-generated), GetCurrentThought (-Op sign),
+  UpdateExplodeState / Imp_UpdateTargets / InitUnitForFling (switches, larger than the size shows), the rest need unknown classes
+  - The size in function_tracker.csv runs to the next exported name. These look large there (up to 375,632 bytes), so next.py puts them last or takes them
+    for -Op. The number is their real size (code reached from the entry point), found on 2026-12-26:
+    TSpriteShaderD3D.dll 0x39c0 3 bytes ?GetShader@TSpriteShaderOrderTable@Toshi@@QAEPAVTSpriteShaderHAL@2@XZ
+    TSkinShaderD3D.dll 0x5f60 4 bytes ?GetRenderer@TSkinShaderHAL@Toshi@@QBEPAVTRenderD3DInterface@2@XZ
+    TSysShaderD3D.dll 0x3340 4 bytes ?GetRenderer@TSysShaderHAL@Toshi@@QBEPAVTRenderD3DInterface@2@XZ
+    TTerrainShaderD3D.dll 0x15a80 4 bytes ?GetRenderer@TGrassShaderHAL@Toshi@@QBEPAVTRenderD3DInterface@2@XZ
+    TTerrainShaderD3D.dll 0x16c90 5 bytes ?CreateMaterial@TWaterShaderHAL@Toshi@@UAEPAVTWaterMaterial@2@PBD@Z
+    TGuiInterface.dll 0xf9a0 6 bytes ?GetStaticWidgetInfo@TGUIScreen@Toshi@@SGPBVTGUIWidgetInfo@2@XZ
+    SimJP.exe 0x2a2b30 12 bytes ??_FAMission@@QAEXXZ
+    SimJP.exe 0xa3150 13 bytes ??0AUnitCreationEvent@AUnitManager@@QAE@ABV01@@Z
+    SimJP.exe 0x8a2f0 14 bytes ??_FAFrontEndSplashState@@QAEXXZ
+    SimJP.exe 0x2c35f0 16 bytes ??1AShellParticles@@UAE@XZ
+    SimJP.exe 0x2a2600 19 bytes ??4AMissionFnPtrWrapper@@QAEAAU0@ABU0@@Z
+    SimJP.exe 0x2cd4e0 19 bytes ??0AAnimParticleLibrary@@QAE@XZ
+    SimJP.exe 0x2d74b0 31 bytes ??0AMoviePlayer@Toshi@@QAE@XZ
+    TTerrainShaderD3D.dll 0x144b0 32 bytes ?Deallocate@TGrassMeshHAL@Toshi@@MAEXXZ
+    SimJP.exe 0xd2be0 32 bytes ?GetCurrentThought@AUnitHelicopterCommon@@IBE?AW4Thought@1@XZ
+    SimJP.exe 0x2c3080 38 bytes ??0ARopeParticles@@QAE@XZ
+    SimJP.exe 0x8f1d0 41 bytes ??0ASteerInteractionNode@@QAE@ABV0@@Z
+    SimJP.exe 0x150840 49 bytes ?Imp_UpdateTargets@AMiniRgrAttackState@@MAEXXZ
+    SimJP.exe 0x65570 53 bytes ?ActivateCheat@ACheatActivator@@QAEXW4Cheats@1@@Z
+    SimJP.exe 0xd81f0 62 bytes ?UpdateExplodeState@AUnitVehicle@@AAEXM@Z
+    TGuiInterface.dll 0x20ea0 64 bytes ?SetWidgetLabel@TGUIWidgetInfo@Toshi@@QAEXABVTPCString@2@@Z
+    SimJP.exe 0x73cc0 73 bytes ?AttemptOptionSet@AOptionLogic@@QAE_NAAUAOptionSetting@1@0@Z
+    TTerrainShaderD3D.dll 0xf0c0 82 bytes ?Render@TTerrainMeshHAL@Toshi@@UAE_NXZ
+    SimJP.exe 0x277550 90 bytes ?RefreshHints@AGUIMenu@@IAEXPAVAGUIMenuItem@@W4HintTypes@2@@Z
+    PGUIRenderer.dll 0x67e0 139 bytes ??0PGUITRViewportHandler@@QAE@ABV0@@Z
+    SimJP.exe 0x19bd10 163 bytes ?UpdatePage@ADinopediaDiseasesDialog@@UAEXXZ
+    SimJP.exe 0x1ba360 164 bytes ??0AWeatherHudElement@@QAE@ABV0@@Z
+    SimJP.exe 0x181920 178 bytes ?OnSlider@AWindowsVideoOptionsDialog@@IAE_NPAVPGUISliderBar@@PAVTGUIValueChangeEvent@Toshi@@@Z
+    SimJP.exe 0x10e970 201 bytes ?GetBoneTransform@AttachmentTransition@ACameraMove@@IBEXMAAVTMatrix44@Toshi@@@Z
+    SimJP.exe 0x1357d0 207 bytes ?CreateContextPages@ADinopediaState@@AAEXXZ
+    Units.dll 0x27e20 250 bytes ?InitUnitForFling@AUnitTornado@@AAEXAAVAUnitNode@1@_N@Z
+- [x] Findings of the anti-cheat run of 2026-12-25 23:24 | fixed in round 996 (LoadDinoList, WriteHeaderBlock, WrapBufferIndex, DestroyAllUnits)
+  - Wrong target: AFossilHuntGround::LoadDinoList 0x594300 (PPropertyValue::GetTPCString is not the one the original imports) and ASaveData::WriteHeaderBlock
+    0x47e720 (the original imports PPropertyValue::operator=(int), ours calls operator=(unsigned int)). VERIFIED_PROGRESS.md has the full names.
+  - Fakematch warning: Src\SimJPTerrain\ASimJPHeightFieldBuffers.cpp, WrapBufferIndex: a loop inside an `if` with the same condition.
+  - Filed by the header changes of rounds 993-994, not by a compiler limit: AUnitManager::DestroyAllUnits, ASafariLayingState::DestroyDecals,
+    TGUIInterface::DeleteAllTopLevelInstances. They matched in round 993.
+- [ ] Read in the session of 2026-12-26 (rounds 991-995) and not written yet; none has a sign of -Op | reason
+  - TTerrainInterface dtor / Destroy / ctor / Create / BeginSceneCallback: members 0x3C, 0x7C, the lists 0xA0-0xB8 and the mesh cache 0xC0 are not known. GetLODHeightFromCache, ComputeLOD: x87.
+  - ARopeParticles copy ctor / operator=: the class of vtable 0x914820 between AParticles and ARopeParticles is missing (three TArray at 0x1C / 0x2C / 0x3C, then 0x4C-0x58).
+  - ~TProfilerStarter (stores 1 as a parent pointer, 64-bit arithmetic). TClass::RecurseTree, TCString::operator[](int), TMatrix44 copy ctor: no plain form found.
+  - AFossilHuntDialog::OnActivate (an object of 0xFC bytes, TLString at 0x18, bool at 0x20). AFloatHudElement, ~AWallManager, ~AUnitFactoryUnitType: classes incomplete.
+  - ASoundManager LoadSection / UnLoadSection: g_8422e0 is an array of 7 { name, volume, volume } that we know as separate floats; TFileSystem needs slots 4 (path), 5 (first file), 6 (next file).
+  - Constants or names that SecuROM encrypts, so a check is not possible: ADemolishState::ProcessInput, AWorldCamera::ClipFocalPoint, AMiniSafariState::SetState_TakePhoto,
+    AttachmentTransition::GetFrameData, AVisitorAllTypes LoadAttachments / LoadAttachmentDataSection, ANeuralNetFile::Read, AFoodDispComp::Initialise, ABuildingExit::Create.
+  - Units headers lack the class: AUnitVisitorDialog::RefreshDinoList (ADinoList), AUnitInvisBeacon OnCreate / InitialLoadSteeringObject (slot 103), IsOrderAllowed_JumpToBalloonRideDepot (slot 139).
+  - ADinoAnalyserComponent::IsDinosaurVisible (a functor with a vtable), AVisitorStateThoughtData::operator=, ARoadNetwork::ProcessUnknowns, AMusicManager::OpenStream.
+  - ASimJPHeightFieldGeneration Average* / Add / CreateEntireIsland / CreateIslaNublar / CreateMountain, both ComputeShadowBuffer, ComputeStrataBuffer, ApplyOffsetToPos: long x87 code.
+  - TGUIFont InitialiseStatic / BreakString*, PGUISliderBar::OnButtonPress, PGUITRDisplayContext::RenderTexture, PGUITRTextureFactory::ReadPPM, TRenderCaptureD3D::Request,
+    BuildAdapterDatabase, ConnectDefaultViewportHandlers, TSkeletonInstance::AddAnimationFull, TMatrix44::InvertArbitrary, CreateWaterMesh: large, not started.
+- [ ] AWindowsScreenResDialog::AWindowsScreenResDialog | 0x57e9f0 | Src/SimJP/AWindowsScreenResDialog.cpp | anti-cheat fakematch (2026-12-25): matched only with unused locals | round 989 took out the unused guiSystem / pool / locale locals, so it is a mismatch now; the original calls AGUISystem::GetGUISystem, TSystem::GetCStringPool and TSystem::GetLocale and ignores all three results | find the real use (a debug print or code compiled out in retail that still evaluates the calls; compare other dialog constructors with the same three calls)
+- [ ] AOptionLogic::EnumerateModes | | Src/SimJP/AOptionLogicEnumerateModes.cpp | anti-cheat fakematch (2026-12-25): unused local 'depth' | round 989 took out the unused depth and refreshRate locals; the original asks the mode for 32 / 16 bit and the refresh rate and ignores the answers | same lead as above (a print of each mode that evaluates its arguments)
+- [ ] AResearchManager::OnCreate | 0x60b0f0 | Src/SimJP/AResearchManagerOnCreate.cpp | written in round 990 without the second GetRootTask call: after Load("Data/Research.ini") the original calls ARootTask::GetRootTask once more and ignores the result | same lead as the two above
+- [ ] Leads from the rounds 977-988 | all files
+  - **First: score round 988** (Results\ALL.txt), then Notes\UNSENT_989.txt, a diff against the source of round 988 (written and prechecked, not built; `git apply` from
+    the project folder): TGUIWidget / TGUIStyle / TGUIElement Serialise, TGUIElement::InitialiseStatic, ~TGUIInterface, OnReaderError.
+  - Next in TGuiInterface (no sign of -Op in the DLLs): the Deserialise / Load / Save functions, ~TGUIWidget, the copy constructors of TGUIStyle, TGUIScreen, TGUIWidget.
+    TGUIStyleParameterInfo's constructor, operator= and spec are written (round 990) and SetParameterCount with them; the TGUIStyle copy
+    constructor 0x18780 is next (it copies the pair list at 0x28 and the root components).
+  - ADNAInventoryDialog::OnDeactivate, ~AResearchDialog, ~AWindowsVideoOptionsDialog: the original loads the head of the listener list before the address of the list;
+    the three spellings of the loop tried in round 987 (while with a test, End() != First(), assignment in the condition) all give the address first.
+  - ~AMinimap 0x11ccc0, ASaveData::ReadHeaderBlock 0x7eb20, CreateDecalSection: close, see ONE_ATTEMPT_LEFT.txt.
+  - **SimJP functions whose only "problem" is one call through the SafeDisc stub** (address, size): no reason to skip them, 960 matched functions
+    have such a call. No sign of -Op, not written yet (123):
+      0x2d6310 240, 0x74ce0 288
+      0x23d3c0 288, 0x10e850 288, 0x1557b0 304, 
+      0x2194d0 352, 0x28bac0 352, 0x134e70 368, 0x83f80 368, 0x183fd0 400, 0x1ee350 400, 
+      0x167a90 400, 0x14d7a0 416, 0x2d6750 416, 0xfda80 416, 0x2a3490 432, 0x9a330 432, 0x8a2f0 448
+      0xa6e00 448, 0x287af0 448, 0x23bfb0 464, 0x266fc0 464, 0x152c10 480, 0x177a50 480, 0x194f60 480
+      0x1cf3e0 480, 0x29f570 480, 0x140710 496, 0x29d610 512, 0x211950 512, 
+      0x1c3ef0 528, 0x130700 544, 0x2c3080 544, 0x12ae00 544, 0x11efd0 560, 0x255f80 560, 0x274b80 560, 0xe61c0 560, 0xc47a0 560, 
+      0x92120 576, 0x11b030 576, 0xd0950 576, 0x24b0b0 592, 0x278b20 592, 
+      0x75cd0 592, 0x181920 592, 0x20b0f0 608, 0x20dc60 608, 0x2821b0 608, 0x28e760 608, 0x29ba70 608, 0x93940 608
+      0xe2600 608, 0x107340 608, 0x159200 608, 0x18b3d0 624, 0x28e4f0 624, 0x29e880 624
+      0x2d25e0 624, 0x7ed80 624, 0xe54f0 624, 0x175310 640, 0xc3350 640, 0x2188b0 640, 0xfb350 640, 0x282410 656
+      0xa65b0 656, 0x76050 672, 0x7a120 672, 0x182970 688, 0x20cc10 688, 0x2a3640 688, 0x265960 688, 0x16f420 704, 0x245720 704, 0x1f8db0 704, 0x154740 720
+      0x17db70 720, 0x193450 720, 0x1adbf0 720, 0x89250 720, 0x16e790 736, 0x224d00 736, 0x102080 736, 0x11abe0 752, 0x178d50 752
+      0x1903d0 752, 0x1ffbe0 752, 0x209dd0 752, 0x29f1f0 752, 0x20a5b0 752, 0x1b6c50 768, 0x207c70 768, 0x6e7d0 768, 0x1f4610 768, 0x12f9c0 784
+      0x2826a0 784, 0x9f880 784, 0x11d3b0 800, 0x18ee70 800, 0x2227e0 800, 0x27b720 800, 0x8ed60 800, 0x2a2b30 816, 0x71e90 816, 0xc8440 816, 0x187c30 816
+      0x106200 832, 0x148a40 832, 0x278d70 832, 0x13fea0 848, 0x8b5b0 848, 0x197dc0 848, 0xa3150 864, 0x191100 864, 0x115ab0 880, 0x15fcf0 880
+      0x2d53a0 880, 0x1398c0 880, 0x16f0a0 896, 0x19e3a0 896, 0x1d7f70 896, 0x20f360 896
+  - DLL functions without a sign of -Op, not written yet (131):
+      TKernelInterface:0xa850 16, TKernelInterface:0x8750 32, TKernelInterface:0x8be0 32, TKernelInterface:0xeb70 32, TRenderInterface:0x8a50 32, TRenderInterface:0x8af0 32
+      Units:0xeb00 32, SimJPTerrain:0x156c0 80, TRenderInterface:0x9450 80, SimJPTerrain:0x9580 112, TKernelInterface:0x1ce00 112, TKernelInterface:0x1d230 112
+      TKernelInterface:0x1fff0 112, TRenderD3DInterface:0x8a30 112, TSkinShaderD3D:0x5010 112, TSkinShaderD3D:0x5080 112, TKernelInterface:0xe5f0 128
+      TRenderInterface:0x8980 160, Units:0x1abf0 160, TRenderD3DInterface:0xc8a0 176, TSkinShaderD3D:0x50f0 176, TGuiInterface:0x1ca40 192
+      Units:0x18dc0 192, TTerrainShaderD3D:0x9120 192, TKernelInterface:0x1e990 208, 
+      TTerrainShaderD3D:0x7930 208, TKernelInterface:0x23630 208, TKernelInterface:0x23c00 224, TKernelInterface:0x24060 224, TKernelInterface:0x1aa30 240
+      PGUIRenderer:0x67e0 256, TSkinShaderD3D:0x51d0 256, TTerrainInterface:0x1770 256, 
+      TRenderD3DInterface:0x8b80 272, TRenderD3DInterface:0xc950 272, TTerrainShaderD3D:0x7590 272, Units:0x196a0 272, TKernelInterface:0x23970 272
+      Units:0x261e0 288, Units:0x1acd0 304
+      Units:0x27cf0 304, TTerrainInterface:0x4540 304, TKernelInterface:0x1a570 304, TKernelInterface:0x23e70 304, TSkinShaderD3D:0x4d90 320, TSkinShaderD3D:0x4ed0 320
+      Units:0x26300 336, TTerrainShaderD3D:0xe2d0 336, TKernelInterface:0x22300 352, TGuiInterface:0x17df0 368
+      TKernelInterface:0x20910 368, TRenderInterface:0x8150 368, TKernelInterface:0x280b0 368, 
+      TTerrainShaderD3D:0x11240 384, Units:0x18080 400
+      Units:0x25df0 400, Units:0xd980 400, TKernelInterface:0x272a0 400, TKernelInterface:0x23ce0 400, 
+      TRenderD3DInterface:0x8800 416, TKernelInterface:0x11700 416, SimJPTerrain:0x86d0 416, TKernelInterface:0x1a890 416, 
+      TSkinShaderD3D:0x2200 432, TTerrainShaderD3D:0x9590 432, PGUIRenderer:0x7380 448
+      TGuiInterface:0x2bb50 448, TTerrainShaderD3D:0xc180 448, Units:0xe910 448
+      TTerrainShaderD3D:0x7770 448, TKernelInterface:0x19240 448, TKernelInterface:0x132a0 464
+      TTerrainShaderD3D:0xa9c0 464, Units:0x19360 464, TKernelInterface:0xdfd0 464, TKernelInterface:0x13b00 480
+      TKernelInterface:0x25360 480, TSpriteShaderD3D:0x32a0 480, TTerrainInterface:0xba10 480, SimJPTerrain:0x1af10 480, TKernelInterface:0x20a80 496, Units:0x2da60 496
+      SimJPTerrain:0x7fe0 496, SimJPTerrain:0x1aa50 496, TKernelInterface:0x16e40 512, TRenderD3DInterface:0x97f0 512, 
+      TTerrainShaderD3D:0x54e0 512, SimJPTerrain:0x1b960 512, TTerrainInterface:0x1500 512, TKernelInterface:0x13860 528
+      TKernelInterface:0xb880 528, TRenderInterface:0x45b0 528, TTerrainInterface:0x23b0 528, TGuiInterface:0xc6f0 544, TKernelInterface:0x14920 544
+      TGuiInterface:0x1d120 544, TRenderD3DInterface:0x6f60 544, PGUIRenderer:0x1c30 544, TGuiInterface:0x18780 560, TKernelInterface:0x146f0 560, 
+      SimJPTerrain:0x1b730 560, TTerrainInterface:0xaf10 560, TGuiInterface:0x10150 576, TGuiInterface:0x17490 576, TGuiInterface:0x1cb00 576, TGuiInterface:0x27c60 576
+      TKernelInterface:0x8290 576, SimJPTerrain:0xcbc0 592, TGuiInterface:0x2a0f0 592, TGuiInterface:0x1f350 608, Units:0x25f80 608
+      TGuiInterface:0x9290 624, Units:0x11560 624, Units:0xb5a0 624, TTerrainInterface:0x1870 624, SimJPTerrain:0x17af0 624, TTerrainInterface:0x1200 624
+      TTerrainInterface:0xaca0 624, TGuiInterface:0x9010 640, TKernelInterface:0x12f20 640, SimJPTerrain:0x1b3d0 656, TGuiInterface:0x10390 656, TGuiInterface:0x14d10 656
+      TTerrainInterface:0x8430 656, TRenderD3DInterface:0x6bf0 656, SimJPTerrain:0x137e0 656, PGUIRenderer:0x70e0 672, TGuiInterface:0x13a60 672, 
+      TTerrainInterface:0x7470 672, TGuiInterface:0x117c0 688, TTerrainShaderD3D:0xc450 688
+  - Copy constructors of TVector2, TVector4, TPlane, TMatrix44, TMatrix44ID (kernel), TAnimVector, TAnimQuaternion, TKeyFrame (TRenderInterface): ICC gives out a
+    trivial copy constructor only in a file that uses it out of line (TVector3's comes from TAABox.cpp through TSphere). Find the user of each one.
+  - Units.dll has slim base headers of its own (UnitsClasses.h, SimJPUnitBases.h): AUnitInvisBeacon::OnCreate / InitialLoadSteeringObject,
+    AUnitHatcheryPowerBox::HurtUnit, AUnitBalloon::IsOrderAllowed_JumpToBalloonRideDepot need more members there.
+  - Class unknown: the element of the TNodeList at 0xE0 of AGameController (constructor 0x70480), of the two lists at 0x54 / 0x64 of ATerrainSelection
+    (constructor, OnCreate 0x123060), the list box item with vtable 0x91fb40 (FillListBoxOnOff 0x181420), the HUD element at 0x4FC of AMiniGameState (Show / HideHudElements).
+  - ~ASky 0x11f200: 5 resources at 0x88, 5 TCString at 0xA0, array at 0xC8, object with its destructor in slot 0 at 0xD4 (AParkManager's members after it follow).
+  - ASaveData::SerialiseTerrain 0x1d1b60 needs the unexported helper 0x5cbef0.
+  - Iterator form, budget spent: UpdateAllServiceTargetPriorityModifiers 0xe8b80, NextVisibleTarget 0x147250 (`it != Iterator(list.End())`, a temporary per comparison).
+- [ ] Leads from the rounds 974-977 | all files
+  - Notes\UNSENT_977.txt: done (round 977).
+  - APlayerInfo::ModifyEntryFee 0x1d5ff0 (matched until 974, filed in 975): the original has Clip inline; ours calls the import since TMath.h declares Clip(int&, int, int).
+  - ~TLString 0x18b60 in TKernelInterface (matched until 974): one doubled `je` short. The copy in PPropertyParser matches; compare its source form.
+  - TLocale::ChangeLocale 0x15e10 / 0x15e90 and Reset 0x15690: register differences after two attempts, while FindLocaleInfo was inline.
+  - ~AUnitBuilding 0xc4370 (DONE in round 977): cause read in the disassembly on 2026-12-25, not built. ABuildingParticles (ABuildingParticles.h) has a
+    destructor that ours lacks. Deleting a node runs 0xc93c0 (the node's compiler-made destructor), which calls 0xe51a0 on the contents at +0xC:
+      ABuildingParticles::~ABuildingParticles() { f4e4660(); g_84d120--; }      // 0xe51a0; the counter goes up in the constructor 0xe3030
+      void ABuildingParticles::f4e4660()                                        // 0xe4660
+      { if (m_pParticles) { g_oTheApp.GetRootTask()->GetGameController()->GetParticleSystem()->StopParticles(m_pParticles); m_pParticles = 0; } }
+    Declare the destructor in the class and define both functions in a .cpp of their own: 0xc93c0 calls the destructor, it is not inlined. The
+    destructor has no exported name, so it needs a line in the map file. Leave the node class without a written destructor.
+    Members (offsets inside ABuildingParticles, names are guesses): 0x00 / 0x04 upper and lower limit, 0x08 current value, 0x0C target (int),
+    0x10 type index (-1), 0x14 flags (1), 0x18 AParticles* m_pParticles, 0x1C TVector3 position, 0x28 TVector3 direction (from the ALocator).
+  - Skipped, reason: CreateTextureFromMemory / CreateEx, WalkUpDownTree, FindCommonAncestor (unnamed statics); TGUIFontBlock::Load (local static);
+    ComputeSizeFunction, PGUIHorizontalSplit::Pack, GetBBox (truncation inline unknown); AddSku / DeleteSku (Find is not inlined in the original).
+  - ANeuralNet::Train 0x265050, ASoma::ComputeActivationSum 0x266930, ComputeError 0x2669b0: signs of -Op, left alone.
 - [ ] Leads from the rounds 966-973 | all files
-  - Notes\UNSENT_974.txt, then Notes\ONE_ATTEMPT_LEFT.txt.
+  - Notes\UNSENT_974.txt: done (round 974). Notes\ONE_ATTEMPT_LEFT.txt is still open.
   - TArray::DeleteAll: the original takes the count into a local first (~AParkManager 0x1cce70, ~AUnitFactoryUnitType 0x9a330). Header change, full build.
   - ASaveData 0x64 is a TMap from class name to version (~ASaveData 0x7dbf0, GetClassVersion 0x7f2e0).
   - TKernelInterface: the TVector2 / 3 / 4 float constructors call Set out of line.
-  - Units.dll: SimJPUnitBases.h needs the real AUnit slots before AUnitBalloon, AUnitWaypoint, AUnitHatchery can be written.
+  - Units.dll AUnitBalloon, AUnitWaypoint, AUnitHatchery: written in round 976; open: AUnitBalloon InsertOrders 0xd780, GetOrders 0xd8e0, OnCreate 0xdb40, CmdCrashBalloon 0xddf0, AUnitWaypoint OnCreate 0x30580, Imp_UpdateAesthetics 0x305d0.
 - [ ] Leads from the rounds 959-965 (disassembly read) | SimJP
   - ADebugProfile::ADebugProfile inline in the class: the original never calls it from the functions with a static profile object (0xc78e0, 0x217f80, 0x219400, 0x21ab20). Check its callers first.
   - Lost in round 963: AActualStaffControllerList::CreateNewStaff 0xcf2a0 calls GetController out of line, AActualStaffController::StaffHireAux 0xe8000 has it inlined (matched).

@@ -1,22 +1,19 @@
 #!/usr/bin/env python3
 """
-precheck.py - look at a round BEFORE it is sent: does each new function do what the original does? Free, no AI. JPOG.
+precheck.py - does every .cpp of a round compile? Run it BEFORE the round is sent. Free, no AI. JPOG.
 
     python3 -I Tools/precheck.py Src/SimJP/AUnit.cpp Src/PGUICore/PGUIMenuBar.cpp     these files
+    python3 -I Tools/precheck.py Src/SimJP/*.cpp                             all files of a DLL, after a header change
     python3 -I Tools/precheck.py --new                                       .cpp files newer than Results/DONE.txt
-    python3 -I Tools/precheck.py <files> --all                               also functions that match or are compiler-limited
+    python3 -I Tools/precheck.py <files> --calls                             also compare what each function does, see below
 
-Clang compiles the files here (nothing goes to the VM) and the tool compares WHAT each function does with the original:
-  COMPILE  the file has an error that the real compiler would also stop at (undeclared name, missing member, access)
-  CALLS    the original calls a function that ours does not call, or the other way round
-  SLOTS    a virtual call goes through another vtable slot
-  OFFSETS  members that only one side reads or writes (functions of up to 40 instructions)
-Helpers are followed on both sides (inlined, or without a name in the game), so different inlining is not reported,
-except for constructors: there ICC and the source must agree.
-Registers, instruction order and block layout are NOT compared: clang is not the original compiler. So:
-  a report means: read the original again before spending a build round on this function;
-  no report does not mean that it will match, and a report can be wrong (clang inlined or folded something).
-It counts no attempts, changes no status and is never evidence for a match. Needs clang++ and capstone (cloud sessions).
+Clang compiles the files here (nothing goes to the VM) and reports errors that the real compiler would also stop at: an undeclared
+name, a missing member, no access. An unknown Windows or C library name is a gap in this tool: add it to the stub headers below.
+
+--calls compares every unmatched function with the original: CALLS (one side calls a function that the other does not), SLOTS (another
+vtable slot), OFFSETS (other members, functions of up to 40 instructions). It is off by default since 2026-12-26: only 6 of its 16 warnings
+in rounds 983-988 were real. Use it on a function that missed and whose reason is unclear. It is never evidence for a match.
+Needs clang++ and capstone (cloud sessions).
 """
 import os as _os, sys as _sys
 _HERE = _os.path.dirname(_os.path.abspath(__file__))
@@ -191,6 +188,7 @@ class Game:
             f.n += 1
             sym = next((rels[o] for o in range(i.address, i.address + i.size) if o in rels), None)
             ops = i.operands
+            if i.id in JMPS and ops and ops[0].type == X86_OP_MEM and (ops[0].mem.index or ops[0].mem.base): continue      # switch table
             if i.id in CALLS or (i.id in JMPS and sym):
                 if sym and not (ops and ops[0].type == X86_OP_MEM and ops[0].mem.base):
                     k = want(sym); f.local.add((sym, k))
@@ -234,12 +232,13 @@ class Sides:
         if va not in self.theirs: self.theirs[va] = self.g.original(va, size)
         return self.theirs[va]
 
-    def full_original(self, f, depth=3):
-        """with the helpers the game has no names for"""
+    def full_original(self, f, depth=3, agreed=frozenset()):
+        """with the helpers the game has no names for, except those that ours calls as well (f5f10c0, a line in the map)"""
         out = Facts(); out.add(f); out.n = f.n
         for k in list(f.calls):
-            if isinstance(k, int) and k not in self.g.names:
-                out.calls.discard(k)
+            if isinstance(k, int) and k not in self.g.names and k not in agreed:
+                out.calls.discard(k); out.followed = True
+                if k & 15: out.unknown.add("stub"); continue      # the scrambled import jumps; functions are aligned
                 if depth: out.add(self.full_original(self.original(k), depth - 1))
                 out.calls = {c for c in out.calls if c != k}
         return out
@@ -258,19 +257,23 @@ class Sides:
 
 def differences(side, name, va, size):
     """[(kind, text)] for one function"""
-    g = side.g; o = side.full_original(side.original(va, size)); u = side.full_ours(side.ours(name), o)
+    g = side.g; mine = side.ours(name)
+    agreed = {k for sym, k in mine.local if isinstance(k, int) and k not in g.names} & side.original(va, size).calls
+    o = side.full_original(side.original(va, size), agreed=agreed); u = side.full_ours(mine, o)
     named = lambda ks: {k for k in ks if isinstance(k, str) or k in g.names}
     known = lambda k: not MEMORY.search(g.show(k) if isinstance(k, int) else k)
     out = []
     a, b = {k for k in named(o.calls - u.calls) if known(k)}, {k for k in named(u.calls - o.calls) if known(k)}
     for k in list(a):                                    # clang inlined it: only a constructor is worth a report
         if any(n in side.f and not n.startswith("??0") for n in g.names.get(k, [])): a.discard(k)
+    if u.unknown - {"register call"}: a &= side.original(va, size).calls     # ours calls a helper it cannot look into: only direct calls count
     if u.unknown - {"register call"} or "stub" in o.unknown: b = set()
     if a or b:
         out.append(("CALLS", " ".join((["only the original:"] + [g.show(k) for k in sorted(a, key=str)] if a else []) + (["only ours:"] + [g.show(k) for k in sorted(b, key=str)] if b else []))))
-    if o.slots != u.slots and "register call" not in o.unknown | u.unknown:
+    # one side alone is no evidence: the other compiler turned the virtual call into a direct one
+    if o.slots - u.slots and u.slots - o.slots and "register call" not in o.unknown | u.unknown:
         out.append(("SLOTS", f"original {fmt(o.slots - u.slots)}, ours {fmt(u.slots - o.slots)}"))
-    if o.n <= OFFSET_LIMIT:                              # in longer functions the compilers address members too differently
+    if o.n <= OFFSET_LIMIT and not getattr(o, "followed", False):      # a helper counts from its own object                              # in longer functions the compilers address members too differently
         a, b = o.offsets - u.offsets, u.offsets - o.offsets
         near = lambda x, other: any(x & ~3 == y & ~3 for y in other)       # a flag tested as a byte or as a dword
         a, b = {x for x in a if x > 0 and not near(x, u.offsets)}, {x for x in b if x > 0 and not near(x, o.offsets)}
@@ -301,12 +304,13 @@ STD = {"math.h": "".join(_C + f"double __cdecl {x}(double);\n" for x in "sin cos
        "string.h": "typedef unsigned int size_t;\n" + _C + "void* __cdecl memcpy(void*, const void*, size_t); " + _C + "void* __cdecl memset(void*, int, size_t); " + _C +
                    "int __cdecl memcmp(const void*, const void*, size_t); " + _C + "size_t __cdecl strlen(const char*); " + _C + "char* __cdecl strcpy(char*, const char*); " + _C +
                    "char* __cdecl strcat(char*, const char*); " + _C + "int __cdecl strcmp(const char*, const char*); " + _C + "char* __cdecl strncpy(char*, const char*, size_t); " + _C +
-                   "int __cdecl strncmp(const char*, const char*, size_t); " + _C + "int __cdecl _stricmp(const char*, const char*); " + _C + "char* __cdecl strchr(const char*, int); " + _C + "char* __cdecl strstr(const char*, const char*); " + _C + "int __cdecl _strnicmp(const char*, const char*, size_t);\n",
-       "stdio.h": "typedef struct _iobuf FILE; typedef unsigned int size_t;\n" + _C + "int __cdecl sprintf(char*, const char*, ...); " + _C + "int __cdecl _snprintf(char*, size_t, const char*, ...); " + _C + "int __cdecl sscanf(const char*, const char*, ...); " + _C + "int __cdecl printf(const char*, ...);\n",
+                   "int __cdecl strncmp(const char*, const char*, size_t); " + _C + "int __cdecl _stricmp(const char*, const char*); " + _C + "char* __cdecl strchr(const char*, int); " + _C + "char* __cdecl strrchr(const char*, int); " + _C + "char* __cdecl strstr(const char*, const char*); " + _C + "int __cdecl _strnicmp(const char*, const char*, size_t);\n",
+       "stdio.h": "typedef struct _iobuf FILE; typedef unsigned int size_t;\n" + _C + "int __cdecl sprintf(char*, const char*, ...); " + _C + "int __cdecl _snprintf(char*, size_t, const char*, ...); " + _C + "int __cdecl sscanf(const char*, const char*, ...); " + _C + "int __cdecl printf(const char*, ...);\n" + _C + "FILE* __cdecl fopen(const char*, const char*); " + _C + "size_t __cdecl fread(void*, size_t, size_t, FILE*); " + _C + "int __cdecl fclose(FILE*);\n",
        "stdlib.h": "typedef unsigned int size_t;\n" + _C + "int __cdecl atoi(const char*); " + _C + "double __cdecl atof(const char*); " + _C + "int __cdecl rand(); " + _C + "void __cdecl srand(unsigned); " + _C + "void* __cdecl malloc(size_t); " + _C + "void __cdecl free(void*); " + _C + "int __cdecl abs(int);\n"}
 
 
-WINAPI = "".join(f'extern "C" {ret} __stdcall {name}({args});\n' for ret, name, args in (
+WINAPI = "struct HACCEL__; typedef HACCEL__* HACCEL; struct ACCEL { BYTE fVirt; WORD key; WORD cmd; };\n" + "".join(f'extern "C" {ret} __stdcall {name}({args});\n' for ret, name, args in (
+    ("void*", "GlobalAlloc", "UINT flags, DWORD bytes"), ("void*", "GlobalFree", "void* memory"),
     ("HANDLE", "CreateSemaphoreA", "void*, LONG, LONG, LPCSTR"), ("BOOL", "CloseHandle", "HANDLE"), ("DWORD", "WaitForSingleObject", "HANDLE, DWORD"),
     ("BOOL", "ReleaseSemaphore", "HANDLE, LONG, LONG*"), ("HANDLE", "CreateMutexA", "void*, BOOL, LPCSTR"), ("BOOL", "ReleaseMutex", "HANDLE"),
     ("void", "Sleep", "DWORD"), ("DWORD", "GetTickCount", ""), ("DWORD", "GetLastError", ""), ("DWORD", "GetCurrentThreadId", ""),
@@ -317,14 +321,43 @@ WINAPI = "".join(f'extern "C" {ret} __stdcall {name}({args});\n' for ret, name, 
     ("BOOL", "GetClientRect", "HWND, RECT*"), ("BOOL", "GetWindowRect", "HWND, RECT*"), ("HWND", "FindWindowA", "LPCSTR, LPCSTR"),
     ("void", "OutputDebugStringA", "LPCSTR"), ("int", "MessageBoxA", "HWND, LPCSTR, LPCSTR, UINT"), ("HMODULE", "GetModuleHandleA", "LPCSTR"),
     ("DWORD", "timeGetTime", ""), ("void*", "GetProcAddress", "HMODULE, LPCSTR"), ("BOOL", "SetConsoleTitleA", "LPCSTR"), ("DWORD", "GetConsoleTitleA", "char*, DWORD"),
-    ("BOOL", "FreeLibrary", "HMODULE"), ("HMODULE", "LoadLibraryA", "LPCSTR")))
+    ("BOOL", "FreeLibrary", "HMODULE"), ("HMODULE", "LoadLibraryA", "LPCSTR"),
+    ("BOOL", "SetWindowPos", "HWND, HWND, int, int, int, int, UINT"), ("BOOL", "UnregisterClassA", "LPCSTR, HINSTANCE"),
+    ("DWORD", "GetPrivateProfileStringA", "LPCSTR, LPCSTR, LPCSTR, char*, DWORD, LPCSTR"),
+    ("BOOL", "EnableWindow", "HWND, BOOL"), ("BOOL", "DestroyAcceleratorTable", "HACCEL"), ("HACCEL", "CreateAcceleratorTableA", "ACCEL*, int")))
 
 
 WINAPI += "".join(f"#ifndef {n}\n#define {n} {v}\n#endif\n" for n, v in (
-    ("INFINITE", "0xFFFFFFFF"), ("S_OK", "0L"), ("WAIT_OBJECT_0", "0"), ("MB_OK", "0"), ("SW_HIDE", "0"), ("SW_SHOWNORMAL", "1"),
+    ("INFINITE", "0xFFFFFFFF"), ("S_OK", "0L"), ("WAIT_OBJECT_0", "0"), ("MB_OK", "0"), ("SW_HIDE", "0"), ("SW_SHOW", "5"), ("TRUE", "1"), ("FALSE", "0"), ("FVIRTKEY", "1"), ("FALT", "0x10"), ("VK_ESCAPE", "0x1B"), ("VK_RETURN", "0x0D"),
+    ("CreateAcceleratorTable", "CreateAcceleratorTableA"), ("SW_SHOWNORMAL", "1"),
     ("INVALID_HANDLE_VALUE", "((HANDLE)-1)"), ("GENERIC_READ", "0x80000000L"), ("GENERIC_WRITE", "0x40000000L"), ("OPEN_EXISTING", "3"),
     ("CREATE_ALWAYS", "2"), ("FILE_BEGIN", "0"), ("FILE_CURRENT", "1"), ("FILE_END", "2"), ("FILE_ATTRIBUTE_DIRECTORY", "16"), ("GPTR", "0x40"),
     ("LOCALE_SYSTEM_DEFAULT", "0x800"), ("LOCALE_NOUSEROVERRIDE", "0x80000000")))
+WINAPI += """#ifndef SUCCEEDED
+#define SUCCEEDED(r) ((HRESULT)(r) >= 0)
+#define FAILED(r) ((HRESULT)(r) < 0)
+#endif
+#define WS_POPUP 0x80000000L
+#define WS_VISIBLE 0x10000000L
+#define IDI_APPLICATION ((LPCSTR)32512)
+struct WNDCLASSA { UINT style; void* lpfnWndProc; int cbClsExtra; int cbWndExtra; HINSTANCE hInstance; void* hIcon; void* hCursor; void* hbrBackground; LPCSTR lpszMenuName; LPCSTR lpszClassName; };
+struct WIN32_FIND_DATAA { DWORD attributes[11]; char cFileName[260]; char cAlternateFileName[14]; };
+extern "C" HICON __stdcall LoadIconA(HINSTANCE, LPCSTR);
+#ifndef PM_REMOVE
+#define PM_REMOVE 1
+struct MSG { HWND hwnd; UINT message; UINT wParam; LONG lParam; DWORD time; LONG x; LONG y; };
+#endif
+extern "C" int __stdcall PeekMessageA(MSG*, HWND, UINT, UINT, UINT);
+extern "C" int __stdcall TranslateAcceleratorA(HWND, HACCEL, MSG*);
+extern "C" int __stdcall TranslateMessage(const MSG*);
+extern "C" LONG __stdcall DispatchMessageA(const MSG*);
+extern "C" int __stdcall WritePrivateProfileStringA(LPCSTR, LPCSTR, LPCSTR, LPCSTR);
+extern "C" int __stdcall FindClose(HANDLE);
+extern "C" HANDLE __stdcall FindFirstFileA(LPCSTR, WIN32_FIND_DATAA*);
+extern "C" int __stdcall FindNextFileA(HANDLE, WIN32_FIND_DATAA*);
+extern "C" WORD __stdcall RegisterClassA(const WNDCLASSA*);
+extern "C" HWND __stdcall CreateWindowExA(DWORD, LPCSTR, LPCSTR, DWORD, int, int, int, int, HWND, void*, HINSTANCE, void*);
+"""
 _W = 'extern "C" '
 STD["wchar.h"] = STD["string.h"] + "".join(_W + d + ";\n" for d in (
     "size_t __cdecl wcslen(const wchar_t*)", "int __cdecl wcscmp(const wchar_t*, const wchar_t*)", "int __cdecl wcsncmp(const wchar_t*, const wchar_t*, size_t)",
@@ -379,6 +412,7 @@ def analyse(files):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--calls", action="store_true", help="also compare calls, slots and offsets (often wrong: 6 of 16 warnings were real)")
     ap.add_argument("files", nargs="*"); ap.add_argument("--new", action="store_true"); ap.add_argument("--all", action="store_true")
     a = ap.parse_args()
     if not shutil.which("clang++"): sys.exit("precheck.py needs clang++ (there is one in Claude's cloud workspace).")
@@ -394,12 +428,15 @@ def main():
         out = [("COMPILE", e.split("Src" + os.sep)[-1][:230]) for e in errs[:6]]
         broken += bool(errs)
         for name, status, diffs in rows:
-            if status in ("matched", "limited") and not a.all: continue
+            if not (a.calls or a.all) or status in ("matched", "limited") and not a.all: continue
             checked += 1; flagged += bool(diffs)
             if diffs: out.append((name, "")); out += [("  " + k, t[:420]) for k, t in diffs]
         if out:
             print(os.path.relpath(cpp, ROOT).replace(os.sep, "/"))
             for k, t in out: print(f"  {k:9} {t}".rstrip())
+    if not (a.calls or a.all):
+        print(f"{len(files)} file(s) compiled, {broken} with errors" + (" (an unknown Windows or C library name is a gap in this tool, not in the source)" if broken else ""))
+        return
     print(f"{len(files)} file(s), {checked} unmatched function(s) checked: {flagged} to read again, {checked - flagged} without a warning, {broken} file(s) with errors"
           + (" (an unknown Windows or C library name is a gap in this tool, not in the source)" if broken else ""))
     if broken: print("NOTE: the functions of a file with errors were not checked.")

@@ -54,7 +54,7 @@ int AInputMap::GetNextInputMapping(AGUICommands::eSimJPCommandEnum command, Comm
 
 int AInputMap::FindDisplayDoodad(AGUICommands::eSimJPCommandEnum command)
 {
-    for (DoodadCommandMap::Iterator it = m_oDisplayDoodads.Begin(); it.IsValid(); ++it)
+    for (DoodadCommandMap::Iterator it(m_oDisplayDoodads); it.IsValid(); ++it)
     {
         if (command == it->m_oValue)
         {
@@ -66,7 +66,7 @@ int AInputMap::FindDisplayDoodad(AGUICommands::eSimJPCommandEnum command)
 
 int AInputMap::FindDoodad(AGUICommands::eSimJPCommandEnum command)
 {
-    DoodadCommandMap::Iterator it = m_oCommands.Begin();
+    DoodadCommandMap::Iterator it(m_oCommands);
     int keyDoodad = 0;
     int mouseDoodad = 0;
     for (; it.IsValid(); ++it)
@@ -116,11 +116,11 @@ Toshi::TLString AInputMap::GetMappedName(AGUICommands::eSimJPCommandEnum command
     {
         doodad = FindDoodad(command);
     }
-    if (doodad != 0)
+    if (doodad == 0)
     {
-        return GetDoodadLabel(doodad);
+        return Toshi::TLString();
     }
-    return Toshi::TLString();
+    return GetDoodadLabel(doodad);
 }
 
 Toshi::TLString AInputMap::GetDoodadLabel(int doodad)
@@ -151,4 +151,54 @@ Toshi::TArray< Toshi::TMap_TPair<AGUICommands::eSimJPCommandEnum, int, Toshi::TC
 Toshi::TArray< Toshi::TMap_TPair<int, AGUICommands::eSimJPCommandEnum, Toshi::TComparator<int> > >::Iterator AInputMap::FindInputMapping(int doodad)
 {
     return m_oCommands.FindKey(doodad);
+}
+
+void AInputMap::ClearInputMapping(AGUICommands::eSimJPCommandEnum command)
+{
+    DoodadCommandMap::Iterator it = m_oCommands.Begin();
+    while (it.IsValid())
+    {
+        if (command == it->m_oValue)
+        {
+            m_oCommands.Remove(it);
+        }
+        else
+        {
+            ++it;
+        }
+    }
+    CommandDoodadMap::Iterator doodadIt = m_oDoodads.FindKey(command);
+    while (doodadIt.IsValid())
+    {
+        if (command != doodadIt->m_oKey)
+        {
+            return;
+        }
+        m_oDoodads.Remove(doodadIt);
+    }
+}
+
+void AInputMap::ClearInputMapping(int doodad)
+{
+    DoodadCommandMap::Iterator it = m_oCommands.FindKey(doodad);
+    while (it.IsValid())
+    {
+        if (doodad != it->m_oKey)
+        {
+            return;
+        }
+        m_oCommands.Remove(it);
+    }
+    CommandDoodadMap::Iterator doodadIt(m_oDoodads);
+    while (doodadIt.IsValid())
+    {
+        if (doodad == doodadIt->m_oValue)
+        {
+            m_oDoodads.Remove(doodadIt);
+        }
+        else
+        {
+            ++doodadIt;
+        }
+    }
 }

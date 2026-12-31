@@ -116,4 +116,32 @@ private:
     /* 0x14 */ SetFunction m_pfnModify;
 };
 
+// An accessor for a class's plain float functions, like AIntAccessor (not exported either, the names are our own).
+// Its functions are not written yet.
+class AFloatAccessor : public ABaseAccessor
+{
+public:
+    typedef float (Toshi::TObject::*GetFunction)();
+    typedef void (Toshi::TObject::*SetFunction)(float value);
+    typedef void (Toshi::TObject::*CanModifyFunction)(bool& visible, bool& enabled);
+
+    AFloatAccessor(const char* name, GetFunction get, SetFunction set = 0, CanModifyFunction canModify = 0,
+                 SetFunction modify = 0)
+        : ABaseAccessor(name), m_pfnGet(get), m_pfnSet(set), m_pfnCanModify(canModify), m_pfnModify(modify)
+    {
+    }
+
+    virtual bool CallAccessGet(Toshi::TObject* object, PPropertyValue& value);
+    virtual bool CallAccessSet(Toshi::TObject* object, const PPropertyValue& value);
+    virtual bool CallAccessCanModify(Toshi::TObject* object, bool& visible, bool& enabled);
+    virtual bool CallAccessModify(Toshi::TObject* object, const PPropertyValue& value);
+    virtual ABaseAccessor* Clone();
+
+private:
+    /* 0x08 */ GetFunction m_pfnGet;
+    /* 0x0C */ SetFunction m_pfnSet;
+    /* 0x10 */ CanModifyFunction m_pfnCanModify;
+    /* 0x14 */ SetFunction m_pfnModify;
+};
+
 #endif

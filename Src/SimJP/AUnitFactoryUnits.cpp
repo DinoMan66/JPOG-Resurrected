@@ -1,4 +1,6 @@
 // AUnitFactory: making units, finding their types and reading the type files again.
+// the string assignments are calls in this file (MATCHING_NOTES #21)
+#define TOSHI_STRING_ASSIGN_NOT_INLINED
 #include "AUnitManager.h"
 #include "AUnit.h"
 #include "AUnitFactoryUnitType.h"

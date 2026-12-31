@@ -1,6 +1,11 @@
 // AWeatherManager: forcing a weather change, the season, and tearing a weather type down.
 #include "AWeatherManager.h"
 #include "AParkTime.h"
+#include "AApplication.h"
+#include "ARenderer.h"
+#include "ARootTask.h"
+
+extern AApplication g_oTheApp;
 
 void AWeatherManager::SetWeather(WEATHERTYPE weather)
 {
@@ -55,4 +60,12 @@ void AWeatherManager::ResetModiferVars()
     m_iVisitorSatOffset = 0;
     m_fVisitorThirstModifier = 1.0f;
     m_fVisitorFatigueModifier = 1.0f;
+}
+
+void AWeatherManager::SetBackGroundColour(const Toshi::TVector3& colour)
+{
+    Toshi::TVector3 scaled;
+    scaled.Multiply(colour, 255.0f);
+    g_oTheApp.GetRootTask()->GetARenderer()->SetBackgroundColour(static_cast<unsigned char>(scaled.x), static_cast<unsigned char>(scaled.y),
+                                                               static_cast<unsigned char>(scaled.z));
 }

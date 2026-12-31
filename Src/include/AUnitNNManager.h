@@ -27,8 +27,8 @@ public:
         /* 0x0C */ Toshi::TCString m_oName;
         /* 0x14 */ ANeuralNetInterface* m_pNeuralNet;   // name: caller (AUnitNNPerception::Create)
         /* 0x18 */ ANeuralNetFile* m_pNetFile;           // name: caller (LoadNetFile)
-        /* 0x1C */ const float* m_pfInputs;
-        /* 0x20 */ const NNOutputs* m_pOutputs;
+        /* 0x1C */ float* m_pfInputs;
+        /* 0x20 */ NNOutputs* m_pOutputs;
         /* 0x24 */ bool m_bInputsZero;
         /* 0x28 */ int m_unk28[4];
     };

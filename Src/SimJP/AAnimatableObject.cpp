@@ -587,8 +587,7 @@ AAnimationRef* AAnimatableObject::GetNextAnimFromList(Toshi::TNodeList<AAnimatio
     // start after the previous match
     Toshi::TNodeList<AAnimationRef>::Iterator it(previous);
     ++it;
-    Toshi::TNodeList<AAnimationRef>::Iterator end(list.End());
-    while (it != end)
+    while (it != Toshi::TNodeList<AAnimationRef>::Iterator(list.End()))
     {
         if (it->m_pState->GetStateID() == state)
         {

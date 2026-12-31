@@ -5,7 +5,7 @@
 #include "TNewDelete.h"
 
 ARoadNetwork::ARoadNetwork()
-    : m_pGrid(0), m_unk28(0.0f), m_unk2C(0.0f), m_apAddonTypes(10), m_unk40(0), m_unk44(0)
+    : m_pGrid(0), m_unk28(0.0f), m_unk2C(0.0f), m_apAddonTypes(10), m_iCurrentSquare(0), m_pCurrentPoint(0)
 {
     m_iGridShift = 0;
     m_uiGridSize = 0;

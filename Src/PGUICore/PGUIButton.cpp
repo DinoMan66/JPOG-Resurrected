@@ -1,5 +1,7 @@
 // PGUIButton accessors. The original file name is not in the binary's strings.
 #define PGUICORE_EXPORTS
+// the string assignments are calls in this file (MATCHING_NOTES #21)
+#define TOSHI_STRING_ASSIGN_NOT_INLINED
 #include "PGUIButton.h"
 #include "TNewDelete.h"
 #include "TGUIWidgetInfo.h"
@@ -101,7 +103,8 @@ void __stdcall PGUIButton::InitialiseStatic()
         ms_oPropertySet->Add(property);
         ms_oPropertySetOrdered->Add(property);
     }
-    ms_widget_info->GetStateVarSet().Add(Toshi::TGUIStateVarInfo(Toshi::TSystem::GetCStringPool()->Get("Pressed"), STATE_PRESSED));
+    Toshi::TGUIStateVarInfo pressed(Toshi::TSystem::GetCStringPool()->Get("Pressed"), STATE_PRESSED);
+    ms_widget_info->GetStateVarSet().Add(pressed);
     ms_widget_info->SetWidgetName(Toshi::TSystem::GetCStringPool()->Get("PGUIButton"));
     ms_widget_info->SetWidgetLabel(Toshi::TSystem::GetCStringPool()->Get("Abstract Button"));
     ms_widget_info->SetProperties(ms_oPropertySetOrdered);

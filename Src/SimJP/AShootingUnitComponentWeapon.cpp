@@ -141,3 +141,37 @@ void AShootingUnitComponent::PostDeserialiseLink()
     SetWeapon(static_cast<Weapon>(0));
     SetWeapon(weapon);
 }
+
+// The rifle models are only for the hands of a shooter: 1, 2 and 5 are rifles, 3 is the tazer
+void AShootingUnitComponent::SetWeapon(Weapon weapon)
+{
+    if (weapon != m_eWeapon)
+    {
+        delete m_pWeaponObject;
+        m_pWeaponObject = 0;
+        switch (weapon)
+        {
+        case 0:
+            break;
+        case 1:
+        case 2:
+        case 5:
+            m_pWeaponObject = AAnimatableObject::LoadAnimatableObject(m_scoSniperRifleModelName, static_cast<AFadeDist::Type>(3), true);
+            break;
+        case 3:
+            m_pWeaponObject = AAnimatableObject::LoadAnimatableObject(m_scoTazerModelName, static_cast<AFadeDist::Type>(3), true);
+            break;
+        }
+        m_eWeapon = weapon;
+        if (weapon == 0)
+        {
+            m_iBulletsLeftInMag = 0;
+        }
+        else
+        {
+            m_iBulletsLeftInMag = GetWeaponConstant(weapon, s_caShotsPerClip);
+            SetShootDistance(GetWeaponConstant(m_eWeapon, s_caMinRange), GetWeaponConstant(m_eWeapon, s_caMaxRange));
+        }
+    }
+    AttachWeaponToUnit();
+}

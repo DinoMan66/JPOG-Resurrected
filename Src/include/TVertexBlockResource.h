@@ -3,6 +3,7 @@
 #ifndef TVERTEXBLOCKRESOURCE_H
 #define TVERTEXBLOCKRESOURCE_H
 #include "TResource.h"
+#include "TVertexPoolResourceInterface.h"
 #include "TFreeList.h"
 #include "TRenderD3DAPI.h"
 #include "d3d8min.h"
@@ -45,6 +46,7 @@ public:
     bool DetachPool(TVertexPoolResource* pool);
     bool CanFit(TVertexPoolResource* pool);
     bool GetHAL(HALBuffer* buffer);
+    bool Lock(TVertexPoolResourceInterface::LockBuffer* buffer, unsigned short numVertices);
     void Unlock();
     bool IsLocked();
     void ChildVertexUsedChanged(int delta);
@@ -70,7 +72,7 @@ private:
     /* 0x30 */ TVertexFactoryResource* m_pFactory;
     /* 0x34 */ unsigned int            m_uiFlags;
     /* 0x38 */ unsigned short          m_usMaxVertices;
-    /* 0x3C */ int                     m_unk3C;
+    /* 0x3C */ unsigned int                     m_uiNextVertex;     // name: caller (Lock): the first free vertex of a dynamic buffer
     /* 0x40 */ unsigned int            m_uiVerticesUsed;
     /* 0x44 */ unsigned int            m_uiLockCount;
     /* 0x48 */ int                     m_unk48;

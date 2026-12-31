@@ -56,4 +56,12 @@ TSkinMesh::~TSkinMesh()
 {
 }
 
+bool TSkinMesh::Render()
+{
+    if (TMesh::Render() != true) {
+        return false;
+    }
+    return true;
+}
+
 } // namespace Toshi

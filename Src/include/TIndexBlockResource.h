@@ -3,6 +3,7 @@
 #ifndef TINDEXBLOCKRESOURCE_H
 #define TINDEXBLOCKRESOURCE_H
 #include "TResource.h"
+#include "TIndexPoolResourceInterface.h"
 #include "TFreeList.h"
 #include "TRenderD3DAPI.h"
 #include "d3d8min.h"
@@ -40,6 +41,7 @@ public:
     bool DetachPool(TIndexPoolResource* pool);
     bool CanFit(TIndexPoolResource* pool);
     bool GetHAL(HALBuffer* buffer);
+    bool Lock(TIndexPoolResourceInterface::LockBuffer* buffer, unsigned short numIndices);
     void Unlock();
     bool IsLocked();
     void ChildIndexUsedChanged(int delta);
@@ -59,7 +61,7 @@ private:
     /* 0x30 */ TIndexFactoryResource* m_pFactory;
     /* 0x34 */ unsigned int           m_uiFlags;
     /* 0x38 */ unsigned short         m_usMaxIndices;
-    /* 0x3C */ int                    m_unk3C;
+    /* 0x3C */ unsigned int                    m_uiNextIndex;     // name: caller (Lock): the first free index of a dynamic buffer
     /* 0x40 */ unsigned int           m_uiIndicesUsed;
     /* 0x44 */ unsigned int           m_uiLockCount;
     /* 0x48 */ int                    m_unk48;

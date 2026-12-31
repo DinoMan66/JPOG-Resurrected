@@ -26,6 +26,7 @@ public:
     bool Initialise(const Toshi::TVector2& from, const Toshi::TVector2& to, Toshi::TVector2& end, float width, unsigned int direction,
                     unsigned int flags, bool allowGates);
     static Toshi::TVector2 __stdcall HeadingFromDirection(const int& direction);
+    static unsigned int __stdcall DetermineDirectionFromFacing(const Toshi::TVector2& facing);
 
     // One corner of the path
     class ASafariPathNode : public Toshi::TNodeList<ASafariPathNode>::TNode
@@ -44,7 +45,11 @@ public:
     const Toshi::TVector2& GetGatePosition();
     const Toshi::TVector2& GetGateExitPosition();
     bool MustCreateGate();
-    int GetLengthInUIBlocks();
+    // In-class inline: the original never calls it out of line (ASafariNetwork::CreateRoad).
+    __declspec(dllexport) int GetLengthInUIBlocks()
+    {
+        return m_iLengthInUIBlocks;
+    }
     float GetLengthInMeters();
 
 public:
@@ -68,7 +73,10 @@ private:
     /* 0xA8 */ AGateNode* m_pCurrentGate;
 
 public:
-    unsigned int GetLastKnownDirection();
+    __declspec(dllexport) unsigned int GetLastKnownDirection()
+    {
+        return m_uiLastKnownDirection;
+    }
     virtual bool GateList_IsEmpty();
     virtual bool GateList_Pop();
     virtual Toshi::TVector2 GateList_GetCurrent();

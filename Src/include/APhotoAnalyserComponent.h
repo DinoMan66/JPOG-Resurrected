@@ -21,7 +21,7 @@ public:
     void SetScoreMultiplier(float multiplier);
     virtual float DetermineScore(const Toshi::TVector2& position, const Toshi::TVector2& facing, const float& distance);
     virtual void SetAnalyserRange(float range);
-    virtual void SetParam(const AParams& params, AParam& result);
+    virtual void SetParam(const AParams& params, AParams& result);
     virtual void LoadAnalyserSettings();
 
 protected:

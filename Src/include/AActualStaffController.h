@@ -42,7 +42,7 @@ private:
     /* 0x44 */ AActualStaffControllerList* m_pList;
     /* 0x48 */ Toshi::TManagedPtr<AUnitProxy>* m_aoStaff;
     /* 0x4C */ int m_iStaffType;
-    /* 0x50 */ unsigned char m_unk50;
+    /* 0x50 */ signed char m_unk50;
 
 public:
     virtual bool Serialise(ASaveData& data);

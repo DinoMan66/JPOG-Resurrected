@@ -3,7 +3,7 @@
 
 AAnimParticleLibrary::AAnimParticleSetting* AAnimParticleLibrary::GetSetting(const Toshi::TCString& name)
 {
-    for (Toshi::TNodeList<AAnimParticleSetting>::Iterator it = m_oSettings.Begin(); it != m_oSettings.End(); ++it)
+    for (Toshi::TNodeList<AAnimParticleSetting>::Iterator it = m_oSettings.Begin(); it != Toshi::TNodeList<AAnimParticleSetting>::Iterator(m_oSettings.End()); ++it)
     {
         if (it->m_oName.CompareNoCase(name, -1) == 0)
         {
@@ -11,4 +11,13 @@ AAnimParticleLibrary::AAnimParticleSetting* AAnimParticleLibrary::GetSetting(con
         }
     }
     return 0;
+}
+
+// The list of settings deletes them as it goes
+AAnimParticleLibrary::~AAnimParticleLibrary()
+{
+}
+
+AAnimParticleLibrary::AAnimParticleLibrary()
+{
 }

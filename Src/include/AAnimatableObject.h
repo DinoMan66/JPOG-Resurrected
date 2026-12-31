@@ -38,13 +38,28 @@ public:
     AAttachedTransform();
     AAttachedTransform(const AAttachedTransform& other);
     virtual ~AAttachedTransform();
+#ifdef ATTACHEDTRANSFORM_TRANSFORM_NOT_INLINED
+    // For the file of the conversion operator, the only place where the original calls it out of line.
     Toshi::TTransformObject& Transform();
+#else
+    __declspec(dllexport) Toshi::TTransformObject& Transform()
+    {
+        if (!TransformExists())
+        {
+            m_pTransform = new Toshi::TTransformObject();
+        }
+        return *m_pTransform;
+    }
+#endif
     operator Toshi::TTransformObject&();
 
     /* 0x04 */ Toshi::TTransformObject* m_pTransform;
 
 public:
-    bool TransformExists() const;
+    __declspec(dllexport) bool TransformExists() const
+    {
+        return m_pTransform != 0;
+    }
     // In-class inline: the original never calls it out of line.
     __declspec(dllexport) void RemoveTransform()
     {
@@ -81,6 +96,8 @@ public:
     // Bits of m_uiFlags that the animation system sets
     enum
     {
+        FLAG_VISIBLE = 0x200,               // name: guess (UpdateAttachments hides what is attached to an instance without it)
+        FLAG_BONES_UPDATED = 0x800,         // name: caller (UpdateAttachments)
         FLAG_LOCAL_ATTACHMENT = 0x1000,     // name: caller (AttachUnit clears it, SetNoTransformAttachedUnit sets it)
         FLAG_NO_UPDATE = 0x10000,           // name: caller (SetUpdateModel)
         FLAG_RENDER = 0x40000,              // name: caller (SetVisible)
@@ -128,7 +145,8 @@ public:
     /* 0x44 */ OBJECT_ANIM_STATES m_eSeekState;
     /* 0x48 */ float m_fSeekFrame;
     /* 0x4C */ float m_fSeekTime;
-    /* 0x50 */ float m_unk50[2];
+    /* 0x50 */ float m_unk50;
+    /* 0x54 */ float m_unk54;
     /* 0x58 */ float m_fSeekSpeed;
     /* 0x5C */ int m_iLockedPose;                   // name: caller (LockLastPose)
     /* 0x60 */ AAttachedTransform m_oAttachedTransform;
@@ -181,6 +199,7 @@ class AAnimatableObject : public Toshi::TObject
 public:
     bool DetachFromUnit(AAnimatableObject* parent);
     AAnimatableObject();
+    virtual ~AAnimatableObject();
 public:
     AAttachedTransform& AttachedTransform();
     // In-class inline: the original never calls it out of line.
@@ -299,7 +318,9 @@ public:
     /* 0x38 */ Toshi::TNodeList<AMoveAnimNode> m_oFreeMoveNodes;
     /* 0x48 */ AMoveAnimNode* m_pMoveNode;
     /* 0x4C */ AAnimatableObjectType* m_pObjectType;
-    /* 0x50 */ unsigned char m_unk50[0xC];
+    /* 0x50 */ int m_unk50;
+    /* 0x54 */ int m_unk54;
+    /* 0x58 */ int m_unk58;
     /* 0x5C */ AAnimNotifyList m_oActiveNotifyList;
     /* 0x6C */ AAnimNotifyList m_oNotifyList;
     /* 0x7C */ ARandomAnimations* m_pRandomAnimations;
@@ -324,6 +345,8 @@ public:
     const AAnimationRef* PlayAnimState(OBJECT_ANIM_STATES state, float weight, float speed, float loop, bool looping, float priority, float blendIn,
                                        float blendOut, float start, float end);
     const AAnimationRef* PlayAnimExplicit(OBJECT_ANIM_STATES state, const Toshi::TCString& name, float weight, float speed, float loop, bool looping,
+                                          float priority, float blendIn, float blendOut, float start, float end);
+    const AAnimationRef* PlayAnimExplicit(OBJECT_ANIM_STATES state, unsigned int id, float weight, float speed, float loop, bool looping,
                                           float priority, float blendIn, float blendOut, float start, float end);
     const AAnimationRef* PlayAnimExplicitInstant(OBJECT_ANIM_STATES state, unsigned int id, float weight, float speed, float loop, bool looping,
                                                  float priority, float blendIn, float blendOut, float start, float end, bool restart);
@@ -355,6 +378,7 @@ public:
 private:
     void RemoveMoveAnims();
     void SetMoveAnimPtr(AAnimationRef *);
+    bool UpdateBreakpoints(AVisibleUnit& unit, AAnimationRef& animation);
     bool AddNotification(unsigned int);
 
 public:

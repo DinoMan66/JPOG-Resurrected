@@ -9,7 +9,7 @@ unsigned int AAnimationState::GetAnimationID(const Toshi::TCString& name) const
     {
         return 0;
     }
-    for (Toshi::TNodeList<AAnimationStateEntry>::Iterator it = m_oAnimations.Begin(); it != m_oAnimations.End(); ++it)
+    for (Toshi::TNodeList<AAnimationStateEntry>::Iterator it = m_oAnimations.Begin(); it != Toshi::TNodeList<AAnimationStateEntry>::Iterator(m_oAnimations.End()); ++it)
     {
         if (it->m_oName.CompareNoCase(name, -1) == 0)
         {

@@ -42,8 +42,8 @@ public:
         ~AAnimationItem() {}
 
         /* 0x08 */ OBJECT_ANIM_STATES m_eAnimState;
-        /* 0x0C */ int m_unk0C;
-        /* 0x10 */ Toshi::TPCString m_aoNames[3];        // one for each aesthetic state of the user
+        /* 0x0C */ Toshi::TPCString m_oStartAnim;       // name: string ("StartAnim", LoadAnimationList)
+        /* 0x10 */ Toshi::TPCString m_aoEndAnims[3];     // one for each aesthetic state of the user
         /* 0x1C */ unsigned char m_ucProbability;        // name: caller (ChooseAnimationItem)
         /* 0x1D */ unsigned char m_ucStates;             // one bit for each aesthetic state
     };

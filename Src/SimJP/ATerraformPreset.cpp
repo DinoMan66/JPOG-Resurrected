@@ -45,9 +45,8 @@ void ATerraformPreset::OnInsertion()
 void ATerraformPreset::OnRemoval()
 {
     AScrollingState::OnRemoval();
-    ATerrainSelection* selection = AParkManager::GetTerrainSelection();
-    selection->Activate(false);
-    selection->ClearTerraformObstructions();
+    AParkManager::GetTerrainSelection()->Activate(false);
+    AParkManager::GetTerrainSelection()->ClearTerraformObstructions();
     AParkManager::GetPlayerInfo()->ClearMoneyPreview();
 }
 

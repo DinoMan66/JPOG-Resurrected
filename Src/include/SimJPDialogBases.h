@@ -2,6 +2,7 @@
 // what it uses is declared; the full classes are in AGameDialog.h, AUnitDialog.h and ADialogClasses.h.
 #ifndef SIMJPDIALOGBASES_H
 #define SIMJPDIALOGBASES_H
+#include "TArray.h"
 #include "TObject.h"
 #include "TNodeList.h"
 #include "TManagedPtr.h"
@@ -90,6 +91,16 @@ protected:
     /* 0x2C */ Toshi::TLString m_oFormat;
 };
 
+class SIMJP_API ADialogCycleField : public ADialogLabelField
+{
+public:
+    ADialogCycleField(const char* name);
+    ADialogCycleField(const char* name, ValueConverter converter);
+
+protected:
+    /* 0x30 */ unsigned char m_unk30[0x28];     // the slider and input listeners
+};
+
 class SIMJP_API ADialogPictureField : public ADialogField
 {
 public:
@@ -158,6 +169,7 @@ public:
 
 protected:
     AUnit* GetAttachedUnit();
+    void SetUnitType(AUnitFactoryUnitType* unitType);
     virtual void GenerateAccessorCollection(AAccessorCollection& collection);
     virtual void UpdateFields();
 
@@ -165,15 +177,93 @@ protected:
     /* 0x68 */ AUnitProxy* m_pAttachedUnit;
 };
 
-class SIMJP_API ADinoInfo
+class SIMJP_API ADinoInfo : public Toshi::TObject
 {
 public:
     const Toshi::TLString& GetScreenName() const;
+    // In-class inline as in SimJP's ADinoInfo.h: AUnitVisitorDialog::RefreshDinoList reads the bits in place.
+    int GetWorth() const
+    {
+        return m_uiRating;
+    }
+    bool IsSpecial() const
+    {
+        return m_uiSpecial != 0;
+    }
+    signed char GetDNALevel() const
+    {
+        return m_cAmountDNA;
+    }
+    int GetPopulation() const
+    {
+        return m_ucPopulation;
+    }
+    const AUnitFactoryUnitType* GetUnitTypeInfo() const
+    {
+        return m_pUnitTypeInfo;
+    }
+    int GetProductionCost(bool) const;
+    float GetLifeSpan() const;
+
+private:
+    // the fields as SimJP's ADinoInfo.h has them, as far as Units reads them
+    /* 0x04 */ unsigned char m_unk04[4];
+    /* 0x08 */ AUnitFactoryUnitType* m_pUnitTypeInfo;
+    /* 0x0C */ unsigned int m_uiRarity : 2;
+    unsigned int m_uiPeriod : 1;
+    unsigned int m_uiRating : 3;
+    unsigned int m_uiRequired : 1;
+    unsigned int m_uiChanceLocation0 : 7;
+    unsigned int m_uiChanceLocation1 : 7;
+    unsigned int m_uiChanceLocation2 : 7;
+    unsigned int m_uiDinoClass : 2;
+    unsigned int m_uiSpecial : 1;
+    unsigned int m_uiSelectedSet : 1;
+    /* 0x10 */ unsigned char m_unk10[8];
+    /* 0x18 */ signed char m_cAmountDNA;
+    /* 0x19 */ unsigned char m_unk19[0xA];
+    /* 0x23 */ unsigned char m_ucPopulation;
+    /* 0x24 */ unsigned char m_unk24[0x1C];
 };
+
+class SIMJP_API ADinoList : public Toshi::TObject
+{
+public:
+    // inline export in SimJP's ADinoList.h
+    const ADinoInfo* GetDinoInfo(int index) const
+    {
+        return &m_aDinoInfo[index];
+    }
+    bool ExpandDinoMask(unsigned int mask, Toshi::TArray<int>& dinoTypes);
+    void SortDinoArray(Toshi::TArray<int>& types, int (__stdcall *compare)(const ADinoInfo*, const ADinoInfo*),
+                       int (__stdcall *compareEqual)(const ADinoInfo*, const ADinoInfo*));
+    static int __stdcall DinoCompareName(const ADinoInfo* a, const ADinoInfo* b);
+    static int __stdcall DinoCompareWorthReverse(const ADinoInfo* a, const ADinoInfo* b);
+
+private:
+    /* 0x04 */ ADinoInfo m_aDinoInfo[1];       // the species; SimJP's ADinoList.h has the real count
+};
+
+class SIMJP_API ADNAManager
+{
+public:
+    // inline export in SimJP's ADNAManager.h
+    ADinoList* GetDinoList()
+    {
+        return &m_oDinoList;
+    }
+
+private:
+    /* 0x00 */ unsigned char m_unk00[0x28];
+    /* 0x28 */ ADinoList m_oDinoList;
+};
+
 
 namespace ALocale
 {
 SIMJP_API Toshi::TLString __stdcall FormatTags(int textId, const PPropertyValue& value);
+SIMJP_API void __stdcall FormatMoney(int amount, Toshi::TWString& text);
+SIMJP_API void __stdcall FormatTime(float time, Toshi::TWString& text);
 }
 
 #endif

@@ -95,7 +95,7 @@ bool PGUITableBox::OnButtonPress(Toshi::TInputInterface::InputEvent* event, int 
     if (doodad & 1) {
         Toshi::TCStringPool* pool = Toshi::TSystem::GetCStringPool();
         if (m_pSelectedRow != 0) {
-            unsigned int enabled = m_pSelectedRow->m_puStates[0] & 1;
+            int enabled = m_pSelectedRow->m_puStates[0] & 1;
             if ((enabled && (m_eSelectionMode & 1)) || (!enabled && (m_eSelectionMode & 2))) {
                 GetScreen()->GetAudioContext()->PlaySound(m_pInterface->GetSoundFactory()->GetSoundID(
                     PPropertyName(pool->Get(Toshi::TCString(L"PGUITableBox")), pool->Get(Toshi::TCString(L"select")))));
@@ -157,4 +157,40 @@ bool PGUITableBox::DoButtonEvent(Toshi::TInputInterface::InputEvent* event, int 
         return true;
     }
     return false;
+}
+
+// Finds the rows that fit below the header and where they are. State 0x40 tells the style that there are rows
+// above the first visible one, state 0x80 that there are rows below the last one.
+void PGUITableBox::RefreshItemList()
+{
+    m_iNumVisibleRows = 0;
+    if (m_oRows.IsEmpty() || m_pFirstRow == 0) {
+        SetState(0x40, false);
+        SetState(0x80, false);
+        return;
+    }
+    int left;
+    int top;
+    int width;
+    int height;
+    GetComponentInteriorBBox(1, left, top, width, height);
+    int y = GetChildren().Head()->GetYPos() + GetChildren().Head()->GetHeight();
+    int count = 0;
+    Toshi::TNodeList<PGUIRowData>::Iterator row(m_pFirstRow);
+    while (row != m_oRows.End()) {
+        int rowHeight = UpdateWidgets(row.Get());
+        if (y + rowHeight > height) {
+            break;
+        }
+        m_oRowBBoxes.SetCount(count + 1);
+        m_oRowBBoxes[count] = Toshi::TGUIRectangle(left, y, width, rowHeight);
+        m_unkC4 = row.Get();
+        count++;
+        y += rowHeight;
+        ++row;
+    }
+    m_iNumVisibleRows = count;
+    bool rowsBelow = row != m_oRows.End();
+    SetState(0x40, m_pFirstRow != m_oRows.Head());
+    SetState(0x80, rowsBelow);
 }

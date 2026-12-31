@@ -80,6 +80,15 @@ public:
         position->m_pPrev = node;
         m_iCount++;
     }
+    void InsertAfter(T* position, T* node)
+    {
+        node->m_pList = this;
+        node->m_pNext = position->m_pNext;
+        node->m_pPrev = position;
+        node->m_pNext->m_pPrev = node;
+        position->m_pNext = node;
+        m_iCount++;
+    }
     void InsertTail(T* node) { InsertBefore(End(), node); }
     void InsertHead(T* node)
     {

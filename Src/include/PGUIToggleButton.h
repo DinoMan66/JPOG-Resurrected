@@ -54,7 +54,12 @@ protected:
 };
 
 #ifndef PGUICORE_EXPORTS
-// The game has this function inline, so the original header holds it.
+// The game has these functions inline, so the original header holds them.
+inline bool PGUIToggleButton::IsToggled() const
+{
+    return IsState(STATE_TOGGLED);
+}
+
 inline void PGUIToggleButton::SetToggled(bool toggled)
 {
     SetState(STATE_TOGGLED, toggled);

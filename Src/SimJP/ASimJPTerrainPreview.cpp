@@ -1,8 +1,12 @@
 // ASimJPTerrainPreview: the preview of an island shown when a park is set up.
 #include "ASimJPTerrainPreview.h"
+#include "TGUIScreen.h"
+#include "TGUIDisplayContext.h"
+#include "TGUITextureSection.h"
 #include "TRandom.h"
 #include "TKernelInterface.h"
 #include "AAnimatableObject.h"
+#include "AParticles.h"
 #include "AParticleSystem.h"
 #include "ACamera.h"
 #include "ACameraManager.h"
@@ -10,6 +14,8 @@
 #include "AApplication.h"
 #include "ATreeManager.h"
 #include "ASimJPHeightField.h"
+#include "ASimJPHeightFieldGeneration.h"
+#include "ASimJPTerrain.h"
 #include "TNewDelete.h"
 
 extern AApplication g_oTheApp;
@@ -131,8 +137,44 @@ void ASimJPTerrainPreview::GenerateTrees()
 void ASimJPTerrainPreview::AddBirds()
 {
     Toshi::TVector3 position = g_oTheApp.GetRootTask()->GetCameraManager()->GetActiveCamera()->GetFocalPoint();
-    position.x = 300.0f + position.x;
+    position.x += 300.0f;
     AParticleSystem* particleSystem = g_oTheApp.GetRootTask()->GetParticleSystem();
     particleSystem->CreateBirds(position, Toshi::TVector3::VEC_POSX, g_oTheApp.GetRootTask()->GetRandom().GetFloat() * 0.4f + 0.6f,
                                 static_cast<AParticleSystem::MESH>(0), true);
+}
+
+// Two textures side by side fill the screen
+void ASimJPTerrainPreview::RenderSky(Toshi::TGUIScreen* screen)
+{
+    if (m_bRenderSky == true)
+    {
+        Toshi::TGUIColour colour((unsigned char)255, (unsigned char)255, (unsigned char)255, (unsigned char)255);
+        int halfWidth = screen->GetScreen()->GetWidth() >> 1;
+        int halfHeight = screen->GetScreen()->GetHeight() >> 1;
+        screen->GetDisplayContext()->Imp_DrawTextureSection(m_unk64, colour, 0, 0, halfWidth, halfHeight, (Toshi::TGUIAlignment)3, (Toshi::TGUIAlignment)3);
+        screen->GetDisplayContext()->Imp_DrawTextureSection(m_unk6C, colour, halfWidth, 0, halfWidth, halfHeight, (Toshi::TGUIAlignment)3, (Toshi::TGUIAlignment)3);
+    }
+}
+
+// Makes the island with the chosen values, its trees and its picture
+void ASimJPTerrainPreview::GenerateTerrain()
+{
+    ASimJPHeightFieldGeneration* generation = m_ppGenerations[m_iTreeRegions];
+    generation->CreatePreviewIsland(m_iWidth, m_iHeight, m_uiSeed, ASimJPHeightField::sm_fDefaultBeachHeight, ASimJPHeightField::sm_fDefaultFalloff,
+                                    m_fIslandShape, ASimJPHeightField::sm_fDefaultHillHeight, m_ucMountains,
+                                    ASimJPHeightField::sm_iDefaultMaxMountainRadius, ASimJPHeightField::sm_iDefaultMaxMountainHeight >> 1,
+                                    m_ucRiverCount, m_ucRiverSize, ASimJPHeightField::sm_fDefaultMinPercentBuildableLand,
+                                    ASimJPHeightField::sm_fDefaultMaxPercentBuildableLand, 0.7f);
+    m_pTerrain->Copy(m_ppGenerations[m_iTreeRegions]);
+    GenerateTrees();
+    GenTextureFromTerrain(m_bShowTrees);
+    if (m_pBirds)
+    {
+        Toshi::TVector3 centre(static_cast<float>(m_pTerrain->GetHeightField()->GetFieldSizeX() / 2), 0.0f,
+                               static_cast<float>(m_pTerrain->GetHeightField()->GetFieldSizeZ() / 2));
+        Toshi::TVector3 position;
+        position.Add(m_oUnk80, centre);
+        position.y = -10.0f;
+        m_pBirds->SetPosition(position);
+    }
 }

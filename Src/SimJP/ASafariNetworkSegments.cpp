@@ -16,7 +16,7 @@ bool ASafariNetwork::CompareAxis(ASafariPoint* first, ASafariPoint* second, bool
 {
     if (vertical == true)
     {
-        return first->m_oPosition.y == second->m_oPosition.y ? true : false;
+        return first->GetPosition().y == second->GetPosition().y ? true : false;
     }
-    return first->m_oPosition.x == second->m_oPosition.x ? true : false;
+    return first->GetPosition().x == second->GetPosition().x ? true : false;
 }

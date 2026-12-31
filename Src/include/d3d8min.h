@@ -22,6 +22,7 @@ enum
 };
 enum
 {
+    D3DLOCK_READONLY = 0x00000010,
     D3DLOCK_NOSYSLOCK = 0x00000800,
     D3DLOCK_NOOVERWRITE = 0x00001000,
     D3DLOCK_DISCARD = 0x00002000
@@ -31,12 +32,51 @@ enum _D3DFORMAT
     D3DFMT_A8R8G8B8 = 21,
     D3DFMT_X8R8G8B8 = 22,
     D3DFMT_A1R5G5B5 = 25,
+    D3DFMT_A4R4G4B4 = 26,
+    D3DFMT_D32 = 71,
+    D3DFMT_D15S1 = 73,
+    D3DFMT_D24S8 = 75,
+    D3DFMT_D24X8 = 77,
+    D3DFMT_D16 = 80,
     D3DFMT_INDEX16 = 101
 };
 enum
 {
     D3DPOOL_DEFAULT = 0,
     D3DPOOL_MANAGED = 1
+};
+// The layout of a GUID, which this header can't take from windows.h (not every file that includes it includes that)
+struct D3DGUIDMIN
+{
+    DWORD          Data1;
+    unsigned short Data2;
+    unsigned short Data3;
+    unsigned char  Data4[8];
+};
+// D3DADAPTER_IDENTIFIER8 (0x42C bytes), field names as in the DirectX 8 SDK (its non-Win32 form of DriverVersion).
+struct D3DADAPTER_IDENTIFIER8
+{
+    /* 0x000 */ char  Driver[512];
+    /* 0x200 */ char  Description[512];
+    /* 0x400 */ DWORD DriverVersionLowPart;
+    /* 0x404 */ DWORD DriverVersionHighPart;
+    /* 0x408 */ DWORD VendorId;
+    /* 0x40C */ DWORD DeviceId;
+    /* 0x410 */ DWORD SubSysId;
+    /* 0x414 */ DWORD Revision;
+    /* 0x418 */ D3DGUIDMIN DeviceIdentifier;
+    /* 0x428 */ DWORD WHQLLevel;
+};
+enum
+{
+    D3DENUM_NO_WHQL_LEVEL = 0x00000002
+};
+struct D3DDISPLAYMODE
+{
+    UINT Width;
+    UINT Height;
+    UINT RefreshRate;
+    int  Format;
 };
 struct _D3DGAMMARAMP
 {
@@ -69,15 +109,51 @@ enum D3DTEXTURESTAGESTATETYPE
     D3DTSS_ADDRESSV = 14,
     D3DTSS_MAGFILTER = 16,
     D3DTSS_MINFILTER = 17,
-    D3DTSS_MIPFILTER = 18
+    D3DTSS_MIPFILTER = 18,
+    D3DTSS_MIPMAPLODBIAS = 19
 };
+
+enum D3DBLEND
+{
+    D3DBLEND_ZERO = 1,
+    D3DBLEND_ONE = 2,
+    D3DBLEND_SRCCOLOR = 3,
+    D3DBLEND_SRCALPHA = 5,
+    D3DBLEND_INVSRCALPHA = 6
+};
+
+enum
+{
+    D3DCLEAR_TARGET = 1,
+    D3DCLEAR_ZBUFFER = 2,
+    D3DCLEAR_STENCIL = 4
+};
+
+// The macros of the Direct3D headers
+#define D3DCOLOR_ARGB(a, r, g, b) ((DWORD)((((a) & 0xff) << 24) | (((r) & 0xff) << 16) | (((g) & 0xff) << 8) | ((b) & 0xff)))
+#define D3DCOLOR_XRGB(r, g, b) D3DCOLOR_ARGB(0xff, r, g, b)
 
 enum D3DRENDERSTATETYPE
 {
     D3DRS_ZENABLE = 7,
     D3DRS_ZWRITEENABLE = 14,
+    D3DRS_ALPHATESTENABLE = 15,
+    D3DRS_SRCBLEND = 19,
+    D3DRS_DESTBLEND = 20,
     D3DRS_CULLMODE = 22,
-    D3DRS_LIGHTING = 137
+    D3DRS_ALPHAREF = 24,
+    D3DRS_ALPHAFUNC = 25,
+    D3DRS_ALPHABLENDENABLE = 27,
+    D3DRS_FOGENABLE = 28,
+    D3DRS_SPECULARENABLE = 29,
+    D3DRS_FOGCOLOR = 34,
+    D3DRS_FOGTABLEMODE = 35,
+    D3DRS_FOGSTART = 36,
+    D3DRS_FOGEND = 37,
+    D3DRS_ZBIAS = 47,
+    D3DRS_RANGEFOGENABLE = 48,
+    D3DRS_LIGHTING = 137,
+    D3DRS_FOGVERTEXMODE = 140
 };
 
 enum
@@ -87,8 +163,25 @@ enum
     D3DTADDRESS_CLAMP = 3,
     D3DTADDRESS_BORDER = 4,
     D3DTEXF_LINEAR = 2,
+    D3DTA_DIFFUSE = 0,
+    D3DTA_CURRENT = 1,
+    D3DTA_TEXTURE = 2,
+    D3DTOP_DISABLE = 1,
+    D3DTOP_MODULATE = 4,
+    D3DCMP_GREATER = 5,
+    D3DCULL_NONE = 1,
     D3DCULL_CW = 2,
-    D3DZB_TRUE = 1
+    D3DCULL_CCW = 3,
+    D3DZB_TRUE = 1,
+    D3DFOG_NONE = 0,
+    D3DFOG_LINEAR = 3,
+    D3DPT_LINELIST = 2,
+    D3DPT_TRIANGLELIST = 4,
+    D3DPT_TRIANGLESTRIP = 5,
+    D3DFVF_XYZ = 0x002,
+    D3DFVF_DIFFUSE = 0x040,
+    D3DFVF_TEX1 = 0x100,
+    D3DFVF_TEX2 = 0x200
 };
 
 struct IDirect3DDevice8;
@@ -188,6 +281,12 @@ struct IDirect3DDevice8
     virtual HRESULT __stdcall SetPixelShader(DWORD handle) = 0;                         // 88
     virtual HRESULT __stdcall GetPixelShader(DWORD* handle) = 0;                        // 89
     virtual HRESULT __stdcall DeletePixelShader(DWORD handle) = 0;                      // 90
+    virtual HRESULT __stdcall SetPixelShaderConstant(DWORD reg, const void* data, DWORD count) = 0; // 91
+};
+
+enum
+{
+    D3DRTYPE_TEXTURE = 3
 };
 
 enum D3DDEVTYPE
@@ -195,6 +294,39 @@ enum D3DDEVTYPE
     D3DDEVTYPE_HAL = 1,
     D3DDEVTYPE_REF = 2,
     D3DDEVTYPE_SW = 3
+};
+
+enum D3DMULTISAMPLE_TYPE
+{
+    D3DMULTISAMPLE_NONE = 0
+};
+
+enum D3DSWAPEFFECT
+{
+    D3DSWAPEFFECT_DISCARD = 1
+};
+
+enum D3DBACKBUFFER_TYPE
+{
+    D3DBACKBUFFER_TYPE_MONO = 0
+};
+
+// D3DPRESENT_PARAMETERS (0x34 bytes), field names as in the DirectX 8 SDK.
+struct D3DPRESENT_PARAMETERS
+{
+    UINT BackBufferWidth;
+    UINT BackBufferHeight;
+    _D3DFORMAT BackBufferFormat;
+    UINT BackBufferCount;
+    int MultiSampleType;
+    int SwapEffect;
+    struct HWND__* hDeviceWindow;
+    int Windowed;
+    int EnableAutoDepthStencil;
+    _D3DFORMAT AutoDepthStencilFormat;
+    DWORD Flags;
+    UINT FullScreen_RefreshRateInHz;
+    UINT FullScreen_PresentationInterval;
 };
 
 // D3DCAPS8 (0xD4 bytes), field names as in the DirectX 8 SDK.
@@ -274,9 +406,12 @@ struct IDirect3D8
     virtual HRESULT __stdcall CheckDeviceMultiSampleType(UINT, D3DDEVTYPE, int, int, int) = 0; // 11
     virtual HRESULT __stdcall CheckDepthStencilMatch(UINT, D3DDEVTYPE, int, int, int) = 0; // 12
     virtual HRESULT __stdcall GetDeviceCaps(UINT adapter, D3DDEVTYPE deviceType, D3DCAPS8* caps) = 0; // 13
+    virtual struct HMONITOR__* __stdcall GetAdapterMonitor(UINT adapter) = 0;           // 14
+    virtual HRESULT __stdcall CreateDevice(UINT adapter, D3DDEVTYPE deviceType, struct HWND__* focusWindow, DWORD behaviorFlags,
+                                           D3DPRESENT_PARAMETERS* presentParameters, IDirect3DDevice8** device) = 0; // 15
 };
 
-struct IDirect3DTexture8
+struct IDirect3DBaseTexture8
 {
     virtual HRESULT __stdcall QueryInterface(const void* iid, void** object) = 0;       // 0
     virtual unsigned long __stdcall AddRef() = 0;                                       // 1
@@ -292,11 +427,49 @@ struct IDirect3DTexture8
     virtual DWORD __stdcall SetLOD(DWORD lod) = 0;                                      // 11
     virtual DWORD __stdcall GetLOD() = 0;                                               // 12
     virtual DWORD __stdcall GetLevelCount() = 0;                                        // 13
+};
+
+struct IDirect3DTexture8 : public IDirect3DBaseTexture8
+{
     virtual HRESULT __stdcall GetLevelDesc(UINT level, void* desc) = 0;                 // 14
     virtual HRESULT __stdcall GetSurfaceLevel(UINT level, IDirect3DSurface8** surface) = 0; // 15
     virtual HRESULT __stdcall LockRect(UINT level, _D3DLOCKED_RECT* locked, const tagRECT* rect, DWORD flags) = 0; // 16
     virtual HRESULT __stdcall UnlockRect(UINT level) = 0;                               // 17
     virtual HRESULT __stdcall AddDirtyRect(const tagRECT* rect) = 0;                    // 18
+};
+
+// names: Direct3D 8
+struct D3DVIEWPORT8
+{
+    DWORD X, Y;
+    DWORD Width, Height;
+    float MinZ, MaxZ;
+};
+
+struct D3DSURFACE_DESC
+{
+    int   Format;
+    int   Type;
+    DWORD Usage;
+    int   Pool;
+    UINT  Size;
+    int   MultiSampleType;
+    UINT  Width, Height;
+};
+
+struct IDirect3DSurface8
+{
+    virtual HRESULT __stdcall QueryInterface(const void* iid, void** object) = 0;       // 0
+    virtual unsigned long __stdcall AddRef() = 0;                                       // 1
+    virtual unsigned long __stdcall Release() = 0;                                      // 2
+    virtual HRESULT __stdcall GetDevice(IDirect3DDevice8** device) = 0;                 // 3
+    virtual HRESULT __stdcall SetPrivateData(const void*, const void*, DWORD, DWORD) = 0; // 4
+    virtual HRESULT __stdcall GetPrivateData(const void*, void*, DWORD*) = 0;           // 5
+    virtual HRESULT __stdcall FreePrivateData(const void*) = 0;                         // 6
+    virtual HRESULT __stdcall GetContainer(const void* iid, void** container) = 0;      // 7
+    virtual HRESULT __stdcall GetDesc(D3DSURFACE_DESC* desc) = 0;                       // 8
+    virtual HRESULT __stdcall LockRect(_D3DLOCKED_RECT* locked, const tagRECT* rect, DWORD flags) = 0; // 9
+    virtual HRESULT __stdcall UnlockRect() = 0;                                         // 10
 };
 
 struct IDirect3DIndexBuffer8
@@ -315,6 +488,16 @@ struct IDirect3DIndexBuffer8
     virtual HRESULT __stdcall Lock(UINT offset, UINT size, unsigned char** data, DWORD flags) = 0; // 11
     virtual HRESULT __stdcall Unlock() = 0;                                             // 12
     virtual HRESULT __stdcall GetDesc(void* desc) = 0;                                  // 13
+};
+
+struct D3DVERTEXBUFFER_DESC
+{
+    int Format;
+    int Type;
+    DWORD Usage;
+    int Pool;
+    UINT Size;
+    DWORD FVF;
 };
 
 struct IDirect3DVertexBuffer8
@@ -339,5 +522,7 @@ struct IDirect3DVertexBuffer8
 // original macro: the unconditional "if (p)" inside an already tested "if (p)" shows up the same way in
 // TRenderD3DInterface::DestroyDisplay and in both block DestroyHAL functions (the usual DirectX sample macro).
 #define SAFE_RELEASE(p) { if (p) { (p)->Release(); } }
+// original macro: the doubled null test in TTerrainShaderHAL::OnLostDevice, whose second branch skips the store too
+#define SAFE_RELEASE_CLEAR(p) { if (p) { (p)->Release(); (p) = 0; } }
 
 #endif

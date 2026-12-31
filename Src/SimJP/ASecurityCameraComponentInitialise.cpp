@@ -33,7 +33,5 @@ void ASecurityCameraComponent::Initialise(AUnit& unit, const PProperties* proper
         m_fMaxCameraRange = 0.0f;
     }
     AUnitFactoryUnitType::GetUnitAttribute(m_fFollowTargetRange, "FollowTargetRange", properties);
-    Toshi::TVector3 facing;
-    GetOwnerBuilding()->GetSteer().GetFacingDir(facing);
-    m_oFacing.SetXZFromVector3(facing);
+    m_oFacing.SetXZFromVector3(GetOwnerBuilding()->GetSteer().GetFacingDir());
 }

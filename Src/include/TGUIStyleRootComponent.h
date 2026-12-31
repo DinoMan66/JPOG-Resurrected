@@ -27,10 +27,10 @@ public:
     int GetMarginRight() const { return m_iMarginRight; }
     int GetMarginTop() const { return m_iMarginTop; }
     int GetMarginBottom() const { return m_iMarginBottom; }
-    void SetMarginLeft(int margin);
-    void SetMarginRight(int margin);
-    void SetMarginTop(int margin);
-    void SetMarginBottom(int margin);
+    void SetMarginLeft(int margin) { m_iMarginLeft = margin; }
+    void SetMarginRight(int margin) { m_iMarginRight = margin; }
+    void SetMarginTop(int margin) { m_iMarginTop = margin; }
+    void SetMarginBottom(int margin) { m_iMarginBottom = margin; }
 
 private:
     int m_iMarginLeft;      // +0x10

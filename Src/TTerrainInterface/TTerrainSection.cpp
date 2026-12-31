@@ -1,8 +1,9 @@
 // Terrain sections (16x16 blocks of the height field) and their decal meshes.
-// Not written yet: CreateDecalSection, ResetCounter, TickLODCounter.
+// Not written yet: CreateDecalSection, ResetCounter.
 #define TTERRAININTERFACE_EXPORTS
 #include "TTerrainInterface.h"
 #include "TSysShaderD3D.h"
+#include "TMath.h"
 
 namespace Toshi {
 
@@ -104,6 +105,37 @@ void TTerrainDecalMesh::SetMasks(unsigned int exitMask, unsigned char blockMask)
 {
     m_uiExitMask = exitMask;
     m_ucBlockMask = blockMask;
+}
+
+void __stdcall TTerrainDecalMesh::SetMaterials(TMaterial* material, TMaterial* altMaterial)
+{
+    sm_pNormMaterial = material;
+    sm_pAltMaterial = altMaterial;
+}
+
+// The highest of the levels of this section and its four neighbours
+signed char TTerrainSection::GetHighestCurrentLOD()
+{
+    signed char lod0 = TMath::Min(m_uiSystemFlags & 3, (m_uiSystemFlags >> 2) & 3);
+    signed char lod1 = TMath::Min((m_uiSystemFlags >> 4) & 3, (m_uiSystemFlags >> 6) & 3);
+    signed char lod2 = (m_uiSystemFlags >> 8) & 3;
+    signed char highest = TMath::Min(lod0, lod2);
+    return TMath::Min(lod1, highest);
+}
+
+extern int g_1001252c;          // while it is set the counter stands still
+
+// The counter starts again when it wraps round
+void __stdcall TTerrainSection::TickLODCounter(TTerrainInterface& terrain)
+{
+    if (g_1001252c == 0) {
+        unsigned int counter = sm_ui32Counter;
+        sm_ui32Counter += 0x2000;
+        if (counter > sm_ui32Counter) {
+            ResetCounter(terrain);
+            sm_ui32Counter = 0x2000;
+        }
+    }
 }
 
 } // namespace Toshi

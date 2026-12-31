@@ -1,5 +1,7 @@
 // PGUIListItem accessors. The original file name is not in the binary's strings.
 #define PGUICORE_EXPORTS
+// the string assignments are calls in this file (MATCHING_NOTES #21)
+#define TOSHI_STRING_ASSIGN_NOT_INLINED
 #include "PGUIListItem.h"
 #include "TNewDelete.h"
 #include "TGUIWidgetInfo.h"
@@ -69,8 +71,8 @@ void PGUIListItem::Pack()
     if (GetStyle() != 0)
     {
 
-        SetComponentBBox(0, 0, 0, GetWidth(), GetHeight());
-        SetComponentBBox(1, 0, 0, GetWidth(), GetHeight());
+        SetComponentBBox(0, 0, 0, m_sWidth, m_sHeight);
+        SetComponentBBox(1, 0, 0, m_sWidth, m_sHeight);
     }
 
     SetValidated(true);

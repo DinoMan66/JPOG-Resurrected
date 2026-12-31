@@ -24,10 +24,12 @@ extern int g_8c552c; // the research points of a complete set of DNA
 class AGeneticMod
 {
 public:
+    AGeneticMod();
     ~AGeneticMod();
-    /* 0x00 */ unsigned char m_unk00[5];
+    AGeneticMod& operator=(const AGeneticMod& other);     // leaves m_unk06 as it is
+    /* 0x00 */ signed char m_acUnk00[5];
     /* 0x05 */ signed char m_cLethalGene;
-    /* 0x06 */ unsigned char m_unk06[2];
+    /* 0x06 */ unsigned short m_unk06;               // starts at 1
 
     void Serialise(ASaveData& save);          // name: caller (ADinoInfo::Serialise)
     void Deserialise(ASaveData& save);        // name: caller (ADinoInfo::Deserialise)
@@ -162,7 +164,9 @@ public:
     /* 0x11 */ unsigned char m_unk11[3];
     /* 0x14 */ int m_iCRP;
     /* 0x18 */ signed char m_cAmountDNA;
-    /* 0x19 */ unsigned char m_unk19[8];
+    /* 0x19 */ unsigned char m_unk19[3];
+    /* 0x1C */ float m_unk1C;
+    /* 0x20 */ bool m_unk20;
     /* 0x21 */ char m_cIndex;
     /* 0x22 */ unsigned char m_unk22;
     /* 0x23 */ unsigned char m_ucPopulation;

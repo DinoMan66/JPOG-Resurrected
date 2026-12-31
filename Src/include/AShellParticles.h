@@ -7,6 +7,7 @@
 class AShellParticles : public AParticles
 {
 public:
+    virtual ~AShellParticles();
     virtual AParticleSystem::MESH GetMeshType();
     void SetEjectionForce(const float& force);
     void SetModel(AParticleSystem::MESH mesh);
@@ -19,6 +20,7 @@ private:
     /* 0x4C */ AParticleSystem::MESH m_eMesh;
     /* 0x50 */ float m_fRotationAngle;
     /* 0x54 */ float m_fEjectionForce;
+    static float m_fWeight;
 public:
     // In-class inline: the original never calls it out of line.
     __declspec(dllexport) void SetForceDir(const Toshi::TVector3& direction)
@@ -28,6 +30,9 @@ public:
 
 protected:
     virtual void Render();
+
+public:
+    AShellParticles();
 };
 
 #endif

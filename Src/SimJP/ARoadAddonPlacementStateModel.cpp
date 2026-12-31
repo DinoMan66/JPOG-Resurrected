@@ -15,7 +15,7 @@
 extern AApplication g_oTheApp;
 
 ARoadAddonPlacementState::ARoadAddonPlacementState(const char* modelName)
-    : ABuildPlacementState(modelName), m_pModel(0), m_bUnk144(false), m_iAddonType(-1), m_unk14C(0)
+    : ABuildPlacementState(modelName), m_pModel(0), m_bUnk144(false), m_iAddonType(-1)
 {
     m_iAddonType = ARoadNetwork::GetRoadNetwork()->GetRoadAddonTypeIndexForModel(modelName);
 }

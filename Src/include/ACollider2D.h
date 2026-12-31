@@ -21,6 +21,7 @@ class ACollider2D : public Toshi::TObject
 
 public:
     void CreateBoundingBox(Toshi::TVector2* points);
+    void CreateBoundingBox(const Toshi::TVector2& position, const Toshi::TVector2& direction, const float& width, const float& length);    // names: guess
     bool IsInsideBox(const Toshi::TVector2& position, const float& margin, const Toshi::TVector2& offset);
 
     /* 0x04 */ ACollider2DLine m_aLines[4];

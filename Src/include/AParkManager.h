@@ -164,6 +164,8 @@ class AParkManager : public Toshi::TTask
 {
     friend class AFatalityHudElement;
     friend class ADefaultState;
+    friend class AGameController;
+    friend class AHeadOfficeGameEventDialog;
     TOSHI_DECLARE_CLASS(AParkManager)
 
 public:
@@ -186,7 +188,9 @@ public:
     class ParkStateEvent
     {
     public:
-        /* 0x00 */ int m_unk00;
+        ParkStateEvent(ParkState oldState, ParkState state) : m_eOldState(oldState), m_eState(state) {}
+
+        /* 0x00 */ ParkState m_eOldState;          // name: caller (SetParkState)
         /* 0x04 */ ParkState m_eState;             // name: caller (AParkStatusHudElement::OnStateChange)
     };
     bool SetParkState(ParkState state);
@@ -372,12 +376,24 @@ public:
     {
         m_bTimeCritical = critical;
     }
-    bool IsPaused() const;
-    float GetBuildingFlattenHeight();
+    // In-class inline: the original never calls it out of line (AMission::FadeOutAndRespawnJeep).
+    __declspec(dllexport) bool IsPaused() const
+    {
+        return m_iPauseCount > 0;
+    }
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) float GetBuildingFlattenHeight()
+    {
+        return m_fBuildingFlattenHeight;
+    }
     float GetGameTimeScale();
     bool IsDrawCollisionBoxesEnabled() const;
     void ToggleCollisionBoxes();
-    AFloatHudElement* GetFloatHudElement();
+    // In-class inline: the original never calls it out of line.
+    __declspec(dllexport) AFloatHudElement* GetFloatHudElement()
+    {
+        return m_pFloatHudElement;
+    }
     void SetSaveAsMission(bool save);
     ARangerControllerList* GetRangerControllerList();
     ACleanerControllerList* GetCleanerControllerList();
@@ -502,6 +518,7 @@ public:
     void ResetResearchManager();
 
 private:
+    void CreateDebugIsland();
     void CreateInitialEnclosure();
 
 public:
@@ -532,8 +549,21 @@ public:
 private:
     bool DebugPlaceBuildings();
     bool DebugPlaceDinosaurs();
+    void GenerateTerrain();
+
+public:
+    bool Serialise(ASaveData& data);
+    bool Deserialise(ASaveData& data);
+
+private:
+    bool SerialiseTerrain(ASaveData& data);
+    bool DeserialiseTerrain(ASaveData& data);
+
+public:
     bool DebugPlaceFences();
     bool DebugPlaceRoads();
+
+private:
     bool DebugPlaceVisitors();
 };
 

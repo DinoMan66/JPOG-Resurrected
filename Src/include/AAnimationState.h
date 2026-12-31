@@ -31,6 +31,9 @@ public:
         FLAG_END = 4                                  // name: caller (IsEnd)
     };
 
+    AAnimationStateEntry(const Toshi::TCString& name);
+    void SetFlag(int flag, bool enable);              // the number of the bit. name: caller (AddAnimation)
+
     /* 0x0C */ Toshi::TCString m_oName;
     /* 0x14 */ unsigned int m_uiAnimationID;
     /* 0x18 */ Toshi::TNodeList<AAnimBreakpoint> m_oBreakpoints;
@@ -71,8 +74,12 @@ private:
     /* 0x1C */ unsigned int m_uiStateID;
 
 public:
-    enum FLAGS
+    enum FLAGS                          // names: caller (HasStart, HasLoop, HasEnd, HasMultipleEnds)
     {
+        FLAG_START,
+        FLAG_LOOP,
+        FLAG_END,
+        FLAG_MULTIPLE_ENDS
     };
 
 protected:

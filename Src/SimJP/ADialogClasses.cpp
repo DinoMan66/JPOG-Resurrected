@@ -1295,7 +1295,7 @@ bool ADNAModificationDialog::IsValidDinoType(int type) const
     }
     // only ordinary species whose DNA is complete can be modified
     const ADinoInfo* info = dinoList->GetDinoInfo(type);
-    if (!info->IsSpecial() && info->GetDNALevel() == 100)
+    if (info->IsSpecial() != true && info->GetDNALevel() == 100)
     {
         return true;
     }

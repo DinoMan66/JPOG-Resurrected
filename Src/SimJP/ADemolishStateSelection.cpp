@@ -13,6 +13,9 @@
 #include "ARoadPoint.h"
 #include "ASafariNetworkManager.h"
 #include "AUnitBuilding.h"
+#include "ACommonBuildingComponent.h"
+#include "ACommonBuildingData.h"
+#include "TInputInterface.h"
 #include "AApplication.h"
 #include "ARootTask.h"
 #include "AGameController.h"
@@ -34,6 +37,60 @@ bool ADemolishState::ProcessCommand(AGUICommands::eSimJPCommandEnum command, Tos
         return true;
     }
     return AGameState::ProcessCommand(command, widget);
+}
+
+bool ADemolishState::ProcessInput(const Toshi::TInputInterface::InputEvent* event, AInputMap* map)
+{
+    if (event->GetEventType() == 0)
+    {
+        if ((m_uiSelectFlags & 0x10) == 0)
+        {
+            if (IsInput(event->GetDoodad(), static_cast<AGUICommands::eSimJPCommandEnum>(0x71)) && !IsInput(event->GetDoodad(), static_cast<AGUICommands::eSimJPCommandEnum>(7)))
+            {
+                DestroySelection(false);
+                event->GetSource()->StartRepeat(event->GetDoodad(), 1.0f, 0.0f);
+                m_bButtonReleased = false;
+                return true;
+            }
+        }
+        else
+        {
+            if (m_uiSelectedType != ASimJPTerrain::s_uiBuilding && m_uiSelectedType != ASimJPTerrain::s_uiFreeBuilding && m_uiSelectedType < ASimJPTerrain::s_uiFreeBuildingHighRectBL)
+            {
+                return AScrollingState::ProcessInput(event, map);
+            }
+            // On a building, the two keys take or give back a tenth of its health.
+            AUnitSelection* selection = AParkManager::GetUnitSelection();
+            if (IsInput(event->GetDoodad(), static_cast<AGUICommands::eSimJPCommandEnum>(0x71)))
+            {
+                if (selection->GetSelectedUnit())
+                {
+                    AUnitBuilding* building = static_cast<AUnitBuilding*>(selection->GetSelectedUnit());
+                    building->HurtUnit(static_cast<const ACommonBuildingData*>(building->GetCommonBuildingComponent()->GetUnitStaticData())->m_iMaxHealth * 0.1f, static_cast<AUnit::UnitHurtType>(0), 0);
+                }
+                return true;
+            }
+            if (IsInput(event->GetDoodad(), static_cast<AGUICommands::eSimJPCommandEnum>(0x8B)))
+            {
+                if (selection->GetSelectedUnit())
+                {
+                    AUnitBuilding* building = static_cast<AUnitBuilding*>(selection->GetSelectedUnit());
+                    building->HealUnit(static_cast<const ACommonBuildingData*>(building->GetCommonBuildingComponent()->GetUnitStaticData())->m_iMaxHealth * 0.1f, static_cast<AUnit::UnitHealType>(0), 0);
+                }
+                return true;
+            }
+        }
+    }
+    if (event->GetEventType() == 2 && IsInput(event->GetDoodad(), static_cast<AGUICommands::eSimJPCommandEnum>(0x71)) && !IsInput(event->GetDoodad(), static_cast<AGUICommands::eSimJPCommandEnum>(7)))
+    {
+        if (m_bButtonReleased == true)
+        {
+            DestroySelection(true);
+        }
+        m_bButtonReleased = false;
+        return true;
+    }
+    return AScrollingState::ProcessInput(event, map);
 }
 
 void ADemolishState::OnInsertion()

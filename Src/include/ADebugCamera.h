@@ -39,7 +39,7 @@ protected:
 public:
     ADebugCamera();
     ADebugCamera(const ADebugCamera& other);
-    ADebugCamera& operator=(const ACamera& other);
+    const ACamera& operator=(const ACamera& other);
     virtual ~ADebugCamera();
 
 public:

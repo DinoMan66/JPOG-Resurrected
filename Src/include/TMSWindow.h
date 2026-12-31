@@ -17,6 +17,7 @@ public:
     TMSWindow();
     virtual ~TMSWindow();
 
+    bool Create(TRenderD3DInterface* renderer, const char* title);
     bool IsWindowed();
     void Enable();
     void Disable();

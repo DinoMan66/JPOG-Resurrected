@@ -1,8 +1,6 @@
 // ADinoEventTypes (SimJP.exe)
 #include "ADinoEventTypes.h"
 
-extern const int g_d348c0[][2];
-
 ADinoEventTypes::~ADinoEventTypes()
 {
 }
@@ -14,7 +12,7 @@ ADinoEventTypes& ADinoEventTypes::operator=(ADinoEventTypes const&)
 
 int ADinoEventTypes::GetEventID(EDINO_EVENT_TYPES type, int index)
 {
-    return g_d348c0[type][index];
+    return ms_aeDinoEvent[type][index];
 }
 
 ADinoEventTypes::ADinoEventTypes()
@@ -23,5 +21,18 @@ ADinoEventTypes::ADinoEventTypes()
 
 const Toshi::TWString& __stdcall ADinoEventTypes::GetName(EDINO_EVENT_TYPES type, int index)
 {
-    return ms_aoNames[type];
+    return ms_acsDinoEventNames[type];
+}
+
+// -1 when no event has the name
+int ADinoEventTypes::GetEventID(const Toshi::TWString& name, int index)
+{
+    for (int i = 0; i < 6; i++)
+    {
+        if (ms_acsDinoEventNames[i] == name)
+        {
+            return ms_aeDinoEvent[i][index];
+        }
+    }
+    return -1;
 }

@@ -16,6 +16,7 @@ class ATriggerManager : public Toshi::TObject
     TOSHI_DECLARE_CLASS(ATriggerManager)
 
 public:
+    virtual ~ATriggerManager();
     ATriggerManager();
     int GetTriggerCount();
     int AddTrigger(ATrigger* trigger);
@@ -47,6 +48,9 @@ private:
 
     /* 0x04 */ Toshi::TNodeList<ATrigger> m_oTriggers;
     /* 0x14 */ float m_fUnk14;
+
+public:
+    bool OnUpdate(float deltaTime);
 };
 
 extern ATriggerManager* g_850040;

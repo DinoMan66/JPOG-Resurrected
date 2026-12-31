@@ -10,5 +10,5 @@ AResearchParkHasOpenedRequirement::~AResearchParkHasOpenedRequirement()
 
 bool AResearchParkHasOpenedRequirement::IsSatisfied()
 {
-    return AUnitManager::GetUnitManager()->GetUnitFactory()->GetUnitType(Toshi::TSystem::GetCStringPool()->Get("WelcCntr"))->m_uiNumUnits > 0;
+    return AUnitManager::GetUnitManager()->GetUnitType("WelcCntr")->m_uiNumUnits > 0;
 }

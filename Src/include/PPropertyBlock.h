@@ -21,7 +21,8 @@ public:
     enum Priority
     {
         PRIORITY_1 = 1,
-        PRIORITY_2 = 2
+        PRIORITY_2 = 2,
+        PRIORITY_3 = 3
     };
 
     PPropertyBlock(const Toshi::TPCString& name, Priority priority);

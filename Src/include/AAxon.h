@@ -34,6 +34,9 @@ public:
 
 public:
     virtual ~AAxon();
+
+public:
+    float AdjustWeight(float rate, float momentum);
 };
 
 #endif

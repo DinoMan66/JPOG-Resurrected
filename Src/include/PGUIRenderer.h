@@ -2,6 +2,7 @@
 // Member names follow the exported accessor that reads or writes them.
 #ifndef PGUIRENDERER_H
 #define PGUIRENDERER_H
+#include "TStack.h"
 #include "TResource.h"
 #include "TViewport.h"
 #include "TCString.h"
@@ -61,7 +62,7 @@ public:
         /* 0x00 */ Toshi::TPCString m_name;
     };
 
-    PGUITRFontFactory();
+    PGUIRENDERER_API PGUITRFontFactory();
     virtual ~PGUITRFontFactory();
     virtual int GetFontID(const Toshi::TPCString& name);
     virtual int FindFontID(const Toshi::TPCString& name);
@@ -80,15 +81,15 @@ class PGUITRTextureFactory : public Toshi::TGUITextureFactory
 {
     TOSHI_DECLARE_CLASS(PGUITRTextureFactory)
 public:
-    class Texture
+    class __declspec(dllexport) Texture
     {
     public:
         Texture(const Toshi::TPCString& name, PGUITRTextureFactory* factory, bool validate);
         Texture(const Toshi::TPCString& name, PGUITRTextureFactory* factory, Toshi::TSpriteMaterial* material, int width, int height);
         bool IsValidated();
-        __declspec(dllexport) Toshi::TSpriteMaterial* GetMaterial() const { return m_pMaterial; }    // inline: InsertRectIntoMesh
-        __declspec(dllexport) int GetHeight() { return m_iHeight; }
-        __declspec(dllexport) int GetWidth() { return m_iWidth; }
+        Toshi::TSpriteMaterial* GetMaterial() const { return m_pMaterial; }    // inline: InsertRectIntoMesh
+        int GetHeight() { return m_iHeight; }
+        int GetWidth() { return m_iWidth; }
         void SetFlag(TextureFlag flag, bool enable);
         bool GetFlag(TextureFlag flag) const;
         const Toshi::TPCString& GetName() const;
@@ -100,6 +101,9 @@ public:
         void SetMaterial(Toshi::TSpriteMaterial* material, int width, int height);
 
     private:
+        Texture(const Texture&);                    // not exported
+        Texture& operator=(const Texture&);
+
         /* 0x00 */ Toshi::TPCString m_name;
         friend class PGUITRTextureFactory;      // ReplaceTexture sets the texture and its size
 
@@ -127,7 +131,7 @@ public:
     };
 
     PGUIRENDERER_API PGUITRTextureFactory();
-    virtual ~PGUITRTextureFactory();
+    PGUIRENDERER_API virtual ~PGUITRTextureFactory();
     // vtable slots 3-13 in this order (PGUITRTextureFactory's vtable)
     virtual short GetTextureID(const Toshi::TPCString& name);
     virtual short FindTextureID(const Toshi::TPCString& name);
@@ -141,20 +145,31 @@ public:
     virtual short ReserveTextureID(const Toshi::TPCString& name);
     virtual bool IsTextureIDValid(short id) const;
     PGUIRENDERER_API virtual Toshi::TTextureResource* LoadTTexture(const Toshi::TPCString& name, int& width, int& height);
+    Toshi::TTextureResource* ReadPPM(unsigned char* data, int size, int& width, int& height);
     Toshi::TSpriteShader* GetShader();
     void Create(PGUITRDisplayContext* context);
-    short GetTextureID(Toshi::TTextureResource* texture);
+    PGUIRENDERER_API short GetTextureID(Toshi::TTextureResource* texture);
     Texture* GetTexture(short id);
     Texture* GetTexture(const Toshi::TPCString& name);
+#ifdef PGUIRENDERER_EXPORTS
     void SetTextureRoot(const Toshi::TCString& root);
-    void ResolveMaterials();
-    void DestroyTexture(short id);
-    void ReplaceTexture(short id, Toshi::TTextureResource* texture);
+#else
+    // inline here: SimJP writes the member and does not import the function
+    void SetTextureRoot(const Toshi::TCString& root) { m_oTextureRoot = static_cast<const char*>(root); }
+#endif
+    int GetTextureCount() const;
+    PGUIRENDERER_API void ResolveMaterials();
+    PGUIRENDERER_API void DestroyTexture(short id);
+    PGUIRENDERER_API void ReplaceTexture(short id, Toshi::TTextureResource* texture);
 
 protected:
     short AllocateTextureID();
     bool TestRGBA16(unsigned char* data, int width, int height, int rowSize, int pixelSize);
     unsigned char InsertColour(unsigned int* palette, unsigned char& count, unsigned int colour);
+    void QuantiseRGBA16(unsigned char* source, int width, int height, int pitch, int step, unsigned char* dest, int destWidth, int destHeight,
+                        int destPitch, int unk, bool mask, bool alpha);
+    unsigned char QuantisePalette256(unsigned int* palette, unsigned char* source, int sourceWidth, int height, int width, unsigned char* dest,
+                                     int destWidth, int destHeight, int destPitch, int step, bool mask, bool alpha);
 
 protected:
     /* 0x04 */ Toshi::TArray<Texture*> m_oTextures;
@@ -223,8 +238,12 @@ public:
 
 protected:
     void MirrorUV(float& u1, float& v1, float& u2, float& v2, bool mirrorU, bool mirrorV);
+    void RenderComplex(const Toshi::TGUITextureSection* section, const Toshi::TGUIColour& colour, int x, int y, int width, int height,
+                       int offsetX, int offsetY);
 
 protected:
+    void RenderTexture(const Toshi::TGUITextureSection* section, const Toshi::TGUIColour& colour, int x, int y, int width, int height,
+                       int offsetX, int offsetY);
     virtual void Imp_DrawTextureSection(const Toshi::TGUITextureSection* section, const Toshi::TGUIColour& colour,
                                         int x, int y, int width, int height,
                                         Toshi::TGUIAlignment horizontal, Toshi::TGUIAlignment vertical);
@@ -232,6 +251,8 @@ protected:
     virtual void Imp_DrawOutlineRectangle(int left, int top, int right, int bottom, const Toshi::TGUIColour& colour);
 
 private:
+    friend class PGUITRTextureFactory;  // ReadPPM asks the renderer for the texture factory
+
     void Create();
 
     /* 0x210 */ Toshi::TManagedPtr<Toshi::TRenderInterface> m_pRenderInterface;
@@ -241,12 +262,9 @@ private:
     /* 0x220 */ Toshi::TResource* m_pRootResource;     // name: string "GUIRoot"
     /* 0x224 */ float m_fScaleX;
     /* 0x228 */ float m_fScaleY;
-    /* 0x22C */ int m_iTransformDepth;                       // name: guess (PopTransform's stack index)
-    /* 0x230 */ Toshi::TMatrix44 m_aTransforms[32];
-    /* 0xA30 */ int m_iModulateColourDepth;                  // name: guess (Push/PopModulateColour)
-    /* 0xA34 */ Toshi::TGUIColour m_aModulateColours[16];
-    /* 0xA74 */ int m_iAdditiveColourDepth;                  // name: guess (Push/PopAdditiveColour)
-    /* 0xA78 */ Toshi::TGUIColour m_aAdditiveColours[16];
+    /* 0x22C */ Toshi::TStack<Toshi::TMatrix44, 32> m_oTransforms;           // names: function (Push and Pop of each)
+    /* 0xA30 */ Toshi::TStack<Toshi::TGUIColour, 16> m_oModulateColours;
+    /* 0xA74 */ Toshi::TStack<Toshi::TGUIColour, 16> m_oAdditiveColours;
     /* 0xAB8 */ int m_unkAB8;
 
     static float ms_fDepthIncrement;
@@ -263,7 +281,14 @@ class PGUITRViewportHandler
 
 public:
     PGUITRViewportHandler(PGUITRRenderObject& renderObject);
-    ~PGUITRViewportHandler()
+    // The original exports a copy constructor; nothing in the DLL calls it.
+    __declspec(dllexport) PGUITRViewportHandler(const PGUITRViewportHandler& other)
+        : m_iUnk00(other.m_iUnk00), m_pRenderObject(other.m_pRenderObject), m_oUpdateListener(other.m_oUpdateListener),
+          m_oBeginRenderListener(other.m_oBeginRenderListener), m_oRenderListener(other.m_oRenderListener),
+          m_oEndRenderListener(other.m_oEndRenderListener)
+    {
+    }
+    __declspec(dllexport) ~PGUITRViewportHandler()
     {
     }
 
@@ -283,7 +308,7 @@ private:
     void ConnectEventHandlers();
     void DisconnectEventHandlers();
 
-    /* 0x00 */ unsigned char m_unk00[4];
+    /* 0x00 */ int m_iUnk00;
     /* 0x04 */ PGUITRRenderObject* m_pRenderObject;
     /* 0x08 */ Toshi::TListener<PGUITRViewportHandler, Toshi::TViewport, Toshi::TViewport::UpdateEvent> m_oUpdateListener;
     /* 0x1C */ Toshi::TListener<PGUITRViewportHandler, Toshi::TViewport, Toshi::TViewport::BeginRenderEvent> m_oBeginRenderListener;

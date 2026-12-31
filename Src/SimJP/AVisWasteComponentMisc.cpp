@@ -1,6 +1,7 @@
 // AVisWasteComponent: small functions.
 #include "AComponentClasses.h"
 #include "AVisitorInterface.h"
+#include "ACommonBuildingComponent.h"
 
 bool AVisWasteComponent::IsPathAllowed(const AUnit& unit, int path)
 {
@@ -33,4 +34,16 @@ int AVisWasteComponent::GetPathCodeForName(const Toshi::TPCString& name)
         code = 2;
     }
     return code;
+}
+
+void AVisWasteComponent::UnitExitedPath(AUnit& unit, int path)
+{
+    if (!unit.IsDying() && unit.IsVisitor() && path == 2)
+    {
+        AVisitorInterface& visitor = static_cast<AVisitorInterface&>(unit);
+        ChargeFee(visitor);
+        AddVisitorDirtiness();
+        float satisfaction = visitor.VisitorAcceptsDriveBuildingAttraction(*this, static_cast<AVisitorInterface::VisitorDrive>(1), 1.0f);
+        GetCommonBuildingComponent()->AddSatChange(satisfaction);
+    }
 }

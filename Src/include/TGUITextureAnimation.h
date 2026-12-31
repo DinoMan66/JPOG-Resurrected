@@ -19,6 +19,14 @@ public:
     public:
         Frame() {}
 
+        void Set(int x, int y, int width, int height)               // name: guess (TGUITextureAnimationBlock::Load has it inlined)
+        {
+            m_usX = x;
+            m_usY = y;
+            m_usWidth = width;
+            m_usHeight = height;
+        }
+
         // the frame's bounding box, as GetBBox and SetBBox read and write it
         unsigned short m_usX;           // +0x00
         unsigned short m_usY;           // +0x02

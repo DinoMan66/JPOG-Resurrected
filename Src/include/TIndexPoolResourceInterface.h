@@ -12,7 +12,15 @@ class TRENDER_API TIndexPoolResourceInterface : public TResource         // 0x3c
 {
     TOSHI_DECLARE_CLASS(TIndexPoolResourceInterface)
 public:
-    class LockBuffer;
+    // What Lock fills in: the first index and where to write them.  names: caller (TIndexBlockResource::Lock)
+    class LockBuffer
+    {
+    public:
+        LockBuffer() { m_pIndices = 0; m_uiOffset = 0; }
+
+        /* 0x00 */ unsigned int    m_uiOffset;
+        /* 0x04 */ unsigned short* m_pIndices;
+    };
 
     TIndexPoolResourceInterface();
     virtual ~TIndexPoolResourceInterface();

@@ -421,10 +421,10 @@ ABuildingCamState::~ABuildingCamState()
 
 ADemoState::ADemoState()
 {
-    m_unk48 = 0;
-    m_unk4C = 0;
-    m_unk50 = 0.0f;
-    m_unk54 = 0;
+    m_eMode = static_cast<DEMOMODE>(0);
+    m_uiActions = 0;
+    m_fTimeLeft = 0.0f;
+    m_iStep = 0;
 }
 
 ADemoState::~ADemoState()

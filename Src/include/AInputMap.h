@@ -40,6 +40,18 @@ public:
     {
         return m_uiFlags;
     }
+    // In-class inline: AWindowsControlsOptionsDialog::OnAcceptButtonAction writes the bits in place. name: guess
+    void SetFlag(unsigned int flag, bool on)
+    {
+        if (on)
+        {
+            m_uiFlags |= flag;
+        }
+        else
+        {
+            m_uiFlags &= ~flag;
+        }
+    }
     // In-class inline: the original never calls it out of line (its callers read ms_pSingleton directly).
     __declspec(dllexport) static AInputMap* GetInputMap()
     {
@@ -51,6 +63,7 @@ protected:
     static AInputMap* ms_pSingleton;
 public:
     bool DeserialiseOptions(AOptions& options);
+    bool Load(const char* file, Toshi::TMap<int, AGUICommands::eSimJPCommandEnum, Toshi::TComparator<int> >& map);
     bool SerialiseOptions(AOptions& options);
 private:
     static bool __stdcall OnOptionLoad(AInputMap* map, AOptions* options, AOptionLoadEvent* event);
@@ -102,6 +115,8 @@ public:
     void AddInputMapping(AGUICommands::eSimJPCommandEnum, int, Toshi::TInputInterface::EventType);
     AGUICommands::eSimJPCommandEnum GetNextInputMapping(int, Toshi::TArray<Toshi::TMap_TPair<int, AGUICommands::eSimJPCommandEnum, Toshi::TComparator<int> > >::Iterator &);
     int GetNextInputMapping(AGUICommands::eSimJPCommandEnum, Toshi::TArray<Toshi::TMap_TPair<AGUICommands::eSimJPCommandEnum, int, Toshi::TComparator<AGUICommands::eSimJPCommandEnum> > >::Iterator &);
+    void ClearInputMapping(AGUICommands::eSimJPCommandEnum command);
+    void ClearInputMapping(int doodad);
     int FindDoodad(AGUICommands::eSimJPCommandEnum);
     int FindDisplayDoodad(AGUICommands::eSimJPCommandEnum);
     int FindDoodad(Toshi::TPCString const &);
@@ -113,6 +128,9 @@ public:
 
 public:
     AInputMap::Property FindProperty(const Toshi::TPCString& name) const;
+
+public:
+    void AddInputName(int doodad, int labelID, const char* name);
 };
 
 #endif

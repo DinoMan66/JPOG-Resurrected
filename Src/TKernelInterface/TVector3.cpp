@@ -346,6 +346,16 @@ void TVector3::RotateY(float angle)
     z = rotatedZ;
 }
 
+void TVector3::RotateZ(float angle)
+{
+    float s, c;
+    TMath::SinCos(angle, s, c);
+    float rotatedX = x * c + -s * y;
+    float rotatedY = x * s + y * c;
+    x = rotatedX;
+    y = rotatedY;
+}
+
 bool TVector3::IsReasonable(float limit) const
 {
     float negative = -limit;

@@ -9,6 +9,8 @@
 #include "TSystem.h"
 #include "TGUIInterface.h"
 #include "TGUIStateVarInfo.h"
+#include "TGUIStyle.h"
+#include "TMath.h"
 
 Toshi::TSortedArray<Toshi::TGUIPropertySpec*, Toshi::TGUIPropertySpec::Comparator>* PGUIHorizontalSplit::ms_oPropertySetOrdered;
 Toshi::TArray<Toshi::TGUIPropertySpec*>* PGUIHorizontalSplit::ms_oPropertySet;
@@ -30,7 +32,7 @@ const Toshi::TGUIWidgetInfo* PGUIHorizontalSplit::GetStaticWidgetInfo()
     return ms_widget_info;
 }
 
-Toshi::TGUIWidget* PGUIHorizontalSplit::GetTopWidget() const
+inline Toshi::TGUIWidget* PGUIHorizontalSplit::GetTopWidget() const   // inline: Pack reads it in place; still exported
 {
     if (GetChildCount() > 0)
     {
@@ -40,7 +42,7 @@ Toshi::TGUIWidget* PGUIHorizontalSplit::GetTopWidget() const
     return 0;
 }
 
-Toshi::TGUIWidget* PGUIHorizontalSplit::GetBottomWidget() const
+inline Toshi::TGUIWidget* PGUIHorizontalSplit::GetBottomWidget() const
 {
     if (GetChildCount() >= 2)
     {
@@ -170,4 +172,50 @@ void __stdcall PGUIHorizontalSplit::DeinitialiseStatic()
     delete ms_oPropertySetOrdered;
     ms_oPropertySet = 0;
     ms_oPropertySetOrdered = 0;
+}
+
+// The space that the two widgets leave free goes to them in the ratio of their stretch factors.
+void PGUIHorizontalSplit::Pack()
+{
+    Toshi::TGUIWidget* top = GetTopWidget();
+    Toshi::TGUIWidget* bottom = GetBottomWidget();
+    int topHeight = 64;
+    int bottomHeight = 64;
+    if (top != 0) {
+        topHeight = top->GetHeight();
+    }
+    if (bottom != 0) {
+        bottomHeight = bottom->GetHeight();
+    }
+    int splitterWidth = 0;
+    int splitterHeight = 0;
+    if (GetStyle() != 0) {
+        GetStyle()->GetComponentPreferredSize(1, GetParameterValues(), splitterWidth, splitterHeight);
+    }
+    int space = GetHeight() - (splitterHeight + topHeight + bottomHeight);
+    float stretch = m_fStretchTop + m_fStretchBottom;
+    if (stretch == 0.0f) {
+        topHeight += space / 2;
+    } else {
+        topHeight = (int)Toshi::TMath::Floor(topHeight + space * (m_fStretchTop / stretch));
+    }
+    bottomHeight = GetHeight() - splitterHeight - topHeight;
+    if (top != 0) {
+        top->SetSize(GetWidth(), topHeight);
+        top->SetPosition(0, 0);
+    }
+    if (bottom != 0) {
+        bottom->SetSize(GetWidth(), bottomHeight);
+        bottom->SetPosition(0, topHeight + splitterHeight);
+    }
+    if (GetStyle() != 0) {
+        SetComponentBBox(0, 0, 0, GetWidth(), GetHeight());
+        SetComponentBBox(1, 0, topHeight, GetWidth(), splitterHeight);
+    }
+    if (top != 0) {
+        top->Pack();
+    }
+    if (bottom != 0) {
+        bottom->Pack();
+    }
 }

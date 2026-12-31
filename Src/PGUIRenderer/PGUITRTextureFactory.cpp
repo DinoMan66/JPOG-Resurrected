@@ -1,4 +1,5 @@
 // GUI texture factory and its textures: class functions and accessors.
+#define PGUIRENDERER_EXPORTS
 #include "PGUIRenderer.h"
 #include "TNewDelete.h"
 #include "TSpriteShader.h"
@@ -56,10 +57,11 @@ bool PGUITRTextureFactory::Texture::GetFlag(TextureFlag flag) const
 
 bool PGUITRTextureFactory::IsTextureIDValid(short id) const
 {
-    if (id >= 0 && id < m_oTextures.Count()) {
-        if (m_oTextures[id]) {
-            return true;
-        }
+    if (id < 0 || id >= m_oTextures.Count()) {
+        return false;
+    }
+    if (m_oTextures[id]) {
+        return true;
     }
     return false;
 }
@@ -152,7 +154,7 @@ void PGUITRTextureFactory::Texture::SetMaterial(Toshi::TSpriteMaterial* material
 
 void PGUITRTextureFactory::ResolveMaterials()
 {
-    for (Toshi::TArray<Texture*>::Iterator it = m_oTextures.Begin(); it.IsValid(); ++it) {
+    for (Toshi::TArray<Texture*>::Iterator it(m_oTextures); it.IsValid(); ++it) {
         if (*it) {
             (*it)->Validate();
         }
@@ -163,11 +165,12 @@ void PGUITRTextureFactory::ResolveMaterials()
 unsigned char PGUITRTextureFactory::InsertColour(unsigned int* palette, unsigned char& count, unsigned int colour)
 {
     for (int i = 0; i < count; i++) {
-        if (palette[i] == colour) {
+        if (*palette == colour) {
             return i;
         }
+        palette++;
     }
-    palette[count] = colour;
+    *palette = colour;
     return count++;
 }
 
@@ -213,12 +216,13 @@ PGUITRTextureFactory::TextureSet::~TextureSet()
 void PGUITRTextureFactory::TextureSet::Add(const char* name)
 {
     short id = m_pFactory->ReserveTextureID(Toshi::TSystem::GetCStringPool()->Get(name));
-    InsertTail(new Toshi::TNodeWrapper<Texture>(m_pFactory->m_oTextures[id]));
+    Texture* texture = m_pFactory->m_oTextures[id];
+    InsertTail(new Toshi::TNodeWrapper<Texture>(texture));
 }
 
 short PGUITRTextureFactory::FindTextureID(const TPCString& name)
 {
-    for (Toshi::TArray<Texture*>::Iterator it = m_oTextures.Begin(); it.IsValid(); ++it) {
+    for (Toshi::TArray<Texture*>::Iterator it(m_oTextures); it.IsValid(); ++it) {
         if (*it) {
             if ((*it)->GetName() == name) {
                 return it.m_index;
@@ -241,4 +245,9 @@ bool PGUITRTextureFactory::TestRGBA16(unsigned char* data, int width, int height
         }
     }
     return true;
+}
+
+int PGUITRTextureFactory::GetTextureCount() const
+{
+    return m_oTextures.Count();
 }

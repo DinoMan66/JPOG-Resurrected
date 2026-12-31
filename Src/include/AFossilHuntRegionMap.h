@@ -3,7 +3,7 @@
 #define AFOSSILHUNTREGIONMAP_H
 #include "TGUIWidget.h"
 
-namespace Toshi { class TVector2; }
+namespace Toshi { class TVector2; class TGUITextureSection; }
 
 class PGUIPanel;
 class AFossilHuntRegion;

@@ -14,6 +14,11 @@
 class PProperties;
 class PPropertyValue;
 
+#ifdef TGUICOMPONENT_FUNCTIONS_INLINED
+#include "TGUIFunction.h"
+#include "TGUIRectangle.h"
+#include "TMath.h"
+#endif
 namespace Toshi {
 
 class TGUIComponentCache;
@@ -21,6 +26,7 @@ class TGUIComponentInfo;
 class TGUIDisplayContext;
 class TGUIElement;
 class TGUIFont;
+class TGUIFunction;
 class TGUIRectangle;
 class TGUIStyle;
 class TGUITextureSection;
@@ -84,6 +90,8 @@ public:
 
 protected:
     TGUIComponent(const TGUIComponent& other);
+    int ComputeAlphaFunction(float time) const;
+    void ComputeSizeFunction(float time, TGUIRectangle& rect) const;
     void CopyElements(TGUIElement* destination, const TGUIElement* source, int count);
 
 private:
@@ -96,8 +104,29 @@ private:
     signed char m_cMarginRight;         // +0x11
     signed char m_cMarginTop;           // +0x12
     signed char m_cMarginBottom;        // +0x13
-    TGUIComponent* m_apChildren[2];     // +0x14 owned; cloned by the copy constructor, deleted by the destructor
+protected:
+    // owned; cloned by the copy constructor, deleted by the destructor
+    TGUIFunction* m_apFunctions[2];     // +0x14 the alpha and the size over time (ComputeAlphaFunction, ComputeSizeFunction)
 };
+
+#ifdef TGUICOMPONENT_FUNCTIONS_INLINED     // TGUIComponent.cpp, and the components whose Paint has them inlined
+inline int TGUIComponent::ComputeAlphaFunction(float time) const
+{
+    int alpha = (unsigned char)(m_apFunctions[0]->Compute(time) * 255.0f);
+    TMath::Clip(alpha, 0, 255);
+    return alpha;
+}
+
+// A square of the size at the time, centred on the origin
+inline void TGUIComponent::ComputeSizeFunction(float time, TGUIRectangle& rect) const
+{
+    int size = (int)m_apFunctions[1]->Compute(time);
+    rect.m_iX = -size / 2;
+    rect.m_iY = -size / 2;
+    rect.m_iWidth = size;
+    rect.m_iHeight = size;
+}
+#endif
 
 } // namespace Toshi
 #endif

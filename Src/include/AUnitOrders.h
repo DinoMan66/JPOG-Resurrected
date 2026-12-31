@@ -29,6 +29,10 @@ public:
     {
         return m_pCommandMenu;
     }
+    Toshi::TNodeList<AUnitOrder>& GetOrderList()
+    {
+        return m_oOrders;
+    }
 
 private:
     /* 0x00 */ Toshi::TNodeList<AUnitOrder> m_oOrders;

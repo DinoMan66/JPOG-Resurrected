@@ -13,10 +13,10 @@ void PGUIDiscLayout::DoLayout(Toshi::TGUIWidget* widget, int& width, int& height
         return;
     }
     Toshi::TGUIRectangle box;
-    int unk1 = 0;
-    int unk2 = 0;
-    int unk3 = 0;
-    CalculateLayoutSizes(widget, box, unk1, unk2, unk3);
+    int maxWidth = 0;
+    int maxHeight = 0;
+    int count = 0;
+    CalculateLayoutSizes(widget, box, maxWidth, maxHeight, count);
     width = box.GetWidth();
     height = box.GetHeight();
 }

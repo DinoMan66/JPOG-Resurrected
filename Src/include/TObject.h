@@ -31,6 +31,7 @@ public:
     TOSHI_API bool IsA(const TClass& other) const;
     TOSHI_API bool IsExactly(const TClass& other) const;
     TOSHI_API bool operator==(const TClass& other) const;
+    TOSHI_API unsigned int GetVersion() const;
     TOSHI_API unsigned short GetVersionMajor() const;
     TOSHI_API unsigned short GetVersionMinor() const;
     TOSHI_API static const TClass* __stdcall Find(const char* name, const TClass* parent);

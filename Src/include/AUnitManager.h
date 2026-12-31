@@ -121,6 +121,7 @@ public:
 private:
     AUnitFactoryUnitType* LoadUnitType(const Toshi::TPCString& name);
     void LoadUnitSteerTraits(AUnitFactoryUnitType& type);
+    void LoadCollisionGeom(AUnitFactoryUnitType& type);
 
 private:
     AUnitFactoryUnitType* FindUnitType(const Toshi::TPCString& name);
@@ -145,8 +146,10 @@ class AUnitManager : public Toshi::TTask
 
 public:
     AUnitManager();
+    virtual ~AUnitManager();
 
     friend class AHelipadEntranceComponent;
+    friend class AResearchManager;
     friend class AFlock;
     friend class AResearchDiseaseFoundRequirement;
     friend class ABuildingSteer;
@@ -157,6 +160,7 @@ private:
 
 public:
     AProxUnit* VicinityHashCompare(const Toshi::TVector3& position, float radius, unsigned int& index, bool all, unsigned int flags, const bool explicitSearch, bool(__stdcall* filter)(AUnit*));
+    AUnit* FindClosestUnitOfType(const AUnitFactoryUnitType* type, const Toshi::TVector3& position) const;
     void SerialiseUnitProxy(ASaveData& data, Toshi::TManagedPtr<AUnitProxy>& proxy);
     void DeserialiseUnitProxy(ASaveData& data, Toshi::TManagedPtr<AUnitProxy>& proxy);
     void DeserialiseUnitProxyArray(ASaveData& data, Toshi::TManagedPtr<AUnitProxy>* proxies, int count);
@@ -176,6 +180,10 @@ public:
         __declspec(dllexport) AUnitCreationEvent(AUnit* unit)
         {
             m_pUnit = unit;
+        }
+        // In-class inline: the original never calls it out of line.
+        __declspec(dllexport) AUnitCreationEvent(const AUnitCreationEvent& other) : m_pUnit(other.m_pUnit)
+        {
         }
         AUnitCreationEvent& operator=(const AUnitCreationEvent& other);
 
@@ -264,6 +272,22 @@ public:
     void UnitStoreByUID(AUnit& unit, Toshi::TManagedPtr<AUnitProxy>& proxy);
     unsigned int GetNextFreeUnitUID();
     void PostDeserialiseLinkUnitPtr(AUnit*& unit);
+    // The same for a pointer to a class derived from AUnit. Inline helper: in ABuildingSteer::PostDeserialiseLink the
+    // pointer is stored in both branches and read again afterwards. name: guess
+    template <class T>
+    void PostDeserialiseLinkUnitPtr(T*& derivedUnit)
+    {
+        AUnit* unit = derivedUnit;
+        PostDeserialiseLinkUnitPtr(unit);
+        if (unit)
+        {
+            derivedUnit = static_cast<T*>(unit);
+        }
+        else
+        {
+            derivedUnit = 0;
+        }
+    }
     void DeserialiseUnitPtr(ASaveData& data, AUnit*& unit);
     void SerialiseUnitPtr(ASaveData& data, AUnit* unit);
     void SetFullSimLOD(bool full);

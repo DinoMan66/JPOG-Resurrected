@@ -41,7 +41,7 @@ void PGUITableBox::Pack()
             SetComponentBBox(3, GetWidth() - forwardWidth, 0, forwardWidth, GetHeight());
             x = backWidth;
             y = 0;
-            width = GetWidth() - (backWidth + forwardWidth);
+            width = GetWidth() - backWidth - forwardWidth;
             height = GetHeight();
         } else {
             SetComponentBBox(2, 0, 0, GetWidth(), backHeight);
@@ -49,7 +49,7 @@ void PGUITableBox::Pack()
             x = 0;
             y = backHeight;
             width = GetWidth();
-            height = GetHeight() - (backHeight + forwardHeight);
+            height = GetHeight() - backHeight - forwardHeight;
         }
         SetComponentBBox(1, x, y, width, height);
     }
@@ -125,12 +125,11 @@ void PGUITableBox::SelectItemAtPoint(int x, int y)
 {
     PGUIRowData* selected = 0;
     Toshi::TNodeList<PGUIRowData>::Iterator it = m_pFirstRow;
-    for (int i = 0; i < m_iNumVisibleRows; i++) {
+    for (int i = 0; i < m_iNumVisibleRows; i++, ++it) {
         if (m_oRowBBoxes[i].Contains(x, y)) {
             selected = it.Get();
             break;
         }
-        ++it;
     }
     SelectItemImpl(selected);
     RefreshItemList();
@@ -175,7 +174,7 @@ int PGUITableBox::UpdateWidgets(PGUIRowData* row)
                 widget->SetParameter(j, values[j]);
             }
         }
-        widget->SetState(static_cast<unsigned int>(~(STATE_ENABLED | STATE_FOCUSED | STATE_VISIBLE)), row->m_puStates[i]);
+        widget->SetState(static_cast<unsigned int>(~(STATE_FOCUSED | STATE_VISIBLE)), row->m_puStates[i]);
         widget->SetFixedWidth(m_piColumnWidths[i]);
         widget->SetVisible(true);
         widget->Layout(-1, -1);

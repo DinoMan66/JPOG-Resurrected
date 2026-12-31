@@ -26,10 +26,14 @@ public:
     int GetTotalNumStaff();
     bool StaffRequestTask(AUnit& unit, int staffType);
     // In-class inline: AActualStaffController::StaffHireAux reads the array directly.
+#ifdef ASTAFFCONTROLLERLIST_GETCONTROLLER_NOT_INLINED       // the original calls it in CreateNewStaff
+    AActualStaffController* GetController(int index);
+#else
     __declspec(dllexport) AActualStaffController* GetController(int index)
     {
         return m_apControllers[index];
     }
+#endif
     int GetMaxControllers();
     int GetNumControllers();
 
@@ -92,10 +96,7 @@ public:
     AServiceTarget* UpdateServiceTarget(AUnit* unit, AServiceTarget::TargetType type);
     int AddController(AActualStaffController* controller);
     // In-class inline: nothing calls it.
-    __declspec(dllexport) AUnit* CreateNewStaff(int index)
-    {
-        return CreateNewStaffAux(GetController(index));
-    }
+    AUnit* CreateNewStaff(int index);
     void RemoveServiceTarget(const AServiceTarget* target);
     void RemoveServiceTarget(AServiceTarget* target);
     bool OperateOnStaff(bool (__stdcall *function)(AUnitStaff* staff));

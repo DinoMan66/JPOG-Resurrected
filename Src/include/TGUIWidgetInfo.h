@@ -62,6 +62,7 @@ public:
 
 protected:
     friend class TGUIWidget;
+    friend class TGUIStyle;     // TGUIStyle::DeserialiseWidgetProps goes through the properties
 
     int GetPropertyCount() const { return m_pProperties->Count(); }
     const TGUIPropertySpec* GetPropertyInfo(const TPCString& name) const;

@@ -4,11 +4,6 @@
 #include "TTransformObject.h"
 #include "TNewDelete.h"
 
-bool AAttachedTransform::TransformExists() const
-{
-    return m_pTransform != NULL;
-}
-
 AAttachedTransform& AAttachedTransform::operator=(const AAttachedTransform& other)
 {
     Assign(other.m_pTransform);

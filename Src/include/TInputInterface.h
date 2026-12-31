@@ -57,7 +57,8 @@ public:
 class TINPUT_API TInputInterface : public TObject, public TInputInterfaceBase
 {
 public:
-    enum EventType { EVENT_0, EVENT_1, EVENT_2 /* repeat */ };
+    enum EventType { EVENT_0, EVENT_1, EVENT_2 /* repeat */,
+                     EVENT_3 /* an absolute position */, EVENT_4 /* a movement */ };
 
     class TINPUT_API InputEvent
     {
@@ -77,6 +78,7 @@ public:
         int GetDoodad() const { return m_doodad; }
         float GetMagnitudeFloat(int axis) const;
         int GetMagnitudeInt(int axis) const;
+        float GetAxisValue(int axis) const { return m_mag[axis].f; }   // name: guess (AFrontEndMainMenuState::ProcessInput)
 
     private:
         int           m_doodad;      // +0x00

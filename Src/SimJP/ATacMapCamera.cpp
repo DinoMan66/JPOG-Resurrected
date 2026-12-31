@@ -1,6 +1,7 @@
 // ATacMapCamera: the camera of the tactical map.
 #include "ATacMapCamera.h"
 #include "TNewDelete.h"
+#include "TMath.h"
 
 TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ATacMapCamera)
 
@@ -144,4 +145,15 @@ bool ATacMapCamera::HasFinished()
     m_unk3E4 = true;
     m_bZoomingOut = false;
     return m_unk3E4;
+}
+
+ATacMapCamera::ATacMapCamera()
+{
+    m_fMaxDistance = AWorldCamera::m_fMaxDistance;
+    m_unk3DC = false;
+    m_fUpdateModifier = 1.0f;
+    SetPitch(-Toshi::TMath::PI * 0.5f, true);
+    SetDistance(ATacMapCamera::ConstMaxDistance() * 0.6f, true);
+    SetFlag(static_cast<FLAGS>(6), false);
+    SetFlag(static_cast<FLAGS>(8), false);
 }

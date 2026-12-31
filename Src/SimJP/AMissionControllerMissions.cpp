@@ -4,6 +4,11 @@
 #include "ACheatActivator.h"
 #include "ALocale.h"
 #include "AMission.h"
+#include "ASaveData.h"
+#include "AGUISystem.h"
+#include "AGUIMenuItem.h"
+#include "AToolbarHudElement.h"
+#include "PGUIMenuBar.h"
 #include "AMissionFnMap.h"
 #include "AMissionParser.h"
 #include "AOptions.h"
@@ -144,7 +149,8 @@ bool AMissionController::StartCurrentMission(bool resumed)
     {
         featureInfo->SetFeatureAllowed(pool->Get("AHeadOfficePerformanceDialog"), false);
     }
-    AParkManager::GetPlayerInfo()->SetMoneySystemEnabled(!IsMissionSiteB(-1));
+    bool usesMoney = !IsMissionSiteB(-1);
+    AParkManager::GetPlayerInfo()->SetMoneySystemEnabled(usesMoney);
     if (IsMissionSiteB(-1) == true)
     {
         // cheat 14; the cheats' names are not known yet
@@ -375,4 +381,110 @@ void AMissionController::UnlockFossilGround(const Toshi::TPCString& name)
     Toshi::TArray<UnlockedGround>::Iterator position = grounds.FindSorted(ground, found);
     grounds.InsertAt(position.m_index, 1);
     m_aUnlockedGrounds[position] = ground;
+}
+
+bool AMissionController::Serialise(ASaveData& data)
+{
+    int subMissionCount = 0;
+    int* flags = static_cast<int*>(tmalloc(m_iNumMissions * sizeof(int), 0, -1));
+    // A park saved as a mission saves all the mission flags as clear
+    if (AParkManager::GetParkManager()->SaveAsMission() == true)
+    {
+        Toshi::TSystem::MemSet(flags, 0, m_iNumMissions * sizeof(int));
+    }
+    else
+    {
+        Toshi::TSystem::MemCopy(flags, m_puiMissionFlags, m_iNumMissions * sizeof(int));
+    }
+    subMissionCount = m_oMissions.Count();
+    data.PutValue("StatusFlags", flags, m_iNumMissions);
+    tfree(flags);
+    data.PutValue("SubMissionCount", subMissionCount);
+    if (subMissionCount > 0)
+    {
+        data.PutValue("CurrentMission", m_iMission);
+        Toshi::TCString section("CurrentMissionInfo");
+        data.StartSubSection(section);
+        data.PutValue("ObjectiveCount", m_iNumObjectives);
+        bool* status = static_cast<bool*>(tmalloc(m_iNumObjectives, 0, -1));
+        for (int i = 0; i < m_iNumObjectives; i++)
+        {
+            status[i] = m_pObjectives[i].m_bComplete;
+        }
+        data.PutValue("ObjectivesStatus", status, m_iNumObjectives);
+        data.EndSubSection(section);
+        tfree(status);
+        section = "SubMissions";
+        data.StartSubSection(section);
+        for (Toshi::TNodeList<AMission>::Iterator it = m_oMissions.Begin(); it != Toshi::TNodeList<AMission>::Iterator(m_oMissions.End()); ++it)
+        {
+            data.PutObject(*it.Get());
+        }
+        data.EndSubSection(section);
+    }
+    return true;
+}
+
+bool AMissionController::Deserialise(ASaveData& data)
+{
+    int version = data.GetClassVersionMajor(m_sClass);
+    int count;
+    if (version < 2)
+    {
+        data.GetValue("StatusFlags", reinterpret_cast<int*>(m_puiMissionFlags), m_iNumMissions, count);
+    }
+    // Newer saves keep only two of the flags of each mission
+    if (version > 3)
+    {
+        int* flags = static_cast<int*>(tmalloc(m_iNumMissions * sizeof(int), 0, -1));
+        data.GetValue("StatusFlags", flags, m_iNumMissions, count);
+        for (int i = 0; i < count; i++)
+        {
+            m_puiMissionFlags[i] |= flags[i] & 0x22;
+        }
+        tfree(flags);
+    }
+    int subMissionCount;
+    data.GetValue("SubMissionCount", subMissionCount);
+    if (subMissionCount > 0)
+    {
+        data.GetValue("CurrentMission", m_iMission);
+        Toshi::TCString section;
+        section = "CurrentMissionInfo";
+        data.StartSubSection(section);
+        int objectiveCount;
+        data.GetValue("ObjectiveCount", objectiveCount);
+        SetObjectiveCount(objectiveCount);
+        bool* status = static_cast<bool*>(tmalloc(objectiveCount, 0, -1));
+        data.GetValue("ObjectivesStatus", status, m_iNumObjectives);
+        for (int j = 0; j < objectiveCount; j++)
+        {
+            m_pObjectives[j].m_bComplete = status[j];
+            m_pObjectives[j].m_bHasParameters = false;
+        }
+        data.EndSubSection(section);
+        tfree(status);
+        SetCurrentMission(m_iMission);
+        StartCurrentMission(true);
+        section = "SubMissions";
+        data.StartSubSection(section);
+        for (Toshi::TNodeList<AMission>::Iterator it = m_oMissions.Begin(); it != Toshi::TNodeList<AMission>::Iterator(m_oMissions.End()); ++it)
+        {
+            data.GetObject(*it.Get());
+        }
+        data.EndSubSection(section);
+    }
+    AToolbarHudElement* toolbar = static_cast<AToolbarHudElement*>(AGUISystem::GetGUISystem()->FindHudElement(&AToolbarHudElement::m_sClass));
+    AGUIMenu* menu = AGUISystem::GetGUISystem()->GetMenu();
+    AGUIMenuItem* actions = menu->FindItemByCommand(Toshi::TSystem::GetCStringPool()->Get("ParkManager_Toolbar"), true)->FindChildItem(Toshi::TSystem::GetCStringPool()->Get("Actions"), true);
+    if (AMissionController::GetInstance()->IsMissionSiteB(-1))
+    {
+        actions->RemoveState(1);
+    }
+    else
+    {
+        actions->AddState(1);
+    }
+    toolbar->GetMenuBar()->UpdateMenu();
+    return true;
 }

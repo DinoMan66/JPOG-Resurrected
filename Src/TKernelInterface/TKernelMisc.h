@@ -17,6 +17,8 @@ class TVector3;
 class __declspec(dllexport) TMath
 {
 public:
+    // name: the Max of include/TMath.h
+    template <class T> static const T& Max(const T& a, const T& b) { return (a < b) ? b : a; }
     static int __stdcall FastMod(int value, int modulus);          // modulus is a power of two
     static int __stdcall BitShiftMod(int value, int shift);
     static float __stdcall IntToFloat(int value);
@@ -60,7 +62,11 @@ public:
     static float __stdcall FMod(float a, float b);
     static bool __stdcall IsNaN(float value);
     static bool __stdcall IsFinite(float value);
-    static int __stdcall RoundUpPow2(int value);
+    static int __stdcall RoundUpPow2(int value)
+    {
+        float f = (float)(value * 2 - 1);
+        return 1 << ((*(int*)&f >> 23) - 127);
+    }
     static int __stdcall RoundDownPow2(int value);
     static int __stdcall IntLog2Up(int value);
     static int __stdcall IntLog2(int value);
@@ -68,6 +74,7 @@ public:
     static bool __stdcall PointVsPlane2D(const TVector2& normal, const TVector2& origin, const TVector2& point);
     static float __stdcall PointVsPlane2DF(const TVector2& normal, const TVector2& origin, const TVector2& point);
     static bool __stdcall PointVsPlane3D(const TVector3& normal, const TVector3& origin, const TVector3& point);
+    static void __stdcall GetAxisChangeLimit3D(const TVector3& from, const TVector3& to, const TVector3& fallbackAxis, float maxAngle, TVector3& result);
     static bool __stdcall LineVsLine2D(const TVector2& a, const TVector2& b, const TVector2& c, const TVector2& d, float& t);
     static bool __stdcall LineVsLine2D(const TVector2& a, const TVector2& b, const TVector2& c, const TVector2& d, TVector2& hit);
     static bool __stdcall LineSegmentVsLine2D(const TVector2& a, const TVector2& b, const TVector2& c, const TVector2& d, TVector2& hit);
@@ -83,6 +90,10 @@ public:
     static int __stdcall RayVsCircle2D(const TVector2& rayOrigin, const TVector2& rayDirection, const TVector2& centre, float radius, float& t0, float& t1);
     static int __stdcall RayVsCircle3D(const TVector3& rayOrigin, const TVector3& rayDirection, const TVector3& centre, float radius, float& t0, float& t1);
     static bool __stdcall LineVsLine2D(const TVector2& a, const TVector2& b, const TVector2& c, const TVector2& d, float& s, float& t);
+    static float __stdcall SphereIntersectionDynamic(const TVector3& centreA, float radiusA, const TVector3& velocityA, const TVector3& centreB, float radiusB, const TVector3& velocityB);
+    static bool __stdcall RayVsCapsule2D(const TVector2& origin, const TVector2& direction, float& time, const TVector2& capsuleStart, const TVector2& capsuleEnd, float radius);
+    static float __stdcall PushPointOutOfCapsule2D(const TVector2& capsuleStart, const TVector2& capsuleEnd, float radius, const TVector2& normal, const TVector2& direction, TVector2& point, float& time);
+    static float __stdcall ApproxPow(float base, float exponent);
     static bool __stdcall LineSegmentVsLineSegment2D(const TVector2& a, const TVector2& b, const TVector2& c, const TVector2& d, TVector2& hit);
     static float __stdcall ClosestPointOnLineOverTime2D(const TVector2& a, const TVector2& b, const TVector2& c, const TVector2& d, float time);
     static void __stdcall SinCos(float angle, float& sine, float& cosine);
@@ -93,6 +104,7 @@ public:
     static float __stdcall Gain(float bias, float t);
 
     static const float PI;
+    static const float FLOATEPSILON;
 
 private:
     static float __stdcall Bias(float bias, float t);
@@ -172,6 +184,8 @@ public:
     ~TBitArray();
     bool Create(int size, int initialValue);
     void Reset();
+    int FindFirstSetBit();
+    int FindFirstClearBit();
     void SetBit(int index, int value);
     void Destroy();
     void ToggleBit(int index);

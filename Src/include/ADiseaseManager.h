@@ -14,7 +14,8 @@ using Toshi::TObject;
 struct AVaccineData
 {
     /* 0x00 */ float m_fCost;
-    /* 0x04 */ unsigned char m_unk04[0x18];
+    /* 0x04 */ float m_fDuration;         // months, negative for a lifetime; name: caller (AUnitDinosaur::Vaccinate)
+    /* 0x08 */ unsigned char m_unk08[0x14];
 };
 
 // the values of each disease
@@ -69,6 +70,7 @@ public:
     bool InArray(const int* array, int count, int value);
 
 public:
+    virtual ~ADiseaseManager();
     bool Create();
 
 private:

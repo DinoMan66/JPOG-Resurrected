@@ -3,6 +3,13 @@
 #include "TNewDelete.h"
 #include "AParkManager.h"
 #include "AParkInfo.h"
+#include "AApplication.h"
+#include "AGameController.h"
+#include "ARootTask.h"
+#include "ASimJPTerrain.h"
+#include "TTerrainInterface.h"
+
+extern AApplication g_oTheApp;
 
 TOSHI_DEFINE_CLASS_FUNCTIONS(ARoadPoint)
 
@@ -46,11 +53,6 @@ ARoadIntersection* ARoadPoint::GetRoadIntersection() const
 bool ARoadPoint::IsValid() const
 {
     return (m_ucFlags & 2) == 0;
-}
-
-bool ARoadPoint::IsIntersection() const
-{
-    return m_pIntersection != 0;
 }
 
 bool ARoadPoint::DoesConnectionExist(CONNECTION_FLAGS flags)
@@ -229,4 +231,79 @@ void ARoadPoint::AddIntersectionIfNeeded(bool force)
         m_pIntersection = new ARoadIntersection();
         m_ucFlags |= 1;
     }
+}
+
+// A section has 2 x 2 blocks. The mask of a decal mesh has a bit for each block that is drawn and, above it, one for the
+// alternative material; the exits of a block are four bits.
+void ARoadPoint::BuildDecals()
+{
+    ASimJPTerrain* terrain = AParkManager::GetTerrain();
+    AGameController* controller = g_oTheApp.GetRootTask()->GetGameController();
+    Toshi::TMaterial* material = controller->GetMaterial(0);
+    Toshi::TTerrainDecalMesh::SetMaterials(material, controller->GetMaterial(1));
+
+    int blockX = m_oPosition.m_sX >> ASimJPTerrain::s_uiTerrainUIShift;
+    int blockZ = m_oPosition.m_sY >> ASimJPTerrain::s_uiTerrainUIShift;
+    Toshi::TTerrainDecalMesh& mesh = terrain->GetSection(static_cast<unsigned int>(blockX) >> 1, static_cast<unsigned int>(blockZ) >> 1)->GetDecalMesh();
+    unsigned char blockMask = mesh.GetBlockMask();
+    unsigned int exitMask = mesh.GetExitMask();
+
+    unsigned char exits = 0;
+    if (m_ucConnections & 0x01)
+    {
+        exits |= 1;
+    }
+    if (m_ucConnections & 0x04)
+    {
+        exits |= 2;
+    }
+    if (m_ucConnections & 0x10)
+    {
+        exits |= 4;
+    }
+    if (m_ucConnections & 0x40)
+    {
+        exits |= 8;
+    }
+
+    int block;
+    unsigned char shift;
+    if (blockX & 1)
+    {
+        if (blockZ & 1)
+        {
+            block = 8;
+            shift = 12;
+        }
+        else
+        {
+            block = 2;
+            shift = 4;
+        }
+    }
+    else
+    {
+        if (blockZ & 1)
+        {
+            block = 4;
+            shift = 8;
+        }
+        else
+        {
+            block = 1;
+            shift = 0;
+        }
+    }
+    blockMask |= block;
+    if (GetFlag(8))
+    {
+        blockMask |= block << 4;
+    }
+    else
+    {
+        blockMask &= ~(block << 4);
+    }
+    exitMask &= ~(0xF << shift);
+    exitMask |= exits << shift;
+    mesh.SetMasks(exitMask, blockMask);
 }

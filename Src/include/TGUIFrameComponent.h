@@ -2,6 +2,7 @@
 // nine elements (corners, edges and centre). Size 0x160: the TGUIComponent base (0x1C bytes) and the elements at +0x1C.
 #ifndef TGUIFRAMECOMPONENT_H
 #define TGUIFRAMECOMPONENT_H
+#include <string.h>
 #include "TGUIAPI.h"
 #include "TGUIComponent.h"
 #include "TGUIElement.h"
@@ -26,14 +27,17 @@ public:
     static TClass m_sClass;
 
 protected:
-    // The sizes CalculateDimensions finds. Only the four borders are known.
+    // The sizes CalculateDimensions finds
     struct Cache
     {
         /* 0x00 */ unsigned short m_usTop;      // name: guess
         /* 0x02 */ unsigned short m_usBottom;   // name: guess
         /* 0x04 */ unsigned short m_usLeft;     // name: guess
         /* 0x06 */ unsigned short m_usRight;    // name: guess
-        /* 0x08 */ int m_unk08[2];
+        /* 0x08 */ unsigned short m_usMiddleWidth;     // name: guess
+        /* 0x0A */ unsigned short m_usMiddleHeight;    // name: guess
+
+        Cache() { memset(this, 0, sizeof(Cache)); }
     };
     void CalculateDimensions(PPropertyValue* value, Cache* cache) const;
     TGUIFrameComponent(const TGUIFrameComponent& other);

@@ -16,6 +16,8 @@ extern int g_8c5570;
 using Toshi::TClass;
 using Toshi::TObject;
 
+class PProperties;
+
 class AFossilHuntManager : public Toshi::TTask
 {
     friend class AFossilHuntDialog;
@@ -76,6 +78,8 @@ public:
 
 protected:
     virtual bool OnCreate();
+    void LoadData(const PProperties* properties);
+    void AssignDinosaurs();
 
 private:
     /* 0x24 */ Toshi::TNodeList<AFossilHuntRegion> m_oHuntGrounds;
@@ -87,7 +91,8 @@ private:
     /* 0x54 */ float m_fBaseDigTime;
 
 private:
-    /* 0x58 */ unsigned char m_unk58[0x18];
+    /* 0x58 */ bool m_bAlwaysHave5Star;                   // name: string "AlwaysHave5Star" (LoadData)
+    /* 0x5C */ Toshi::TLString m_aoTeamStatus[5];         // name: guess (the texts 0x3800 to 0x3804)
 protected:
     virtual bool OnUpdate(float);
 

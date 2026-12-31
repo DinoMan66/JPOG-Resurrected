@@ -12,7 +12,12 @@
 #include "AAnimatableObject.h"
 #include "AActiveUnit.h"
 #include "APlayerInfo.h"
+#include "AParkTime.h"
+#include "ASteer.h"
+#include "AUnitStaff.h"
+#include "AVisitorInterface.h"
 
+extern float g_8c4c4c;
 extern AParkManager* g_850030;
 
 TOSHI_DEFINE_CLASS_FACTORY_CONCRETE(ACommonBuildingComponent)
@@ -245,11 +250,7 @@ bool ACommonBuildingComponent::CanHaveScaredVisitors()
     {
         return false;
     }
-    if (GetPopulation() == 0 || (m_uiFlags & 2) != 0)
-    {
-        return true;
-    }
-    return false;
+    return GetPopulation() == 0 || (m_uiFlags & 2) != 0;
 }
 
 bool ACommonBuildingComponent::CanHaveNormalVisitors()
@@ -258,11 +259,7 @@ bool ACommonBuildingComponent::CanHaveNormalVisitors()
     {
         return false;
     }
-    if (GetPopulation() == 0 || (m_uiFlags & 2) == 0)
-    {
-        return true;
-    }
-    return false;
+    return GetPopulation() == 0 || (m_uiFlags & 2) == 0;
 }
 
 void ACommonBuildingComponent::LockScaredVisitors()

@@ -43,7 +43,11 @@ public:
 
 private:
     /* 0x48 */ ARootState* m_pNextState;          // name: caller (the constructor)
-    /* 0x4C */ unsigned char m_unk4C[0x11];
+    /* 0x4C */ float m_fFadeOutTime;              // names: guess, from the default arguments of the constructor
+    /* 0x50 */ float m_fHoldTime;
+    /* 0x54 */ float m_fFadeInTime;
+    /* 0x58 */ float m_fUnk58;
+    /* 0x5C */ bool m_unk5C;
     /* 0x5D */ bool m_bControllerLost;
     /* 0x5E */ AFeatureLock m_oFeatureLock;
     /* 0x66 */ unsigned char m_unk66[0x2];

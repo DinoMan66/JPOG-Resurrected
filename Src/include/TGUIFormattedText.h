@@ -20,12 +20,21 @@ public:
     class TGUI_API Segment : public TNodeList<Segment>::TNode
     {
     public:
-        Segment(unsigned short arg0, unsigned short arg1, const TGUIColour& colour, const TGUIFont* font, const TPWString& text,
+// TGUIFont's line breaking has the constructor inlined; everybody else calls it
+#ifdef TGUIFORMATTEDTEXT_SEGMENT_INLINED
+        Segment(unsigned short width, unsigned short height, const TGUIColour& colour, const TGUIFont* font, const TPWString& text,
+                TGUIAlignment alignment)
+            : m_usWidth(width), m_usHeight(height), m_oColour(colour), m_pFont(font), m_oText(text), m_eAlignment(alignment)
+        {
+        }
+#else
+        Segment(unsigned short width, unsigned short height, const TGUIColour& colour, const TGUIFont* font, const TPWString& text,
                 TGUIAlignment alignment);
+#endif
         ~Segment() {}
 
-        /* 0x0C */ unsigned short m_unk0C;
-        /* 0x0E */ unsigned short m_unk0E;
+        /* 0x0C */ unsigned short m_usWidth;          // name: caller (TGUIDisplayContext::DrawFormattedText)
+        /* 0x0E */ unsigned short m_usHeight;         // name: caller (TGUIDisplayContext::DrawFormattedText)
         /* 0x10 */ TGUIColour m_oColour;
         /* 0x14 */ const TGUIFont* m_pFont;
         /* 0x18 */ TPWString m_oText;
@@ -34,8 +43,8 @@ public:
 
     TGUIFormattedText(bool temporary = false) { m_bTemporaryString = temporary; }     // inline: TGUITextComponent::BuildCache
     void SetTemporaryString(bool temporary) { m_bTemporaryString = temporary; }
-    bool IsTemporaryString() const;
-    TNodeList<Segment>& GetSegments();
+    bool IsTemporaryString() const { return m_bTemporaryString; }
+    TNodeList<Segment>& GetSegments() { return m_oSegments; }
 
 private:
     TNodeList<Segment> m_oSegments;     // +0x00

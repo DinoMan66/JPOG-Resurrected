@@ -1,5 +1,6 @@
 // ARoadPath: a path along the road points.
 #include "ARoadPath.h"
+#include "AParkManager.h"
 #include "ARoadNetwork.h"
 #include "ARoadPoint.h"
 #include "ASaveData.h"
@@ -34,7 +35,7 @@ bool ARoadPath::IsLast() const
 bool ARoadPath::Serialise(ASaveData& data)
 {
     data.PutValue("PathSize", m_oPath.Count());
-    ARoadNetwork* roadNetwork = g_850058;
+    ARoadNetwork* roadNetwork = AParkManager::GetRoadNetwork();
     typedef Toshi::TNodeList<ARoadPathStep>::Iterator Iterator;
     for (Iterator it = m_oPath.Begin(); it != Iterator(m_oPath.End()); ++it)
         roadNetwork->SerialiseRoadPointPtr(data, it->m_pRoadPoint);
@@ -45,7 +46,7 @@ bool ARoadPath::Deserialise(ASaveData& data)
 {
     int pathSize = 0;
     data.GetValue("PathSize", pathSize);
-    ARoadNetwork* roadNetwork = g_850058;
+    ARoadNetwork* roadNetwork = AParkManager::GetRoadNetwork();
     for (int i = 0; i < pathSize; i++)
     {
         ARoadPoint* roadPoint;

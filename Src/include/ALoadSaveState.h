@@ -22,6 +22,8 @@ class TGUIWidget;
 using Toshi::TClass;
 using Toshi::TObject;
 
+class PGUIItemData;
+
 class ALoadSaveState : public ARootState
 {
     TOSHI_DECLARE_CLASS(ALoadSaveState)
@@ -31,6 +33,7 @@ public:
 
 public:
     ALoadSaveState();
+    ALoadSaveState(unsigned int mode);
     static ALoadSaveState* __stdcall CreateState(unsigned int mode);
     virtual void OnActivate();
     virtual void OnDeactivate();
@@ -66,17 +69,43 @@ protected:
     {
         Toshi::TLString GetName() const { return m_oName; }     // name: guess
 
-        /* 0x00 */ int m_unk00;
+        ASaveHeader()
+            : m_unk00(false), m_unk01(false), m_pItem(0), m_unk10(0), m_iGameYear(0), m_iGameMonth(0), m_iPlayerMoney(0), m_unk20(0),
+              m_fParkRating(0.0f), m_unk28(0), m_uiDate(0)
+        {
+        }
+
+        /* 0x00 */ bool m_unk00;
+        /* 0x01 */ bool m_unk01;
         /* 0x04 */ Toshi::TLString m_oName;             // name: caller (UpdateHeaderInfo)
         /* 0x08 */ Toshi::TLString m_oSaveType;         // name: caller (UpdateHeaderInfo)
-        /* 0x0C */ int m_unk0C[2];
+        /* 0x0C */ PGUIItemData* m_pItem;               // name: caller (ALoadSaveStateWin::DeleteGame removes it from the list)
+        /* 0x10 */ int m_unk10;
         /* 0x14 */ int m_iGameYear;                     // name: caller (UpdateHeaderInfo)
         /* 0x18 */ int m_iGameMonth;                    // name: caller (UpdateHeaderInfo)
         /* 0x1C */ int m_iPlayerMoney;                  // name: caller (UpdateHeaderInfo)
         /* 0x20 */ int m_unk20;
         /* 0x24 */ float m_fParkRating;                 // name: caller (UpdateHeaderInfo)
+        /* 0x28 */ int m_unk28;                         // FillGameList hands it to the list item
+        /* 0x2C */ int m_unk2C;
+        /* 0x30 */ unsigned __int64 m_uiDate;           // name: caller (RefreshGameList stores the date of the file)
     };
-    struct ASaveSortFunctor;
+    // The newest save game comes first
+    struct ASaveSortFunctor
+    {
+        static int Compare(ASaveHeader* const& a, ASaveHeader* const& b)
+        {
+            if (a->m_uiDate < b->m_uiDate)
+            {
+                return 1;
+            }
+            if (a->m_uiDate > b->m_uiDate)
+            {
+                return -1;
+            }
+            return 0;
+        }
+    };
 
     ASaveHeader* FindSaveHeader(const Toshi::TLString& name);
     bool DeleteSaveHeader(const Toshi::TLString& name);
@@ -93,11 +122,16 @@ protected:
     /* 0x54 */ Toshi::TGUIWidget* m_pSelectButton;      // name: guess
     /* 0x58 */ Toshi::TGUIWidget* m_pSizeLabel;         // name: guess (cleared by ~ALoadSaveStateWin)
     /* 0x5C */ Toshi::TGUIWidget* m_pTimeLabel;         // name: guess
-    /* 0x60 */ unsigned char m_unk60[0x8];
+    /* 0x60 */ Toshi::TGUIWidget* m_unk60;
+    /* 0x64 */ Toshi::TGUIWidget* m_unk64;
     /* 0x68 */ Toshi::TGUIWidget* m_pLabel68;
     /* 0x6C */ Toshi::TGUIWidget* m_pLabel6C;
     /* 0x70 */ Toshi::TLString m_oText;
-    /* 0x74 */ unsigned char m_unk74[0x14];
+    /* 0x74 */ int m_unk74;
+    /* 0x78 */ int m_unk78;
+    /* 0x7C */ int m_unk7C;
+    /* 0x80 */ float m_unk80;
+    /* 0x84 */ float m_unk84;
     /* 0x88 */ unsigned int m_uiMode;
 
 public:

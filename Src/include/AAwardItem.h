@@ -44,6 +44,7 @@ public:
     TOSHI_DECLARE_CLASS(AAwardManager)
 
 public:
+    virtual ~AAwardManager();
     AAwardManager();
 
 private:
@@ -115,7 +116,7 @@ private:
     /* 0x1C */ Toshi::TLString m_oDescription;
     /* 0x20 */ AAwardManager::Category m_eCategory;
     /* 0x24 */ bool m_bRetractable;
-    /* 0x25 */ unsigned char m_unk25[3];
+    /* 0x25 */ bool m_bMultiple;                    // name: string "multiple" (Load)
     /* 0x28 */ Toshi::TNodeList<AAwardRequirement> m_oRequirements;
     /* 0x38 */ Toshi::TNodeList<AAwardEffect> m_oEffects;
 

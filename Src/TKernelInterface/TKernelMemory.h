@@ -12,13 +12,21 @@ class TFile;
 class __declspec(dllexport) TMemory
 {
 public:
-    // Small bookkeeping header in front of every allocation. Only the flag word at +4 is read so far:
-    // bit 0 = process (allocated) node, bits 2..26 = node size, upper bits = slot index of the owning block.
+    // Small bookkeeping header in front of every allocation.
     class MemNode
     {
     public:
-        unsigned int m_uUnknown00;      // +0x00 (not read by any member written so far)
+        MemNode* m_pPrevNode;           // +0x00 (the node before this one in memory; 0 for the first)
+        // bit 0 = process (allocated) node, bits 2..26 = node size, upper bits = slot index of the owning block
         unsigned int m_uFlags;          // +0x04
+    };
+
+    // A node that is not in use: it is in one of the block's lists of holes.  names: SetHoleSize, ConvertProcessToHole
+    class MemHole : public MemNode
+    {
+    public:
+        MemHole* m_pNextHole;           // +0x08
+        MemHole* m_pPrevHole;           // +0x0C
     };
 
     class MemBlock;
@@ -39,11 +47,28 @@ public:
     {
     public:
         MemBlockSlot* m_pSlot;          // +0x00
-        unsigned char m_aPad04[0x34];   // +0x04
+        unsigned int m_uSize;           // +0x04 (with this header)
+        MemBlock* m_pUnk08;             // +0x08 (the block itself)
+        unsigned int m_uUnk0C;          // +0x0C (the size again)
+        MemHole* m_apHoles[9];          // +0x10 (one list for each class of sizes: MapSizeToFreeList)
+        MemNode* m_pFirstNode;          // +0x34
         char m_szId[8];                 // +0x38
+        char m_szName[0x30];            // +0x40
     };
 
-    struct MemInfo;
+    // What GetMemInfo reports about a block.  names: string (DumpMemInfoToFile)
+    struct MemInfo
+    {
+        unsigned int m_uTotalSize;      // +0x00
+        unsigned int m_uTotalFree;      // +0x04
+        unsigned int m_uTotalUsed;      // +0x08
+        unsigned int m_uHoles;          // +0x0C
+        unsigned int m_uProcesses;      // +0x10
+        unsigned int m_uLargestHole;    // +0x14
+        unsigned int m_uLargestProcess; // +0x18
+        unsigned int m_uSmallestHole;   // +0x1C
+        unsigned int m_uSmallestProcess;    // +0x20
+    };
     struct HALMemInfo
     {
         unsigned int m_aFields[21];     // 0x54 bytes, cleared by GetHALMemInfo
@@ -60,12 +85,25 @@ public:
     static MemBlock* __stdcall IsMemNodeMB(MemNode* node);
     static MemNode* __stdcall IsAllocMB(void* address);
     static unsigned int __stdcall MapSizeToFreeList(unsigned int size);
-    static void __stdcall SetProcess(MemBlock* block, MemNode* node, unsigned int size);
+    // Marks 'node' as a process (allocated) node of 'size' bytes owned by 'block': the block's slot index goes into
+    // the top bits of the flag word.
+    static void __stdcall SetProcess(MemBlock* block, MemNode* node, unsigned int size)
+    {
+        unsigned int slotBits = (block->m_pSlot - GetMemManager().m_aSlots) << 27;
+        node->m_uFlags = slotBits | size | 1 | GetMemManager().m_uGlobalFlags;
+    }
     static void* __stdcall SysAlloc(unsigned int size);
     static void __stdcall SysFree(void* address);
     static TMemory& __stdcall GetMemManager();
     static MemBlock* __stdcall GetGlobalBlock();
-    static MemBlock* __stdcall GetProcessMemBlock(MemNode* node);
+    // The block of an allocated node: the top bits of the flags are the block's slot
+    static MemBlock* __stdcall GetProcessMemBlock(MemNode* node)
+    {
+        return GetMemManager().m_aSlots[(node->m_uFlags & 0x0FE00000) >> 27].m_pBlock;
+    }
+    static void __stdcall GetMemInfo(MemInfo& info, MemBlock* block);
+    static bool __stdcall TestMemIntegrity(MemBlock* block);
+    static bool __stdcall DebugTestMemoryBlock(MemBlock* block);
     static unsigned int __stdcall GetMarkedHALPhysical();
     static void __stdcall MarkHALPhysical();
     static void __stdcall GetHALMemInfo(HALMemInfo& info);
@@ -94,9 +132,10 @@ protected:
     static unsigned int __stdcall GetFreePhysicalMemory();
     unsigned int GetGlobalFlags();
     void Deinitialise();
+    MemBlock* AllocMem(void* memory, unsigned int size, const char* name);
     bool FreeMem(MemBlock* block);
 
-private:
+protected:
     static void __stdcall MemRecurseR(void (__stdcall* nodeFunc)(MemNode*),
                                       void (__stdcall* blockFunc)(MemBlock*, MemInfo*, unsigned int),
                                       MemBlock* block,

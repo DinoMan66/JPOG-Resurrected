@@ -62,6 +62,7 @@ public:
     void SetDecrementing(bool value);
     void SetDragging(bool value);
     void SetOrientation(int orientation);
+    void SetOrientation(Orientation orientation) { m_iOrientation = orientation; }
     void SetStepValue(float value);
 
     PPropertyValue Get_orientation_property() const;
@@ -113,6 +114,9 @@ public:
     virtual bool OnPointerMove(int, int);
 
 public:
+    virtual bool OnButtonPress(Toshi::TInputInterface::InputEvent*, int);
+
+public:
     virtual bool OnButtonRepeat(Toshi::TInputInterface::InputEvent*, int);
 
 public:
@@ -120,7 +124,12 @@ public:
 };
 
 #ifndef PGUICORE_EXPORTS
-// The game has these three functions inline, so the original header holds them.
+// The game has these functions inline, so the original header holds them.
+inline float PGUISliderBar::GetCurrentValue() const
+{
+    return m_fCurrentValue;
+}
+
 inline void PGUISliderBar::SetCurrentValue(float value)
 {
     m_fCurrentValue = Toshi::TMath::Max(m_fMinimumValue, Toshi::TMath::Min(m_fMaximumValue, value));
@@ -131,6 +140,13 @@ inline void PGUISliderBar::SetMaximumValue(float value)
 {
     m_fMaximumValue = Toshi::TMath::Max(value, m_fMinimumValue);
     m_fCurrentValue = Toshi::TMath::Min(m_fCurrentValue, m_fMaximumValue);
+    UpdateKnob();
+}
+
+inline void PGUISliderBar::SetMinimumValue(float value)
+{
+    m_fMinimumValue = Toshi::TMath::Min(value, m_fMaximumValue);
+    m_fCurrentValue = Toshi::TMath::Max(m_fMinimumValue, m_fCurrentValue);
     UpdateKnob();
 }
 

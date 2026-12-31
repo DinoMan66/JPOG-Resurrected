@@ -39,7 +39,7 @@ void PGUIListBox::Pack()
         SetComponentBBox(3, GetWidth() - forwardWidth, 0, forwardWidth, GetHeight());
         x = backWidth;
         y = 0;
-        width = GetWidth() - (backWidth + forwardWidth);
+        width = GetWidth() - backWidth - forwardWidth;
         height = GetHeight();
     } else {
         SetComponentBBox(2, 0, 0, GetWidth(), backHeight);
@@ -47,7 +47,7 @@ void PGUIListBox::Pack()
         x = 0;
         y = backHeight;
         width = GetWidth();
-        height = GetHeight() - (backHeight + forwardHeight);
+        height = GetHeight() - backHeight - forwardHeight;
     }
     SetComponentBBox(1, x, y, width, height);
     SetComponentBBox(0, 0, 0, GetWidth(), GetHeight());
@@ -63,8 +63,8 @@ void PGUIListBox::SetScrollBarStyle(Toshi::TGUIStyle* style)
         PGUISliderBar* scrollBar = GetScrollBar();
         if (scrollBar != 0) {
             RemoveWidget(scrollBar);
+            delete scrollBar;
         }
-        delete scrollBar;
         m_pScrollBarStyle = style;
         if (style != 0) {
             TGUIWidget* widget = static_cast<TGUIWidget*>(style->GetWidgetInfo()->GetTClass()->CreateObject());
@@ -91,10 +91,10 @@ void PGUIListBox::HitSelectedItem()
         Toshi::TGUIActionEvent event;
         event.m_unk0 = 0;
         m_oSelectEmitter.Throw(&event);
-    } else {
-        GetScreen()->GetAudioContext()->PlaySound(
-            m_pInterface->GetSoundFactory()->GetSoundID(PPropertyName(pool->Get("PGUIListBox"), pool->Get("select_fail"))));
+        return;
     }
+    GetScreen()->GetAudioContext()->PlaySound(
+        m_pInterface->GetSoundFactory()->GetSoundID(PPropertyName(pool->Get("PGUIListBox"), pool->Get("select_fail"))));
 }
 
 bool PGUIListBox::OnButtonPress(Toshi::TInputInterface::InputEvent* event, int doodad)
@@ -190,9 +190,7 @@ void PGUIListBox::RemoveItemImpl(PGUIItemData* item)
 void PGUIListBox::SelectItemImpl(PGUIItemData* item)
 {
     if (m_pSelectedItem != item) {
-        if (item == m_oItemData.End()) {
-            item = 0;
-        }
+        item = item == m_oItemData.End() ? 0 : item;
         if (m_pSelectedItem != 0) {
             m_pSelectedItem->RemoveState(0x10);
         }

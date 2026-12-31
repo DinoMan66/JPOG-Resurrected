@@ -14,6 +14,7 @@ public:
 
 public:
     ABuildingSteer();
+    virtual ~ABuildingSteer();
     virtual bool Serialise(ASaveData& data, AUnit& unit, int lod);
     virtual bool Deserialise(ASaveData& data, AUnit& unit, int lod);
 

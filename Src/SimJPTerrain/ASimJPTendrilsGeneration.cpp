@@ -1,5 +1,4 @@
 // Z:\Projects\SimJP\Source\world\ASimJPTendrilsGeneration.cpp - a tree of branching tendrils.
-// Not written yet: the ASimJPSingleTendril constructor.
 #define SIMJPTERRAIN_EXPORTS
 #include "ASimJPTendrilsGeneration.h"
 #include "ASimJPHeightFieldGeneration.h"
@@ -84,6 +83,74 @@ void ASimJPTendrilsGeneration::Normalize()
             pTendril->m_fX *= scale;
             pTendril->m_fY *= scale;
             pTendril->m_fLength *= scale;
+        }
+    }
+}
+
+// A tendril of the given length from (x, y) along the direction, and depth - 1 levels of children from its end.
+// With the chance branchChance a tendril has 1 to extraChildren children (at most maxChildren); each child
+// turns away by a random part of spread, less the deeper it is, and gets a share of the chance and the length.
+ASimJPTendrilsGeneration::ASimJPSingleTendril::ASimJPSingleTendril(float x, float y, float dirX, float dirY, float branchChance,
+                                                                   int maxChildren, int extraChildren, float spread, int depth,
+                                                                   float length)
+{
+    m_sNoOfChildren = 0;
+    m_sCurChild = 0;
+    m_ppChildren = 0;
+    m_bVisited = false;
+    int childLimit = maxChildren;
+    if (depth > 0)
+    {
+        ASimJPHeightFieldGeneration::m_oRand.GetFloat();
+        ASimJPHeightFieldGeneration::m_oRand.GetFloat();
+        int children;
+        if (ASimJPHeightFieldGeneration::m_oRand.GetFloat() < branchChance)
+        {
+            children = (short)(extraChildren * ASimJPHeightFieldGeneration::m_oRand.GetFloat() + 1.0f);
+            if (children < maxChildren)
+            {
+                childLimit = maxChildren - children;
+            }
+            else
+            {
+                children = (short)maxChildren;
+                childLimit = 1;
+            }
+        }
+        else
+        {
+            children = 1;
+        }
+        m_fLength = (float)(depth * 2) * length;
+        m_fX = x;
+        m_fY = y;
+        float scale = 1.0f / (float)sqrt(dirY * dirY + dirX * dirX);
+        m_fDirX = scale * dirX;
+        m_fDirY = dirY * scale;
+        int i;
+        if (depth - 1 > 0)
+        {
+            m_ppChildren = new ASimJPSingleTendril*[children];
+            m_sNoOfChildren = children;
+            for (i = 0; i < children; i++)
+            {
+                m_ppChildren[i] = 0;
+            }
+        }
+        if (depth - 1 > 0)
+        {
+            float depthScale = 1.0f / depth;
+            float childScale = 1.0f / children;
+            for (i = 0; i < children; i++)
+            {
+                float randomX = ASimJPHeightFieldGeneration::m_oRand.GetFloat2();
+                float randomY = ASimJPHeightFieldGeneration::m_oRand.GetFloat2();
+                m_ppChildren[i] = new ASimJPSingleTendril(scale * dirX * m_fLength + x, m_fLength * dirY * scale + y,
+                                                          ((1.0f - depthScale) * randomX * spread + dirX) * scale,
+                                                          scale * ((1.0f - depthScale) * randomY * spread + dirY),
+                                                          childScale * branchChance, childLimit, extraChildren, spread,
+                                                          depth - 1, childScale * length);
+            }
         }
     }
 }

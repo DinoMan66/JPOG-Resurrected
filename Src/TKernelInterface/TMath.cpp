@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <float.h>
 #define TOSHI_KERNEL_BUILD
+#define TOSHI_MATH_CLIP_INT
 #define TOSHI_API __declspec(dllexport)
 #include "TVector.h"
 #include "TKernelMisc.h"
@@ -199,7 +200,8 @@ bool __stdcall TMath::RaySegmentVsLine2D(const TVector2& rayOrigin, const TVecto
 {
     float determinant = lineDirection.y * rayDirection.x - lineDirection.x * rayDirection.y;
     if (determinant != 0.0f) {
-        TVector2 toLine = rayOrigin;
+        TVector2 toLine;
+        toLine = rayOrigin;
         toLine.Subtract(linePoint);
         float hit = (lineDirection.x * toLine.y + -toLine.x * lineDirection.y) / determinant;
         if (hit < t && 0.0f <= hit) {
@@ -214,7 +216,8 @@ bool __stdcall TMath::RaySegmentVsLine2D(const TVector2& rayOrigin, const TVecto
 int __stdcall TMath::RayVsCircle2D(const TVector2& rayOrigin, const TVector2& rayDirection, const TVector2& centre, float radius,
                                    float& t0, float& t1)
 {
-    TVector2 toCentre = centre;
+    TVector2 toCentre;
+    toCentre = centre;
     toCentre.Subtract(rayOrigin);
     float radiusSq = radius * radius;
     float distanceSq = toCentre.MagnitudeSq();
@@ -243,7 +246,8 @@ int __stdcall TMath::RayVsCircle2D(const TVector2& rayOrigin, const TVector2& ra
 int __stdcall TMath::RayVsCircle3D(const TVector3& rayOrigin, const TVector3& rayDirection, const TVector3& centre, float radius,
                                    float& t0, float& t1)
 {
-    TVector3 toCentre = centre;
+    TVector3 toCentre;
+    toCentre = centre;
     toCentre.Subtract(rayOrigin);
     float radiusSq = radius * radius;
     float distanceSq = toCentre.MagnitudeSq();
@@ -272,13 +276,16 @@ int __stdcall TMath::RayVsCircle3D(const TVector3& rayOrigin, const TVector3& ra
 // Intersects two infinite lines; s and t are the parameters along a->b and c->d of the crossing point.
 bool __stdcall TMath::LineVsLine2D(const TVector2& a, const TVector2& b, const TVector2& c, const TVector2& d, float& s, float& t)
 {
-    TVector2 ab = b;
-    TVector2 cd = d;
+    TVector2 ab;
+    ab = b;
+    TVector2 cd;
+    cd = d;
     ab.Subtract(a);
     cd.Subtract(c);
     float determinant = cd.y * ab.x - cd.x * ab.y;
     if (determinant != 0.0f) {
-        TVector2 ca = a;
+        TVector2 ca;
+        ca = a;
         ca.Subtract(c);
         float inverse = 1.0f / determinant;
         s = (cd.x * ca.y - cd.y * ca.x) * inverse;
@@ -290,14 +297,17 @@ bool __stdcall TMath::LineVsLine2D(const TVector2& a, const TVector2& b, const T
 
 float __stdcall TMath::ClosestPointOnLineOverTime2D(const TVector2& a, const TVector2& b, const TVector2& c, const TVector2& d, float time)
 {
-    TVector2 ab = b;
+    TVector2 ab;
+    ab = b;
     ab.Subtract(a);
-    TVector2 negated = ab;
+    TVector2 negated;
+    negated = ab;
     negated.Negate();
     float alongC = TVector2::DotProduct(c, negated);
     float lengthSq = ab.MagnitudeSq();
     float denominator = (alongC + time) * lengthSq;
-    TVector2 offset = a;
+    TVector2 offset;
+    offset = a;
     offset.Subtract(d);
     offset.Subtract(b);
     float alongA = TVector2::DotProduct(a, offset);
@@ -390,12 +400,6 @@ int __stdcall TMath::IntLog2Up(int value)
     return (*(int*)&f >> 23) - 127;
 }
 
-int __stdcall TMath::RoundUpPow2(int value)
-{
-    float f = (float)(value * 2 - 1);
-    return 1 << ((*(int*)&f >> 23) - 127);
-}
-
 int __stdcall TMath::RoundDownPow2(int value)
 {
     float f = (float)value;
@@ -477,7 +481,8 @@ float __stdcall TMath::PointVsPlane2DF(const TVector2& normal, const TVector2& o
 
 bool __stdcall TMath::PointVsPlane3D(const TVector3& normal, const TVector3& origin, const TVector3& point)
 {
-    TVector3 offset = point;
+    TVector3 offset;
+    offset = point;
     offset.Subtract(origin);
     if (0.0f <= TVector3::DotProduct(normal, offset)) {
         return true;
@@ -488,13 +493,16 @@ bool __stdcall TMath::PointVsPlane3D(const TVector3& normal, const TVector3& ori
 
 bool __stdcall TMath::LineVsLine2D(const TVector2& a, const TVector2& b, const TVector2& c, const TVector2& d, float& t)
 {
-    TVector2 e = b;
-    TVector2 f = d;
+    TVector2 e;
+    e = b;
+    TVector2 f;
+    f = d;
     e.Subtract(a);
     f.Subtract(c);
     float determinant = f.y * e.x - f.x * e.y;
     if (determinant != 0.0f) {
-        TVector2 g = a;
+        TVector2 g;
+        g = a;
         g.Subtract(c);
         t = (f.x * g.y - f.y * g.x) / determinant;
         return true;
@@ -532,8 +540,10 @@ bool __stdcall TMath::LineSegmentVsLine2D(const TVector2& a, const TVector2& b, 
 
 float __stdcall TMath::ClosestPointOnLine2D(const TVector2& p, const TVector2& a, const TVector2& b)
 {
-    TVector2 u = b;
-    TVector2 v = a;
+    TVector2 u;
+    u = b;
+    TVector2 v;
+    v = a;
     u.Subtract(p);
     v.Subtract(p);
     float dot = TVector2::DotProduct(u, v);
@@ -616,16 +626,64 @@ float __stdcall TMath::Gain(float bias, float t)
 
 float __stdcall TMath::DistancePointToLineSq(const TVector2& point, const TVector2& lineStart, const TVector2& lineEnd)
 {
-    TVector2 toPoint = point;
-    TVector2 line = lineEnd;
+    TVector2 toPoint;
+    toPoint = point;
+    TVector2 line;
+    line = lineEnd;
     toPoint.Subtract(lineStart);
     line.Subtract(lineStart);
     float t = TVector2::DotProduct(toPoint, line) / line.MagnitudeSq();
-    TVector2 closest = line;
+    TVector2 closest;
+    closest = line;
     closest.Multiply(t);
     closest.Add(lineStart);
     closest.Subtract(point);
     return closest.MagnitudeSq();
+}
+
+// The direction "to", turned back towards "from" so that it is at most maxAngle away from it. The turn is about
+// the axis "to x from"; when the two are (anti)parallel that axis is zero and fallbackAxis x from is used instead.
+void __stdcall TMath::GetAxisChangeLimit3D(const TVector3& from, const TVector3& to, const TVector3& fallbackAxis, float maxAngle,
+                                           TVector3& result)
+{
+    float angle = maxAngle;
+    float dot = TVector3::DotProduct(from, to);
+    if (angle > -3.1415927f)
+    {
+        if (angle >= PI)
+        {
+            angle = 3.1415927f;
+        }
+    }
+    else
+    {
+        angle = -3.1415927f;
+    }
+    float cosine = cos(angle);
+    if (cosine <= dot)
+    {
+        result = to;
+        return;
+    }
+    float sine = sin(angle);
+    TVector3 axis;
+    axis.CrossProduct(to, from);
+    float length = axis.Magnitude();
+    if (length >= 1e-6f)
+    {
+        axis.Multiply(1.0f / length);
+    }
+    else
+    {
+        axis.CrossProduct(fallbackAxis, from);
+        axis.Normalise();
+    }
+    TVector3 side;
+    side.CrossProduct(from, axis);
+    side.Multiply(sine);
+    result = from;
+    result.Multiply(cosine);
+    result.Add(side);
 }
 
 } // namespace Toshi

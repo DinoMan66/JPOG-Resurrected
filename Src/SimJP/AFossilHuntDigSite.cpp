@@ -44,7 +44,7 @@ void AFossilHuntDigSite::EndAssignContent()
     int baseLevel = AParkManager::GetFossilHuntManager()->GetBaseCRPLevel();
     for (int i = 0; i < m_iNumContents - 1; i++)
     {
-        m_aiContentRatings[i] = Toshi::TMath::Max(m_aiContentRatings[i], baseLevel);
+        m_aiContentRatings[i] = Toshi::TMath::Max(baseLevel, m_aiContentRatings[i]);
     }
 }
 

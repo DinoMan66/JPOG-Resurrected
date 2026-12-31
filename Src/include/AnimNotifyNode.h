@@ -4,19 +4,12 @@
 
 #include "TNodeList.h"
 
-struct AnimNotifyNode : public Toshi::TNodeList<AnimNotifyNode>::TNode
+struct __declspec(dllexport) AnimNotifyNode : public Toshi::TNodeList<AnimNotifyNode>::TNode
 {
-public:
-    ~AnimNotifyNode();
+    AnimNotifyNode() {}
+    ~AnimNotifyNode() {}
 
-public:
-    // In-class inline: the original never calls it out of line.
-    __declspec(dllexport) AnimNotifyNode() {}
-
-public:
     /* 0x0C */ int m_unk0C;
-
-    AnimNotifyNode& operator=(const AnimNotifyNode& other);
 };
 
 #endif

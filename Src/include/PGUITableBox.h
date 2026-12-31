@@ -56,7 +56,12 @@ public:
 #endif
     SelectionMode GetSelectionMode() const;
     bool GetHoverSelectMode() const;
+#ifdef PGUICORE_EXPORTS
     int GetColumnCount() const;
+#else
+    // inline here: SimJP reads the member and does not import the function
+    int GetColumnCount() const { return m_iColumnCount; }
+#endif
     void SetSelectionMode(SelectionMode mode);
 
     bool Val_selectionmode_property(const PPropertyValue& value);

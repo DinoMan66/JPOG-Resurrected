@@ -66,8 +66,20 @@ Toshi::TCString AModelRepos::GetUniqueName(AModel* model)
 
 void AModelInstanceData::GetAsMatrix(Toshi::TMatrix44& matrix)
 {
-    matrix.Set(-m_oDirection.z * m_fSize, 0.0f, m_oDirection.x * m_fSize, 0.0f,
-               -m_oDirection.x * m_fSize, 0.0f, -m_oDirection.z * m_fSize, 0.0f,
-               0.0f, -m_fSize, 0.0f, 0.0f,
-               m_oPosition.x, m_oPosition.y, m_oPosition.z, 1.0f);
+    matrix.m_f11 = -m_oDirection.z * m_fSize;
+    matrix.m_f12 = 0.0f;
+    matrix.m_f13 = m_oDirection.x * m_fSize;
+    matrix.m_f14 = 0.0f;
+    matrix.m_f21 = -m_oDirection.x * m_fSize;
+    matrix.m_f22 = 0.0f;
+    matrix.m_f23 = -m_oDirection.z * m_fSize;
+    matrix.m_f24 = 0.0f;
+    matrix.m_f31 = 0.0f;
+    matrix.m_f32 = -m_fSize;
+    matrix.m_f33 = 0.0f;
+    matrix.m_f34 = 0.0f;
+    matrix.m_f41 = m_oPosition.x;
+    matrix.m_f42 = m_oPosition.y;
+    matrix.m_f43 = m_oPosition.z;
+    matrix.m_f44 = 1.0f;
 }

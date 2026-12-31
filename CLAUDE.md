@@ -105,10 +105,14 @@ violation fails the whole check, so there is nothing to gain from any of these:
    offset comment. Fix each SIZE / OFFSET line you caused: one wrong size in ACamera cost 47 matches in round 917. Stage all of
    `Src\include` for it. `--class X` prints our layout of X. Clean does not mean proven: abstract classes have no known size.
    Never send a round with a SIZE line you have not explained (round 955 did, and lost 5 matches).
+   **A header change that loses a verified match:** if the next round does not bring it back, take the header change back (or limit it to the file
+   that needs it). Such a function is never compiler-limited: it matched before, so the cause is ours. Collect header changes and send them
+   in one round: each change to a much-used header costs a full build (about 16 minutes for round 976).
    **Then run `python3 -I Tools/precheck.py <every .cpp you wrote or changed>`** (seconds, free, same files staged plus `Original`):
    it finds compile errors, and functions that call another function, use another vtable slot or member than the original. Read the
-   original again for each one it names, fix or drop it, and send the round once. It is no evidence for a match. Its warnings
-   are few and usually right since 2026-12-25, most about constructors; still never bend source to silence one.
+   original again for each one it names, fix or drop it, and send the round once. It is no evidence for a match, and a warning can be
+   a gap of the tool (14 of 37 were real in rounds 977-982): never bend source to silence one. "only the original: X" for an X that
+   we declare usually means the wrong access level.
 3. **Build round** (the user's XP VM runs `Tools\watch.bat`):
    - commit the changed `Src\<Dll>\*.cpp` / `Src\include\*.h`;
    - commit `Tools\queue\request.txt` containing `round-NNN <unix time>` - no folder: every round covers all 19 binaries, and the build
@@ -131,6 +135,8 @@ violation fails the whole check, so there is nothing to gain from any of these:
    - `HUMAN` = source-type difference that survived 4 attempts: ask the user, don't keep trying.
    Categories: encoding, regalloc, sched, shrink-wrap, inline, fp (compiler-limited after 2 attempts);
    stack (reorder local declarations), branch (swap if/else bodies), outlined (missing `inline`?), source.
+   Then run `python3 -I Tools/lostdefs.py <Results folder or ALL.txt>`: scoreall.py says nothing about a matched function whose source is gone. Before a NEW
+   .cpp is sent, list `Src\<Dll>\` on the PC for that exact name: an unstaged file of the same name would be replaced (three times in rounds 1014-1020).
 5. Commit back the updated `Notes\function_tracker.csv`, `Notes\attempts.csv` and `Notes\COMPILER_LIMITED.md`
    **after every scored round** (verdict.py writes them on your side; the wall budget and Notes\SESSIONS.csv read them on the PC).
 6. New habits learned -> one numbered line in `MATCHING_NOTES.md`. Keep it short.
@@ -275,13 +281,13 @@ code, so it is the cheapest readable gain there is; leave a placeholder alone wh
 ## Hand-off to Opus (`Notes\FOR_OPUS.md`)
 Sonnet sessions do breadth: many functions, each cheap. A function that is clearly hard goes to `Notes\FOR_OPUS.md`
 WITHOUT an attempt, so no budget is spent on it. Hand off when any of these holds:
-- original size over 256 bytes (the `size` column of next.py; Sonnet sessions use `next.py --max-size 256`);
+- original size over 256 bytes (the `size` column of next.py; Sonnet sessions use `next.py --round 200 --max-size 256`);
 - heavy x87 floating point, or STLport / template-heavy code (several inlined container or string calls);
 - the function belongs to a family that already has an open wall (OPEN_WALLS.md, NOT_MATCHING.md, COMPILER_LIMITED.md);
 - it needs one of the judgement leads in `Notes\FROM_ZOO.md` (inline budget, definition order, out-of-line helpers).
 Also hand off every function you park after using its budget, with what you tried. One line each, format at the top
 of the file. Opus sessions (their prompt says so) work FOR_OPUS.md top to bottom under the same rules and budgets,
-then `next.py --min-size 256`. Never hand off to avoid a cheap function, and never delete someone else's open line.
+then `next.py --round 200` (after a Sonnet session with `--min-size 257`). The prompts are in `Notes\PROMPTS.md`. Never hand off to avoid a cheap function, and never delete someone else's open line.
 
 ## End of every session
 0. Check before you stop: `Notes\attempts.csv` committed after the last scored round; `Notes\PERMUTER_TARGETS.txt`
@@ -295,7 +301,11 @@ then `next.py --min-size 256`. Never hand off to avoid a cheap function, and nev
 3. Update `README.md` in the project folder when something a visitor should know has changed: what is covered,
    new tools, how to build, the layout. Do NOT touch the block between `<!-- status:start -->` and
    `<!-- status:end -->` - the anti-cheat rewrites it with verified numbers.
-4. If source files became empty, list them for the user to delete BEFORE any anti-cheat run, queue one more round after they are
+4. **Waste bin (user, 2026-12-29):** every file the session leaves behind without a use (empty source files, applied
+   `Notes\UNSENT_*.txt`, old queue files) goes on a line of `_delete\LIST.txt`, a path from the project folder. The user double-clicks
+   `Tools\collect_delete.bat`, which moves them into `_delete\`, and empties that folder. Add lines, never replace the user's; no longer
+   ask for deletions one by one. Never read or build from `_delete\`.
+   Empty source files must be collected BEFORE any anti-cheat run; queue one more round after they are
    gone, and only then tell the user to run the anti-cheat: a result without its source file is a hard-rule violation.
    After a normal session run it without `--rebuild`: it verifies the build of the last round in about a
    minute. `--rebuild` compiles everything again (about 9 minutes): for the first run after an accepted build tool, before publishing,
@@ -307,6 +317,8 @@ then `next.py --min-size 256`. Never hand off to avoid a cheap function, and nev
    into `Src\`, `Tools\` or `Notes\` - those folders are published.
 
 ## Standing decisions of the user
+- **Mismatch sessions have no limit on attempts (2026-12-30).** This replaces the budgets of 2 attempts and 6 rounds in this file and in WORKFLOW_REFERENCE.md for those
+  sessions only; the anti-cheat rules stay as they are. verdict.py still counts and files a function after two misses: that is no reason to stop there.
 - Rounds as big as possible, across all game files; write what is unwritten in every file that still has some (2026-12-19/20).
 - Structure first: put a class's virtual functions in the binary's slot order (`Notes\classes.csv`) and recover its real
   members before writing the functions that depend on them (2026-12-20).
@@ -314,6 +326,8 @@ then `next.py --min-size 256`. Never hand off to avoid a cheap function, and nev
   Sessions with access to the PC write them there directly and attach nothing; only cloud sessions without it send the files (2026-12-23).
 - Deferred, do not work on them: `-Op` for SimJP.exe and the assembly-looking TMath / TRandom functions
   (`Notes\DEFERRED_DECISIONS.md`). The user decides on `-Op` near the end of the decompilation (2026-12-23): do not ask before then.
+  next.py leaves out only the strong signs (`fistp dword`, 10-byte spill, store-and-reload, `fdiv` by a constant; NOT `fistp qword`). Also skip SimJP functions with `jcc L; jmp L2`
+  or `fchs; fadd` (20 of 10,748 matched functions have the first): they go to `Notes\WAITING_FOR_OP.md`, not into a round.
 
 ## Lessons that keep paying off (evidence: HISTORY.md and MATCHING_NOTES.md)
 1. **A filed "limited" is often our header.** The scorer files a regalloc / sched / fp function after two misses; several
@@ -356,10 +370,15 @@ then `next.py --min-size 256`. Never hand off to avoid a cheap function, and nev
     own .cpp (round 906 in HISTORY.md).
 
 ## Current state (one entry; older ones in Notes\HISTORY.md)
-- **2026-12-25 Opus session (rounds 966-973).** scoreall after round 973 (NOT anti-cheat verified): 16,543 matched in all files (session start 16,142);
-  SimJP.exe 10,765 matched, 679 open, 332 compiler-limited, 21 need a human, 1,867 not written. Nothing is queued or unscored. Next round: 974.
-  Done: the original forms of TArray::Add / SetCapacity and TSortedArray::Add, many PGUICore / TGuiInterface / terrain functions, second attempts.
-  Next: (1) apply Notes\UNSENT_974.txt (a diff against the source of round 973; written, not built; run precheck on it first).
-  (2) Notes\ONE_ATTEMPT_LEFT.txt: near misses with one attempt left and no -Op sign. (3) the leads block at the top of Notes\FOR_OPUS.md.
-  Details: Notes\HISTORY.md; findings: Notes\MATCHING_NOTES.md, "Session 2026-12-25".
-  User: run the anti-cheat with --rebuild (the clean-up of old files is done and the delete folder is gone).
+- **2026-12-31 Opus session, Stage 1 finished as far as `-Op` allows (rounds 1022-1029).** scoreall after round 1029 (NOT anti-cheat verified): 17,355 matched, 1,124 open,
+  724 limited, 1,229 not written: 1,211 of SimJP.exe wait for the decision on `-Op`, the other 18 are deferred (`Notes\DEFERRED_DECISIONS.md`) or unexplained (`TCString::operator[](int)`).
+  **No workable unwritten function is left.** 33 new matches, none lost: 32 of the 39 SimJP functions without a sign of `-Op`, and the TGenericEmitter constructor.
+  The other 7 are written: PlayAnims waits for `-Op`; six are near misses (first entry of Notes\FOR_OPUS.md, bodies in Notes\NEAR_SHAPES.md).
+  Anti-cheat run of 2026-12-30 20:27 (round 1032): 17,383 verified (16,926 readable, 457 partial), 0 hard-rule violations, one warning (empty if body in
+  AGameMenuState::DoMenuCommand), repaired in round 1033 without a change to the code. The build deletes `Src\**\Var*.cpp` itself; they never need collecting.
+  New: test shapes in Var files cost no attempt and settled most walls; compare them with `Tools\shapecmp.py`. Use them after every first miss.
+  Next: Stage 2 (mismatch sessions): the entries of Notes\FOR_OPUS.md from the top, then Notes\OPEN_WALLS.md group by group. Leave out the functions
+  in Notes\OP_MISMATCHES.md: written, but with a sign of `-Op`.
+  Attempts are unlimited there, so begin with the cheap ones: AWallLayingState::ProcessCommand (one jump differs), AParam <, <=, >, >= as a `switch`, and the
+  47 functions charged in rounds 1006/1007 for unchanged code.
+  Details: Notes\HISTORY.md; findings: Notes\MATCHING_NOTES.md, last session.

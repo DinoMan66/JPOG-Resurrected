@@ -29,6 +29,8 @@ public:
     virtual AVisitorInterface::VisitorDrive GetPrimaryVisitorDrive() const;
 
 private:
+    static bool sm_bInitialisedBonusNames;
+    static Toshi::TLString sm_aBonusNames[4];
     /* 0x24 */ int m_iCurrentSouvenirType;
     /* 0x28 */ int m_iBonusState;
     /* 0x2C */ bool m_bUpgradeUmbrellas;

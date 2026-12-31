@@ -1,5 +1,6 @@
 // AInteriorPath: choosing the next path and its start position.
 #include "AInteriorPath.h"
+#include "TAnimation.h"
 #include "AParkManager.h"
 #include "AUnitBuilding.h"
 
@@ -74,7 +75,7 @@ void AInteriorPath::GetPathEndPosition(AUnitBuilding& building, Toshi::TVector3&
 {
     if (m_pData->m_pAnimation)
     {
-        GetPathPosition(building, m_pData->m_pAnimation->m_fDuration - Toshi::TMath::FLOATEPSILON, position, direction, 0, 0);
+        GetPathPosition(building, m_pData->m_pAnimation->GetLength() - Toshi::TMath::FLOATEPSILON, position, direction, 0, 0);
         return;
     }
     GetFakePathPosition(building, position, direction);

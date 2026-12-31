@@ -5,6 +5,8 @@
 #include "TNewDelete.h"
 #include "TSystem.h"
 #include "TRenderD3DInterface.h"
+#include "TMemory.h"
+#include "D3DLockedRect.h"
 
 namespace Toshi {
 
@@ -108,5 +110,43 @@ void TTextureResourceHAL::DestroyResource()
 
 TOSHI_DEFINE_CLASS(TTextureResourceHAL, TTextureResource)
 TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(TTextureResourceHAL)
+
+// The memory that the texture gave back is taken off the factory's total
+void TTextureResourceHAL::Invalidate()
+{
+    if (IsValid() == true)
+    {
+        if (m_pD3DTexture != 0)
+        {
+            TMemory::HALMemInfo before;
+            TMemory::HALMemInfo after;
+            TMemory::GetHALMemInfo(before);
+            SAFE_RELEASE(m_pD3DTexture);
+            m_pD3DTexture = 0;
+            TMemory::GetHALMemInfo(after);
+            TTextureFactory::s_iHALMemoryUsage -= after.m_iUnk28;
+        }
+        TResource::Invalidate();
+    }
+}
+
+bool TTextureResourceHAL::Lock(LOCKSTATE& lockState)
+{
+    bool locked = false;
+    if (m_pD3DTexture != 0)
+    {
+        D3DLOCKED_RECT rect;
+        HRESULT result = m_pD3DTexture->LockRect(0, &rect, 0, 0);
+        TRenderD3DInterface::TD3DAssert(result, "Unable to lock texture!");
+        if (result == 0)
+        {
+            lockState.m_iPitch = rect.Pitch;
+            lockState.m_pBits = rect.pBits;
+            m_uiLockCount++;
+            locked = true;
+        }
+    }
+    return locked;
+}
 
 } // namespace Toshi

@@ -17,15 +17,21 @@ AGameDialog* AUnit::GetDialog() const
 {
     AGUISystem* guiSystem = AGUISystem::GetGUISystem();
     Toshi::TPCString dialogName;
+    const Toshi::TClass* dialogClass = 0;
     if (m_pTypeInfo->GetUnitAttribute(dialogName, "GUIDialog", "Unit") == true)
     {
-        const Toshi::TClass* dialogClass = Toshi::TClass::Find(dialogName->GetString(0), &AGameDialog::m_sClass);
-        if (dialogClass != 0)
-        {
-            return guiSystem->GetCachedGameDialog(dialogClass);
-        }
+        dialogClass = Toshi::TClass::Find(dialogName->GetString(0), &AGameDialog::m_sClass);
     }
-    return guiSystem->GetCachedUnitDialog(m_pTypeInfo);
+    AGameDialog* dialog;
+    if (dialogClass != 0)
+    {
+        dialog = guiSystem->GetCachedGameDialog(dialogClass);
+    }
+    else
+    {
+        dialog = guiSystem->GetCachedUnitDialog(m_pTypeInfo);
+    }
+    return dialog;
 }
 
 void AUnit::SwitchToDefaultSteering()

@@ -4,7 +4,9 @@
 #define AINPUTHANDLER_H
 #include "TTask.h"
 
-namespace Toshi { class TInputDevice; }
+namespace Toshi { class TInputDevice; class TInputDeviceKeyboard; class TInputInterface; }
+
+class AInputMap;
 
 class AInputHandler : public Toshi::TTask
 {
@@ -27,7 +29,9 @@ public:
     void f667e70(Toshi::TInputDevice* device);       // makes the device the active one; name unknown
 
 public:
-    int f667e20();       // not exported; returns the member at 0x54
+    AInputMap* f667e20();       // not exported; returns the input map, the member at 0x54
+    Toshi::TInputInterface* f667e60();       // not exported; returns the input interface at 0x24
+    Toshi::TInputDeviceKeyboard* f667e40();       // not exported; name unknown
 };
 
 #endif

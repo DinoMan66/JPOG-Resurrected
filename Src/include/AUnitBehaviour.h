@@ -2,6 +2,7 @@
 #ifndef AUNITBEHAVIOUR_H
 #define AUNITBEHAVIOUR_H
 #include "TObject.h"
+#include "ADinoBehaviourLOD.h"
 #include "AFSM.h"
 #include "AParams.h"
 
@@ -15,6 +16,7 @@ class AUnitBehaviour : public Toshi::TObject
     TOSHI_DECLARE_CLASS(AUnitBehaviour)
 
 public:
+    virtual ~AUnitBehaviour();
     AUnitBehaviour();
 
 public:
@@ -51,6 +53,8 @@ private:
 
     struct Call : public Toshi::TNodeList<Call>::TNode
     {
+        ~Call() {}
+
         /* 0x0C */ AFSM* m_pFSM;
         /* 0x10 */ AFSMState* m_pReturnState;
     };
@@ -69,7 +73,7 @@ private:
     /* 0x18 */ AUnitFSM* m_pUnitFSM;
     /* 0x1C */ unsigned short m_usFlags;
     /* 0x1E */ unsigned char m_unk1E[2];
-    /* 0x20 */ unsigned char m_unk20[0xC];
+    /* 0x20 */ ADinoBehaviourLOD m_oLOD;        // type: constructor
     /* 0x2C */ AParams m_oPassedParams;
     /* 0x38 */ Call m_aCalls[MAX_CALLS];
     /* 0x178 */ Toshi::TNodeList<Call> m_oCallStack;

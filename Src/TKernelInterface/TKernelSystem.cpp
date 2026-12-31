@@ -64,21 +64,9 @@ unsigned int TISOFileSystem::ISO9660File::GetLocation() const
     return m_uLocation;
 }
 
-const char* TISOFileSystem::ISO9660File::GetName() const
-{
-    return m_acName;
-}
-
 const char* TISOFileSystem::ISO9660Directory::GetName() const
 {
     return m_acName;
-}
-
-TISOFileSystem::ISO9660Directory::ISO9660Directory()
-{
-    m_pSubDirs = 0;
-    m_pFiles = 0;
-    m_iFileCount = -1;
 }
 
 TISOFileSystem::ISO9660Directory::~ISO9660Directory()
@@ -185,6 +173,10 @@ float TKernelInterface::GetFPS()
     return 1.0f / m_oSystemTimer.GetDelta();
 }
 
+TClass TKernelInterface::m_sClass("TKernelInterface", &TObject::m_sClass, TKernelInterface::CreateObject,
+                                  TKernelInterface::CreateObjectInPlace, TKernelInterface::InitialiseStatic,
+                                  TKernelInterface::DeinitialiseStatic, 0x10000);
+
 void __stdcall TKernelInterface::InitialiseStatic()
 {
 }
@@ -244,13 +236,9 @@ TISOFileSystem::ISO9660Directory* TISOFileSystem::ISO9660Directory::GetSubDir(co
     return 0;
 }
 
-TKernelInterfaceDLL::TKernelInterfaceDLL()
-{
-}
-
 TKernelInterfaceDLL* TKernelInterface::FindInterface(const TCString& name)
 {
-    for (TNodeList<TKernelInterfaceDLL>::Iterator it = m_oInterfaces.Begin(); it != m_oInterfaces.End(); ++it) {
+    for (TNodeList<TKernelInterfaceDLL>::Iterator it = m_oInterfaces.Begin(); it != TNodeList<TKernelInterfaceDLL>::Iterator(m_oInterfaces.End()); ++it) {
         if (it->GetFilename() == name) {
             return it.Get();
         }
@@ -263,6 +251,11 @@ void TKernelInterface::UnloadInterface(TKernelInterfaceDLL& dll)
     dll.Unload();
     m_oInterfaces.Remove(&dll);
     delete &dll;
+}
+
+TClass& TKernelInterface::GetClass() const
+{
+    return m_sClass;
 }
 
 } // namespace Toshi

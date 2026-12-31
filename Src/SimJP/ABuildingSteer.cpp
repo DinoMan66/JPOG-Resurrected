@@ -1,5 +1,6 @@
 // ABuildingSteer: steering of a unit while it is inside a building.
 #include "ABuildingSteer.h"
+#include "AParkManager.h"
 #include "AUnitBuilding.h"
 #include "AInteriorPath.h"
 #include "AUnitManager.h"
@@ -195,7 +196,7 @@ bool ABuildingSteer::Serialise(ASaveData& data, AUnit& unit, int lod)
     ASteer::Serialise(data, unit, lod);
     SerialiseKinematics(data);
     unitManager->SerialiseUnitPtr(data, m_pBuilding);
-    g_850058->SerialiseRoadPointPtr(data, m_pExitRoadPoint);
+    AParkManager::GetRoadNetwork()->SerialiseRoadPointPtr(data, m_pExitRoadPoint);
     data.PutValue("InteriorState", static_cast<unsigned char>(m_iState));
     data.StartSubSection("UserData");
     m_oUserData.Serialise(data, *m_pBuilding);
@@ -206,7 +207,7 @@ bool ABuildingSteer::Serialise(ASaveData& data, AUnit& unit, int lod)
 bool ABuildingSteer::AssignSteerInteraction(ASteerInteraction* interaction)
 {
     // only one interaction at a time
-    if (!m_pSteerInteraction)
+    if (m_pSteerInteraction == 0)
     {
         m_pSteerInteraction = interaction;
         return true;
@@ -216,16 +217,7 @@ bool ABuildingSteer::AssignSteerInteraction(ASteerInteraction* interaction)
 
 void ABuildingSteer::PostDeserialiseLink()
 {
-    AUnit* unit = m_pBuilding;
-    AUnitManager::ms_pSingleton->PostDeserialiseLinkUnitPtr(unit);
-    if (unit)
-    {
-        m_pBuilding = static_cast<AUnitBuilding*>(unit);
-    }
-    else
-    {
-        m_pBuilding = 0;
-    }
+    AUnitManager::ms_pSingleton->PostDeserialiseLinkUnitPtr(m_pBuilding);
     m_oUserData.PostDeserialiseLink(*m_pBuilding);
     if (m_iState == 3 || m_iState == 4)
     {

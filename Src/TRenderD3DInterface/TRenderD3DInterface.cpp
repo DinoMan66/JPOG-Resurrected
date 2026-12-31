@@ -12,6 +12,14 @@
 
 namespace Toshi {
 
+// A window of 640 x 480 in 32 bit colour, until CreateDisplay is given something else
+TRenderD3DInterface::TRenderD3DInterface()
+    : m_pD3D(0), m_pD3DDevice(0), m_fPixelAspectRatio(1.0f), m_hAccelTable(0), m_pCurrentDevice(0),
+      m_oDisplayParams(640, 480, 32, 0, true), m_bExit(false), m_fContrast(0.583012f), m_fBrightness(0.5f), m_fGamma(0.420849f),
+      m_fSaturate(0.5f), m_bColourDirty(true), m_unk219(false), m_unk21A(false), m_bColourCorrection(true), m_bDeviceLost(false)
+{
+}
+
 void TRenderD3DInterface::SetTextureColorStage(unsigned int stage, unsigned int arg1, unsigned int op, unsigned int arg2)
 {
     m_pD3DDevice->SetTextureStageState(stage, D3DTSS_COLOROP, op);
@@ -245,6 +253,54 @@ float TRenderD3DInterface::TransformContrast(float contrast, float value)
     if (contrast > 0.5f)
         return TMath::Gain(contrast, value);
     return value;
+}
+
+// Works the gamma ramp out again after a change of the colour settings
+void TRenderD3DInterface::ComputeTables()
+{
+    if (m_bColourDirty != true)
+        return;
+    m_bColourDirty = false;
+    float red[256];
+    float green[256];
+    float blue[256];
+    unsigned int i;
+    for (i = 0; i < 256; i++)
+        red[i] = green[i] = blue[i] = i * (1.0f / 255.0f);
+    for (i = 0; i < 256; i++)
+    {
+        red[i] = TransformGamma(m_fGamma, red[i]);
+        green[i] = TransformGamma(m_fGamma, green[i]);
+        blue[i] = TransformGamma(m_fGamma, blue[i]);
+    }
+    for (i = 0; i < 256; i++)
+    {
+        red[i] = TransformContrast(m_fContrast, red[i]);
+        green[i] = TransformContrast(m_fContrast, green[i]);
+        blue[i] = TransformContrast(m_fContrast, blue[i]);
+    }
+    for (i = 0; i < 256; i++)
+    {
+        red[i] = TransformBrightness(m_fBrightness, red[i]);
+        green[i] = TransformBrightness(m_fBrightness, green[i]);
+        blue[i] = TransformBrightness(m_fBrightness, blue[i]);
+    }
+    for (i = 0; i < 256; i++)
+    {
+        m_oGammaRamp.red[i] = TMath::TruncToInt(red[i] * 65535.0f);
+        m_oGammaRamp.green[i] = TMath::TruncToInt(green[i] * 65535.0f);
+        m_oGammaRamp.blue[i] = TMath::TruncToInt(blue[i] * 65535.0f);
+    }
+}
+
+HACCEL__* TRenderD3DInterface::GetAcceleratorTable() const
+{
+    return m_hAccelTable;
+}
+
+TMSWindow* TRenderD3DInterface::GetMSWindow()
+{
+    return &m_oWindow;
 }
 
 int TRenderD3DInterface::GetNumAdapters()

@@ -41,26 +41,25 @@ int AAirSteer::GetCollisionPriority(AUnit* unit)
 
 void AAirSteer::UpdateProxUnits(float deltaTime, bool force)
 {
-    if (!force && m_bUnk251)
+    if (force || !m_bUnk251)
     {
-        return;
-    }
-    m_bUnk251 = true;
-    unsigned int count = 0;
-    AProxUnit* units = AUnitManager::GetUnitManager()->VicinityHashCompare(GetPosition(), m_fHashRadius, count, true, 500, false, 0);
-    AUnit* owner = &GetParentUnit();
-    m_iNumAvoidedUnits = 0;
-    for (unsigned int i = 0; i < count; i++)
-    {
-        AProxUnit& proxUnit = units[i];
-        AUnit* unit = proxUnit.m_pUnit;
-        if (m_iNumAvoidedUnits >= 20)
+        m_bUnk251 = true;
+        unsigned int count = 0;
+        AProxUnit* units = AUnitManager::GetUnitManager()->VicinityHashCompare(GetPosition(), m_fHashRadius, count, true, 500, false, 0);
+        AUnit* owner = &GetParentUnit();
+        m_iNumAvoidedUnits = 0;
+        for (unsigned int i = 0; i < count; i++)
         {
-            break;
-        }
-        if (owner != unit && unit->IsHashing() && (unit->GetSteer().IsA(AAirSteer::m_sClass) || unit->IsExactly(*m_pParentClass)))
-        {
-            m_aAvoidedUnits[m_iNumAvoidedUnits++].f62d8e0(proxUnit);
+            AProxUnit& proxUnit = units[i];
+            AUnit* unit = proxUnit.m_pUnit;
+            if (m_iNumAvoidedUnits >= 20)
+            {
+                break;
+            }
+            if (owner != unit && unit->IsHashing() && (unit->GetSteer().IsA(AAirSteer::m_sClass) || unit->IsExactly(*m_pParentClass)))
+            {
+                m_aAvoidedUnits[m_iNumAvoidedUnits++].f62d8e0(proxUnit);
+            }
         }
     }
 }

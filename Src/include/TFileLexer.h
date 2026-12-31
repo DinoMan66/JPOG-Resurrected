@@ -72,6 +72,7 @@ public:
     TOSHI_API TFileLexerUTF8(TFile* file, int lookahead);
     TOSHI_API virtual TClass& GetClass() const;
     TOSHI_API virtual ~TFileLexerUTF8();
+    TOSHI_API void Define(const char* name);
     TOSHI_API Token PeekNextToken(int ahead);
     TOSHI_API Token GetNextToken();
     TOSHI_API bool Expect(TokenType type);

@@ -43,26 +43,6 @@ PGUILayoutManager::PGUILayoutManager(const PGUILayoutManager& other)
     m_pLayoutInfo = ms_layout_info;
 }
 
-bool PGUILayoutManager::GetForceSameHeight() const
-{
-    return m_bForceSameHeight;
-}
-
-bool PGUILayoutManager::GetForceSameWidth() const
-{
-    return m_bForceSameWidth;
-}
-
-int PGUILayoutManager::GetPadY() const
-{
-    return m_sPadY;
-}
-
-int PGUILayoutManager::GetPadX() const
-{
-    return m_sPadX;
-}
-
 void PGUILayoutManager::SetForceSameHeight(bool force)
 {
     m_bForceSameHeight = force;

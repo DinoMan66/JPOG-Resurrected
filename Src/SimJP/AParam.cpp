@@ -540,29 +540,20 @@ bool AParam::operator==(const AParam& other)
     {
         return false;
     }
-    if (m_eType == PARAM_TYPE_BOOL)
+    switch (m_eType)
     {
+    case PARAM_TYPE_BOOL:
         return m_bValue == other.m_bValue;
-    }
-    else if (m_eType == PARAM_TYPE_INT)
-    {
+    case PARAM_TYPE_INT:
         return m_iValue == other.m_iValue;
-    }
-    else if (m_eType == PARAM_TYPE_FLOAT)
-    {
+    case PARAM_TYPE_FLOAT:
         return m_fValue == other.m_fValue;
-    }
-    else if (m_eType == PARAM_TYPE_VOIDPTR)
-    {
+    case PARAM_TYPE_VOIDPTR:
         return m_pValue == other.m_pValue;
-    }
-    else if (m_eType == PARAM_TYPE_PCSTRING)
-    {
+    case PARAM_TYPE_PCSTRING:
         // pooled strings with the same text are the same object
         return m_pValue == other.m_pValue;
-    }
-    else if (m_eType == PARAM_TYPE_LSTRING)
-    {
+    case PARAM_TYPE_LSTRING:
         return m_pValue == other.m_pValue;
     }
     return false;
@@ -574,29 +565,20 @@ bool AParam::operator!=(const AParam& other)
     {
         return false;
     }
-    if (m_eType == PARAM_TYPE_BOOL)
+    switch (m_eType)
     {
+    case PARAM_TYPE_BOOL:
         return m_bValue != other.m_bValue;
-    }
-    else if (m_eType == PARAM_TYPE_INT)
-    {
+    case PARAM_TYPE_INT:
         return m_iValue != other.m_iValue;
-    }
-    else if (m_eType == PARAM_TYPE_FLOAT)
-    {
+    case PARAM_TYPE_FLOAT:
         return m_fValue != other.m_fValue;
-    }
-    else if (m_eType == PARAM_TYPE_VOIDPTR)
-    {
+    case PARAM_TYPE_VOIDPTR:
         return m_pValue != other.m_pValue;
-    }
-    else if (m_eType == PARAM_TYPE_PCSTRING)
-    {
+    case PARAM_TYPE_PCSTRING:
         // pooled strings with the same text are the same object
         return m_pValue != other.m_pValue;
-    }
-    else if (m_eType == PARAM_TYPE_LSTRING)
-    {
+    case PARAM_TYPE_LSTRING:
         return m_pValue != other.m_pValue;
     }
     return false;

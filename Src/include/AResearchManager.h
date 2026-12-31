@@ -113,12 +113,14 @@ public:
 
 public:
     AResearchItem* FindItemByName(const Toshi::TPCString& name) const;
+    bool Load(const char* fileName);
 
 protected:
     AResearchItem* FindItemByName(const Toshi::TPCString& name, const Toshi::TNodeList<AResearchItem>& list) const;
 
 private:
-    /* 0xE0 */ unsigned char m_unkE0[0x28];
+    /* 0xE0 */ Toshi::TListener<AResearchManager, AUnitManager, AUnitManager::AUnitCreationEvent> m_oUnitCreationListener;     // name: caller (OnUnitCreation)
+    /* 0xF4 */ Toshi::TListener<AResearchManager, AFeatureInfo, AFeatureInfo::FeatureChangeEvent> m_oFeatureChangeListener;     // name: caller (OnFeatureChange)
 protected:
     virtual bool OnCreate();
 
@@ -130,9 +132,12 @@ public:
 
 public:
     bool SerialiseResearchList(ASaveData &, char const *, Toshi::TNodeList<AResearchItem> &);
+    static bool f609950(unsigned int version, unsigned int wanted);      // whether version is at least the wanted one
+    bool DeserialiseResearchList(ASaveData& data, const char* name, Toshi::TNodeList<AResearchItem>& list);
 
 public:
     bool Serialise(ASaveData &);
+    bool Deserialise(ASaveData& data);
 
 public:
     AResearchItem * FindItemByUID(int) const;

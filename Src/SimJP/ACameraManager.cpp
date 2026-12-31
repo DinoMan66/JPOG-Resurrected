@@ -71,7 +71,8 @@ bool ACameraManager::Serialise(ASaveData& data)
     {
         cameraType = camera->GetClass().GetName();
     }
-    data.PutValue("CameraType", Toshi::TSystem::GetCStringPool()->Get(cameraType));
+    Toshi::TPCString pooledType = Toshi::TSystem::GetCStringPool()->Get(cameraType);
+    data.PutValue("CameraType", pooledType);
     if (camera)
     {
         data.f50d1a0(camera);

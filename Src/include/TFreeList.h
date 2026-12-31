@@ -21,7 +21,12 @@ public:
     TOSHI_API void  Delete(void* p);
     TOSHI_API int GetCapacity() const;
     TOSHI_API int GetGrowSize() const;
+#ifdef TOSHI_KERNEL_BUILD
     TOSHI_API void SetGrowSize(int grow);
+#else
+    // inline here: AApplication::OnCreate writes the member and does not import the function
+    void SetGrowSize(int grow) { m_iGrowSize = grow; }
+#endif
     TOSHI_API void SetCapacity(int capacity);
     struct TOSHI_EXPORT Node
     {
@@ -42,7 +47,10 @@ private:
 
 // Declared in this order, ICC emits them in reverse (new(file,line), new, placement new,
 // delete, GetFreeList is how they appear in the binary).
-#define TOSHI_FREELIST_DECLARE()                                                             \
+// storage: how the list itself is declared, empty or an import from the DLL that defines it.
+#define TOSHI_FREELIST_DECLARE() TOSHI_FREELIST_DECLARE_AS(/* defined in this binary */)
+
+#define TOSHI_FREELIST_DECLARE_AS(storage)                                                   \
 public:                                                                                      \
     static Toshi::TFreeList& GetFreeList() { return ms_oFreelist; }                          \
     static void operator delete(void* p) { ms_oFreelist.Delete(p); }                         \
@@ -50,7 +58,7 @@ public:                                                                         
     static void* operator new(size_t size) { return ms_oFreelist.New(size); }               \
     static void* operator new(size_t size, char*, int) { return ms_oFreelist.New(size); }   \
 private:                                                                                     \
-    static Toshi::TFreeList ms_oFreelist;                                                    \
+    storage static Toshi::TFreeList ms_oFreelist;                                            \
 public:
 
 #endif

@@ -8,6 +8,9 @@
 #include "ASoundManager.h"
 #include "AWeatherManager.h"
 #include "TNewDelete.h"
+#include "PProperties.h"
+#include "PPropertyValue.h"
+#include "TSystem.h"
 
 extern AApplication g_oTheApp;
 
@@ -263,4 +266,41 @@ void AAmbientSoundManager::UpdateLightRainSound(float volume)
     float windVolume = wind * 0.7f + 0.2f;
     soundManager->SetVolume(m_iLightRainSound, volume * rainVolume);
     soundManager->SetVolume(m_iLightRainWindSound, volume * windVolume);
+}
+
+// The sounds of one kind of weather, a group for each kind of terrain
+bool AAmbientSoundManager::LoadWeatherSubGroup(AWeatherSounds& sounds, PProperties* properties)
+{
+    Toshi::TCStringPool* pool = Toshi::TSystem::GetCStringPool();
+    const PPropertyValue* value = properties->GetProperty(pool->Get("Ocean"));
+    if (value)
+    {
+        LoadTerrainSubGroup(sounds.m_aTerrainSettings[0], value->GetProperties());
+    }
+    value = properties->GetProperty(pool->Get("SwampTree"));
+    if (value)
+    {
+        LoadTerrainSubGroup(sounds.m_aTerrainSettings[1], value->GetProperties());
+    }
+    value = properties->GetProperty(pool->Get("SwampBarren"));
+    if (value)
+    {
+        LoadTerrainSubGroup(sounds.m_aTerrainSettings[2], value->GetProperties());
+    }
+    value = properties->GetProperty(pool->Get("LandTree"));
+    if (value)
+    {
+        LoadTerrainSubGroup(sounds.m_aTerrainSettings[3], value->GetProperties());
+    }
+    value = properties->GetProperty(pool->Get("LandBarren"));
+    if (value)
+    {
+        LoadTerrainSubGroup(sounds.m_aTerrainSettings[4], value->GetProperties());
+    }
+    value = properties->GetProperty(pool->Get("HighLand"));
+    if (value)
+    {
+        LoadTerrainSubGroup(sounds.m_aTerrainSettings[5], value->GetProperties());
+    }
+    return true;
 }

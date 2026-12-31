@@ -104,6 +104,7 @@ public:
     virtual const TGUIPropertySpec* FindPropertyInfo(const TPCString& name) const;      // slot 6
     virtual const TGUIPropertySpec* GetPropertyInfo(int index) const;                   // slot 7
     virtual bool ValidatePropertyInfo(const TGUIPropertySpec* info) const;              // slot 8
+    void NotifyStyleChanged();
     virtual void SetInterface(TGUIInterface* gui);                                      // slot 9
     virtual TGUIInterface* GetInterface() const { return m_pInterface; }                // slot 10
 
@@ -190,6 +191,7 @@ public:
     unsigned int GetStateSlaveMask(TGUIWidget* slave);
     TDList<TGUIWidgetAction, 0>& GetActionList() { return m_oActions; }
     TGUILayoutManager* GetLayoutManager() const { return m_pLayoutManager; }
+    TGUIComponentCache* GetComponentCaches() const { return m_pComponentCaches; }     // name: guess
     PPropertyValue* GetParameterValues() const { return m_pParameters; }     // name: guess, from PGUIItemData::GetParameterValues
     const TGUIWidgetInfo* GetWidgetInfo() const { return m_pWidgetInfo; }
     void SetLayoutManager(TGUILayoutManager* manager);
@@ -233,6 +235,7 @@ public:
                      bool (__stdcall* filter)(TGUIWidget*, void*), void* data);
     void AddStateSlave(TGUIWidget* slave, unsigned int mask);
     void RemoveStateSlave(TGUIWidget* slave, unsigned int mask);
+    static TGUIWidget* __stdcall FindCommonAncestor(TGUIWidget* a, TGUIWidget* b);
     static void __stdcall WalkUpDownTree(TGUIWidget* from, TGUIWidget* to, void (__stdcall* up)(TGUIWidget*), void (__stdcall* down)(TGUIWidget*));
     void SetFixedHeight(int height);
     void SetFixedWidth(int width);
@@ -332,7 +335,11 @@ public:
     static void operator delete[](void* memory) { TGUIDelete(memory); }
 
     static TClass m_sClass;
+
+protected:
     static TGUIWidgetInfo* ms_widget_info;
+
+public:
     static TPCString* ms_paDirectionName;
 
 protected:
@@ -370,7 +377,7 @@ protected:
 
 private:
     TGUIStyle* m_pStyle;                        // +0x2C
-    /* 0x30 */ unsigned char m_unk30;
+    /* 0x30 */ unsigned char m_ucParameterCount;    // name: caller (NotifyStyleChanged)
     PPropertyValue* m_pParameters;              // +0x34, one value per parameter of the style
 protected:
     const TGUIWidgetInfo* m_pWidgetInfo;        // +0x38 (each derived class's constructor sets its own)
@@ -384,8 +391,10 @@ private:
     TPCString m_oName;                          // +0x68
     short m_sX;                                 // +0x6C
     short m_sY;                                 // +0x6E
+protected:                                      // the PGUI widgets' Pack functions read both
     short m_sWidth;                             // +0x70
     short m_sHeight;                            // +0x72
+private:
     SizeMode m_eSizeModeHoriz;                  // +0x74
     SizeMode m_eSizeModeVert;                   // +0x78
     PlaceMode m_ePlaceMode;                     // +0x7C
@@ -409,6 +418,7 @@ public:
 
 private:
     void InitParameters(int, int);
+    void AddWidgetPrivate(TGUIWidget* widget);
 };
 
 // A widget whose state follows this one, and which state bits it follows (GetStateSlaveMask)

@@ -31,7 +31,9 @@ protected:
     const AParam& GetParam(int index) const;
     void SetParam(int index, const AParam& param);
     AParam& SetParam(int index);
+private:
     void SetVariable(AParam& param, const AParamNamedType& type, const AUnit& unit, LoadType loadType);
+protected:
     void SetVariable(int index, float value);
     void SetVariable(int index, int value);
 

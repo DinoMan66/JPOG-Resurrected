@@ -10,6 +10,8 @@
 #include "ADinoInfo.h"
 #include "TArray.h"
 
+class AFossilHuntManager;
+
 namespace Toshi
 {
 class TGUITextureSection;
@@ -18,6 +20,7 @@ class TGUITextureSection;
 using Toshi::TClass;
 using Toshi::TObject;
 
+class PProperties;
 class AFossilHuntGround : public AFossilHuntRegion
 {
     friend class AFossilHuntWorldMap;
@@ -28,6 +31,9 @@ public:
 
 public:
     ~AFossilHuntGround();
+    bool Load(const Toshi::TPCString& name, PProperties* properties, AFossilHuntManager* manager);
+    void AssignOptionalDinosaur(int index);
+    void AssignDinosaursToDigSites();
     static void StartDeserialisation();
     __declspec(dllexport) bool IsLinkedToGroundSet() const
     {
@@ -40,6 +46,8 @@ public:
     __declspec(dllexport) bool IsUnlocked() const { return m_bUnlocked; }
     __declspec(dllexport) bool IsEnabled() const { return m_bEnabled; }
     bool OnUpdate(float deltaTime);
+    bool Serialise(ASaveData& data);
+    bool Deserialise(ASaveData& data);
     void SetDiggingEnabled(bool enabled);
     __declspec(dllexport) Toshi::TNodeList<AFossilHuntRegion>& GetDigSites()
     {
@@ -86,6 +94,8 @@ public:
     void UnlockGround();
 
 private:
+    bool LoadDinoList(const Toshi::TPCString& name, Toshi::TArray<int>& dinosaurs, PProperties* properties);
+
     /* 0x20 */ Toshi::TPCString m_oTextureName;  // name: string "TextureName"
     /* 0x24 */ Toshi::TGUITextureSection* m_pBackground;
     /* 0x28 */ ADinoConstants::Period m_ePeriod;

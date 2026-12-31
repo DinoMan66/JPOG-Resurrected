@@ -20,8 +20,22 @@ protected:
     virtual bool IsValidTarget(AUnit* unit) const;
 
 private:
-    bool IsFlagged(const unsigned short& flag);
-    void SetFlag(const unsigned short& flag, bool enable);
+    // In-class inlines: the original never calls them out of line.
+    __declspec(dllexport) bool IsFlagged(const unsigned short& flag)
+    {
+        return (m_usFlags & flag) != 0;
+    }
+    __declspec(dllexport) void SetFlag(const unsigned short& flag, bool enable)
+    {
+        if (enable)
+        {
+            m_usFlags |= flag;
+        }
+        else
+        {
+            m_usFlags &= ~flag;
+        }
+    }
 
 private:
     /* 0x780 */ Toshi::TManagedPtr<AUnitProxy> m_oUnk780;
@@ -36,7 +50,8 @@ private:
     static const Toshi::TCString sm_sCameraLocatorName;
 
     void ReturnToGame();
-    void PushOutOfGeometry();
+    bool PushOutOfGeometry();
+    bool FindEmptyUISquare(const Toshi::TVector3& position, unsigned int& x, unsigned int& z);
 
 public:
     AMiniSafariState(Toshi::TManagedPtr<AUnitProxy> unit);
@@ -103,6 +118,8 @@ private:
 
 private:
     bool IsJeepStationary();
+    void ProcessRescueCommand();
+    static float sm_fVisitorsRescueRange;
 };
 
 #endif

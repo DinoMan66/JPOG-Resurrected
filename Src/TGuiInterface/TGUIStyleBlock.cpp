@@ -54,7 +54,8 @@ TGUIStyleBlock::TGUIStyleBlock(TGUIInterface* gui)
 bool TGUIStyleBlock::Save(PPropertyWriter* writer)
 {
     const TNodeList<TGUIStyle>& list = m_pInterface->GetStyleInstanceList();
-    for (TNodeList<TGUIStyle>::Iterator it = list.Begin(); it != list.End(); ++it) {
+    TNodeList<TGUIStyle>::Iterator it = list.Begin();
+    while (it != list.End()) {
         if (!writer->PutBlockHeader(GetName())) {
             return false;
         }
@@ -63,6 +64,7 @@ bool TGUIStyleBlock::Save(PPropertyWriter* writer)
         if (!writer->PutPropertyBlock(&properties)) {
             return false;
         }
+        ++it;
     }
     return true;
 }

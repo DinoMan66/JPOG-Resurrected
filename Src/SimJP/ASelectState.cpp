@@ -69,15 +69,19 @@ void ASelectState::SetContextButtonOrder(AGUIGameHUD::ContextButton button, AUni
     {
         AUnitOrders* orders = unit->GetOrders();
         const AUnitOrder* order = 0;
-        do
+        for (;;)
         {
             order = orders->FindOrder(type, order);
-        } while (order != 0 && !order->is_allowed(unit));
-        if (order != 0)
-        {
-            m_oHUDState.SetContextCommand(button, order->GetLabel());
-            m_apContextButtonOrders[button] = order;
-            return;
+            if (order == 0)
+            {
+                break;
+            }
+            if (order->is_allowed(unit))
+            {
+                m_oHUDState.SetContextCommand(button, order->GetLabel());
+                m_apContextButtonOrders[button] = order;
+                return;
+            }
         }
     }
     m_apContextButtonOrders[button] = 0;

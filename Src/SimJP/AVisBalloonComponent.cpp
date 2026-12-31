@@ -12,6 +12,9 @@
 #include "PPropertyValue.h"
 #include "AApplication.h"
 #include "ARootTask.h"
+#include "AParkManager.h"
+#include "ASimJPTerrain.h"
+#include "AWeatherManager.h"
 
 extern AApplication g_oTheApp;
 
@@ -165,4 +168,23 @@ void AVisBalloonComponent::SetBalloonDoorOpen(bool open)
 bool AVisBalloonComponent::IsBalloonDoorAnimPlaying() const
 {
     return GetBalloon()->GetAnimatableObject()->IsAnimExplicitPlaying(static_cast<OBJECT_ANIM_STATES>(40), m_bBalloonDoorOpen ? m_scoDoorUpAnimName : m_scoDoorDownAnimName, false);
+}
+
+// The balloon crashes only while it flies, in bad weather and over open land
+bool AVisBalloonComponent::CanCrashBalloon()
+{
+    if (!m_oBalloon.IsValid())
+    {
+        return false;
+    }
+    AWeatherManager::WEATHERTYPE weather = AParkManager::GetWeatherManager()->GetCurrentWeather();
+    bool canCrash = true;
+    canCrash &= m_iBalloonState == 4 || m_iBalloonState == 2;
+    canCrash &= weather == 3 || weather == 2;
+    Toshi::TVector3 position(GetBalloon()->GetSteer().GetPosition());
+    ASimJPTerrain* terrain = AParkManager::GetTerrain();
+    canCrash &= !terrain->IsBuilding(static_cast<unsigned int>(position.x), static_cast<unsigned int>(position.z))
+        && !terrain->IsRoad(static_cast<unsigned int>(position.x), static_cast<unsigned int>(position.z))
+        && !terrain->IsWater(static_cast<unsigned int>(position.x), static_cast<unsigned int>(position.z));
+    return canCrash;
 }

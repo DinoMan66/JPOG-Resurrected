@@ -1,6 +1,9 @@
 // PGUIMenuDialog accessors. The original file name is not in the binary's strings.
 #define PGUICORE_EXPORTS
+// the string assignments are calls in this file (MATCHING_NOTES #21)
+#define TOSHI_STRING_ASSIGN_NOT_INLINED
 #include "PGUIMenuDialog.h"
+#include "TMath.h"
 #include "PGUIMenuTree.h"
 #include "TNewDelete.h"
 #include "TGUIWidgetInfo.h"
@@ -128,8 +131,8 @@ void PGUIMenuDialog::Pack()
 
     if (GetStyle() != 0)
     {
-        SetComponentBBox(0, 0, 0, GetWidth(), GetHeight());
-        SetComponentBBox(1, 0, 0, GetWidth(), GetHeight());
+        SetComponentBBox(0, 0, 0, m_sWidth, m_sHeight);
+        SetComponentBBox(1, 0, 0, m_sWidth, m_sHeight);
     }
 
     SetValidated(true);
@@ -230,4 +233,49 @@ PGUIMenuDialog::PGUIMenuDialog(const PGUIMenuDialog& other)
     : PGUIDialog(other), m_pMenuTree(other.m_pMenuTree), m_pRootItem(0), m_pSelectedItem(0), m_pSelectedButton(0), m_pMenuPanel(0),
       m_unkC4(0), m_unkC8(0), m_unkCC(0), m_eDisplayLevel(other.m_eDisplayLevel), m_oButtonListeners(this, OnButtonAction)
 {
+}
+
+// Keeps the dialog inside the screen margins of the menu tree.  Returns where the next level of the menu starts
+void PGUIMenuDialog::UpdatePosition(int& x, int& y)
+{
+    int screenWidth = GetScreen()->GetWidth();
+    int screenHeight = GetScreen()->GetHeight();
+    int screenCentre = screenWidth / 2;
+    int left = 0;
+    int top = 0;
+    if (m_eDisplayLevel == 2) {
+        left = screenCentre;
+        top = y - GetHeight() / 2;
+    } else if (m_eDisplayLevel == 1) {
+        left = x;
+        top = y;
+    }
+    int right = screenWidth - m_pMenuTree->GetScreenMarginRight();
+    if (left + GetWidth() > right) {
+        left = right - GetWidth();
+    }
+    if (left < m_pMenuTree->GetScreenMarginLeft()) {
+        left = m_pMenuTree->GetScreenMarginLeft();
+    }
+    int bottom = screenHeight - m_pMenuTree->GetScreenMarginBottom();
+    if (top + GetHeight() > bottom) {
+        top = bottom - GetHeight();
+    }
+    if (top < m_pMenuTree->GetScreenMarginTop()) {
+        top = m_pMenuTree->GetScreenMarginTop();
+    }
+    if (m_eDisplayLevel == 2) {
+        SetPosition(left, top);
+    } else if (m_eDisplayLevel == 1) {
+        SetPosition(left, top);
+        if (m_pSelectedButton != 0) {
+            m_pSelectedButton->SetPosition(Toshi::TMath::Max(m_pMenuTree->GetScreenMarginLeft() - GetXPos(), m_pSelectedButton->GetXPos()),
+                                           m_pSelectedButton->GetYPos());
+            int buttonX;
+            int buttonY;
+            m_pSelectedButton->TransformWidgetToDevice(0, 0, buttonX, buttonY);
+            x = screenCentre + 8;
+            y = buttonY + m_pSelectedButton->GetHeight() / 2;
+        }
+    }
 }

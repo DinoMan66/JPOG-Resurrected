@@ -5,7 +5,7 @@
 #include "TCString.h"
 #include "TNodeList.h"
 
-struct AMissionFnPtrWrapper
+struct __declspec(dllexport) AMissionFnPtrWrapper
 {
     AParam (AMission::*m_pFunction)(const AParams& params, AParams& result);
 };

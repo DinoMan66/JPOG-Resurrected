@@ -1,7 +1,11 @@
 // Skin shader, Direct3D version: class functions and accessors.
+#define TSKINSHADERD3D_EXPORTS
 #include "TSkinShaderD3D.h"
+#include "TTextureResourceHAL.h"
 #include "TNewDelete.h"
 #include "TRegMaterial.h"
+#include "TRenderAdapter.h"
+#include "TRenderD3DInterface.h"
 #include "TRenderInterface.h"
 
 namespace Toshi {
@@ -43,16 +47,6 @@ TSkinMeshHAL::~TSkinMeshHAL()
 {
 }
 
-TSkinShaderHAL* TSkinMaterialHAL::GetShader()
-{
-    return static_cast<TSkinShaderHAL*>(m_pShader);
-}
-
-TRenderD3DInterface* TSkinMaterialHAL::GetRenderer() const
-{
-    return (TRenderD3DInterface*)m_pRenderer;
-}
-
 TSkinMaterialHAL* TSkinMeshHAL::GetMaterial()
 {
     return static_cast<TSkinMaterialHAL*>(m_pMaterial);
@@ -61,6 +55,49 @@ TSkinMaterialHAL* TSkinMeshHAL::GetMaterial()
 TSkinShaderHAL* TSkinMeshHAL::GetShader()
 {
     return static_cast<TSkinShaderHAL*>(m_pShader);
+}
+
+void TSkinMaterialHAL::PreRender()
+{
+    IDirect3DDevice8* device = GetRenderer()->GetD3DDevice();
+    TTextureResourceHAL* texture = static_cast<TTextureResourceHAL*>(m_apTextures[0]);
+    if (texture != 0)
+    {
+        texture->Validate();
+        if (texture->GetD3DTexture() != 0)
+        {
+            device->SetTexture(0, texture->GetD3DTexture());
+            TTextureResourceHAL* second = static_cast<TTextureResourceHAL*>(m_apTextures[1]);
+            if (second != 0)
+            {
+                second->Validate();
+                device->SetTexture(1, second->GetD3DTexture());
+                device->SetTextureStageState(1, D3DTSS_MIPFILTER, 2);
+                device->SetTexture(1, second->GetD3DTexture());
+                device->SetTextureStageState(1, D3DTSS_MIPFILTER, 2);
+            }
+            device->SetTextureStageState(0, D3DTSS_MIPFILTER, 2);
+        }
+    }
+    else
+    {
+        device->SetTexture(0, 0);
+    }
+    if (m_uiFlags & 1)
+    {
+        device->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
+    }
+    if (m_uiFlags & 2)
+    {
+        device->SetRenderState(static_cast<D3DRENDERSTATETYPE>(24), 1);         // ALPHAREF
+        GetShader()->SetCurAlphaRef(1);
+    }
+    else
+    {
+        device->SetRenderState(static_cast<D3DRENDERSTATETYPE>(24), 0x80);      // ALPHAREF
+        GetShader()->SetCurAlphaRef(0x80);
+    }
+    device->SetRenderState(static_cast<D3DRENDERSTATETYPE>(141), 0);            // COLORVERTEX
 }
 
 unsigned long TSkinShaderHAL::GetVertexShaderHandle()

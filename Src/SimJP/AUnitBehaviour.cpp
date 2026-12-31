@@ -26,3 +26,16 @@ bool AUnitBehaviour::SetLookFSM(const Toshi::TCString& name)
     }
     return false;
 }
+
+// The calls are part of the object: they leave the lists before those delete what they still hold
+AUnitBehaviour::~AUnitBehaviour()
+{
+    while (!m_oFreeCalls.IsEmpty())
+    {
+        m_oFreeCalls.RemoveHead();
+    }
+    while (!m_oCallStack.IsEmpty())
+    {
+        m_oCallStack.RemoveHead();
+    }
+}

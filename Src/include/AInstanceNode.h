@@ -14,6 +14,10 @@ struct AModel;
 // One placed instance of a model; it sits in the model's list of visible or of free instances.
 struct AInstanceNodeModel : public Toshi::TNodeList<AInstanceNodeModel>::TNode
 {
+#ifndef AINSTANCENODEMODEL_NO_DTOR            // AModelRepos frees the nodes without a destructor
+    ~AInstanceNodeModel() {}
+#endif
+
     /* 0x0C */ Toshi::TGFXFileInstanceObject* m_pInstance;
     /* 0x10 */ Toshi::TNodeList<AInstanceNodeModel>* m_pOwnerList;     // name: caller (RemoveInvisibleModel)
 };

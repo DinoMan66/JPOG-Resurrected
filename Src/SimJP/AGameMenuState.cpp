@@ -11,12 +11,13 @@ AMenuState::MenuPosition AGameMenuState::GetMenuPosition()
 
 bool AGameMenuState::IsPreviewTypeItem(AGUIMenuItem* item)
 {
-    if (item && item->GetChildren().Count() == 0 && item->GetType() == 3)
+    if (!item || item->GetChildren().Count() != 0 || item->GetType() != 3)
     {
-        if (item->GetState() & 1)
-        {
-            return true;
-        }
+        return false;
+    }
+    if (item->GetState() & 1)
+    {
+        return true;
     }
     return false;
 }

@@ -115,11 +115,6 @@ void AVisitorInterface::SetUnitIsAttached(bool attached)
     SetVisitorFlag(static_cast<VisitorFlags>(0x2000), attached);
 }
 
-bool AVisitorInterface::GetVisitorFlag(VisitorFlags flag) const
-{
-    return (m_usFlags & flag) != 0;
-}
-
 int AVisitorInterface::GetNumTraits() const
 {
     return 0x13;
@@ -130,29 +125,9 @@ bool AVisitorInterface::IsWanderingRandomly() const
     return (m_usFlags & 0x2) != 0;
 }
 
-void AVisitorInterface::DecrementDinoInterest()
-{
-    if (m_ucDinoInterest > 0)
-    {
-        m_ucDinoInterest--;
-    }
-}
-
 void AVisitorInterface::IncrementDinoInterest()
 {
     m_ucDinoInterest++;
-}
-
-void AVisitorInterface::SpendCash(int amount)
-{
-    if (m_uiCash >= static_cast<unsigned int>(amount))
-    {
-        m_uiCash -= amount;
-    }
-    else
-    {
-        m_uiCash = 0;
-    }
 }
 
 unsigned int AVisitorInterface::GetExpectedPayment()

@@ -4,6 +4,11 @@
 #define TOSHI_STRING_DTOR_INLINED
 #include "TNewDelete.h"
 #include "TGUIStringBlock.h"
+#include "PProperties.h"
+#include "PPropertyReader.h"
+#include "PPropertyValue.h"
+#include "PPropertyWriter.h"
+#include "TLString.h"
 #include "TSystem.h"
 
 namespace Toshi {
@@ -43,6 +48,24 @@ TObject* __stdcall TGUIStringBlock::CreateObject()
 TGUIStringBlock::TGUIStringBlock(TGUIInterface* gui)
     : PPropertyBlock(TSystem::GetCStringPool()->Get("strings"), PRIORITY_1), m_pInterface(gui)
 {
+}
+
+// Every property is a string of the locale
+bool TGUIStringBlock::Load(PPropertyReader* reader)
+{
+    PProperties* properties = reader->LoadPropertyBlock();
+    if (properties != 0) {
+        TLocale* locale = TSystem::GetLocale();
+        TWStringPool* pool = TSystem::GetWStringPool();
+        for (TQList<PProperties::PProperty>::Iterator it = properties->Begin(); it != properties->End(); ++it) {
+            TPCString name = it->GetName().GetName();
+            TPCString text = it->GetValue()->GetTPCString();
+            TPWString string = pool->Get(TWString(text->GetString(0)));
+            locale->Insert(name, string);
+        }
+        delete properties;
+    }
+    return true;
 }
 
 } // namespace Toshi

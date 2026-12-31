@@ -39,12 +39,6 @@ bool AParkEventSystem::IsFolderSetEmpty() const
     return true;
 }
 
-void AParkEventSystem::AddFolder(Folder* folder)
-{
-    m_oFolders.InsertTail(folder);
-    m_oFolderAddedEmitter.Throw(*folder);
-}
-
 void AParkEventSystem::AddLocationEvent(int type, const Toshi::TVector3& position)
 {
     AddLocationEvent(type, position, NULL, 0);
@@ -79,11 +73,12 @@ bool AParkEventSystem::OnCreate()
 // The ID of the park event with the given name, or 0 when there is none
 int AParkEventSystem::EventNameToId(const Toshi::TPCString& name)
 {
+    AParkEventInfo* infos = m_pParkEventInfos;
     for (int i = 0; i < 155; i++)
     {
-        if (m_pParkEventInfos[i].m_oName == name)
+        if (infos[i].m_oName == name)
         {
-            return m_pParkEventInfos[i].m_iID;
+            return infos[i].m_iID;
         }
     }
     return 0;

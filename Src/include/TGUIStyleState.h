@@ -18,14 +18,15 @@ public:
     {
     }
     TGUIStyleState(const TGUIStyleState& other);
+    TGUIStyleState* Clone() const;
 
     void AddComponent(TGUIComponent* component) { m_oComponents.InsertTail(component); }
     TNodeList<TGUIComponent>& GetComponents() { return m_oComponents; }
     void SetStateRule(const TGUIStateRule& rule);
-    void GetStateRule(TGUIStateRule& rule) const;
+    void GetStateRule(TGUIStateRule& rule) const { rule = m_oRule; }
     bool AppliesTo(unsigned int stateBits) const
     {
-        return (stateBits & m_oRule.m_unk00) == m_oRule.m_unk04;
+        return (stateBits & m_oRule.m_uiMask) == m_oRule.m_uiValue;
     }
     bool HasStateRule(const TGUIStateRule& rule) const
     {

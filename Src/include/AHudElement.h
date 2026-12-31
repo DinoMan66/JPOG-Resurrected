@@ -67,10 +67,20 @@ public:
     virtual void vf16(bool visible);        // clears bit 0 of the widget's state unless its argument is true
     Toshi::TGUIWidget* f5ae7f0();
     void f5ae610(const Toshi::TCString& name);      // loads the widget
+    void f5ae680(Toshi::TGUIWidget* widget, bool unk);  // takes a widget that exists already
 
 protected:
-    /* 0x14 */ int m_unk14;
+    /* 0x14 */ bool m_unk14;
     /* 0x18 */ Toshi::TGUIWidget* m_pWidget;
+};
+
+// The line of help at the bottom of the screen
+class AHelpMessageHudElement : public AWidgetHudElement
+{
+public:
+    static Toshi::TClass m_sClass;
+
+    void f5ae2d0(const Toshi::TLString& message);       // shows the message
 };
 
 // The countdown of a mission or mini game
@@ -79,7 +89,10 @@ class ATimeLeftHudElement : public AWidgetHudElement
 public:
     ATimeLeftHudElement();
     void f5b6780(float time);
-    virtual ~ATimeLeftHudElement();
+    void f5b6a50(int unk);                              // sets m_unk1C
+    virtual ~ATimeLeftHudElement()
+    {
+    }
     virtual Toshi::TClass& GetClass() const;
     static Toshi::TClass m_sClass;
 

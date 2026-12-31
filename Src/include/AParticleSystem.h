@@ -13,8 +13,11 @@ namespace Toshi
 {
 class TCString;
 class TPlane;
+class TSysMaterial;
 }
+#include "TSysShader.h"
 #include "TTextureResource.h"
+#include "AAnimatableObject.h"
 
 class AAnimParticleLibrary;
 class ASplashParticles;
@@ -56,6 +59,7 @@ class AParticleSystem : public Toshi::TTask
 public:
     void StopParticles(AParticles* particles);
     AParticleSystem();
+    virtual ~AParticleSystem();
 
 public:
     enum MESH { };
@@ -77,14 +81,22 @@ public:
         MATERIAL_NONE = 13              // name: caller (FindMaterial returns it for an unknown name)
     };
     enum ELECTRICFENCE { };
+    enum PARTICLEDETAIL { };
+    static void __stdcall SetDetail(PARTICLEDETAIL detail);
 
     // The kinds of effects the system keeps ready, named after the functions that hand them out.
     enum PARTICLES
     {
         PARTICLES_GENERIC = 0,
+        PARTICLES_SPARK = 1,
+        PARTICLES_FIRE = 2,
         PARTICLES_FIREDISASTER = 3,
+        PARTICLES_SPLASH = 4,
         PARTICLES_TORNADO = 5,
+        PARTICLES_BLOOD = 6,
         PARTICLES_DEBRIS = 7,
+        PARTICLES_BIRDS = 8,
+        PARTICLES_FISH = 9,
         PARTICLES_SHELL = 10,
         PARTICLES_MIST = 11,
         PARTICLES_CLOUDS = 12,
@@ -95,6 +107,7 @@ public:
         PARTICLES_LENSFLARE = 17,
         PARTICLES_LENSFLAREGROUP = 18,
         PARTICLES_LENSFLARELOCATOR = 19,
+        PARTICLES_SWARM = 20,
         PARTICLES_RAT = 21,
         PARTICLES_BUTTERFLY = 22,
         PARTICLES_PUFFCLOUD = 23,
@@ -105,46 +118,66 @@ public:
     class AAnimatableObjectNode : public Toshi::TNodeList<AAnimatableObjectNode>::TNode
     {
     public:
-        ~AAnimatableObjectNode();
+        AAnimatableObjectNode() : m_pObject(0) {}
+        ~AAnimatableObjectNode()
+        {
+            delete m_pObject;
+        }
 
         /* 0x0C */ AAnimatableObject* m_pObject;
         /* 0x10 */ int m_eMesh;
+    };
+
+    // A mesh that goes with the system. name: guess (the destructor of the node destroys the mesh)
+    struct AMeshNode : public Toshi::TNodeList<AMeshNode>::TNode
+    {
+        AMeshNode() : m_pMesh(0) {}
+        ~AMeshNode()
+        {
+            if (m_pMesh)
+            {
+                m_pMesh->DestroyResource();
+            }
+        }
+
+        /* 0x0C */ Toshi::TSysMesh* m_pMesh;
     };
 
     // One effect, in the list of the free ones of its kind or in a list of the active ones.
     // name: guess (like AAnimatableObjectNode; the original's own name is not exported)
     struct AParticlesNode : public Toshi::TNodeList<AParticlesNode>::TNode
     {
+        AParticlesNode() : m_pParticles(0), m_eType(NUM_PARTICLES) {}
+        ~AParticlesNode() {}
+
         /* 0x0C */ AParticles* m_pParticles;
         /* 0x10 */ int m_eType;
     };
 
-    // The particles of one material that wait to be drawn together. name: guess (PreSceneRender empties one per material)
-    struct ParticleBatch
+protected:
+    // The mesh that the particles of one material are written into; it is drawn when it is full. name: export (GetMesh returns it)
+    class ALockedMesh
     {
-        ParticleBatch()
-        {
-            for (int i = 0; i < 13; i++)
-            {
-                m_aiUnk00[i] = 0;
-            }
-            m_unk38 = 0;
-            m_unk34 = 0;
-            m_unk3C = 0;
-            m_unk40 = 0;
-        }
+    public:
+        ALockedMesh() : m_pMesh(0), m_uiNumVertices(0), m_uiNumIndices(0), m_pIndices(0), m_pVertices(0) {}
+
         bool IsUsed()
         {
-            return m_aiUnk00[0] != 0;
+            return m_pMesh != 0;
         }
-        void f6d47d0();
 
-        /* 0x00 */ int m_aiUnk00[13];
-        /* 0x34 */ int m_unk34;
-        /* 0x38 */ int m_unk38;
-        /* 0x3C */ int m_unk3C;
-        /* 0x40 */ int m_unk40;
+        void Lock(Toshi::TSysMesh* mesh, Toshi::TSysMaterial* material);
+        void Render();
+
+        /* 0x00 */ Toshi::TSysMesh* m_pMesh;
+        /* 0x04 */ unsigned int m_uiNumVertices;
+        /* 0x08 */ unsigned int m_uiNumIndices;
+        /* 0x0C */ Toshi::TSysMesh::LockBuffer m_oBuffer;
+        /* 0x3C */ unsigned short* m_pIndices;
+        /* 0x40 */ unsigned char* m_pVertices;
     };
+
+public:
 
     __declspec(dllexport) const Toshi::TCString& GetMeshName(MESH mesh)
     {
@@ -187,10 +220,16 @@ public:
         return m_pAnimParticleLibrary;
     }
     ARainParticles* CreateRainParticles();
+    void InitModelParents();
     virtual bool OnLostDevice();
     virtual bool OnResetDevice();
 
 private:
+    static PARTICLEDETAIL m_eDetail;
+    static float m_fFarDistModifier;
+    static int m_iMaxVerts;
+    static int m_iMaxNumMeshes;
+    static int m_aiNumMeshes[];
     static int m_aiNumSystems[];
     static const char* sm_aszTexName[];
     static AParticleSystem* sm_pParticleSystem;
@@ -198,19 +237,20 @@ private:
     void InitParticleTweak();
     void CreateMeshes();
     void DestroyMeshes();
+    void LoadTexture(Toshi::TSysMaterial*& material, Toshi::TTextureResource*& texture, const char* name);
 
 private:
     /* 0x024 */ Toshi::TTextureResource* m_apMaterials[13];
-    /* 0x058 */ int m_aiUnk58[13];
-    /* 0x08C */ Toshi::TNodeList<AAnimatableObjectNode> m_oUnk8C;
-    /* 0x09C */ Toshi::TNodeList<AAnimatableObjectNode> m_oUnk9C;
+    /* 0x058 */ Toshi::TSysMaterial* m_apSysMaterials[13];                    // name: caller (LoadTexture)
+    /* 0x08C */ Toshi::TNodeList<AMeshNode> m_oLockedMeshes;                    // names: caller (GetMesh)
+    /* 0x09C */ Toshi::TNodeList<AMeshNode> m_oFreeMeshes;
     /* 0x0AC */ Toshi::TNodeList<AAnimatableObjectNode> m_aoFreeMeshes[17];     // one list for each MESH
     /* 0x1BC */ Toshi::TNodeList<AAnimatableObjectNode> m_oUsedMeshes;
     /* 0x1CC */ Toshi::TNodeList<AParticlesNode> m_aoFreeParticles[NUM_PARTICLES];
     /* 0x34C */ Toshi::TNodeList<AParticlesNode> m_oActiveParticles;
     /* 0x35C */ Toshi::TNodeList<AParticlesNode> m_oPreSceneParticles;          // name: caller (PreSceneRender draws them)
-    /* 0x36C */ int m_aiUnk36C[NUM_PARTICLES];
-    /* 0x3CC */ int m_unk3CC;
+    /* 0x36C */ AParticles* m_apParticles[NUM_PARTICLES];                    // an array of the effects of each kind. names of the two: function (CreateMeshes)
+    /* 0x3CC */ AParticlesNode* m_pParticlesNodes;
     /* 0x3D0 */ Toshi::TPlane m_aoClipPlanes[6];
     /* 0x430 */ unsigned int m_uiNumClipPlanes;
     /* 0x434 */ Toshi::TVector3 m_oBLVertOffset;
@@ -219,7 +259,7 @@ private:
     /* 0x458 */ Toshi::TVector3 m_oTRVertOffset;
     /* 0x464 */ Toshi::TVector3 m_oRightVertOffset;
     /* 0x470 */ Toshi::TVector3 m_oUpVertOffset;
-    /* 0x47C */ ParticleBatch m_aoBatches[13];                                  // one for each MATERIAL
+    /* 0x47C */ ALockedMesh m_aoBatches[13];                                    // one for each MATERIAL
     /* 0x7F0 */ AAnimParticleLibrary* m_pAnimParticleLibrary;
 
 public:
@@ -257,6 +297,7 @@ public:
 
 protected:
     AAnimatableObject * GetAnimatableMesh(MESH);
+    ALockedMesh* GetMesh(unsigned int minVertices, unsigned int numVertices, MATERIAL material);
     AAnimatableObjectNode * GetExclusiveAnimatableMesh(MESH);
     void FreeExclusiveAnimatableMesh(AAnimatableObjectNode *);
     void FreeExclusiveAnimatableMeshList(Toshi::TNodeList<AAnimatableObjectNode> &);

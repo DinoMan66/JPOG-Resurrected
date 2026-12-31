@@ -91,3 +91,10 @@ void ADinoAnalyserComponent::AddDinoScoreInfo(Toshi::TLString& name, int score)
     }
     m_oDinoScores.Add(DinoInfo(name, score));
 }
+
+bool ADinoAnalyserComponent::IsDinosaurVisible(AUnitDinosaur* dinosaur, Toshi::TPlane* planes)
+{
+    AVisibleGeomVisitor visitor(planes);
+    dinosaur->GetCollisionGeom()->Traverse(visitor, g_8b09c0);
+    return visitor.m_bVisible;
+}

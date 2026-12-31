@@ -21,4 +21,30 @@ TGrassMaterial::TGrassMaterial()
 {
 }
 
+TTerrainInterface* TGrassShader::f100119a0()
+{
+    return m_pTerrain;
+}
+
+bool TGrassMesh::Create(unsigned int type, const TVector3& position)
+{
+    if (IsCreated() == true)
+    {
+        return true;
+    }
+    m_unk38 = 0;
+    m_unk3C = type;
+    m_oUnk40 = position;
+    if (!Allocate())
+    {
+        return false;
+    }
+    return TMesh::Create();
+}
+
+bool TGrassShader::f100119b0(TTerrainInterface* terrain)
+{
+    return TShader::Create();
+}
+
 } // namespace Toshi

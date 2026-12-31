@@ -74,7 +74,7 @@ int ASoundManager::PlaySound(int sound, unsigned int flags, float volume)
         int index = channel & 0xFFF;
         s_aChannels[index].m_iSample = sample;
         s_aChannels[index].m_iHandle = channel;
-        s_aChannels[index].m_unk08 = s_aSamples[sample]->vf8();
+        s_aChannels[index].m_iFrequency = s_aSamples[sample]->vf8();
         SetVolume(channel, volume);
         if (!(flags & 1))
         {

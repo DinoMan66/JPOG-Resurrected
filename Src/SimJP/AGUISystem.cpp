@@ -1,4 +1,5 @@
 // AGUISystem: the game's user interface - menus, dialogs, HUD and hints.
+#define TOSHI_LSTRING_DTOR_NOT_INLINED
 #include "AGUISystem.h"
 #include "TGUIInterface.h"
 #include "AGameDialog.h"
@@ -64,11 +65,6 @@ void AGUISystem::SetDialogMarginLeft(int margin)
 Toshi::TScene* AGUISystem::GetScene(int index)
 {
     return m_apScenes[index];
-}
-
-Toshi::TSpriteShader* AGUISystem::GetShader()
-{
-    return m_pShader;
 }
 
 void AGUISystem::OnDeactivate()
@@ -191,31 +187,5 @@ void AGUISystem::SetFeatureNAMessage(const Toshi::TWString& message)
 bool AGUISystem::OnErrorEvent(AGUISystem* guiSystem, Toshi::TGUIInterface* guiInterface, Toshi::TGUIInterface::RuntimeError* error)
 {
     Toshi::TWString().Format(L"TGUIInterface Message:\t%s\n", error->m_oSecond.GetString(0));
-    return true;
-}
-
-bool AGUISystem::OnFeatureChange(AGUISystem* system, AFeatureInfo* featureInfo, AFeatureInfo::FeatureChangeEvent* event)
-{
-    AGUIMenuItem* rootItem = static_cast<AGUIMenuItem*>(system->GetMenu()->GetRootItem());
-    if (rootItem)
-    {
-        AGUIMenuItem* item = rootItem->FindChildItem(event->m_oName, true);
-        if (item)
-        {
-            if (event->m_uiFlags & 3)
-            {
-                item->RemoveState(1);
-            }
-            else
-            {
-                item->AddState(1);
-            }
-            system->m_pMenu->PropagateState(1, rootItem);
-            if (system->GetMenu()->IsInvoked())
-            {
-                system->GetMenu()->UpdateMenu(0);
-            }
-        }
-    }
     return true;
 }

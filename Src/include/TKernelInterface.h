@@ -17,15 +17,15 @@ class TScheduler;
 class TCString;
 class TKernelInterfaceDLL;
 
-class THPTimer
+class TOSHI_API THPTimer
 {
 public:
-    TOSHI_API THPTimer();
-    TOSHI_API ~THPTimer();
-    TOSHI_API float GetDelta();
-    TOSHI_API float GetCurrent();
-    TOSHI_API void Update();
-    TOSHI_API void Reset();
+    THPTimer();
+    ~THPTimer();
+    float GetDelta();
+    float GetCurrent();
+    void Update();
+    void Reset();
 
 private:
     /* 0x00 */ int m_unk00[10];
@@ -44,12 +44,15 @@ class TKernelInterface : public TRefCounted
 public:
     TOSHI_API TKernelInterface(int argc, char** const argv, bool verbose);
     TOSHI_API bool Update();
+    TOSHI_API bool Pause(bool pause);
+    bool IsPaused() { return m_bPaused; }
     TOSHI_API THPTimer* GetSystemTimer();
     TOSHI_API TScheduler* GetScheduler() const;
     TOSHI_API TKernelInterfaceDLL* LoadInterface(const TCString& name);
 
 private:
-    unsigned char m_rest[0x58 - 8]; // remaining members unknown; total size must be 0x58
+    unsigned char m_unk08[0x4C];    // unknown members
+    /* 0x54 */ bool m_bPaused;      // name: string-named accessors Pause / IsPaused
 };
 
 } // namespace Toshi

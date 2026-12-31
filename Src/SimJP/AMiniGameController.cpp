@@ -4,7 +4,6 @@
 #include "ASaveData.h"
 #include "AParkManager.h"
 
-extern unsigned char g_852d40;
 
 
 
@@ -39,10 +38,10 @@ bool __stdcall AMiniGameController::OnMiniGameEvent(AMiniGameController*, AMiniG
 
 void AMiniGameController::ToggleCheatVehicleShootMode()
 {
-    if (g_852d40 & 1)
-        g_852d40 &= ~1;
+    if (m_uiCheats & 1)
+        m_uiCheats &= ~1;
     else
-        g_852d40 |= 1;
+        m_uiCheats |= 1;
 }
 
 bool AMiniGameController::Serialise(ASaveData& data)

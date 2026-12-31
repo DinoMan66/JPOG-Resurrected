@@ -20,6 +20,18 @@ TGUIFont::TGUIFont()
 {
 }
 
+// The copy gets glyphs of its own, but not the font height
+TGUIFont::TGUIFont(const TGUIFont& other)
+    : m_pInterface(other.m_pInterface), m_oName(other.m_oName), m_iFontID(0), m_oTextures(other.m_oTextures), m_oGlyphMap(17),
+      m_iSpacing(other.m_iSpacing)
+{
+    for (TNodeList<TGUITextureSection>::Iterator it = other.m_oGlyphs.Begin(); it != other.m_oGlyphs.End(); ++it) {
+        TGUIFontGlyph* glyph = static_cast<TGUIFontGlyph*>(it->Clone());
+        m_oGlyphMap.Insert(glyph->GetCharacter(), glyph);
+        m_oGlyphs.InsertTail(glyph);
+    }
+}
+
 TGUIFont::~TGUIFont()
 {
 }
@@ -70,24 +82,9 @@ void TGUIFont::SetSpacing(int spacing)
     m_iSpacing = spacing;
 }
 
-int TGUIFont::GetSpacing() const
-{
-    return m_iSpacing;
-}
-
 void TGUIFont::SetFontHeight(int height)
 {
     m_iFontHeight = height;
-}
-
-int TGUIFont::GetFontHeight() const
-{
-    return m_iFontHeight;
-}
-
-int TGUIFont::GetFontID() const
-{
-    return m_iFontID;
 }
 
 void TGUIFont::SetName(const TPCString& name)

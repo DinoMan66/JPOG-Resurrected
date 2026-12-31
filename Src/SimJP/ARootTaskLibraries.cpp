@@ -38,7 +38,7 @@ int ARootTask::FindMaterialLibrary(const char* name)
 {
     for (int library = 0; library < NUM_MATERIAL_LIBRARIES; library++)
     {
-        if (Toshi::TSystem::StringCompare(name, ms_apszMaterialLibraryNames[library], -1) == 0)
+        if (Toshi::TSystem::StringCompare(name, sm_aszMaterialLibraryNames[library], -1) == 0)
             return library;
     }
     return NUM_MATERIAL_LIBRARIES;

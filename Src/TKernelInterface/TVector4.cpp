@@ -536,4 +536,14 @@ void TVector4::RotateY(float angle)
     z = rotatedZ;
 }
 
+void TVector4::RotateZ(float angle)
+{
+    float s, c;
+    TMath::SinCos(angle, s, c);
+    float rotatedX = x * c + -s * y;
+    float rotatedY = x * s + y * c;
+    x = rotatedX;
+    y = rotatedY;
+}
+
 } // namespace Toshi

@@ -37,7 +37,8 @@ public:
 
 public:
     enum OPTION { };
-    enum LMH { };
+    // Low, medium, high. names: guess, from the name of the type and the order in OptionGet
+    enum LMH { LMH_LOW, LMH_MEDIUM, LMH_HIGH };
 
     struct AScreenRes
     {
@@ -95,6 +96,14 @@ private:
     bool ModeExists(unsigned int a, unsigned int b, unsigned int c);
 
     static unsigned int s_ui32ModeCount;
+    static AScreenRes m_oScreenRes;
+    static LMH m_eTextureQuality;
+    static LMH m_eTerrainDetail;
+    static LMH m_eTerrainQuality;
+    static LMH m_eModelQuality;
+    static LMH m_eEffects;
+    static LMH m_eDrawDistance;
+    static bool m_bWindowed;
     static ASetupMode s_aEnumeratedModeArray[];
 
 public:
@@ -104,6 +113,7 @@ public:
 
 public:
     void GetCurrentOptionMax(AOptionSetting&);
+    void GetOptionMax(AOptionSetting& setting);
     void GetShaders(Toshi::TTerrainShader*& terrainShader, Toshi::TGrassShader*& grassShader, Toshi::TSkinShader*& skinShader);
 };
 

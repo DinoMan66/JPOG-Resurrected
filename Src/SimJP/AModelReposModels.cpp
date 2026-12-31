@@ -1,5 +1,6 @@
 // AModelRepos: the loaded models and the instances of them.
 #define TVECTOR_IMPLICIT_COPY
+#define AINSTANCENODEMODEL_NO_DTOR
 #include "AModelRepos.h"
 #include "TTransformObject.h"
 #include "AApplication.h"
@@ -206,4 +207,184 @@ AInstanceNode* AModelRepos::InstantiateModel(AModel* model, Toshi::TResource* re
     model->m_pMainInstance->m_pOwnerList = 0;
     node->m_pModel = model->m_pMainInstance;
     return node;
+}
+
+AModel* AModelRepos::LoadModel(const Toshi::TCString& name)
+{
+    AModel* model = const_cast<AModel*>(GetModel(name));
+    Toshi::TCString text;
+    if (model)
+    {
+        return model;
+    }
+    model = new AModel;
+    Toshi::TRenderInterface* renderer = g_oTheApp.GetRootTask()->GetRenderInterface();
+    Toshi::TCString baseName;
+    GetBaseName(name, baseName);
+    model->m_pGFXFile = static_cast<Toshi::TGFXFileObject*>(renderer->CreateResource(&Toshi::TGFXFileObject::m_sClass, baseName.GetString(0), m_pSystemResource));
+    if (model->m_pGFXFile && model->m_pGFXFile->Create(const_cast<char*>(name.GetString(0))))
+    {
+        model->m_uiUID = m_unk14;
+        model->m_oName = static_cast<const char*>(name);
+        model->m_pRootNodeOffset = 0;
+        model->m_pMainInstance = 0;
+        model->m_iNumUsers = 0;
+        m_oModels.InsertTail(model);
+        m_unk14++;
+        return model;
+    }
+    delete model;
+    return 0;
+}
+
+// The instances of the model go with it
+bool AModelRepos::UnloadModel(unsigned int uid)
+{
+    for (Toshi::TNodeList<AModel>::Iterator it = m_oModels.Begin(); it != m_oModels.End(); ++it)
+    {
+        if (it->m_uiUID == uid)
+        {
+            AModel* model = it.Get();
+            if (model->m_pRootNodeOffset)
+            {
+                delete model->m_pRootNodeOffset;
+                model->m_pRootNodeOffset = 0;
+            }
+            while (model->m_oFreeInstances.Count() > 0)
+            {
+                if (!model->m_oFreeInstances.Head()->m_pInstance->IsDying())
+                {
+                    model->m_oFreeInstances.Head()->m_pInstance->DestroyResource();
+                }
+                delete model->m_oFreeInstances.RemoveHead();
+            }
+            while (model->m_oVisibleInstances.Count() > 0)
+            {
+                if (!model->m_oVisibleInstances.Head()->m_pInstance->IsDying())
+                {
+                    model->m_oVisibleInstances.Head()->m_pInstance->DestroyResource();
+                }
+                delete model->m_oVisibleInstances.RemoveHead();
+            }
+            if (model->m_pMainInstance)
+            {
+                model->m_pMainInstance->m_pInstance->DestroyResource();
+                delete model->m_pMainInstance;
+                model->m_pMainInstance = 0;
+            }
+            model->m_pGFXFile->DestroyResource();
+            m_oModels.Remove(model);
+            delete model;
+            return true;
+        }
+    }
+    return false;
+}
+
+bool AModelRepos::UnloadAllModels()
+{
+    Toshi::TNodeList<AModel>::Iterator it = m_oModels.Begin();
+    for (; it != m_oModels.End(); ++it)
+    {
+        if (it->m_pRootNodeOffset)
+        {
+            delete it->m_pRootNodeOffset;
+            it->m_pRootNodeOffset = 0;
+        }
+        Toshi::TNodeList<AInstanceNodeModel>& freeInstances = it->m_oFreeInstances;
+        while (freeInstances.Count() > 0)
+        {
+            freeInstances.Head()->m_pInstance->DestroyResource();
+            delete freeInstances.RemoveHead();
+        }
+        Toshi::TNodeList<AInstanceNodeModel>& visibleInstances = it->m_oVisibleInstances;
+        while (visibleInstances.Count() > 0)
+        {
+            // the original takes the wrong list here
+            freeInstances.Head()->m_pInstance->DestroyResource();
+            delete visibleInstances.RemoveHead();
+        }
+        if (it->m_pMainInstance)
+        {
+            it->m_pMainInstance->m_pInstance->DestroyResource();
+            delete it->m_pMainInstance;
+            it->m_pMainInstance = 0;
+        }
+    }
+    Toshi::TRenderInterface::GetRenderer()->FlushDyingResources();
+    Toshi::TRenderInterface::GetRenderer()->FlushDyingResources();
+    Toshi::TRenderInterface::GetRenderer()->FlushDyingResources();
+    it = m_oModels.Begin();
+    while (it != m_oModels.End())
+    {
+        it->m_pGFXFile->DestroyResource();
+        m_oModels.RemoveHead();
+        delete it.Get();
+        it = m_oModels.Begin();
+    }
+    Toshi::TRenderInterface::GetRenderer()->FlushDyingResources();
+    Toshi::TRenderInterface::GetRenderer()->FlushDyingResources();
+    Toshi::TRenderInterface::GetRenderer()->FlushDyingResources();
+    return true;
+}
+
+// With 'main' the instance is kept for the next user while the model still has users
+void AModelRepos::DeInstantiateModel(AInstanceNode* node, bool main)
+{
+    AModel* model = node->m_pOwnerModel;
+    model->m_iNumUsers--;
+    if (main)
+    {
+        if (model->m_iNumUsers == 0)
+        {
+            if (node->m_pModel->m_pOwnerList)
+            {
+                while (model->m_oFreeInstances.Count() > 0)
+                {
+                    model->m_oFreeInstances.Head()->m_pInstance->DestroyResource();
+                    delete model->m_oFreeInstances.RemoveHead();
+                }
+                while (model->m_oVisibleInstances.Count() > 0)
+                {
+                    model->m_oVisibleInstances.Head()->m_pInstance->DestroyResource();
+                    delete model->m_oVisibleInstances.RemoveHead();
+                }
+                if (model->m_pMainInstance)
+                {
+                    model->m_pMainInstance->m_pInstance->DestroyResource();
+                    delete model->m_pMainInstance;
+                    model->m_pMainInstance = 0;
+                }
+            }
+            else
+            {
+                model->m_pMainInstance->m_pInstance->DestroyResource();
+                delete model->m_pMainInstance;
+                model->m_pMainInstance = 0;
+            }
+        }
+        else if (node->m_pModel->m_pOwnerList)
+        {
+            node->m_pModel->m_pOwnerList->Remove(node->m_pModel);
+            model->m_oFreeInstances.InsertTail(node->m_pModel);
+            node->m_pModel->m_pInstance->SetVisible(false);
+            node->m_pModel->m_pOwnerList = &model->m_oFreeInstances;
+        }
+        else if (model->m_iNumUsers - model->m_oVisibleInstances.Count() == 0)
+        {
+            model->m_oFreeInstances.InsertTail(model->m_pMainInstance);
+            model->m_pMainInstance->m_pInstance->SetVisible(false);
+            model->m_pMainInstance->m_pOwnerList = &model->m_oFreeInstances;
+            model->m_pMainInstance = 0;
+        }
+        delete node;
+    }
+    else
+    {
+        node->m_pModel->m_pOwnerList->Remove(node->m_pModel);
+        node->m_pModel->m_pInstance->DestroyResource();
+        node->m_pModel->m_pOwnerList = 0;
+        delete node->m_pModel;
+        delete node;
+    }
 }

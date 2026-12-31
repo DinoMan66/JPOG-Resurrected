@@ -50,3 +50,8 @@ void APositionArrow::SetSceneGraphGroup(const AGameController::SCENEGRAPHMODELGR
     Toshi::TLightingNode* node = gameController->GetSceneGraphGroup(group);
     m_pAnimObject->GetModelInstance()->m_pInstanceNode->GetInstance()->GetTransformObject()->SetParent(node);
 }
+
+void APositionArrow::SetPosition(const Toshi::TVector2& position)
+{
+    m_oPosition = position;
+}

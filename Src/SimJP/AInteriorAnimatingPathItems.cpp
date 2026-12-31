@@ -26,9 +26,9 @@ bool AInteriorAnimatingPath::StopAnimPlaying(AUnit& unit, AAnimationItemRef* ref
         }
         AInteriorAnimatingPathData::AAnimationItem* item = reference->m_pItem;
         AAnimatableObject* object = static_cast<AActiveUnit&>(unit).GetAnimatableObject();
-        if (!item->m_aoNames[state]->IsEmpty())
+        if (!item->m_aoEndAnims[state]->IsEmpty())
         {
-            object->StopAnimStateLinked(item->m_eAnimState, *item->m_aoNames[state], false);
+            object->StopAnimStateLinked(item->m_eAnimState, *item->m_aoEndAnims[state], false);
         }
         else
         {

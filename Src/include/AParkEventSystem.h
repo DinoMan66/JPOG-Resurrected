@@ -9,7 +9,9 @@
 #include "TPString.h"
 #include "TArray.h"
 #include "TLString.h"
+#include "TRandom.h"
 #include "AParkEvent.h"
+#include "PPropertyValue.h"
 class ASaveData;
 
 class PPropertyValue;
@@ -18,6 +20,8 @@ class PPropertyValue;
 class AParkEventFilter : public Toshi::TNodeList<AParkEventFilter>::TNode
 {
 public:
+    explicit AParkEventFilter(int eventID) : m_iEventID(eventID), m_aParams(10) {}
+
     /* 0x0C */ int m_iEventID;                          // name: caller (ApplyFilter)
     /* 0x10 */ Toshi::TArray<int> m_aParams;            // the indices of the parameters that must agree
 };
@@ -28,6 +32,9 @@ public:
     // The text of the event the n-th time that it happens
     struct Message
     {
+        Message() {}
+        Message(int occurrence, const Toshi::TLString& text) : m_iOccurrence(occurrence), m_oText(text) {}
+
         /* 0x0 */ int m_iOccurrence;                    // name: caller (ComputeEventMessage)
         /* 0x4 */ Toshi::TLString m_oText;
     };
@@ -37,6 +44,7 @@ public:
         FOLDERTYPE_FILTER = 10                          // name: caller (AddEvent); only applies the filters, no message
     };
 
+    AParkEventInfo();
     int GetPriority() const { return m_iPriority; }
 
     /* 0x00 */ Toshi::TPCString m_oName;   // name: guess, compared by EventNameToId
@@ -44,11 +52,9 @@ public:
     /* 0x08 */ int m_iPriority;                         // name: string "Priority" of its folder
     /* 0x0C */ int m_iType;                             // name: string "Type" of its folder
     /* 0x10 */ Toshi::TArray<Message> m_aMessages;
-    /* 0x20 */ int m_unk20;
-    /* 0x24 */ int m_unk24;                             // not zero: the event needs the name and the number of the building
-    /* 0x28 */ unsigned char m_unk28[0x8];
+    /* 0x20 */ Toshi::TArray<PPropertyValue> m_aParams;  // name: string "param"; not empty: the event needs the name and the number of the building
     /* 0x30 */ float m_fInterval;                       // name: caller (AddLocationEvent)
-    /* 0x34 */ int m_unk34;
+    /* 0x34 */ const Toshi::TClass* m_pDialogClass;     // name: string "dialog"
     /* 0x38 */ float m_fLifetime;                       // name: caller (RemoveExpiredEvents)
     /* 0x3C */ Toshi::TNodeList<AParkEventFilter> m_oFilters;
     /* 0x4C */ int m_iNumOccurrences;                   // name: caller (AddLocationEvent)
@@ -68,6 +74,7 @@ class PPropertyValue;
 class AParkEventSystem : public Toshi::TTask
 {
     friend class ADefaultState;
+    friend class AMailReadingState;
     TOSHI_DECLARE_CLASS(AParkEventSystem)
 
 public:
@@ -101,8 +108,10 @@ private:
     /* 0x3C */ Toshi::TEmitter<AParkEventSystem, Folder> m_oFolderAddedEmitter;  // thrown by AddFolder (name invented)
     /* 0x48 */ Toshi::TEmitter<AParkEventSystem, Folder> m_oFolderRemovedEmitter;      // name: caller (RemoveFolder)
     /* 0x54 */ Toshi::TNodeList<Folder> m_oFolders;
-    /* 0x64 */ unsigned char m_unk64[0x98];
+    /* 0x64 */ Toshi::TRandom m_oRandom;
+    /* 0xF8 */ float m_fUntilExpiryCheck;                                              // name: caller (OnUpdate)
     /* 0xFC */ AParkEventInfo* m_pParkEventInfos;
+    static float ms_fMessageLifeTime[3];                // one for each priority
 
 private:
     bool LoadEventInfo();
@@ -133,7 +142,7 @@ public:
     void AddEvent(int type, const PPropertyValue* values, int count, bool unk3, unsigned int unk4, float unk5);
 
 private:
-    /* 0x100 */ unsigned char m_unk100[0x10];
+    /* 0x100 */ Toshi::TNodeList<AParkEvent> m_oWaitingEvents;                         // name: guess (OnUpdate)
 public:
     virtual bool OnUpdate(float);
 

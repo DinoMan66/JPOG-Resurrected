@@ -25,7 +25,7 @@ bool PPropertyValue::IsEmpty() const
     else if (m_pType == TYPE_FLOAT) return false;
     else if (m_pType == TYPE_BOOL) return false;
     else if (m_pType == TYPE_PROPS) return GetProperties() == 0;
-    else if (m_pType == TYPE_PROPNAME) return m_uValue.name == 0 || m_uValue.name->GetName().IsEmpty();
+    else if (m_pType == TYPE_PROPNAME) return m_uValue.name == 0 || m_uValue.name->GetName()->IsEmpty();
     else if (m_pType == TYPE_ARRAY) return GetArray() == 0 || GetArray()->m_count == 0;
     else if (m_pType == TYPE_UNDEF) return true;
     return m_uValue.obj == 0;

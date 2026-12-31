@@ -5,10 +5,38 @@
 #include "AParticles.h"
 #include "TArray.h"
 
-class ARopeParticles : public AParticles
+extern const int g_842c40;     // the shift that gives the block of a particle
+
+// The values of every particle in blocks, found by the particle's number.  The original does not name the class.
+// name: guess
+class ABlockParticles : public AParticles
 {
 public:
+    ABlockParticles();
+    virtual ~ABlockParticles();
+
+protected:
+    // The first element of a block of the ages is at (index >> shift); the shifts belong to the element types.
+    float& GetFirstAge(int index)
+    {
+        return m_apUnk2C[index >> g_842c40][0];
+    }
+
+    /* 0x1C */ Toshi::TArray<Toshi::TVector3*> m_apUnk1C;      // element types: guess (the shifts at 0x842c00, 0x842c40, 0x842c80)
+    /* 0x2C */ Toshi::TArray<float*> m_apUnk2C;
+    /* 0x3C */ Toshi::TArray<Toshi::TVector3*> m_apUnk3C;
+    /* 0x4C */ float m_unk4C;
+    /* 0x50 */ float m_unk50;
+    /* 0x54 */ float m_unk54;
+    /* 0x58 */ int m_unk58;
+};
+
+class __declspec(dllexport) ARopeParticles : public ABlockParticles
+{
+public:
+    ARopeParticles();
     virtual ~ARopeParticles();
+    virtual void Initialize();
     virtual unsigned int GetMinNumParticles();
     virtual bool IsVisible();
     virtual bool Update(float deltaTime);
@@ -18,22 +46,6 @@ protected:
     int NumSections();
 
 private:
-    /* 0x1C */ int m_unk1C;
-    /* 0x20 */ int m_unk20;
-    /* 0x24 */ int m_unk24;
-    /* 0x28 */ int m_unk28;
-    /* 0x2C */ int m_unk2C;
-    /* 0x30 */ int m_unk30;
-    /* 0x34 */ int m_unk34;
-    /* 0x38 */ int m_unk38;
-    /* 0x3C */ int m_unk3C;
-    /* 0x40 */ int m_unk40;
-    /* 0x44 */ int m_unk44;
-    /* 0x48 */ int m_unk48;
-    /* 0x4C */ int m_unk4C;
-    /* 0x50 */ int m_unk50;
-    /* 0x54 */ int m_unk54;
-    /* 0x58 */ int m_unk58;
     /* 0x5C */ Toshi::TArray<Toshi::TVector3> m_aPoints;
     /* 0x6C */ float m_fRopeWidth;
 

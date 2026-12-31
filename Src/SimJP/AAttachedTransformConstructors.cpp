@@ -1,4 +1,4 @@
-// AAttachedTransform: construction, destruction and access (Transform calls TransformExists out of line).
+// AAttachedTransform: construction and destruction.
 #include "AAnimatableObject.h"
 #include "TNewDelete.h"
 #include "TTransformObject.h"
@@ -16,13 +16,4 @@ AAttachedTransform::AAttachedTransform(const AAttachedTransform& other)
 AAttachedTransform::~AAttachedTransform()
 {
     delete m_pTransform;
-}
-
-Toshi::TTransformObject& AAttachedTransform::Transform()
-{
-    if (!TransformExists())
-    {
-        m_pTransform = new Toshi::TTransformObject();
-    }
-    return *m_pTransform;
 }

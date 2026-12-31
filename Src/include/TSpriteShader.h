@@ -4,6 +4,7 @@
 // not exported: the names of the slots that TSpriteShaderHAL does not override are guesses from their bodies and callers.
 #ifndef TSPRITESHADER_H
 #define TSPRITESHADER_H
+#include "TNodeList.h"
 #include "TShader.h"
 #include "TVector.h"
 #include "TGUIColour.h"
@@ -19,8 +20,8 @@ class TWString;
 class TSpriteMaterial : public TMaterial
 {
 public:
-    TTextureResource* GetTexture() const { return m_pTexture; }                  // name: caller (Texture::Validate)
-    void SetTexture(TTextureResource* texture) { m_pTexture = texture; }        // name: caller (PGUITRTextureFactory::ReplaceTexture)
+    TTextureResource* GetTexture() const { return m_apTextures[0]; }                  // name: caller (Texture::Validate)
+    void SetTexture(TTextureResource* texture) { m_apTextures[0] = texture; }        // name: caller (PGUITRTextureFactory::ReplaceTexture)
     TSpriteMaterial();
     virtual ~TSpriteMaterial();
     virtual void vf12(int mode);                                            // slot 12
@@ -29,7 +30,7 @@ public:
     friend class TSpriteShaderHAL;
 
 protected:
-    /* 0x40 */ TTextureResource* m_pTexture;
+    /* 0x40 */ TTextureResource* m_apTextures[1];        // an array: the copy constructor copies it as one (0x38f0)
     /* 0x44 */ unsigned long m_unk44;
     /* 0x48 */ unsigned long m_unk48;
 };
@@ -42,14 +43,25 @@ public:
     // the HAL shader sets the shader through the protected base setter
     friend class TSpriteShaderHAL;
 
+    void f10001f20(TVertexPoolResourceInterface* pool);             // sets the vertex pool
+    void f10001f10(TIndexPoolResourceInterface* pool);              // sets the index pool
+    TIndexPoolResourceInterface* f10001f30();                       // the index pool
+    TVertexPoolResourceInterface* f10001f40();                      // the vertex pool
+
 protected:
     /* 0x38 */ unsigned int m_unk38;
     /* 0x3C */ unsigned short m_unk3C;
     /* 0x3E */ unsigned short m_unk3E;
     /* 0x40 */ TVertexPoolResourceInterface* m_pVertexPool;   // name: caller (TSpriteMeshHAL::Create)
     /* 0x44 */ TIndexPoolResourceInterface* m_pIndexPool;     // name: caller (TSpriteMeshHAL::Create)
-    /* 0x48 */ float m_unk48[4];
-    /* 0x58 */ unsigned long m_unk58[4];
+    /* 0x48 */ float m_unk48;
+    /* 0x4C */ float m_unk4C;
+    /* 0x50 */ float m_unk50;
+    /* 0x54 */ float m_unk54;
+    /* 0x58 */ unsigned long m_unk58;
+    /* 0x5C */ unsigned long m_unk5C;
+    /* 0x60 */ unsigned long m_unk60;
+    /* 0x64 */ unsigned long m_unk64;
 };
 
 class TSpriteShader : public TShader
@@ -58,6 +70,12 @@ public:
     enum CompareFunction { };
     enum BlendOp { };
     enum BlendMode { };
+
+    // A mesh that shares the pools of the shader
+    struct MeshNode : public TNodeList<MeshNode>::TNode             // name: guess
+    {
+        /* 0x0C */ TSpriteMesh* m_pMesh;
+    };
 
     TSpriteShader();
     virtual ~TSpriteShader();
@@ -109,14 +127,18 @@ protected:
     /* 0x078 */ unsigned char m_unk78[0x10];
     /* 0x088 */ TMatrix44 m_oTransform;
     /* 0x0C8 */ bool m_bStateChanged;               // name: guess (set by SetModulateColour, SetAdditiveColour and SetTransform)
-    /* 0x0C9 */ unsigned char m_unkC9[0x17];
+    /* 0x0C9 */ unsigned char m_unkC9[0x3];
+    /* 0x0CC */ TNodeList<MeshNode> m_oMeshes;      // names: caller (TSpriteShaderHAL::OnResetDevice)
+    /* 0x0DC */ unsigned char m_unkDC[0x4];
     /* 0x0E0 */ unsigned char m_oVertexLock[0x28];  // the vertex pool's lock buffer
     /* 0x108 */ unsigned char m_oIndexLock[8];      // the index pool's lock buffer
     /* 0x110 */ int m_iNumIndices;                  // name: caller (EndMeshGeneration unlocks the index pool with it)
     /* 0x114 */ int m_iNumVertices;                 // name: caller (EndMeshGeneration unlocks the vertex pool with it)
     /* 0x118 */ TSpriteMaterial* m_pLineMaterial;   // name: string ("LineMat")
     /* 0x11C */ TSpriteMaterial* m_pFillMaterial;   // name: string ("FillMat")
-    /* 0x120 */ unsigned char m_unk120[8];
+    /* 0x120 */ unsigned int m_uiMeshFlags;         // names: caller (TSpriteShaderHAL::OnResetDevice); the flags are those of TSysMesh
+    /* 0x124 */ unsigned short m_usMaxVertices;
+    /* 0x126 */ unsigned short m_usMaxIndices;
 };
 
 } // namespace Toshi

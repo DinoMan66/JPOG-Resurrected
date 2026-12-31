@@ -24,9 +24,7 @@ class __declspec(dllexport) ARoadIntersection : public AVisitorTemptation
 {
 public:
     ARoadIntersection();
-    ~ARoadIntersection()
-    {
-    }
+    ~ARoadIntersection();
     void RemoveAllBuildings();
     void CheckForDestroyedBuildings();
     int GetNumBuildings()
@@ -87,6 +85,7 @@ public:
     class ARoadAddonNode : public Toshi::TNodeList<ARoadAddonNode>::TNode
     {
     public:
+        ARoadAddonNode() : m_pInstance(0), m_cType(-1) {}
         ~ARoadAddonNode() {}
 
         /* 0x0C */ AInstanceNode* m_pInstance;
@@ -104,6 +103,7 @@ public:
 
 public:
     ARoadPoint(int x, int y);
+    virtual ~ARoadPoint();
 protected:
     ARoadPoint();
 private:
@@ -145,7 +145,7 @@ public:
         }
         return 0;
     }
-    bool IsIntersection() const;
+    __declspec(dllexport) bool IsIntersection() const { return m_pIntersection != 0; }
     // In-class inline: the original never calls it out of line.
     __declspec(dllexport) const RoadPosition& GetPosition() const
     {

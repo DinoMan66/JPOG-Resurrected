@@ -58,3 +58,23 @@ void ALocatorSet::ReleaseLocator(ALocator& locator)
         m_oFreeLocators.InsertTail(&locator);
     }
 }
+
+// The locked ones first
+ALocator* ALocatorSet::GetLocator(const Toshi::TCString& name)
+{
+    for (Toshi::TNodeList<ALocator>::Iterator locked = m_oLockedLocators.Begin(); locked != m_oLockedLocators.End(); ++locked)
+    {
+        if (name.CompareNoCase(locked->GetName(), -1) == 0)
+        {
+            return locked.Get();
+        }
+    }
+    for (Toshi::TNodeList<ALocator>::Iterator it = m_oFreeLocators.Begin(); it != m_oFreeLocators.End(); ++it)
+    {
+        if (name.CompareNoCase(it->GetName(), -1) == 0)
+        {
+            return it.Get();
+        }
+    }
+    return 0;
+}

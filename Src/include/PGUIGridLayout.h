@@ -49,6 +49,15 @@ protected:
     static Toshi::TArray<Toshi::TGUIPropertySpec*>* ms_oPropertySet;
 
 private:
+    enum { MAX_CELLS = 64 };        // rows or columns
+
+    // One row or column while the children are measured.  name: guess
+    struct Cells
+    {
+        short m_sSize;
+        short m_sSizeMode;          // TGUIWidget::SizeMode of all children in it together
+    };
+
     short m_sNumRows;           // +0x14
     short m_sNumCols;           // +0x16
 

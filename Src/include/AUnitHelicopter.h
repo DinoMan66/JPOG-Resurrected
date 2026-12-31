@@ -25,6 +25,7 @@ public:
 
 public:
     virtual bool Serialise(ASaveData& data);
+    virtual bool Deserialise(ASaveData& data);
     void GetFlyingCoordinate(Toshi::TVector3& position);
     float GetFuelRemaining() const;
     int GetPassengerCount() const;
@@ -41,7 +42,10 @@ public:
 
 
 protected:
+    virtual bool OnCreate();
     virtual void OnDestroy();
+    virtual void Imp_UpdateControl(float deltaTime);
+    float RefillTank(float amount);
     AHelicopterSteer& GetCopterSteer();
     void UpdateWeatherFeatures();
     float GetTerrainHeight(const Toshi::TVector3& position) const;
@@ -50,6 +54,7 @@ public:
     bool IsFuelUsedUp() const;
 
 private:
+    static const Toshi::TCString m_scoRotorLocatorName;
     float GetFuelRatio() const;
     static bool __stdcall OnWeatherChangedHandler(AUnitHelicopter* helicopter, AWeatherManager* weather, AWeatherManager::AWeatherChangedEvent* event);
 
@@ -66,16 +71,14 @@ private:
     /* 0xA2 */ unsigned char m_unkA2[2];
     /* 0xA4 */ int m_iOutsideSoundChannel;
     /* 0xA8 */ int m_iInsideSoundChannel;
-    /* 0xAC */ float m_unkAC;
-    /* 0xB0 */ float m_unkB0;
-    /* 0xB4 */ float m_unkB4;
+    /* 0xAC */ Toshi::TVector3 m_unkAC;
     /* 0xB8 */ float m_unkB8;
-    /* 0xBC */ int m_unkBC;
+    /* 0xBC */ float m_unkBC;
     /* 0xC0 */ float m_unkC0;
-    /* 0xC4 */ int m_unkC4;
-    /* 0xC8 */ int m_unkC8;
+    /* 0xC4 */ float m_unkC4;
+    /* 0xC8 */ float m_unkC8;
     /* 0xCC */ float m_unkCC;
-    /* 0xD0 */ unsigned char m_unkD0[0x4];
+    /* 0xD0 */ float m_unkD0;
     /* 0xD4 */ float m_unkD4;
     /* 0xD8 */ float m_unkD8;
     /* 0xDC */ float m_fFuel;

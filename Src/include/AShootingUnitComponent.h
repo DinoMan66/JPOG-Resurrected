@@ -6,20 +6,8 @@
 #include "AUnitComponent.h"
 #include "AActiveUnit.h"
 
-namespace AConstantTypes
-{
-enum eIntConstants { };
-enum eFloatConstants { };
-}
+#include "AConstants.h"
 
-extern const AConstantTypes::eFloatConstants g_d084c8[];
-extern const AConstantTypes::eFloatConstants g_d084b0[];
-extern const AConstantTypes::eFloatConstants g_d08528[];
-extern const AConstantTypes::eFloatConstants g_d084f8[];
-extern const AConstantTypes::eFloatConstants g_d08510[];
-extern const AConstantTypes::eFloatConstants g_d084f8[];
-extern const AConstantTypes::eFloatConstants g_d08540[];
-extern const AConstantTypes::eIntConstants g_d08558[];
 
 class AShootingUnitComponent : public AUnitComponent
 {
@@ -30,6 +18,18 @@ class AShootingUnitComponent : public AUnitComponent
 public:
     AShootingUnitComponent();
     virtual ~AShootingUnitComponent();
+
+protected:
+    // one entry per weapon: the constants AConstantTypes looks up
+    static const Toshi::TCString m_scoSniperRifleModelName;
+    static const Toshi::TCString m_scoTazerModelName;
+    static const AConstantTypes::eFloatConstants s_caMinRange[6];
+    static const AConstantTypes::eFloatConstants s_caMaxRange[6];
+    static const AConstantTypes::eFloatConstants s_caTimeToLoadRound[6];
+    static const AConstantTypes::eFloatConstants s_caRecoilMagnitude[6];
+    static const AConstantTypes::eFloatConstants s_caRecoilTime[6];
+    static const AConstantTypes::eFloatConstants s_caReloadWait[6];
+    static const AConstantTypes::eIntConstants s_caShotsPerClip[6];
 
 public:
     enum Weapon { };
@@ -51,31 +51,31 @@ private:
 public:
     __declspec(dllexport) static float GetMaxRange(Weapon weapon)
     {
-        return GetWeaponConstant(weapon, g_d084c8);
+        return GetWeaponConstant(weapon, s_caMaxRange);
     }
     __declspec(dllexport) static float GetMinRange(Weapon weapon)
     {
-        return GetWeaponConstant(weapon, g_d084b0);
+        return GetWeaponConstant(weapon, s_caMinRange);
     }
     __declspec(dllexport) static float GetRecoilTime(Weapon weapon)
     {
-        return GetWeaponConstant(weapon, g_d08528);
+        return GetWeaponConstant(weapon, s_caRecoilTime);
     }
     __declspec(dllexport) static float GetRecoilMagnitude(Weapon weapon)
     {
-        return GetWeaponConstant(weapon, g_d08510);
+        return GetWeaponConstant(weapon, s_caRecoilMagnitude);
     }
     __declspec(dllexport) static float GetTimeToLoadRound(Weapon weapon)
     {
-        return GetWeaponConstant(weapon, g_d084f8);
+        return GetWeaponConstant(weapon, s_caTimeToLoadRound);
     }
     __declspec(dllexport) static float GetReloadWait(Weapon weapon)
     {
-        return GetWeaponConstant(weapon, g_d08540);
+        return GetWeaponConstant(weapon, s_caReloadWait);
     }
     __declspec(dllexport) static int GetShotsPerClip(Weapon weapon)
     {
-        return GetWeaponConstant(weapon, g_d08558);
+        return GetWeaponConstant(weapon, s_caShotsPerClip);
     }
     __declspec(dllexport) void SetTurnToAim(bool enable)
     {

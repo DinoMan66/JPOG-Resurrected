@@ -58,6 +58,7 @@ public:
     static TClass m_sClass;
 
     virtual bool Deserialise(const PProperties* properties);    // slot 3
+    virtual void SetInterface(TGUIInterface* gui);              // slot 9
     virtual bool Serialise(PProperties* properties);            // slot 4
     virtual TGUIWidget* AllowsFocus(TGUIWidget* from);          // slot 17
     virtual void NotifyDescendantAddition(TGUIWidget* descendant);                  // slot 18
@@ -81,7 +82,8 @@ public:
         x = m_iPointerX;
         y = m_iPointerY;
     }
-    void SetPointerSpeed(float speed);
+    // In-class inline: AGUISystem::SetupGUIMenus writes the member in place
+    void SetPointerSpeed(float speed) { m_fPointerSpeed = speed; }
     bool IsPointerVisible() const;
     void GrabFocus(TGUIWidget* widget);
     void SetPointerVisible(bool visible) { m_bPointerVisible = visible; }
@@ -90,9 +92,18 @@ public:
     TGUIInputContext* GetInputContext() const { return m_pInputContext; }
     void SetInputContext(TGUIInputContext* context);
     TGUIAudioContext* GetAudioContext() const { return m_pAudioContext; }
+#ifdef TGUIINTERFACE_EXPORTS
     void SetAudioContext(TGUIAudioContext* context);
+#else
+    // inline here: SimJP writes the member and does not import the function
+    void SetAudioContext(TGUIAudioContext* context) { m_pAudioContext = context; }
+#endif
     TGUIDisplayContext* GetDisplayContext() const { return m_pDisplayContext; }
+#ifdef TGUIINTERFACE_EXPORTS
     void SetDisplayContext(TGUIDisplayContext* context);
+#else
+    void SetDisplayContext(TGUIDisplayContext* context) { m_pDisplayContext = context; }
+#endif
     TGUIInputManager* GetInputManager() { return m_apInputManagers[m_iInputManagerIndex]; }
 #ifdef TGUIINTERFACE_EXPORTS
     void PushInputManager(TGUIInputManager* manager);
@@ -140,6 +151,7 @@ public:
     void SetPointerImage(TGUITextureSection* image, int hotspotX, int hotspotY);
 
     TGUIWidget* GetPaintWidget() const { return m_unk134; }     // name: caller (PGUITRViewportHandler::OnRenderEvent)
+    static const TGUIWidgetInfo* GetStaticWidgetInfo();
 
 protected:
     friend class ::PGUITRViewportHandler;       // PGUITRViewportHandler::OnRenderEvent paints the screen
@@ -174,8 +186,8 @@ private:
     int m_iPointerX;                            // +0x114
     int m_iPointerY;                            // +0x118
     float m_fPointerSpeed;                      // +0x11C
-    short m_unk120;    // +0x120
-    short m_unk122;    // +0x122
+    short m_sNavigateSound;        // +0x120 name: string (SetInterface)
+    short m_sNavigateFailSound;    // +0x122 name: string (SetInterface)
     TGUITextureSection* m_pPointerImage;        // +0x124
     int m_unk128;                               // +0x128
     int m_unk12C;                               // +0x12C

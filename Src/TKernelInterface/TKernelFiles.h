@@ -26,7 +26,7 @@ public:
     virtual bool GetNextFile(TCString& result, unsigned int flags);                     // +0x18
     virtual void SetPrefix(const TCString& prefix);                                     // +0x1C
 
-    const TCString& GetName() const;
+    const TCString& GetName() const { return m_oName; }
     const TCString& GetPrefix() const;
 
 protected:
@@ -60,6 +60,8 @@ public:
     TFileSystem* GetFileSystem() const { return m_pFileSystem; }
     static void __stdcall PrintFileAccess(bool enable);
     static TCString __stdcall ConcatPath(const TCString& directory, const TCString& file);
+    static TCString __stdcall SimplifyPath(const TCString& path);
+    static void __stdcall SplitPath(const TCString& path, TCString& directory, TCString& file);
 
 protected:
     TFile(TFileSystem* fileSystem);

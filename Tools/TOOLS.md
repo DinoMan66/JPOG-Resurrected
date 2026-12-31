@@ -27,6 +27,8 @@ Python tools run with `python3 -I Tools/<tool>.py ...` on Claude's side or `py T
 | `neighbours.py <Dll> <name or rva>` | Nearest matched neighbours: the already-matched functions whose original code is most like the target's, with their source - read before writing a function (`--show N`, `--top N`, `--all`) |
 | `batch.py <folder\file.cpp> ...` | Judges every function of the given files in one table (MATCH / DIFF / size / first difference); `--open`, `--host`, `--results DIR` - for rounds of many small functions; a quick look, not the verdict |
 | `next.py` | Which functions to write next: unwritten functions ranked by estimated cost (size, naming evidence, class progress, named callees, closest matched neighbour); `--folder`, `--max-size`, `--json`; `--round N` (JPOG) = about N unwritten functions from all game files for one big round |
+| `collect_delete.py` / `.bat` | The waste bin: moves the files named in `_delete\LIST.txt` into `_delete\` (folders kept, nothing deleted for good; protected files refused). Started by the user; `--dry` only shows |
+| `srcsum.py` | sha1, size and path of every file under Src\ (or of the folders given): shows which files differ from a copy. Reads only |
 | `mapsuggest.py` | Map entries for references the anti-cheat could not check: re-compares matched functions, takes the original's targets, proposes entries (`Notes\map_suggestions.md`); `--write` adds only those confirmed by two or more functions |
 | `inlinecheck.py` | Functions our build calls that the original never calls (usually inline there; in Zoo possibly BBT-pasted) and which non-matching functions they block -> `Notes\inline_candidates.md` |
 | `fields.py <Dll> <Class>` | Fields of a class from its methods in the original binary: every offset touched through `this`, with size, reads/writes, a type guess, and a draft `m_unkXX` member list |
@@ -71,11 +73,17 @@ Tools worth building when there is time (add yours; remove an idea when it's don
   Notes\simjp_imports.csv (1,107 slots). show.py uses the same table in its disassembly.
 - **twins.py** (free): finds unwritten functions whose machine code repeats, over all 19 files, and writes Notes\TWINS.md:
   A = same code as a verified function, B = families to write once and copy. Needs capstone. Run it again after big rounds.
+- **lostdefs.py** (free): lists functions that the tracker calls matched but that the last build does not define (source removed or overwritten);
+  scoreall.py cannot see those. `python3 -I Tools/lostdefs.py Results` after every scored round; `--todo` corrects the tracker.
 - **layoutcheck.py** (free, needs clang: cloud sessions): checks the class layouts in Src\include before a round is sent, against
   the sizes the game allocates (Notes\class_sizes.csv, from its CreateObject functions) and against our own offset comments. All headers take
   15 seconds, one header with everything that includes it less than a second. `--class X` prints a layout, `--build-table` remakes the table.
 - **bundle.c** (protected once proposal slim_bundle is accepted; compiled in the VM by build_core.bat): writes Results\ALL.txt. Leaves out a
   function when its name, code and relocations equal a copy already written for the same game file. The separate files in Results\ stay complete.
-- **precheck.py** (free, needs clang and capstone: cloud sessions): looks at the new functions before a round is sent. Compiles the
-  .cpp files with clang and reports compile errors and functions whose calls, vtable slots, or member offsets differ from the
-  original's. Not a match check: registers and order are not compared, and it counts no attempts.
+- **precheck.py** (free, needs clang: cloud sessions): compiles the .cpp files of a round with clang and reports compile errors before the
+  round is sent. `--calls` also compares calls, vtable slots and offsets with the original; off by default, over half its warnings were wrong.
+- **icc6test.py** (free, runs on the PC, diagnosis only): compiles the files that hold compiler-limited functions with ICC 6.0 and compares every
+  function with the game and with the VM's 5.0.1 build: SOLVED, SAME code from both compilers (suspect our source), closer or not, and matched
+  functions KEPT / BROKEN as the control. `check`, `build`, `report`; writes only in Results_host\ (ICC6_REPORT.md, ICC6_FUNCTIONS.csv).
+- **shapecmp.py** (free): the test shapes of `Src\SimJP\Var_*.cpp` against the original, after unbundle.py: `python3 -I Tools/shapecmp.py Results AFoo::Bar`,
+  `--diff v2` for the instructions, `--regs` to ignore register names, `0x<rva> --name 0Shape` for a constructor. "0 differ" is a candidate, not a match.

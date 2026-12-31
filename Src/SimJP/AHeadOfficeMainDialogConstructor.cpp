@@ -1,5 +1,4 @@
 // AHeadOfficeMainDialog: the board room is the background.
-#define TOSHI_STRING_ASSIGN_NOT_INLINED
 #include "ADialogClasses.h"
 #include "TSystem.h"
 

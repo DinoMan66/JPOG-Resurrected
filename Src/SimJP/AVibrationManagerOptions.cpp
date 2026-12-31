@@ -29,7 +29,7 @@ bool __stdcall AVibrationManager::OnOptionLoad(AVibrationManager* manager, AOpti
 bool __stdcall AVibrationManager::OnControllerChange(AVibrationManager* manager, AInputHandler* handler, AInputHandler::ControllerChangeEvent* event)
 {
     manager->m_pController = static_cast<Toshi::TInputDeviceController*>(event->m_pController);
-    if (event->m_pController)
+    if (manager->m_pController)
     {
         manager->Activate(manager->IsActive());
     }

@@ -116,7 +116,7 @@ public:
     virtual void Trigger();
 };
 
-class AWeatherHudElement : public AWidgetHudElement
+class __declspec(dllexport) AWeatherHudElement : public AWidgetHudElement
 {
     TOSHI_DECLARE_CLASS(AWeatherHudElement)
 
@@ -127,7 +127,8 @@ public:
     AWeatherHudElement();
 
 private:
-    /* 0x1C */ unsigned char m_unk1C[0x18];
+    /* 0x1C */ int m_unk1C;
+    /* 0x20 */ int m_aiUnk20[5];
     /* 0x34 */ Toshi::TGUIWidget* m_pForecast;             // name: string "Forecast"
     /* 0x38 */ Toshi::TListener<AWeatherHudElement, Toshi::TGUIWidget, Toshi::TGUIWidgetPaintEvent> m_oPaintListener;
 

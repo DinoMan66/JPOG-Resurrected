@@ -19,7 +19,10 @@ public:
     {
     public:
         ARANode(unsigned int animation, OBJECT_ANIM_STATES state, float minTime, float maxTime);
-        ~ARANode();
+        // inline: the destructor of the list does not call it
+        ~ARANode()
+        {
+        }
 
         void Update(AAnimatableObject& object, float deltaTime);
         void SetNew(unsigned int animation, OBJECT_ANIM_STATES state, float minTime, float maxTime);

@@ -24,11 +24,11 @@ AParam AActiveUnit::JoinTargetFlock(const AParams&)
 AParam AActiveUnit::IsTargetTerritoryScriptRunning(const AParams&)
 {
     AUnit* target = GetTargetedUnit();
-    if (target == 0 || target->IsActiveUnit() != true)
+    if (target != 0 && target->IsActiveUnit() == true)
     {
-        return AParam(false);
+        return AParam((static_cast<AActiveUnit*>(target)->m_uiActiveFlags & 0x10) ? true : false);
     }
-    return AParam((static_cast<AActiveUnit*>(target)->m_uiActiveFlags & 0x10) ? true : false);
+    return AParam(false);
 }
 
 AParam AActiveUnit::LockTargetTerritoryBhvr(const AParams& params)

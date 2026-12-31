@@ -6,7 +6,8 @@
 
 void AScriptMoveState::SetHUDMessage(const Toshi::TWString& message)
 {
+    Toshi::TLocale* locale = Toshi::TSystem::GetLocale();
     Toshi::TLString text;
-    text = Toshi::TSystem::GetLocale()->GetTemporary(message);
+    text = locale->GetTemporary(message);
     m_oHUDState.SetStatusMessage(text);
 }

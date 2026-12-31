@@ -7,7 +7,9 @@
 #include "TObject.h"
 
 class ASaveData;
-class ATriggerEvent;
+class __declspec(dllexport) ATriggerEvent
+{
+};
 
 class __declspec(dllexport) ATrigger : public Toshi::TNodeList<ATrigger>::TNode, public Toshi::TObject
 {

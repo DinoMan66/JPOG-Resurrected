@@ -131,7 +131,7 @@ class ASteer : public Toshi::TObject
     void SetToCurrentFullSpeed();
     void SetToCurrentFullDesiredSpeed();
     float GetCurrentFullSpeed();
-    float GetSpeedModifier() const;
+    __declspec(dllexport) float GetSpeedModifier() const { return m_fSpeedModifier; }
     // In-class inline: the original never calls it out of line.
     __declspec(dllexport) bool SetSpeedModifier(float modifier)
     {
@@ -382,6 +382,9 @@ public:
 
 protected:
     Toshi::TVector2 GetRelativeToVehicle2D(const Toshi::TVector2&);
+
+public:
+    ASteer(const ASteer& other);
 };
 
 #endif

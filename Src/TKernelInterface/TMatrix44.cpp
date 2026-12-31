@@ -1,6 +1,6 @@
 // Z:\Toshi\Source\TKernel\TMatrix44.cpp - 4x4 matrix (row vectors, translation in the last row).
 // Functions are in the original's order (the binary's layout); ICC's inlining depends on it.
-// Not written yet: Invert4/InvertArbitrary (x87 double-precision cofactor expansions).
+// Not written yet: InvertArbitrary (x87 double-precision cofactor expansions).
 // The element/row accessors and the compound operators are inline in the class (TVector.h), as in the original:
 // they are inlined everywhere and emitted at the end of the module.
 #define TOSHI_KERNEL_BUILD

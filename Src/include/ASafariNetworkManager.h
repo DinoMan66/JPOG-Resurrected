@@ -55,6 +55,7 @@ class ASafariNetworkManager : public Toshi::TObject
     TOSHI_DECLARE_CLASS(ASafariNetworkManager)
 
 public:
+    virtual ~ASafariNetworkManager();
     ASafariNetworkManager();
 
 public:

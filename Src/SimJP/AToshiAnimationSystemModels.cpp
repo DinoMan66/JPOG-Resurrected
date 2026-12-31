@@ -16,6 +16,8 @@
 #include "TNewDelete.h"
 #include "TTransformObject.h"
 #include "TMath.h"
+#include "TKernelInterface.h"
+#include "TScheduler.h"
 
 extern AApplication g_oTheApp;
 extern "C" double __cdecl atan2(double y, double x);
@@ -65,8 +67,8 @@ AModelInstanceData* AToshiAnimationSystem::InstantiateNewModel(AAnimatableObject
     AModelInstanceData* instance = new AModelInstanceData;
     instance->m_pInstanceNode = 0;
     instance->m_pLocatorSet = new ALocatorSet;
-    instance->m_oPosition = Toshi::TVector3(0.0f, 0.0f, 0.0f);
-    instance->m_oDirection = Toshi::TVector3(0.0f, 0.0f, 1.0f);
+    instance->m_oPosition.Set(0.0f, 0.0f, 0.0f);
+    instance->m_oDirection.Set(0.0f, 0.0f, 1.0f);
     instance->m_fSize = data.m_fModelSize;
     instance->m_unk30 = 1.0f;
     instance->m_fWalkAnimSpeed = data.m_fWalkAnimSpeed;
@@ -74,8 +76,8 @@ AModelInstanceData* AToshiAnimationSystem::InstantiateNewModel(AAnimatableObject
     instance->m_unk3C = 0;
     instance->m_uiFlags = AModelInstanceData::FLAG_SHARED | 0x208;
     instance->m_eSeekState = static_cast<OBJECT_ANIM_STATES>(9);
-    instance->m_unk50[0] = 0;
-    instance->m_unk50[1] = 0;
+    instance->m_unk50 = 0;
+    instance->m_unk54 = 0;
     instance->m_fSeekFrame = 0.0f;
     instance->m_fSeekTime = 0.0f;
     instance->m_fSeekSpeed = 1.0f;
@@ -173,14 +175,18 @@ void AToshiAnimationSystem::SetVisible(AModelInstanceData* instance, bool visibl
     if (visible == true)
     {
         instance->m_uiFlags |= AModelInstanceData::FLAG_RENDER;
+        if (update == true)
+        {
+            UpdateInstance(instance);
+        }
     }
     else
     {
         instance->m_uiFlags &= ~AModelInstanceData::FLAG_RENDER;
-    }
-    if (update == true)
-    {
-        UpdateInstance(instance);
+        if (update == true)
+        {
+            UpdateInstance(instance);
+        }
     }
     instance->GetSequence()->SetVisible(visible);
 }
@@ -236,7 +242,7 @@ void AToshiAnimationSystem::AttachUnit(AModelInstanceData* parent, AModelInstanc
     attachment->m_pChild = child;
     attachment->m_pParentLocator = parentLocator;
     attachment->m_pChildLocator = childLocator;
-    attachment->m_unk1C = 0;
+    attachment->m_iLastFrame = 0;
     if (transform)
     {
         child->m_oAttachedTransform.SetTransformObject(*transform);
@@ -449,4 +455,102 @@ void AToshiAnimationSystem::SetFacingDirect(AModelInstanceData* instance, const 
 {
     float angle = static_cast<float>(atan2(facing.x, facing.z)) + Toshi::TMath::PI;
     instance->GetSequence()->GetTransformObject()->SetEuler(Toshi::TVector3(Toshi::TMath::HALF_PI, angle, 0.0f));
+}
+
+// Everything goes: the instances of all three lists, the models, the mappings and the attachments
+void AToshiAnimationSystem::DestroyAllModels()
+{
+    if (m_oSharedInstances.Count() > 0)
+    {
+        Toshi::TCString().Format("\nWarning: Animation System being destroyed before the objects using it are!!\n");
+    }
+    Toshi::TNodeList<AModelInstanceData>::Iterator shared = m_oSharedInstances.Begin();
+    while (shared != m_oSharedInstances.End())
+    {
+        AModelInstanceData* instance = shared.Get();
+        ++shared;
+        DeInitialiseModel(instance);
+    }
+    Toshi::TNodeList<AModelInstanceData>::Iterator idle = m_oIdleInstances.Begin();
+    while (idle != m_oIdleInstances.End())
+    {
+        AModelInstanceData* instance = idle.Get();
+        ++idle;
+        DeInitialiseModel(instance);
+    }
+    Toshi::TNodeList<AModelInstanceData>::Iterator own = m_oOwnInstances.Begin();
+    while (own != m_oOwnInstances.End())
+    {
+        AModelInstanceData* instance = own.Get();
+        ++own;
+        DeInitialiseModel(instance);
+    }
+    m_pModelRepos->UnloadAllModels();
+    m_oMappings.DeleteAll();
+    m_oAttachments.DeleteAll();
+}
+
+// Puts everything that is attached to a model in its place, once a frame.
+void AToshiAnimationSystem::UpdateAttachments()
+{
+    int frame = g_oTheApp.GetKernel()->GetScheduler()->GetFrameCount();
+    for (Toshi::TNodeList<AAttachment>::Iterator it = m_oAttachments.Begin(); it != m_oAttachments.End(); ++it)
+    {
+        if (it->m_iLastFrame != frame)
+        {
+            it->m_pParent->m_uiFlags &= ~AModelInstanceData::FLAG_BONES_UPDATED;
+        }
+    }
+    for (Toshi::TNodeList<AAttachment>::Iterator it2 = m_oAttachments.Begin(); it2 != m_oAttachments.End(); ++it2)
+    {
+        if (it2->m_iLastFrame != frame)
+        {
+            if (!(it2->m_pParent->m_uiFlags & AModelInstanceData::FLAG_RENDER) || !(it2->m_pParent->m_uiFlags & AModelInstanceData::FLAG_VISIBLE))
+            {
+                SetVisible(it2->m_pChild, false, false);
+            }
+            else if (!(it2->m_pChild->m_uiFlags & AModelInstanceData::FLAG_VISIBLE))
+            {
+                SetVisible(it2->m_pChild, false, false);
+            }
+            else
+            {
+                SetVisible(it2->m_pChild, true, false);
+                if (!(it2->m_pChild->m_uiFlags & AModelInstanceData::FLAG_LOCAL_ATTACHMENT))
+                {
+                    if (!(it2->m_pParent->m_uiFlags & AModelInstanceData::FLAG_BONES_UPDATED))
+                    {
+                        it2->m_pParent->GetSequence()->GetModelInstance()->GetSkeletonInstance()->UpdateState();
+                        it2->m_pParent->m_uiFlags |= AModelInstanceData::FLAG_BONES_UPDATED;
+                    }
+                    const Toshi::TMatrix44& bone = GetUpdatedBoneTransform(it2->m_pParent, it2->m_pParentLocator->GetID());
+                    Toshi::TMatrix44 parentMatrix;
+                    it2->m_pParent->GetSequence()->GetTransformObject()->GetLocalMatrix(parentMatrix);
+                    Toshi::TMatrix44 matrix;
+                    matrix.Multiply(parentMatrix, bone);
+                    if (it2->m_pChild->m_oAttachedTransform.TransformExists())
+                    {
+                        Toshi::TMatrix44 attachedMatrix;
+                        it2->m_pChild->m_oAttachedTransform.Transform().GetLocalMatrix(attachedMatrix);
+                        matrix.Multiply(attachedMatrix);
+                    }
+                    if (it2->m_pChildLocator)
+                    {
+                        Toshi::TMatrix44 inverse(GetUpdatedBoneTransform(it2->m_pChild, it2->m_pChildLocator->GetID()));
+                        inverse.InvertOrthogonal();
+                        matrix.Multiply(inverse);
+                    }
+                    // The child keeps its own size
+                    const Toshi::TVector3& parentScale = it2->m_pParent->GetSequence()->GetTransformObject()->GetScale();
+                    Toshi::TVector3 scale(it2->m_pChild->GetSequence()->GetTransformObject()->GetScale());
+                    scale.x /= parentScale.x;
+                    scale.y /= parentScale.y;
+                    scale.z /= parentScale.z;
+                    matrix.Scale(scale.x, scale.y, scale.z);
+                    it2->m_pChild->GetSequence()->GetTransformObject()->SetMatrix(matrix);
+                    it2->m_iLastFrame = frame;
+                }
+            }
+        }
+    }
 }

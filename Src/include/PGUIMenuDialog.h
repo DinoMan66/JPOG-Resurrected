@@ -66,12 +66,14 @@ private:
     static bool __stdcall OnButtonAction(PGUIMenuDialog* menuDialog, PGUIButton* button, Toshi::TGUIActionEvent* event);   // 0xf3f0, the button listeners' callback
 
 protected:
+    friend class PGUIMenuTree;      // UpdateMenu sets the first and the last of these members
+
     PGUIMenuTree* m_pMenuTree;                              // +0xB0
     PGUIMenuTreeItem* m_pRootItem;                          // +0xB4
     PGUIMenuTreeItem* m_pSelectedItem;                      // +0xB8 name: caller (SetSelectedItem)
     Toshi::TGUIWidget* m_pSelectedButton;                   // +0xBC
     Toshi::TGUIWidget* m_pMenuPanel;                        // +0xC0
-    int m_unkC4;                                            // +0xC4 (zeroed by the constructor)
+    Toshi::TGUIWidget* m_unkC4;                             // +0xC4 "_MenuHeading": shows the root item (UpdateMenu)
     Toshi::TGUIWidget* m_unkC8;                             // +0xC8 shown while an item is selected (SetSelectedButton)
     Toshi::TGUIWidget* m_unkCC;                             // +0xCC shown while no item is selected
     PGUIMenuTreeItemStyle::DisplayLevel m_eDisplayLevel;    // +0xD0

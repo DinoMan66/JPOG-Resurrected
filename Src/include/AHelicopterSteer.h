@@ -125,8 +125,8 @@ protected:
     /* 0x2EC */ float m_fRollAesthetic;
     /* 0x2F0 */ float m_fPitchAesthetic;
     /* 0x2F4 */ float m_fAestheticRotorSpeed;    // name: string "AestheticRotorSpeed"
-    /* 0x2F8 */ int m_unk2F8;
-    /* 0x2FC */ int m_unk2FC;
+    /* 0x2F8 */ float m_unk2F8;
+    /* 0x2FC */ float m_unk2FC;
     /* 0x300 */ float m_fSwayModifier;
     /* 0x304 */ bool m_bAvoidCollisions;
     /* 0x305 */ unsigned char m_unk305[0x3];

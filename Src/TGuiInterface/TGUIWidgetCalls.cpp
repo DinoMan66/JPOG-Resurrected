@@ -67,13 +67,15 @@ TGUIWidget* TGUIWidget::FindNamedChild(const char* name) const
 TGUIWidget* TGUIWidget::GetDeepestChildAtPoint(int x, int y, int& childX, int& childY, unsigned int flags, unsigned int mask)
 {
     TGUIWidget* widget = this;
-    TGUIWidget* child;
-    while ((child = widget->GetChildAtPoint(x, y, childX, childY, flags, mask)) != 0) {
+    for (;;) {
+        TGUIWidget* child = widget->GetChildAtPoint(x, y, childX, childY, flags, mask);
+        if (child == 0) {
+            return widget;
+        }
         x = childX;
         y = childY;
         widget = child;
     }
-    return widget;
 }
 
 } // namespace Toshi

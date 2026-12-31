@@ -61,6 +61,8 @@ public:
         return (TTextureFactory*)renderer->CreateResource(TClass::Find("TTextureFactoryHAL", 0), name, parent);
     }
 
+    static int s_iHALMemoryUsage;
+
 protected:
     unsigned int HashName(const char* name);
     NameEntry* RegisterTexture(const char* name, TTextureResource* texture);

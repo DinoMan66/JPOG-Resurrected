@@ -27,10 +27,13 @@ class AUnitVaccinationOrderPopup : public AUnitDialog
 
 public:
     AUnitVaccinationOrderPopup();
+    virtual ~AUnitVaccinationOrderPopup();
 
 public:
     struct _AVaccineInfo
     {
+        _AVaccineInfo() : m_eDisease(static_cast<DISEASE_TYPES>(0)) {}
+
         /* 0x00 */ DISEASE_TYPES m_eDisease;
     };
 
@@ -41,6 +44,12 @@ protected:
     static const _AVaccineInfo scoDefaultVaccineInfo;
 
 private:
+    static const Toshi::TCString scoNotSickTextureName;
+    static const Toshi::TCString scoSickTextureName;
+
+protected:
+
+private:
     bool EnableSpeciesButton() const;
     bool EnableUnitButton() const;
     void HandleVaccinateUnitCommand();
@@ -48,7 +57,8 @@ private:
     void GetSpeciesNum(int& numUnvaccinated, int& numUnits, DISEASE_TYPES disease);
 
 private:
-    /* 0x6C */ unsigned char m_unk6C[0x8C];
+    /* 0x6C */ Toshi::TListener<AUnitVaccinationOrderPopup, PGUIButton, Toshi::TGUIActionEvent> m_aUnk6C[6];
+    /* 0xE4 */ Toshi::TListener<AUnitVaccinationOrderPopup, Toshi::TGUIScreen, Toshi::TGUIFocusChangeEvent> m_oFocusListener;     // name: caller (OnScreenFocusChangeHandler)
     /* 0xF8 */ int m_iNumVaccines;           // name: caller (GetArrayPosOf)
     /* 0xFC */ int m_iIconParameter;         // name: caller (SetHasDisease)
     /* 0x100 */ int m_iSelectedRow;          // name: caller (EnableUnitButton, OnActivate)
@@ -56,7 +66,7 @@ private:
     /* 0x108 */ float m_fVaccineCost;                       // name: caller (SelectRow)
     /* 0x10C */ int m_iNumUnits;                            // names: caller (SelectRow, GetSpeciesNum)
     /* 0x110 */ int m_iNumUnvaccinated;
-    /* 0x114 */ _AVaccineInfo m_aVaccineInfos[6];
+    /* 0x114 */ _AVaccineInfo m_aVaccineInfos[7];
 
 protected:
     static bool __stdcall OnScreenFocusChangeHandler(AUnitVaccinationOrderPopup*, Toshi::TGUIScreen*, Toshi::TGUIFocusChangeEvent*);
@@ -78,13 +88,20 @@ protected:
 private:
 
 private:
-    /* 0x12C */ int m_unk12C;
-    /* 0x130 */ Toshi::TGUIWidget* m_apVaccineButtons[6];     // name: caller (IsVaccineSelected)
-    /* 0x148 */ unsigned char m_unk148[0x4C];
+    /* 0x130 */ Toshi::TGUIWidget* m_apVaccineButtons[7];     // name: caller (IsVaccineSelected)
+    /* 0x14C */ Toshi::TGUIWidget* m_apRemainingLabels[7];    // names: string (the constructor looks the widgets up by name)
+    /* 0x168 */ Toshi::TGUIWidget* m_apCostLabels[7];
+    /* 0x184 */ Toshi::TGUIWidget* m_pUnitCostEquation;
+    /* 0x188 */ Toshi::TGUIWidget* m_pUnitTotalCost;
+    /* 0x18C */ Toshi::TGUIWidget* m_pSpeciesCostEquation;
+    /* 0x190 */ Toshi::TGUIWidget* m_pSpeciesTotalCost;
     /* 0x194 */ PGUIButton* m_pVaccinateUnitButton;           // names: caller (OnActionEvent)
     /* 0x198 */ PGUIButton* m_pVaccinateSpeciesButton;
     /* 0x19C */ PGUIButton* m_pCloseButton;
-    /* 0x1A0 */ unsigned char m_unk1A0[0xC8];
+    /* 0x1A0 */ Toshi::TListener<AUnitVaccinationOrderPopup, PGUIButton, Toshi::TGUIActionEvent> m_aButtonListeners[7];
+    /* 0x22C */ Toshi::TListener<AUnitVaccinationOrderPopup, PGUIButton, Toshi::TGUIActionEvent> m_oUnitListener;
+    /* 0x240 */ Toshi::TListener<AUnitVaccinationOrderPopup, PGUIButton, Toshi::TGUIActionEvent> m_oSpeciesListener;
+    /* 0x254 */ Toshi::TListener<AUnitVaccinationOrderPopup, PGUIButton, Toshi::TGUIActionEvent> m_oCloseListener;
     /* 0x268 */ Toshi::TGUITextureSection* m_pNoDiseaseIcon;  // names: caller (SetHasDisease)
     /* 0x26C */ Toshi::TGUITextureSection* m_pDiseaseIcon;
 

@@ -34,6 +34,8 @@ public:
     AAnimatableObject* InsertAnimatable(int index, const char* name, const Toshi::TVector3& position, const Toshi::TQuaternion& facing, const char* animation, const Toshi::TCString* skin);
     AAnimatableObject* InsertAnimatable(const char* name, const Toshi::TVector3& position, const Toshi::TQuaternion& facing, const char* animation, const Toshi::TCString* skin);
     void Clear();
+    int AddLight(const Toshi::TVector3& colour);
+    int AddLight(const Toshi::TVector3& colour, const Toshi::TVector3& direction);
     void ForceModelUpdate();
 
 protected:

@@ -49,3 +49,15 @@ void ADissolveState::OnInsertion()
     ARootState::OnInsertion();
     m_oFeatureLock.f53aae0();
 }
+
+ADissolveState::ADissolveState(ARootState* nextState, float fadeOutTime, float holdTime, float fadeInTime)
+    : m_pNextState(nextState),
+      m_fFadeOutTime(fadeOutTime),
+      m_fHoldTime(holdTime),
+      m_fFadeInTime(fadeInTime),
+      m_fUnk58(0.0f),
+      m_unk5C(false),
+      m_bControllerLost(false),
+      m_oDissolveEventEmitter(this)
+{
+}

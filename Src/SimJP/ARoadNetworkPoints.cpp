@@ -71,8 +71,8 @@ void ARoadNetwork::PostDeserialise()
             it->UpdateAddonPosition();
         }
     }
-    m_unk40 = 0;
-    m_unk44 = 0;
+    m_iCurrentSquare = 0;
+    m_pCurrentPoint = 0;
     ProcessUnknowns(100);
 }
 
@@ -96,15 +96,15 @@ void ARoadNetwork::SerialiseRoadPointPtr(ASaveData& data, const ARoadPoint* road
 
 void ARoadNetwork::RemoveRoadPoint(ARoadPoint* roadPoint)
 {
-    m_unk40 = 0;
-    m_unk44 = 0;
+    m_iCurrentSquare = 0;
+    m_pCurrentPoint = 0;
     GetGridSquare(roadPoint->GetPosition().m_sX, roadPoint->GetPosition().m_sY).Remove(roadPoint);
 }
 
 void ARoadNetwork::SafeDestroyRoads()
 {
-    m_unk40 = 0;
-    m_unk44 = 0;
+    m_iCurrentSquare = 0;
+    m_pCurrentPoint = 0;
     for (unsigned int i = 0; i < m_uiGridSize * m_uiGridSize; i++)
     {
         bool removed;

@@ -74,17 +74,24 @@ PGUITRFontFactory::Font::Font(const TPCString& name)
 {
 }
 
-PGUITRFontFactory::Font::~Font()
-{
-}
-
 // The number of the font with the name, or -1
 int PGUITRFontFactory::FindFontID(const Toshi::TPCString& name)
 {
-    for (Toshi::TArray<Font*>::Iterator it = m_oFonts.Begin(); it.IsValid(); ++it) {
+    for (Toshi::TArray<Font*>::Iterator it(m_oFonts); it.IsValid(); ++it) {
         if (name == (*it)->GetName()) {
             return it.m_index;
         }
     }
     return -1;
+}
+
+int PGUITRFontFactory::GetFontID(const TPCString& name)
+{
+    int id = FindFontID(name);
+    if (id != -1)
+    {
+        return id;
+    }
+    m_oFonts.Add(new Font(name));
+    return m_oFonts.Count() - 1;
 }

@@ -1,5 +1,6 @@
 // ATurretControlState: small functions.
 #include "AStateClasses.h"
+#include "ATurretComponent.h"
 #include "TMath.h"
 #include "AGameController.h"
 #include "ARootTask.h"
@@ -34,4 +35,69 @@ void ATurretControlState::OnActivate()
     GetScopeCamera()->SetVertBoundAngleDown(Toshi::TMath::HALF_PI * 0.25f);
     GetScopeCamera()->SetVertBoundAngleUp(Toshi::TMath::HALF_PI * 0.25f);
     g_oTheApp.GetRootTask()->GetGameController()->UseCameraManagerAsTarget(true);
+}
+
+// Turning, raising and firing the turret; the rest is input for a security camera
+bool ATurretControlState::ProcessInput_View(const Toshi::TInputInterface::InputEvent* event, AInputMap* inputMap)
+{
+    bool handled = true;
+    int type = event->GetEventType();
+    if (type == 0)
+    {
+        if (IsInput(event->GetDoodad(), static_cast<AGUICommands::eSimJPCommandEnum>(0x46)) == true ||
+            IsInput(event->GetDoodad(), static_cast<AGUICommands::eSimJPCommandEnum>(0xB)) == true)
+        {
+            event->GetSource()->StartRepeat(event->GetDoodad(), 0.1f, 0.1f);
+            static_cast<ATurretComponent*>(m_pCameraComponent)->FireTurret(event->GetEventType());
+        }
+        else
+        {
+            handled = false;
+        }
+    }
+    else if (type == 2)
+    {
+        if (IsInput(event->GetDoodad(), static_cast<AGUICommands::eSimJPCommandEnum>(0x46)) == true ||
+            IsInput(event->GetDoodad(), static_cast<AGUICommands::eSimJPCommandEnum>(0xB)) == true)
+        {
+            static_cast<ATurretComponent*>(m_pCameraComponent)->FireTurret(event->GetEventType());
+        }
+        else
+        {
+            handled = false;
+        }
+    }
+    else if (type == 4)
+    {
+        if (event->GetDoodad() != 0x3000B)
+        {
+            handled = false;
+        }
+        else if (m_eCameraViewState == 0)
+        {
+            Toshi::TVector2 movement = TransformMouseInput_MoveScopeCamera(event, inputMap);
+            ATurretComponent* turret = static_cast<ATurretComponent*>(m_pCameraComponent);
+            turret->TurnTurret(movement.x);
+            turret->PitchTurret(-movement.y);
+        }
+    }
+    else if (type == 3)
+    {
+        if ((event->GetDoodad() == 0x10019 || event->GetDoodad() == 0x20001) && m_eCameraViewState == 0)
+        {
+            Toshi::TVector2 movement = TransformStickInput_MoveScopeCamera(event, inputMap);
+            ATurretComponent* turret = static_cast<ATurretComponent*>(m_pCameraComponent);
+            turret->TurnTurret(movement.x);
+            turret->PitchTurret(-movement.y);
+        }
+    }
+    else
+    {
+        handled = false;
+    }
+    if (!handled)
+    {
+        return ASecurityCameraState::ProcessInput_View(event, inputMap);
+    }
+    return handled;
 }

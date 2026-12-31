@@ -18,8 +18,10 @@ using Toshi::TClass;
 using Toshi::TObject;
 
 class AHudElement;
+class AInputMap;
 class AGameDialog;
 class ADialogFieldManager;
+class AGUIMatLibPicture;
 class PGUIDialog;
 class AGUIMenuItem;
 class AGUISystem;
@@ -67,6 +69,7 @@ public:
     virtual ~AGUIInputContext();
 
     void SetContextButton(int item, int command, Toshi::TGUIWidget* widget, int parameter);
+    void Create();
     void RemoveContextButton(Toshi::TGUIWidget* widget);
     bool PopupContextMenu(Toshi::TGUIWidget* widget);
     virtual void UpdateStatusDisplay();
@@ -94,6 +97,7 @@ public:
     virtual ~AGUIMenu();
     AGUIMenuItem* GetRootItem() const { return static_cast<AGUIMenuItem*>(m_pRootItem); }
     AGUIMenuItem* FindItemByCommand(const Toshi::TPCString& command, bool recursive);
+    bool Load(const char* file, PGUIMenuTreeItemStyle* style, PGUIMenuTreeItemStyle* noIconStyle);
     void ResolveUnits();
     AGUIMenuItem* GetSelectedMenuItem() const                   // name: guess (AGUISystem::DeactivateMenu reads the member)
     {
@@ -108,10 +112,13 @@ public:
 
 protected:
     void RefreshHints(AGUIMenuItem* item, AGUIMenuItem::HintTypes type);
+    bool LoadMenu(PProperties* properties, const Toshi::TPCString& name, PGUIMenuTreeItem* parent, PGUIMenuTreeItemStyle* style,
+                  PGUIMenuTreeItemStyle* noIconStyle);
 };
 
 class AGUIGameHUD
 {
+    friend class ARootStateController;
 public:
     enum HUDComponents { };
     enum ContextButton { };
@@ -138,6 +145,10 @@ public:
     const Toshi::TLString& GetContextText(int button) const
     {
         return m_aoContextTexts[button];
+    }
+    HUDComponents GetHUD() const        // name: guess (AGameMenuState::OnInsertion adds a component to it)
+    {
+        return m_eComponents;
     }
 
 private:
@@ -186,16 +197,29 @@ public:
 #include "AApplication.h"
 
 
+class AGUITempAudioContext;
+class AGUITempSoundFactory;
+namespace Toshi { class TGUIScreenPaintEvent; }
+
+// The 8-byte elements of AGUISystem's two arrays at 0x168 and 0x178; what they hold is not known yet
+struct AGUISystemPair
+{
+    /* 0x00 */ int m_unk00;
+    /* 0x04 */ int m_unk04;
+};
+
 class AGUISystem : public Toshi::TTask
 {
     friend class AMenuState;
     TOSHI_DECLARE_CLASS(AGUISystem)
 
 public:
+    bool NotifyInputEvent(Toshi::TInputInterface::InputEvent* event, AInputMap* map);
     void AddHudElement(AHudElement* element);
     void RemoveHudElement(AHudElement* element);
     AHudElement* FindHudElement(const Toshi::TClass* elementClass);
     AGUISystem();
+    virtual ~AGUISystem();
 
 public:
     enum Menu { };
@@ -270,7 +294,11 @@ public:
     void SetDialogMarginRight(int margin);
     void SetDialogMarginLeft(int margin);
     Toshi::TScene* GetScene(int index);
-    Toshi::TSpriteShader* GetShader();
+    // In-class inline: the original never calls it out of line (ACRIMoviePlayer::InitializeVideoResource).
+    __declspec(dllexport) Toshi::TSpriteShader* GetShader()
+    {
+        return m_pShader;
+    }
     // In-class inline: ADialogField::Deserialise reads the member directly.
     __declspec(dllexport) ADialogFieldManager* GetDialogFieldManager() const
     {
@@ -299,14 +327,19 @@ public:
     Toshi::TGUIWidget* GetHUDDialog(AGUIGameHUD::HUDComponents component);
     Toshi::TManagedPtr<Toshi::TGUIInterface> GetGUIInterface() const;
 protected:
+public:
     static bool __stdcall OnFeatureChange(AGUISystem* system, AFeatureInfo* features, AFeatureInfo::FeatureChangeEvent* event);
+
+protected:
     static bool __stdcall OnFocusChange(AGUISystem* system, Toshi::TGUIScreen* screen, Toshi::TGUIFocusChangeEvent* event);
+    static bool __stdcall OnScreenPaint(AGUISystem* system, Toshi::TGUIScreen* screen, Toshi::TGUIScreenPaintEvent* event);
 
     /* 0x24 */ Toshi::TManagedPtr<Toshi::TGUIInterface> m_pInterface;
     /* 0x28 */ Toshi::TGUIScreen* m_pScreen;
     /* 0x2C */ Toshi::TGUIWidget* m_pHUDDialog;
     /* 0x30 */ Toshi::TGUIWidget* m_pContextMenu;
-    /* 0x34 */ unsigned char m_unk34[0x20];
+    /* 0x34 */ Toshi::TGUIWidget* m_apContextButtons[4];       // names: string ("CONTEXT1" to "CONTEXT4", SetupGUIMenus)
+    /* 0x44 */ Toshi::TGUIWidget* m_apContextIcons[4];         // "CONTEXTICON1" to "CONTEXTICON4"
     /* 0x54 */ Toshi::TGUIWidget* m_pRadarDialog;
     /* 0x58 */ Toshi::TGUIWidget* m_pFeatureMessage;         // name: caller (SetFeatureNAMessage)
     /* 0x5C */ Toshi::TGUIWidget* m_pStatusPanel;             // names: caller (UpdateHintMessage shows the status message in them)
@@ -315,11 +348,12 @@ protected:
     /* 0x68 */ PGUIMenuTreeItemStyle* m_pDiscMenuStyle;
     /* 0x6C */ PGUIMenuTreeItemStyle* m_pDiscMenuStyleNoIcon;
     /* 0x70 */ PGUIMenuTreeItemStyle* m_pListMenuStyle;
-    /* 0x74 */ unsigned char m_unk74[0x30];
+    /* 0x74 */ Toshi::TLString m_aoUnk74[12];                  // OnCreate reads them from the locale by the IDs at 0x8420e0
     /* 0xA4 */ PGUITRDisplayContext* m_pDisplayContext;
     /* 0xA8 */ PGUITRTextureFactory* m_pTextureFactory;
     /* 0xAC */ PGUITRFontFactory* m_pFontFactory;
-    /* 0xB0 */ unsigned char m_unkB0[0x8];
+    /* 0xB0 */ AGUITempAudioContext* m_pAudioContext;          // names: caller (OnCreate creates them)
+    /* 0xB4 */ AGUITempSoundFactory* m_pSoundFactory;
     /* 0xB8 */ AGUIInputContext* m_pInputContext;
     /* 0xBC */ bool m_bHUDVisible;
     /* 0xBD */ unsigned char m_unkBD[3];
@@ -328,20 +362,25 @@ protected:
     /* 0xC8 */ float m_fHUDUpdateTime;
     /* 0xCC */ Toshi::TNodeList<AHudElement> m_oHudElements;
     /* 0xDC */ Toshi::TNodeList<AGameDialog> m_oGameDialogs;
-    /* 0xEC */ unsigned char m_unkEC[0x14];
+    /* 0xEC */ Toshi::TListener<AGUISystem, Toshi::TGUIInterface, Toshi::TGUIInterface::RuntimeError> m_oErrorListener;    // name: caller (the constructor connects OnErrorEvent)
     /* 0x100 */ TPointerMap<const Toshi::TClass*, AGameDialog*> m_oGameDialogCache;      // names: caller (GetCachedGameDialog)
     /* 0x10C */ TPointerMap<AUnitFactoryUnitType*, AGameDialog*> m_oUnitDialogCache;
-    /* 0x118 */ unsigned char m_unk118[0x2C];
+    /* 0x118 */ Toshi::TListener<AGUISystem, Toshi::TGUIScreen, Toshi::TGUIScreenPaintEvent> m_oPaintListener;    // names: caller (OnCreate connects 0x67de10 and OnFocusChange)
+    /* 0x12C */ Toshi::TListener<AGUISystem, Toshi::TGUIScreen, Toshi::TGUIFocusChangeEvent> m_oFocusListener;
+    /* 0x140 */ Toshi::TResource* m_unk140;
     /* 0x144 */ Toshi::TSpriteShader* m_pShader;
     /* 0x148 */ ADialogFieldManager* m_pDialogFieldManager;
     /* 0x14C */ Toshi::TPCString m_aMenuCommands[2];
     /* 0x154 */ Toshi::TListener<AGUISystem, AFeatureInfo, AFeatureInfo::FeatureChangeEvent> m_oFeatureListener;
-    /* 0x168 */ unsigned char m_unk168[0x28];
+    /* 0x168 */ Toshi::TArray<AGUISystemPair> m_aUnk168;       // the constructor gives both room for 10
+    /* 0x178 */ Toshi::TArray<AGUISystemPair> m_aUnk178;
+    /* 0x188 */ int m_unk188;
+    /* 0x18C */ int m_unk18C;
     /* 0x190 */ Toshi::TScene* m_apScenes[2];
     /* 0x198 */ bool m_bHintLocked;
 
 private:
-    /* 0x19C */ int m_unk19C[1]; // not recovered yet
+    /* 0x19C */ AGUIMatLibPicture* m_pMatLibPicture;        // name: caller (OnCreate)
 public:
     virtual bool OnCreate();
 

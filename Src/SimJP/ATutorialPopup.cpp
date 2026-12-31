@@ -95,5 +95,6 @@ void ATutorialPopup::SetHelperIcons(const Toshi::TPCString& first, const Toshi::
             m_apHelperIcons[2]->SetPlaceMode(static_cast<Toshi::TGUIWidget::PlaceMode>(1));
             m_apHelperIcons[2]->SetParameter(0, gui->FindTextureSection(third));
         }
+        m_pDialog->Layout(-1, -1);
     }
 }

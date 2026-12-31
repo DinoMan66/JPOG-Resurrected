@@ -51,7 +51,7 @@ bool AEnclosureAnalyser::Deserialise(ASaveData& data)
     if (version >= 2)
     {
         data.GetValue("DinoEraCount", m_aiDinoEraCounts, 2);
-        if (version > 2)
+        if (version >= 3)
         {
             data.GetValue("PerceptionDirection", m_oPerceptionDirection);
             data.GetValue("NameModifier", m_iNameModifier);
@@ -91,8 +91,12 @@ void AEnclosureAnalyser::GetClassSpeciesCount(int* const counts)
 int AEnclosureAnalyser::GetTotalWorthDinosaursDetected()
 {
     ADinoList* dinosaurs = AParkManager::GetDNAManager()->GetDinoList();
-    return dinosaurs->GetDinoInfo(0)->GetWorth() * m_aucClassCounts[0] + dinosaurs->GetDinoInfo(1)->GetWorth() * m_aucClassCounts[1]
-        + dinosaurs->GetDinoInfo(2)->GetWorth() * m_aucClassCounts[2] + dinosaurs->GetDinoInfo(3)->GetWorth() * m_aucClassCounts[3];
+    int worth = 0;
+    for (int i = 0; i < 4; i++)
+    {
+        worth += m_aucClassCounts[i] * dinosaurs->GetDinoInfo(i)->GetWorth();
+    }
+    return worth;
 }
 
 void AEnclosureAnalyser::FixQualities(bool fix)

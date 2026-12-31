@@ -48,10 +48,10 @@ public:
     virtual ~AFossilHuntGroundMap();
 
 private:
-    /* 0xA4 */ int m_unkA4;
-    /* 0xA8 */ int m_unkA8;
-    /* 0xAC */ int m_unkAC;
-    /* 0xB0 */ int m_unkB0;
+    /* 0xA4 */ Toshi::TGUITextureSection* m_pCampsiteUnselected;   // names: string (the texture sections of the constructor)
+    /* 0xA8 */ Toshi::TGUITextureSection* m_pCampsiteSelected;
+    /* 0xAC */ Toshi::TGUITextureSection* m_pTeamUnavailable;
+    /* 0xB0 */ Toshi::TGUITextureSection* m_pTeamAvailable;
     /* 0xB4 */ Toshi::TGUIWidgetAction* m_pAddTeamAction;        // names: caller (UpdateWidgetActions)
     /* 0xB8 */ Toshi::TGUIWidgetAction* m_pRemoveTeamAction;
 public:

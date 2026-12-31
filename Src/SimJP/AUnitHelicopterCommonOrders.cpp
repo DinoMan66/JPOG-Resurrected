@@ -9,6 +9,8 @@
 #include "AActualStaffControllerList.h"
 #include "AAnimatableObject.h"
 #include "AHelicopterSteer.h"
+#include "ASteer.h"
+#include "TMath.h"
 #include "ALocatorSet.h"
 #include "AParkManager.h"
 #include "AShootingUnitComponent.h"
@@ -117,6 +119,124 @@ void AUnitHelicopterCommon::OnDestroy()
     ClearBusyFlag();
     UnclaimTask();
     AUnitHelicopter::OnDestroy();
+}
+
+void AUnitHelicopterCommon::Imp_UpdateControl(float deltaTime)
+{
+    AUnitHelicopter::Imp_UpdateControl(deltaTime);
+    // The shooter rides at the side door, facing out.
+    if (m_pShooterUnit)
+    {
+        Toshi::TVector3 position;
+        m_pSteer->GetPosition(position);
+        Toshi::TVector3 facing;
+        m_pSteer->GetFacingDir(facing);
+        facing.RotateY(Toshi::TMath::HALF_PI);
+        m_pShooterUnit->GetSteerPointer()->SetPosition(position);
+        m_pShooterUnit->GetSteerPointer()->SetFacingDir(facing);
+        m_pShooterUnit->RefreshCollisionGeom();
+    }
+    m_bMiniGameRefueling = false;
+    m_bMiniGameRefuelingFinished = false;
+    if (!IsBusy())
+    {
+        if (IsFuelUsedUp())
+        {
+            CmdReturnToDepot(true);
+            SetBusyFlag();
+        }
+        else if (m_unk162)
+        {
+            CmdReturnToDepot(true);
+            SetBusyFlag();
+            AWeatherManager::WEATHERTYPE weather = AParkManager::GetWeatherManager()->GetCurrentWeather();
+            if (weather != sm_eLastWeatherSoundPlayed && static_cast<AHelicopterSteer*>(m_pSteer)->IsFlying())
+            {
+                PlayVoiceOver(0x263);
+                sm_eLastWeatherSoundPlayed = weather;
+            }
+        }
+    }
+    switch (m_iControlState)
+    {
+    case 0:
+        ClearBusyFlag();
+        if (IsFuelUsedUp())
+        {
+            CmdReturnToDepot(true);
+            SetBusyFlag();
+        }
+        else
+        {
+            GetNextOrders();
+        }
+        break;
+    case 2:
+        if (IsFuelUsedUp() || m_unk162)
+        {
+            ThrowMiniGameEvent(static_cast<MiniGameFuncState>(4));
+            CmdRemoveUserControl();
+        }
+        break;
+    case 4:
+        if (m_pSteer->HasArrived())
+        {
+            m_iControlState = 5;
+        }
+        else if (!IsBusy())
+        {
+            GetNextOrders();
+        }
+        break;
+    case 5:
+        if (DoAtDepotStuff(deltaTime))
+        {
+            TaskCompleted();
+            m_iControlState = 0x1C;
+        }
+        break;
+    case 0x1A:
+        if (m_pSteer->HasArrived())
+        {
+            m_iControlState = 0x1B;
+        }
+        break;
+    case 0x1B:
+    {
+        bool done = DoAtDepotStuff(deltaTime);
+        m_bMiniGameRefueling = !done;
+        m_bMiniGameRefuelingFinished = !m_bMiniGameRefueling;
+        break;
+    }
+    case 0x1C:
+        ClearBusyFlag();
+        GetNextOrders();
+        break;
+    // nothing to do in the other states
+    case 1:
+    case 3:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 0xA:
+    case 0xB:
+    case 0xC:
+    case 0xD:
+    case 0xE:
+    case 0xF:
+    case 0x10:
+    case 0x11:
+    case 0x12:
+    case 0x13:
+    case 0x14:
+    case 0x15:
+    case 0x16:
+    case 0x17:
+    case 0x18:
+    case 0x19:
+        break;
+    }
 }
 
 bool AUnitHelicopterCommon::Imp_IsOrderAllowed_FlyControlOrder() const

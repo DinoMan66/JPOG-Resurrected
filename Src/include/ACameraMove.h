@@ -71,7 +71,10 @@ public:
     void GetFacing(Toshi::TVector3& direction) const;
 
 public:
-    void SetFacing(Toshi::TQuaternion const&);
+    __declspec(dllexport) void SetFacing(const Toshi::TQuaternion& facing)
+    {
+        m_oFacing = facing;
+    }
     void SetFacing(const Toshi::TVector3& direction);
 
 public:
@@ -81,7 +84,10 @@ public:
     }
 
 public:
-    void SetPosition(Toshi::TVector3 const&);
+    __declspec(dllexport) void SetPosition(const Toshi::TVector3& position)
+    {
+        m_oPosition = position;
+    }
 };
 
 class Transition : public Toshi::TObject

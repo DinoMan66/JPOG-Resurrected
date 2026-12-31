@@ -52,6 +52,8 @@
 #include "AUnitSelection.h"
 #include "ADefaultState.h"
 #include "AUnitInfoState.h"
+#include "AUnitVehicle.h"
+#include "AMiniGameState.h"
 #include "ASoundManager.h"
 #include "TSystem.h"
 #include "AHeadOfficeDialogState.h"
@@ -693,6 +695,88 @@ AParam AMission::UnlockMission(const AParams& params, AParams&)
     return AParam(true);
 }
 
+AParam AMission::FadeOutAndRespawnJeep(const AParams& params, AParams& result)
+{
+    if (AParkManager::GetParkManager()->IsPaused() == true || (m_uiFlags & 0x80))
+    {
+        return AParam(false);
+    }
+    if (m_uiFlags & 0x100)
+    {
+        ResetDeadJeeps(params, result);
+        m_uiFlags &= ~0x100;
+        m_oDissolveListener.Disconnect();
+        return AParam(true);
+    }
+    m_uiFlags |= 0x80;
+    AUnitVehicle* jeep = static_cast<AUnitVehicle*>(FindUnit(Toshi::TSystem::GetCStringPool()->Get("jeep")));
+    m_pMiniGameUnit = jeep->m_oProxy;
+    jeep->SetState_UserControlled();
+    int list = -1;
+    bool fadeIn = true;
+    AMiniGameState* state = AParkManager::GetMiniGameController()->CreateMiniGame(jeep, AMiniGameController::MINIGAME_SAFARI, list, fadeIn);
+    ADissolveState* dissolve = new ADissolveState(state, 1.0f, 0.75f, 0.0f);
+    if (!ARootStateController::GetRootStateController()->GetCurrentGameState().IsExactly(ADefaultState::m_sClass))
+    {
+        ARootStateController::GetRootStateController()->ReturnToState(ADefaultState::m_sClass);
+    }
+    ARootStateController::GetRootStateController()->GetCurrentGameState().TransferControl(dissolve);
+    m_oDissolveListener.Connect(&dissolve->GetDissolveEventEmitter(), this, OnDissolveEnd, 0);
+    return AParam(false);
+}
+
+AMiniGameState* AMission::CreateMiniGame(eMiniGame miniGame, bool fadeIn)
+{
+    if (m_uiFlags & 1)
+    {
+        return 0;
+    }
+    m_oMiniGameListener.Disconnect();
+    Toshi::TCStringPool* pool = Toshi::TSystem::GetCStringPool();
+    AMiniGameState* state = 0;
+    switch (miniGame)
+    {
+    case 0:
+    case 2:
+    {
+        AUnit* ranger = FindUnit(pool->Get("rgrcopt"));
+        if (!ranger)
+        {
+            return 0;
+        }
+        m_pMiniGameUnit = ranger->m_oProxy;
+        ARootState& gameState = g_oApplication.GetRootTask()->GetRootStateController()->GetCurrentGameState();
+        if (gameState.IsA(AUnitInfoState::m_sClass))
+        {
+            gameState.RemoveSelf();
+        }
+        AMiniGameController* controller = AParkManager::GetMiniGameController();
+        int list = -1;
+        state = controller->CreateMiniGame(ranger, AMiniGameController::MINIGAME_RANGER_ATTACK, list, fadeIn);
+        break;
+    }
+    case 1:
+    {
+        AUnitVehicle* jeep = static_cast<AUnitVehicle*>(FindUnit(pool->Get("jeep")));
+        if (!jeep->IsOrderAllowed_Move())
+        {
+            return 0;
+        }
+        m_pMiniGameUnit = jeep->m_oProxy;
+        jeep->SetState_UserControlled();
+        AMiniGameController* controller = AParkManager::GetMiniGameController();
+        int list = -1;
+        state = controller->CreateMiniGame(jeep, AMiniGameController::MINIGAME_SAFARI, list, fadeIn);
+        if (m_bHasRadarDestTarget == true)
+        {
+            state->SetGenericDestinationTarget(m_pRadarTarget);
+        }
+        break;
+    }
+    }
+    return state;
+}
+
 AUnit* AMission::FindUnit(const Toshi::TPCString& type) const
 {
     AUnit* found = 0;
@@ -968,10 +1052,10 @@ AParam AMission::ShowMissionVictory(const AParams& params, AParams&)
         face = params.GetParam(0).GetString();
         if (params.NumParams() > 1)
         {
-            return AParam(DisplayFaceDialog(Toshi::TLString(), locale->Get(params.GetParam(1).GetString()), face, MISSIONDIALOG_RESULT));
+            return AParam(DisplayFaceDialog(Toshi::TLString(), locale->Get(params.GetParam(1).GetString()), face, MISSIONDIALOG_VICTORY));
         }
     }
-    return AParam(DisplayFaceDialog(Toshi::TLString(), controller->GetCurMissionVictoryMsg(), face, MISSIONDIALOG_RESULT));
+    return AParam(DisplayFaceDialog(Toshi::TLString(), controller->GetCurMissionVictoryMsg(), face, MISSIONDIALOG_VICTORY));
 }
 
 AParam AMission::ShowMissionFailure(const AParams& params, AParams&)
@@ -986,10 +1070,10 @@ AParam AMission::ShowMissionFailure(const AParams& params, AParams&)
         face = params.GetParam(0).GetString();
         if (params.NumParams() > 1)
         {
-            return AParam(DisplayFaceDialog(Toshi::TLString(), locale->Get(params.GetParam(1).GetString()), face, MISSIONDIALOG_RESULT));
+            return AParam(DisplayFaceDialog(Toshi::TLString(), locale->Get(params.GetParam(1).GetString()), face, MISSIONDIALOG_FAILURE));
         }
     }
-    return AParam(DisplayFaceDialog(Toshi::TLString(), controller->GetCurMissionFailureMsg(), face, MISSIONDIALOG_RESULT));
+    return AParam(DisplayFaceDialog(Toshi::TLString(), controller->GetCurMissionFailureMsg(), face, MISSIONDIALOG_FAILURE));
 }
 
 AParam AMission::SetMessageLocale(const AParams& params, AParams&)
@@ -1927,7 +2011,7 @@ AMission::AMission(bool resumed)
       m_bHintShown(false),
       m_unkA5(true),
       m_unkA6(true),
-      m_aDriveNames(10)
+      m_oDriveNames(10)
 {
 }
 

@@ -16,6 +16,7 @@
 
 class PPropertyBlock;
 class PPropertyReader;
+class PPropertyReaderParseError;
 class PPropertyWriter;
 
 namespace Toshi {
@@ -32,6 +33,8 @@ class TGUIWidgetInfo;
 class TGUILayoutInfo;
 class TGUIComponentInfo;
 class TGUITextureSection;
+class TSumOfMinterms;
+template <class T> class TNodeWrapper;
 
 class TGUI_API TGUIInterface : public TObject, public TRefCountBase
 {
@@ -43,6 +46,16 @@ private:
 
 public:
     struct TopLevelInfo;
+
+    void AddTopLevelInstance(TGUIWidget* widget, TSumOfMinterms& states);
+    void DeleteAllTopLevelInstances();
+    void DeleteAllScreenInstances();
+    void AddSku(const TPCString& name);
+    void DeleteSku(const TPCString& name);
+    TNodeList<TopLevelInfo>* FindStyleReferences(TGUIStyle* style);
+    TNodeList<TNodeWrapper<TGUIStyle> >* FindFontReferences(TGUIFont* font);
+    TNodeList<TNodeWrapper<TObject> >* FindTextureSectionReferences(TGUITextureSection* section);
+    void DeleteTopLevelInstance(TGUIWidget* widget, const TSumOfMinterms& states);
 
     void Error(const TCString& message);
     void Error(const TCString& first, const TCString& second);
@@ -66,9 +79,11 @@ public:
     virtual TClass& GetClass() const;
 
     TKernelInterface* GetKernelInterface() const;
-    void SetKernelInterface(TKernelInterface* kernel);
+    // In-class inline: AGUISystem's constructor writes the member in place
+    void SetKernelInterface(TKernelInterface* kernel) { m_pKernelInterface = kernel; }
     TGUIScreen* GetDefaultScreen() const;
     TGUIActionMap* GetActionMap() { return &m_oActionMap; }     // inline: TGUIScreen::NotifyInputEvent has it expanded
+    TEmitter<TGUIInterface, RuntimeError>& GetErrorEmitter() { return m_oErrorEmitter; }   // name: guess; inline: AGUISystem's constructor connects to it in place
     void SetDefaultScreen(TGUIScreen* screen);
 
     TGUITextureFactory* GetTextureFactory() const;
@@ -100,7 +115,9 @@ public:
     void DeleteStyleInstance(TGUIStyle* style);
     void DeleteTextureSection(TGUITextureSection* section);
     void AddDefinitionBlock(TManagedPtr<PPropertyBlock> block);
+    void Create();
     bool LoadDefinitionFile(const TCString& fileName);
+    bool LoadDefinitionFile(const TCString& fileName, const TArray<TPCString>& defines);
     bool SaveDefinitionFile(const TCString& fileName);
     TGUIStyle* NewStyleInstance(const TGUIWidgetInfo* info, const TPCString& name, const TClass* type);
     void AddScreenInstance(TGUIScreen* screen);
@@ -118,6 +135,9 @@ public:
     static const TNodeList<TGUIComponentInfo>& GetComponentClassList();
     static const TNodeList<TGUILayoutInfo>& GetLayoutClassList();
     static const TNodeList<TGUIWidgetInfo>& GetWidgetClassList();
+
+protected:
+    static bool __stdcall OnReaderError(TGUIInterface* gui, PPropertyReader* reader, PPropertyReaderParseError* error);
 
 private:
     static TNodeList<TGUIComponentInfo> ms_oComponentClasses;
@@ -139,7 +159,7 @@ private:
     TArray<TPCString> m_oSkus;                          // +0x70
     TGUIScreen* m_pDefaultScreen;                       // +0x80
     TGUIActionMap m_oActionMap;                         // +0x84
-    unsigned char m_unk118[0x14];                       // +0x118
+    TListener<TGUIInterface, PPropertyReader, PPropertyReaderParseError> m_oReaderErrorListener;    // +0x118 name: guess
     TEmitter<TGUIInterface, RuntimeError> m_oErrorEmitter;      // +0x12C name: caller (Error)
 };
 

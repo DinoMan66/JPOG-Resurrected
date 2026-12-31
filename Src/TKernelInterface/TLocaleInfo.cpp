@@ -38,11 +38,6 @@ TPCString TLocaleInfo::GetName() const
     return m_oName;
 }
 
-TPCString TLocaleInfo::GetFileName() const
-{
-    return m_oFileName;
-}
-
 int TLocaleInfo::GetIndex() const
 {
     return m_iIndex;

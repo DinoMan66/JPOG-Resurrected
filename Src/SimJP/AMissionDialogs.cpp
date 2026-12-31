@@ -30,6 +30,7 @@
 #include "ACameraManager.h"
 #include "ACamera.h"
 #include "ALocale.h"
+#include "AModalDialogState.h"
 #include "AOptions.h"
 #include "APhotoAnalyser.h"
 #include "AParkStatistics.h"
@@ -179,16 +180,16 @@ AParam AMission::ShowPhotoAlbumDialog(const AParams&, AParams&)
     }
     AParkManager::GetPhotoAlbum()->CacheAllPhotosTextures();
     AModalDialogState* dialogState = new AModalDialogState(&APhotoAlbumDialog::m_sClass);
-    if (AParkManager::GetPhotoAlbum()->IsPhotoAlbumDialogEnabled() == true)
+    if (AParkManager::GetPhotoAlbum()->IsPhotoAlbumDialogEnabled() != true)
     {
-        APhotoAlbumDialog* dialog = static_cast<APhotoAlbumDialog*>(dialogState->m_pDialog);
-        dialog->AttachPhotoAlbum(AParkManager::GetPhotoAlbum());
-        g_oApplication.GetRootTask()->GetRootStateController()->GetCurrentGameState().TransferControl(dialogState);
-        m_oGameDialogListener.Connect(&dialog->m_oDialogEmitter, this, OnCloseGameDialog, 0);
-        m_uiFlags |= 1;
-        return AParam(false);
+        return AParam(true);
     }
-    return AParam(true);
+    APhotoAlbumDialog* dialog = static_cast<APhotoAlbumDialog*>(dialogState->m_pDialog);
+    dialog->AttachPhotoAlbum(AParkManager::GetPhotoAlbum());
+    g_oApplication.GetRootTask()->GetRootStateController()->GetCurrentGameState().TransferControl(dialogState);
+    m_oGameDialogListener.Connect(&dialog->m_oDialogEmitter, this, OnCloseGameDialog, 0);
+    m_uiFlags |= 1;
+    return AParam(false);
 }
 
 // The heading, and a message made of two texts.
@@ -344,6 +345,75 @@ bool AMission::DisplayDialog(const Toshi::TLString& heading, Toshi::TLString mes
                                                        static_cast<AGUICommands::eSimJPCommandEnum>(3), static_cast<AGUICommands::eSimJPCommandEnum>(0),
                                                        static_cast<AGUICommands::eSimJPCommandEnum>(0), static_cast<AGUICommands::eSimJPCommandEnum>(0),
                                                        false, 60.0f);
+    m_oHelpInfoListener.Connect(&popup->m_oResponseEmitter, this, OnHelpInfo, 0);
+    g_oApplication.GetRootTask()->GetRootStateController()->GetCurrentGameState().TransferControl(popup);
+    popup->GetHUDState().SetHUD(static_cast<AGUIGameHUD::HUDComponents>(popup->GetHUDState().GetHUD() & ~0xC00));
+    m_uiFlags |= 1;
+    return false;
+}
+
+// The face dialog of a mission: an intro, a result or a message from one of the park's characters. Like
+// DisplayDialog, it returns true once the player has closed it.
+bool AMission::DisplayFaceDialog(const Toshi::TLString& heading, Toshi::TLString message, const Toshi::TCString& face, eMissionDialog type)
+{
+    if (AMissionController::GetInstance()->IsPaused())
+    {
+        return false;
+    }
+    ARootState& state = g_oApplication.GetRootTask()->GetRootStateController()->GetCurrentGameState();
+    if (state.IsA(AModalDialogState::m_sClass) || state.IsA(AUnitInfoState::m_sClass))
+    {
+        return false;
+    }
+    if (m_uiFlags & 1)
+    {
+        return false;
+    }
+    if (m_uiFlags & 2)
+    {
+        m_uiFlags &= ~2;
+        return true;
+    }
+    Toshi::TSystem::GetLocale();
+    AGUICommands::eSimJPCommandEnum command1 = static_cast<AGUICommands::eSimJPCommandEnum>(3);
+    AGUICommands::eSimJPCommandEnum command2 = static_cast<AGUICommands::eSimJPCommandEnum>(0);
+    // A failure offers two other buttons than the usual OK.
+    if (type == 4)
+    {
+        ASoundManager::GetInstance()->StopAllSounds();
+        PlayFailureVO();
+        command1 = static_cast<AGUICommands::eSimJPCommandEnum>(0x14);
+        command2 = static_cast<AGUICommands::eSimJPCommandEnum>(0x15);
+    }
+    else if (type == MISSIONDIALOG_VICTORY)
+    {
+        ASoundManager::GetInstance()->StopAllSounds();
+        PlayVictoryVO();
+    }
+    else if (type == MISSIONDIALOG_INTRO)
+    {
+        PlayIntroVO();
+    }
+    AMessagePopupState* popup = new AMessagePopupState(heading, message, false, &ATutorialPopup::m_sClass, command1, command2,
+                                                       static_cast<AGUICommands::eSimJPCommandEnum>(0), static_cast<AGUICommands::eSimJPCommandEnum>(0),
+                                                       false, 60.0f);
+    ATutorialPopup* tutorial = static_cast<ATutorialPopup*>(popup->GetDialog());
+    Toshi::TPCString firstIcon;
+    Toshi::TPCString secondIcon;
+    Toshi::TPCString thirdIcon;
+    tutorial->SetHelperIcons(firstIcon, secondIcon, thirdIcon);
+    if (type == MISSIONDIALOG_VICTORY)
+    {
+        tutorial->SetVictoryPanelEnabled(true, true);
+    }
+    else if (type == 4)
+    {
+        tutorial->SetVictoryPanelEnabled(true, false);
+    }
+    if (!face.IsEmpty())
+    {
+        tutorial->SetFace(face);
+    }
     m_oHelpInfoListener.Connect(&popup->m_oResponseEmitter, this, OnHelpInfo, 0);
     g_oApplication.GetRootTask()->GetRootStateController()->GetCurrentGameState().TransferControl(popup);
     popup->GetHUDState().SetHUD(static_cast<AGUIGameHUD::HUDComponents>(popup->GetHUDState().GetHUD() & ~0xC00));

@@ -10,6 +10,7 @@
 #include "AAnimationState.h"
 #include "AAnimatableObjectType.h"
 #include "AAnimatableObject.h"
+#include "TMath.h"
 #include "TNewDelete.h"
 
 namespace ACameraMove
@@ -43,4 +44,16 @@ void ACameraMove::AttachmentTransition::Set(AAnimatableObject* object, const ANa
     }
     m_iBone = locator->GetID();
     m_pObject = object;
+}
+
+// The transform of the bone in the space of the model, turned to look along the bone.
+void ACameraMove::AttachmentTransition::GetBoneTransform(float time, Toshi::TMatrix44& transform) const
+{
+    if (m_iSequence >= 0 && m_iBone >= 0)
+    {
+        transform = Toshi::TMatrix44::IDENTITY;
+        m_pObject->GetModelInstance()->GetSequence()->GetGFXFile()->GetModel()->GetSkeleton()->GetBoneTransform(m_iBone, m_iSequence, time,
+                                                                                                                transform);
+        transform.RotateY(Toshi::TMath::HALF_PI);
+    }
 }

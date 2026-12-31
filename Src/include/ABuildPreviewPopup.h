@@ -16,6 +16,7 @@ using Toshi::TObject;
 class ABuildPreviewPopup : public AGameDialog
 {
     TOSHI_DECLARE_CLASS(ABuildPreviewPopup)
+    friend class AGameMenuState;        // UpdateStatus reads the labels and the preview in place
 
 public:
     virtual ~ABuildPreviewPopup();
@@ -23,6 +24,8 @@ public:
 public:
     ABuildPreviewPopup();
     ABuildPreviewPopup(const char* name);
+
+private:
     void Initialise();
 
 public:
@@ -39,7 +42,7 @@ private:
     /* 0x70 */ Toshi::TGUIWidget* m_pCountLabel;
     /* 0x74 */ Toshi::TGUIWidget* m_pHelpLabel;
     /* 0x78 */ Toshi::TGUIWidget* m_pFootprint;
-    /* 0x7C */ unsigned char m_unk7C[0x4];
+    /* 0x7C */ Toshi::TGUIWidget* m_pPreview;            // name: string (Initialise)
     /* 0x80 */ class AGUIRenderModel* m_pPreviewRenderer;
 
 public:

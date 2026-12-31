@@ -7,18 +7,31 @@
 #include "TManagedPtr.h"
 #include "TPString.h"
 
-class ANamedAnimation;
+#include "AAnimatableObject.h"
 class AMoveAnimationSet;
+
+// The animations of the attachment and of its owner for one show or hide. names: strings (AVisitorAllTypes::LoadAttachmentDataSection)
+struct AAttachmentAnimation
+{
+    /* 0x00 */ ANamedAnimation m_oObjectAnim;
+    /* 0x0C */ ANamedAnimation m_oOwnerAnim;
+    /* 0x18 */ float m_fAttachTime;
+};
 
 // What an attachment type looks like and which animations it has
 class AAttachmentObjectTypeData
 {
 public:
+    AAttachmentObjectTypeData(int numStartData, int numEndData);   // not exported: sizes the two lists of animations
     const ANamedAnimation& GetAnimation(int index) const;       // name: guess
 
-    /* 0x00 */ unsigned char m_unk00[0x18];
-    /* 0x18 */ ANamedAnimation* m_pAnimations;                  // name: caller (AAttachmentObject::OnRenderChange)
-    /* 0x1C */ unsigned char m_unk1C[0x10];
+    /* 0x00 */ Toshi::TPCString m_oModel;                       // names: strings (AVisitorAllTypes::LoadAttachments)
+    /* 0x04 */ int m_iMaterial;
+    /* 0x08 */ float m_fShadowRadius;
+    /* 0x0C */ unsigned char m_unk0C[0xC];
+    /* 0x18 */ AAttachmentAnimation* m_pAnimations;             // name: caller (AAttachmentObject::OnRenderChange)
+    /* 0x1C */ unsigned char m_unk1C[0xC];
+    /* 0x28 */ AAttachmentAnimation* m_pHideAnimations;         // name: guess (LoadAttachmentDataSection reads it for the second set)
     /* 0x2C */ const AMoveAnimationSet* m_pMoveAnimationSet;    // name: caller (AAttachmentObject::Show)
 };
 

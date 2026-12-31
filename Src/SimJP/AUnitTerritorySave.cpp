@@ -1,6 +1,7 @@
-// AUnitTerritory: saving.
+// AUnitTerritory: saving and loading.
 #include "AUnitTerritory.h"
 #include "ASaveData.h"
+#include "TNewDelete.h"
 
 bool AUnitTerritory::Serialise(ASaveData& data)
 {
@@ -20,3 +21,4 @@ bool AUnitTerritory::Serialise(ASaveData& data)
     data.EndSubSection("Territory");
     return true;
 }
+

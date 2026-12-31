@@ -1,10 +1,11 @@
 // AWallUnitNode (SimJP.exe): one post of a fence or wall.
+// AWallManager.h comes before the guard: it includes this file itself, because the manager holds a node.
+#include "AWallManager.h"
 #ifndef AWALLUNITNODE_H
 #define AWALLUNITNODE_H
 #include "TObject.h"
 #include "TQList.h"
 #include "TVector.h"
-#include "AWallManager.h"
 
 class AUnitBuilding;
 
@@ -18,6 +19,11 @@ class __declspec(dllexport) AWallUnitNode : public Toshi::TQList<AWallUnitNode>:
 
 public:
     AWallUnitNode();
+    AWallUnitNode(const AWallUnitNode& other)
+        : Toshi::TQList<AWallUnitNode>::TNode(other), m_pUnit(other.m_pUnit), m_oPosition(other.m_oPosition), m_oFacing(other.m_oFacing),
+          m_eType(other.m_eType), m_eDir(other.m_eDir), m_pAddonUnit(other.m_pAddonUnit), m_uiFlags(other.m_uiFlags)
+    {
+    }
     void Init();
     AUnit* GetWallUnit();
     void SetPosition(const Toshi::TVector3& position);
@@ -78,6 +84,7 @@ public:
     {
         SetFlag(0x400, broken);
     }
+    void SetType(WALLTYPE type);
     WALLTYPE GetType()
     {
         return m_eType;

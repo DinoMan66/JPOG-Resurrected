@@ -29,11 +29,6 @@ void AParkInfo::ClearPerformanceData()
     m_pPerformanceData->Clear();
 }
 
-void AParkInfo::ToggleCheatNoFatalityCost()
-{
-    m_bCheatNoFatalityCost = !m_bCheatNoFatalityCost;
-}
-
 AHeadOfficePerformanceData* AParkInfo::GetHeadOfficePerformanceData()
 {
     return m_pPerformanceData;
@@ -74,19 +69,9 @@ float AParkInfo::GetAverageSec() const
     return m_fAverageSec;
 }
 
-int AParkInfo::GetVisitorPopulation()
-{
-    return m_uiVisitorPopulation;
-}
-
 int AParkInfo::GetHighest10Rating() const
 {
     return m_iHighest10Rating;
-}
-
-float AParkInfo::GetCurrentESAT() const
-{
-    return m_fCurrentESAT;
 }
 
 AUnitBuilding* AParkInfo::GetJPIBuilding()
@@ -153,62 +138,62 @@ int AParkInfo::GetNumWaitingTasksCleaner()
 
 float AParkInfo::GetVisitorEnvironmentalDExp()
 {
-    return m_fVisitorEnvironmentalDExp;
+    return m_afVisitorDExp[VISITORTYPE_ENVIRONMENTAL];
 }
 
 float AParkInfo::GetVisitorNonViolentDExp()
 {
-    return m_fVisitorNonViolentDExp;
+    return m_afVisitorDExp[VISITORTYPE_NONVIOLENT];
 }
 
 float AParkInfo::GetVisitorViolentDExp()
 {
-    return m_fVisitorViolentDExp;
+    return m_afVisitorDExp[VISITORTYPE_VIOLENT];
 }
 
 float AParkInfo::GetVisitorNeutralDExp()
 {
-    return m_fVisitorNeutralDExp;
+    return m_afVisitorDExp[VISITORTYPE_NEUTRAL];
 }
 
 float AParkInfo::GetVisitorEnvironmentalSec()
 {
-    return m_fVisitorEnvironmentalSec;
+    return m_afVisitorSec[VISITORTYPE_ENVIRONMENTAL];
 }
 
 float AParkInfo::GetVisitorNonViolentSec()
 {
-    return m_fVisitorNonViolentSec;
+    return m_afVisitorSec[VISITORTYPE_NONVIOLENT];
 }
 
 float AParkInfo::GetVisitorViolentSec()
 {
-    return m_fVisitorViolentSec;
+    return m_afVisitorSec[VISITORTYPE_VIOLENT];
 }
 
 float AParkInfo::GetVisitorNeutralSec()
 {
-    return m_fVisitorNeutralSec;
+    return m_afVisitorSec[VISITORTYPE_NEUTRAL];
 }
 
 float AParkInfo::GetVisitorEnvironmentalSat()
 {
-    return m_fVisitorEnvironmentalSat;
+    return m_afVisitorSat[VISITORTYPE_ENVIRONMENTAL];
 }
 
 float AParkInfo::GetVisitorNonViolentSat()
 {
-    return m_fVisitorNonViolentSat;
+    return m_afVisitorSat[VISITORTYPE_NONVIOLENT];
 }
 
 float AParkInfo::GetVisitorViolentSat()
 {
-    return m_fVisitorViolentSat;
+    return m_afVisitorSat[VISITORTYPE_VIOLENT];
 }
 
 float AParkInfo::GetVisitorNeutralSat()
 {
-    return m_fVisitorNeutralSat;
+    return m_afVisitorSat[VISITORTYPE_NEUTRAL];
 }
 
 int AParkInfo::GetVisitorEnvironmentalPopulation()
@@ -362,12 +347,6 @@ AUnit* AParkInfo::HumanFatalityEvent::GetUnit()
 int AParkInfo::ParkRatingChangeEvent::GetOld10Rating()
 {
     return m_iOld10Rating;
-}
-
-AParkInfo::ParkRatingChangeEvent::ParkRatingChangeEvent(int new10Rating, int old10Rating)
-{
-    m_iNew10Rating = new10Rating;
-    m_iOld10Rating = old10Rating;
 }
 
 void AParkInfo::CanModifyParkStatus(bool& visible, bool& enabled)

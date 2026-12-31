@@ -17,7 +17,11 @@ class TKernelInterface;
 class TCString;
 }
 class ASimJPHeightFieldGeneration;
-struct ATerrainFootprintObstructionData;
+// the cells of a building's footprint that something stands on
+struct ATerrainFootprintObstructionData
+{
+    /* 0x00 */ bool m_aabObstructed[16][16];            // name and row length: caller (ASimJPTerrain::PlaceBuildingRegion)
+};
 
 class SIMJPTERRAIN_API ASimJPTerrain : public Toshi::TTerrainInterface
 {
@@ -84,6 +88,8 @@ public:
     void GenerateIslaNublar();
     float GetTerrainScore(unsigned int x0, unsigned int z0, unsigned int x1, unsigned int z1) const;
     float GetTerrainScore() const;
+    float CalcTerrainIntersectDist(const Toshi::TVector3& origin, const Toshi::TVector3& direction, float maxDistance) const;
+    bool IsLineObstructed(unsigned int x0, unsigned int z0, unsigned int x1, unsigned int z1, float* pSpeed, bool bSkipFirst, bool bSkipLast) const;
     bool IsCoast(unsigned int x, unsigned int z) const;
     void RefreshGrassFlags(unsigned int x0, unsigned int z0, unsigned int x1, unsigned int z1);
     unsigned int GetFlags(unsigned int x, unsigned int z) const;
@@ -92,6 +98,13 @@ public:
     unsigned int GetUIFlags(unsigned int x, unsigned int z) const;
     void SetUIFlags(unsigned int x, unsigned int z, unsigned int flags);
     bool IsObstructedBuilding(unsigned int x, unsigned int z) const;
+    bool IsSafeToPlaceStructure(unsigned int x0, unsigned int z0, unsigned int x1, unsigned int z1) const;
+    bool IsSafeToLevelCircleRegionUI(unsigned int x, unsigned int z, const Toshi::TVector2& centre, float radiusX,
+                                     float radiusZ, float height, float slope) const;
+    bool IsSafeToLevelSquareRegionUI(unsigned int x, unsigned int z, const Toshi::TVector2& centre, unsigned int sizeX,
+                                     unsigned int sizeZ, float height, float slope) const;
+    bool IsSafeToLevelSquareRegion(const Toshi::TVector2& centre, unsigned int sizeX, unsigned int sizeZ, float height,
+                                   float slope) const;
     bool IsBuildingInRegion(unsigned int x0, unsigned int z0, unsigned int x1, unsigned int z1) const;
     bool IsTree(unsigned int x, unsigned int z) const;
     bool IsObstructedInRegion(unsigned int x0, unsigned int z0, unsigned int x1, unsigned int z1) const;
@@ -138,6 +151,11 @@ public:
     static bool __stdcall IsBuildingFlag(unsigned int flags)
     {
         return flags == s_uiBuilding || flags == s_uiFreeBuilding || flags >= s_uiFreeBuildingHighRectBL;
+    }
+    // name: guess (IsBuildingInRegion has it inlined after a test for s_uiBuilding)
+    static bool __stdcall IsFreeBuildingOrFenceFlag(unsigned int flags)
+    {
+        return flags == s_uiFreeBuilding || flags == s_uiFence || flags >= s_uiFreeBuildingHighRectBL;
     }
     static unsigned int __stdcall GetBRUIFromFlags(unsigned int flags) { return (flags >> s_uiBRUIShift) & s_uiUIMask; }
     static unsigned int __stdcall GetBLUIFromFlags(unsigned int flags) { return (flags >> s_uiBLUIShift) & s_uiUIMask; }

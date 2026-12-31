@@ -12,6 +12,11 @@
 #include "AWallUnitNode.h"
 #include "AWallManager.h"
 #include "TNewDelete.h"
+#include "ABlockPath.h"
+#include "AParkManager.h"
+#include "ASimJPTerrain.h"
+#include "TCString.h"
+#include "TFile.h"
 
 extern AApplication g_oTheApp;
 
@@ -81,6 +86,135 @@ void AWallManager::SetSelectedWall(AWallUnitNode* wall, int index)
         if (instance)
         {
             instance->GetTransformObject()->SetParent(g_oTheApp.GetRootTask()->GetGameController()->GetSceneGraphGroup(4));
+        }
+    }
+}
+
+// Reads the fences that the terrain has marked. A byte holds the size of the wall (from 1 on), and the index of the
+// post's direction with the kind of the junction; 0 is a square without a post. The fences between the posts follow from the
+// posts' exits.
+void AWallManager::ReadSaveData(Toshi::TFile* file)
+{
+    ASimJPTerrain* terrain = AParkManager::GetTerrain();
+    unsigned int sizeX = terrain->GetHeightField()->GetFieldSizeX();
+    unsigned int sizeZ = terrain->GetHeightField()->GetFieldSizeZ();
+    for (int z = 4; z < static_cast<int>(sizeZ); z += ASimJPTerrain::s_uiTerrainUIBlockSize)
+    {
+        for (int x = 4; x < static_cast<int>(sizeX); x += ASimJPTerrain::s_uiTerrainUIBlockSize)
+        {
+            unsigned int flags = terrain->GetUIFlags(x, z);
+            SetRenderBufDirty(x, z);
+            if (flags == ASimJPTerrain::s_uiFence)
+            {
+                unsigned char data;
+                file->Read(&data, 1);
+                if (data)
+                {
+                    Toshi::TVector2 position(static_cast<float>(x), static_cast<float>(z));
+                    m_eCurWallSize = static_cast<WALLSIZE>((data & 3) - 1);
+                    int junction = data >> 2;
+                    eWallDirEnum direction = static_cast<eWallDirEnum>(junction & 7);
+                    unsigned char exits;
+                    if (junction < 8)
+                    {
+                        exits = RotateExitsFromTop(0x01, static_cast<eWallDirEnum>(junction));
+                    }
+                    else if (junction < 16)
+                    {
+                        exits = RotateExitsFromTop(0x11, static_cast<eWallDirEnum>(junction - 8));
+                    }
+                    else if (junction < 24)
+                    {
+                        exits = RotateExitsFromTop(0x41, static_cast<eWallDirEnum>(junction - 16));
+                    }
+                    else if (junction < 32)
+                    {
+                        exits = RotateExitsFromTop(0x21, static_cast<eWallDirEnum>(junction - 24));
+                    }
+                    else if (junction < 40)
+                    {
+                        exits = RotateExitsFromTop(0x45, static_cast<eWallDirEnum>(junction - 32));
+                    }
+                    else
+                    {
+                        exits = RotateExitsFromTop(0x55, static_cast<eWallDirEnum>(junction - 40));
+                    }
+                    if (exits)
+                    {
+                        CreatePostUnit(position, direction, direction, exits);
+                    }
+                    else
+                    {
+                        terrain->SetUIFlags(x, z, 0);
+                    }
+                }
+            }
+        }
+    }
+
+    Toshi::TVector3 direction;
+    direction.y = 0.0f;
+    Toshi::TCString name;
+    Toshi::TCString diagonal("sct45");
+    Toshi::TCString straight("sct90");
+    int type = 0;
+    for (unsigned int i = 0; i < static_cast<unsigned int>(m_iPostListTotalLength); i++)
+    {
+        for (Toshi::TQList<AWallUnitNode>::Iterator it = m_pPostList[i].Begin(); it != m_pPostList[i].End();)
+        {
+            AWallUnitNode* node = it;
+            ++it;
+            // The third character of the name is the wall size, from '1' on
+            unsigned int size = static_cast<unsigned char>(sm_aszWallNames[node->m_eType].GetString(0)[2] - '1');
+            switch (size)
+            {
+            case 0:
+                type = 0;
+                break;
+            case 1:
+                type = 4;
+                break;
+            case 2:
+                type = 8;
+                break;
+            }
+            if (node->m_uiFlags & 1)
+            {
+                name = m_asWallSections[size] + straight;
+                direction.x = ABlockPath::m_avDir[0].x;
+                direction.z = ABlockPath::m_avDir[0].y;
+                Toshi::TVector3 position = node->m_oPosition;
+                position.Add(direction * 4.0f);
+                AWallUnitNode* fence = AddWall(static_cast<WALLTYPE>(type), position, direction);
+                fence->SetExits(0x11);
+                fence->m_eDir = static_cast<eWallDirEnum>(0);
+                SetFenceHeight(fence);
+                AWallUnitNode* firstPost = 0;
+                AWallUnitNode* secondPost = 0;
+                GetJoiningPosts(fence, firstPost, secondPost);
+            }
+            if (node->m_uiFlags & 4)
+            {
+                name = m_asWallSections[size] + straight;
+                direction.x = ABlockPath::m_avDir[2].x;
+                direction.z = ABlockPath::m_avDir[2].y;
+                Toshi::TVector3 position = node->m_oPosition;
+                position.Add(direction * 4.0f);
+                AWallUnitNode* fence = AddWall(static_cast<WALLTYPE>(type), position, direction);
+                fence->SetExits(0x44);
+                fence->m_eDir = static_cast<eWallDirEnum>(2);
+                SetFenceHeight(fence);
+                AWallUnitNode* firstPost = 0;
+                AWallUnitNode* secondPost = 0;
+                GetJoiningPosts(fence, firstPost, secondPost);
+            }
+        }
+    }
+    for (unsigned int j = 0; j < static_cast<unsigned int>(m_iPostListTotalLength); j++)
+    {
+        for (Toshi::TQList<AWallUnitNode>::Iterator it = m_pPostList[j].Begin(); it != m_pPostList[j].End(); ++it)
+        {
+            SetPostHeight(it);
         }
     }
 }

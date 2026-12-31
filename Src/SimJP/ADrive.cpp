@@ -4,11 +4,6 @@
 
 TOSHI_DEFINE_CLASS_FUNCTIONS(ADrive)
 
-void ADrive::SetLastDriveValue(float value)
-{
-    m_fLastDriveValue = value;
-}
-
 float ADrive::GetA()
 {
     return m_fA;
@@ -20,16 +15,6 @@ float ADrive::GetN()
 }
 
 unsigned int ADrive::GetDriveTypeA()
-{
-    return m_uiDriveType;
-}
-
-float ADrive::GetLastDriveValue()
-{
-    return m_fLastDriveValue;
-}
-
-unsigned int ADrive::GetDriveType()
 {
     return m_uiDriveType;
 }

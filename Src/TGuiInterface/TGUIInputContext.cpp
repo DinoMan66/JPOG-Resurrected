@@ -44,4 +44,9 @@ TClass& TGUIInputContext::GetClass() const
     return m_sClass;
 }
 
+// Does nothing here; the game's own input context reacts to the actions
+void TGUIInputContext::FireWidgetAction(TGUIWidget* widget, TGUIWidgetAction* action)
+{
+}
+
 } // namespace Toshi

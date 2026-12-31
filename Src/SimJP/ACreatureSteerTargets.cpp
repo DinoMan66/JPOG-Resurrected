@@ -58,7 +58,9 @@ bool ACreatureSteer::GetTargetCoordinates(unsigned short& x, unsigned short& z)
 
 void ACreatureSteer::PredictFuturePosition(float time, Toshi::TVector3& position)
 {
-    Toshi::TVector2::AddXZ(position, m_oPosition, m_oFacing * (time * m_fSpeed));
+    Toshi::TVector2 offset;
+    offset = m_oFacing * (time * m_fSpeed);
+    Toshi::TVector2::AddXZ(position, m_oPosition, offset);
 }
 
 void ACreatureSteer::GetVelocity(Toshi::TVector3& velocity)
@@ -130,13 +132,13 @@ bool ACreatureSteer::Imp_SetPosition(const Toshi::TVector3& position)
 bool ACreatureSteer::SetSeekPoint(const Toshi::TVector3& position, const Toshi::TVector3* facing)
 {
     Toshi::TVector2 point(position.x, position.z);
-    if ((m_uiSteerFlags & 0x4000) == 0 && !ASteerManager::GetSteerManager()->IsPassable(point, m_uiLevel))
+    if ((m_uiSteerFlags & 0x4000) != 0 || ASteerManager::GetSteerManager()->IsPassable(point, m_uiLevel))
     {
-        return false;
+        m_oTargetPosition = position;
+        m_uiSteerFlags &= ~4;
+        return true;
     }
-    m_oTargetPosition = position;
-    m_uiSteerFlags &= ~4;
-    return true;
+    return false;
 }
 
 bool ACreatureSteer::Imp_Command_SetTargetUnit(AUnit& unit, bool avoid, bool follow, bool run)

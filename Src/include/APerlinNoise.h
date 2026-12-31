@@ -22,7 +22,20 @@ public:
         unsigned char m_aucTexture[17 * 17];
     };
 
+    // one row of the stepping table that InitializeTexture fills (two directions, two entries each; meaning not known)
+    struct APerlinIncrement
+    {
+        /* 0x00 */ int m_iUnk00;
+        /* 0x04 */ int m_iUnk04;
+        /* 0x08 */ int m_iUnk08;
+    };
+
     APerlinNoise(unsigned int seed = 0);
+    APerlinNoise(const APerlinNoise& other)
+        : m_oRandom(other.m_oRandom), m_pfExponents(other.m_pfExponents), m_fScaleX(other.m_fScaleX), m_fScaleZ(other.m_fScaleZ),
+          m_fOffsetX(other.m_fOffsetX), m_fOffsetZ(other.m_fOffsetZ), m_fLacunarity(other.m_fLacunarity), m_iOctaves(other.m_iOctaves)
+    {
+    }
     ~APerlinNoise();
 
     void init(unsigned int seed);
@@ -48,6 +61,7 @@ private:
     static float g2[B + B + 2][2];
     static float g1[B + B + 2];
     static APerlinSection m_aPerlinTexture[16][16];
+    static APerlinIncrement m_aInc[2][2];
 
     /* 0x00 */ Toshi::TRandom m_oRandom;
     /* 0x94 */ float* m_pfExponents;      // weight of each octave, frequency^-H (F. K. Musgrave's exponent_array)

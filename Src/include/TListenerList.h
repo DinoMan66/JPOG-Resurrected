@@ -28,7 +28,10 @@ public:
     };
 
     TListenerList(Owner* owner, Callback callback) : m_pOwner(owner), m_pfnCallback(callback) {}
-    ~TListenerList()
+    ~TListenerList() { Disconnect(); }
+
+    // name: guess (ADinopediaSpeciesListDialog::OnDeactivate has it inlined)
+    void Disconnect()
     {
         while (!m_oNodes.IsEmpty())
         {

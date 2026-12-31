@@ -76,12 +76,13 @@ public:
 
     enum Result { };
     Result SaveOptions();
-    Result SaveOptions(int unk1, int unk2, const Toshi::TCString& directory, const Toshi::TCString& name);
 
     /* 0x04 */ Toshi::TEmitter<AOptions, AOptionLoadEvent> m_oOptionLoadEmitter;
     /* 0x10 */ Toshi::TEmitter<AOptions, AOptionChangeEvent> m_oOptionChangeEmitter;
 
 private:
+    friend class AInputMap;         // DeserialiseOptions goes through the current group
+
     /* 0x1C */ int m_iAutoSaveState;
     /* 0x20 */ PProperties* m_pProperties;             // all the options; name: caller (the constructor)
     /* 0x24 */ PProperties* m_pCurrentProperties;
@@ -104,6 +105,7 @@ public:
 
 protected:
     Result LoadOptions(int, int, Toshi::TCString const &, Toshi::TCString const &);
+    Result SaveOptions(int unk1, int unk2, const Toshi::TCString& directory, const Toshi::TCString& name);
 
 public:
     void CloseGroup();

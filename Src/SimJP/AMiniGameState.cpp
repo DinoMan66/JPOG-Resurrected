@@ -285,6 +285,21 @@ AShootingUnitComponent::Weapon AMiniGameState::GetWeapon() const
 }
 
 
+// The trait of the unit with this index is the radius of its collision sphere; -1 without a unit
+float __stdcall AMiniGameState::GetUnitCollisionRadius(AUnit* unit)
+{
+    enum
+    {
+        TRAIT_COLLISION_RADIUS = 17         // name: from this function
+    };
+
+    if (unit == 0)
+    {
+        return -1.0f;
+    }
+    return unit->GetTrait(TRAIT_COLLISION_RADIUS);
+}
+
 bool __stdcall AMiniGameState::GetScreenBBox(const Toshi::TManagedPtr<AUnitProxy>& unit, Toshi::TGUIRectangle& rect)
 {
     AUnit* pUnit = unit == 0 ? 0 : unit->m_pUnit;
@@ -424,7 +439,7 @@ AMiniGameState::Target* AMiniGameState::GetCurrentTarget()
     {
         return 0;
     }
-    AUnit* unit = m_pCurrentTarget->m_oUnit.Get() == 0 ? 0 : m_pCurrentTarget->m_oUnit.Get()->m_pUnit;
+    AUnit* unit = AUnit::GetUnitFromProxy(m_pCurrentTarget->m_oProxy);
     if (unit != 0 && !IsValidTarget(unit))
     {
         return 0;
@@ -443,7 +458,7 @@ void AMiniGameState::LoadNextRound()
         }
         m_aiBulletsLeftInMag[m_eWeapon]--;
         m_abBulletLoaded[m_eWeapon] = true;
-        SetWaitToShoot(AShootingUnitComponent::GetWeaponConstant(m_eWeapon, g_d084f8));
+        SetWaitToShoot(AShootingUnitComponent::GetWeaponConstant(m_eWeapon, AShootingUnitComponent::s_caTimeToLoadRound));
         g_oTheApp.GetRootTask()->GetSoundSystem()->PlaySound(AShootingUnitComponent::GetLoadRoundSound(m_eWeapon), 0, 1.0f);
     }
 }

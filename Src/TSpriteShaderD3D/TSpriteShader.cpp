@@ -10,14 +10,14 @@ TSpriteMesh::TSpriteMesh()
     m_unk3E = 0;
     m_pVertexPool = 0;
     m_pIndexPool = 0;
-    m_unk48[0] = 1.0f;
-    m_unk48[1] = 1.0f;
-    m_unk48[2] = 1.0f;
-    m_unk48[3] = 1.0f;
-    m_unk58[0] = 0;
-    m_unk58[1] = 0;
-    m_unk58[2] = 0;
-    m_unk58[3] = 0;
+    m_unk48 = 1.0f;
+    m_unk4C = 1.0f;
+    m_unk50 = 1.0f;
+    m_unk54 = 1.0f;
+    m_unk58 = 0;
+    m_unk5C = 0;
+    m_unk60 = 0;
+    m_unk64 = 0;
 }
 
 TSpriteMesh::~TSpriteMesh()
@@ -28,7 +28,7 @@ TSpriteMaterial::TSpriteMaterial()
 {
     m_unk44 = 0;
     m_unk48 = 0;
-    m_pTexture = 0;
+    m_apTextures[0] = 0;
 }
 
 TSpriteMaterial::~TSpriteMaterial()
@@ -55,6 +55,26 @@ void TSpriteShader::SetColour(const TGUIColour& colour)
 void TSpriteShader::SetFont(TGUIFont* font)
 {
     m_pFont = font;
+}
+
+void TSpriteMesh::f10001f20(TVertexPoolResourceInterface* pool)
+{
+    m_pVertexPool = pool;
+}
+
+void TSpriteMesh::f10001f10(TIndexPoolResourceInterface* pool)
+{
+    m_pIndexPool = pool;
+}
+
+TIndexPoolResourceInterface* TSpriteMesh::f10001f30()
+{
+    return m_pIndexPool;
+}
+
+TVertexPoolResourceInterface* TSpriteMesh::f10001f40()
+{
+    return m_pVertexPool;
 }
 
 } // namespace Toshi

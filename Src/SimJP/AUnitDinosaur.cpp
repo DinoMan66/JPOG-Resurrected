@@ -210,7 +210,7 @@ void AUnitDinosaur::GetAge(PPropertyValue& value)
 
 void AUnitDinosaur::GetSpeciesRating(PPropertyValue& value)
 {
-    value = static_cast<int>(g_pDinoAllTypes->m_aDinoInfo[m_iDinoIndex].m_uiRating);
+    value = static_cast<int>(AParkManager::GetDNAManager()->GetDinoList()->GetDinoInfo(m_iDinoIndex)->m_uiRating);
 }
 
 void AUnitDinosaur::GetSpeciesName(PPropertyValue& value)
@@ -482,12 +482,8 @@ void AUnitDinosaur::GetLifespan(PPropertyValue& value)
 // Dinosaur classes 2 and 3 eat meat
 bool AUnitDinosaur::IsCarnivore() const
 {
-    unsigned int dinoClass = g_pDinoAllTypes->m_aDinoInfo[m_iDinoIndex].m_uiDinoClass;
-    bool carnivore = false;
-    if (dinoClass == 3 || dinoClass == 2)
-    {
-        carnivore = true;
-    }
+    unsigned int dinoClass = AParkManager::GetDNAManager()->GetDinoList()->GetDinoInfo(m_iDinoIndex)->m_uiDinoClass;
+    bool carnivore = dinoClass == 3 || dinoClass == 2 ? true : false;
     return carnivore == true;
 }
 

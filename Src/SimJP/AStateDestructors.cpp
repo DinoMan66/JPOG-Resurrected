@@ -79,6 +79,5 @@ ASafariLayingState::~ASafariLayingState()
     }
     DestroyDecals();
     m_oFreeDecals.DeleteAll();
-    m_oCosts.DeleteAll();
 }
 

@@ -13,6 +13,39 @@
 
 extern AApplication g_oTheApp;
 
+AGatePlacementState::AGatePlacementState(AWallManager::WALLADDON_TYPE type)
+    : m_eAddonType(type),
+      m_oUnk70(Toshi::TVector3::VEC_POSX),
+      m_pSelectedWall(0),
+      m_bFlipped(false),
+      m_unkBD(false),
+      m_ppRoadDecals(0)
+{
+    m_iSquareX = -1;
+    m_iSquareZ = -1;
+    switch (m_eAddonType)
+    {
+    case 3:
+        m_uiNumDecals = 1;
+        break;
+    default:
+        m_uiNumDecals = 2;
+        break;
+    }
+    m_ppDecals = new Toshi::TTerrainDecal*[m_uiNumDecals];
+    m_pRoadPoints = new Toshi::TVector2[m_uiNumDecals];
+    for (unsigned int i = 0; i < m_uiNumDecals; i++)
+    {
+        m_ppDecals[i] = 0;
+    }
+    m_uiNumRoadDecals = 40;
+    m_ppRoadDecals = new Toshi::TTerrainDecal*[m_uiNumRoadDecals];
+    for (unsigned int j = 0; j < m_uiNumRoadDecals; j++)
+    {
+        m_ppRoadDecals[j] = 0;
+    }
+}
+
 AGatePlacementState::~AGatePlacementState()
 {
     ASimJPTerrain* terrain = AParkManager::GetTerrain();
@@ -27,9 +60,9 @@ AGatePlacementState::~AGatePlacementState()
         m_ppRoadDecals[j] = 0;
     }
     delete[] m_ppDecals;
-    if (m_unk80)
+    if (m_pRoadPoints)
     {
-        delete[] m_unk80;
+        delete[] m_pRoadPoints;
     }
     delete[] m_ppRoadDecals;
 }

@@ -9,18 +9,18 @@ namespace Toshi {
 struct TGUIStateRule
 {
     TGUIStateRule()
-        : m_unk00(0)
-        , m_unk04(0)
+        : m_uiMask(0)
+        , m_uiValue(0)
     {
     }
 
     bool operator==(const TGUIStateRule& other) const
     {
-        return m_unk00 == other.m_unk00 && m_unk04 == other.m_unk04;
+        return m_uiMask == other.m_uiMask && m_uiValue == other.m_uiValue;
     }
 
-    /* 0x00 */ unsigned int m_unk00;
-    /* 0x04 */ unsigned int m_unk04;
+    /* 0x00 */ unsigned int m_uiMask;       // names: caller (TGUIStyle::DeserialiseStates): the state bits that count
+    /* 0x04 */ unsigned int m_uiValue;      // and what they have to be
 };
 
 } // namespace Toshi

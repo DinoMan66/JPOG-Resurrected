@@ -160,7 +160,7 @@ extern "C" double __cdecl fabs(double value);
 
 ASafariPoint* ASafariNetwork::GetRoadPoint(Toshi::TVector2 point, bool unk)
 {
-    for (Toshi::TNodeList<ASafariPoint>::Iterator it = m_oPoints.Begin(); it != m_oPoints.End(); ++it)
+    for (Toshi::TNodeList<ASafariPoint>::Iterator it = m_oPoints.Begin(); it != Toshi::TNodeList<ASafariPoint>::Iterator(m_oPoints.End()); ++it)
     {
         const Toshi::TVector2& position = it->GetPosition();
         if (static_cast<float>(fabs(position.x - point.x)) <= Toshi::TMath::FLOATEPSILON

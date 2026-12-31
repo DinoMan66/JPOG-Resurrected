@@ -2,9 +2,12 @@
 #ifndef AAMBIENTSOUNDMANAGER_H
 #define AAMBIENTSOUNDMANAGER_H
 #include "TObject.h"
+#include "TPString.h"
 
 using Toshi::TClass;
 using Toshi::TObject;
+
+class PProperties;
 
 class AAmbientSoundManager : public Toshi::TObject
 {
@@ -32,6 +35,7 @@ private:
     void TurnOffAllSounds();
 
 public:
+    bool Create();
     bool Destroy();
 
 private:
@@ -41,8 +45,16 @@ private:
     public:
         ASoundSetting();
         ~ASoundSetting();
+        void SetNumSounds(int count);                                                   // names: caller (LoadTerrainSubGroup)
+        void SetSound(int index, const Toshi::TPCString& name, float chance);
 
-        /* 0x00 */ int* m_piSounds;             // names: guess (the destructor frees it)
+        struct ASoundChance                                                             // name: caller
+        {
+            /* 0x00 */ int m_iSample;
+            /* 0x04 */ float m_fChance;
+        };
+
+        /* 0x00 */ ASoundChance* m_pSounds;     // name: guess (the destructor frees it)
         /* 0x04 */ int m_iNumSounds;
     };
 
@@ -50,6 +62,9 @@ private:
     {
         ASoundSetting m_aTerrainSettings[6];
     };
+
+    bool LoadTerrainSubGroup(ASoundSetting& setting, PProperties* properties);
+    bool LoadWeatherSubGroup(AWeatherSounds& sounds, PProperties* properties);
 
     /* 0x04 */ AWeatherSounds m_aWeatherSounds[5];
     // One entry per square of the sound grid
@@ -67,7 +82,13 @@ private:
     /* 0x11C */ float m_unk11C;
     /* 0x120 */ float m_unk120;
     /* 0x124 */ int m_iBlendState;
-    /* 0x128 */ unsigned char m_unk128[0x18];
+    // names: string (Create reads them under these names from the sound file)
+    /* 0x128 */ float m_fHighSoundHeight;
+    /* 0x12C */ float m_fOceanMinPercentWater;
+    /* 0x130 */ float m_fSwampMinPercentWater;
+    /* 0x134 */ float m_fSwampTreeMinPercentTree;
+    /* 0x138 */ float m_fLandTreeMinPercentTree;
+    /* 0x13C */ float m_fHighMinPercentHigh;
     // The sounds that have no position; names: caller (Init2DSounds)
     /* 0x140 */ int m_iLightRainSound;
     /* 0x144 */ int m_iHeavyRainSound;

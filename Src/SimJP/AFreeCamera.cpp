@@ -181,3 +181,16 @@ void AFreeCamera::InputPushForwards(float amount)
         SetFocalPoint(focalPoint, false);
     }
 }
+
+void AFreeCamera::InputPushBackwards(float amount)
+{
+    float forwards = -amount;
+    if (m_bLockHeight == true)
+    {
+        MoveForwardsHorizontal(scm_fMaxPushSpeed * forwards);
+    }
+    else
+    {
+        InputPushForwards(forwards);
+    }
+}

@@ -92,8 +92,9 @@ void ARangerControllerList::StaffAdded()
     AActualStaffControllerList::StaffAdded();
     if (!m_bLureDropEnabled)
     {
-        static Toshi::TPCString herbivoreLure = Toshi::TSystem::GetCStringPool()->Get("lurehrb");
-        static Toshi::TPCString carnivoreLure = Toshi::TSystem::GetCStringPool()->Get("lurecrn");
+        Toshi::TCStringPool* pool = Toshi::TSystem::GetCStringPool();
+        static Toshi::TPCString herbivoreLure = pool->Get("lurehrb");
+        static Toshi::TPCString carnivoreLure = pool->Get("lurecrn");
         m_bLureDropEnabled = true;
         AFeatureInfo* features = g_oTheApp.GetRootTask()->GetFeatureInfo();
         features->SetFeatureAvailable(herbivoreLure, true);
@@ -129,8 +130,9 @@ void ARangerControllerList::StaffRemoved()
     AActualStaffControllerList::StaffRemoved();
     if (m_iTotalNumStaff <= 0 && m_bLureDropEnabled)
     {
-        static Toshi::TPCString herbivoreLure = Toshi::TSystem::GetCStringPool()->Get("lurehrb");
-        static Toshi::TPCString carnivoreLure = Toshi::TSystem::GetCStringPool()->Get("lurecrn");
+        Toshi::TCStringPool* pool = Toshi::TSystem::GetCStringPool();
+        static Toshi::TPCString herbivoreLure = pool->Get("lurehrb");
+        static Toshi::TPCString carnivoreLure = pool->Get("lurecrn");
         m_bLureDropEnabled = false;
         AFeatureInfo* features = g_oTheApp.GetRootTask()->GetFeatureInfo();
         features->SetFeatureAvailable(herbivoreLure, false);

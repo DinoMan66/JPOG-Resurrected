@@ -31,13 +31,15 @@ protected:
     virtual float Need(const AActiveUnit& unit) = 0;
     virtual float Avail(const AActiveUnit& unit) = 0;
 public:
-    void SetLastDriveValue(float value);
+    __declspec(dllexport) void SetLastDriveValue(float value) { m_fLastDriveValue = value; }
     float GetA();
     float GetN();
     unsigned int GetDriveTypeA();
-    float GetLastDriveValue();
+    __declspec(dllexport) float GetLastDriveValue() { return m_fLastDriveValue; }
     __declspec(dllexport) ADriveValue GetDriveValue() { return m_oDriveValue; }
-    unsigned int GetDriveType();
+    __declspec(dllexport) unsigned int GetDriveType() { return m_uiDriveType; }
+
+    friend class ASelfPreservationDriveGroup;
 
 protected:
     /* 0x04 */ ADriveValue m_oDriveValue;

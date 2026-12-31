@@ -4,6 +4,9 @@
 #include "AAnimatableObject.h"
 #include "AApplication.h"
 #include "ADoorAnimation.h"
+#include "ALocale.h"
+#include "AMessagePopupState.h"
+#include "ASoundManager.h"
 #include "AParkManager.h"
 #include "APlayerInfo.h"
 #include "ARootState.h"
@@ -57,28 +60,31 @@ bool AVisSafariComponent::IsPathAllowed(const AUnit& unit, int path)
     {
         if (path == 1)
         {
-            if (CanRideBeOpen())
+            if (!CanRideBeOpen())
             {
-                allowed = !m_bEntryLocked;
+                allowed = true;
             }
             else
             {
-                allowed = true;
+                allowed = !m_bEntryLocked;
             }
         }
         else if (path == 2)
         {
-            if (CanRideBeOpen())
+            if (!CanRideBeOpen())
+            {
+                if ((FindUserInList(unit) == -1) == true)
+                {
+                    allowed = true;
+                }
+                else if (m_iRideState != 2 && m_iRideState != 3 && m_iRideState != 4)
+                {
+                    allowed = true;
+                }
+            }
+            else
             {
                 allowed = !m_bExitLocked;
-            }
-            else if ((FindUserInList(unit) == -1) == true)
-            {
-                allowed = true;
-            }
-            else if (m_iRideState != 2 && m_iRideState != 3 && m_iRideState != 4)
-            {
-                allowed = true;
             }
         }
         else if (path == 0)
@@ -136,7 +142,7 @@ void AVisSafariComponent::RunPostCreatedGameState()
 bool AVisSafariComponent::AttachVisitorsToRide()
 {
     AUnitVehicle* jeep = GetJeep();
-    for (Toshi::TArray<Toshi::TManagedPtr<AUnitProxy> >::Iterator it = m_aoVisitorsInRide.Begin(); it != m_aoVisitorsInRide.End(); ++it)
+    for (Toshi::TArray<Toshi::TManagedPtr<AUnitProxy> >::Iterator it(m_aoVisitorsInRide); it != m_aoVisitorsInRide.End(); ++it)
     {
         AVisitorInterface* visitor = static_cast<AVisitorInterface*>(AUnit::GetUnitFromProxy(*it));
         if (visitor)
@@ -186,7 +192,7 @@ bool AVisSafariComponent::CommenceRide()
             static_cast<ASafariSteer&>(m_oRideUnit->m_pUnit->GetSteer()).WantsUserControl(m_bUserControlled);
             return true;
         }
-        if (m_bStartWithoutVisitors == true)
+        else if (StartRideWithoutVisitors() == true)
         {
             static_cast<ASafariSteer&>(GetJeep()->GetSteer()).WantsUserControl(true);
         }
@@ -196,7 +202,7 @@ bool AVisSafariComponent::CommenceRide()
 
 bool AVisSafariComponent::DetachVisitorsFromRide()
 {
-    for (Toshi::TArray<Toshi::TManagedPtr<AUnitProxy> >::Iterator it = m_aoVisitorsInRide.Begin(); it != m_aoVisitorsInRide.End(); ++it)
+    for (Toshi::TArray<Toshi::TManagedPtr<AUnitProxy> >::Iterator it(m_aoVisitorsInRide); it != m_aoVisitorsInRide.End(); ++it)
     {
         AVisitorInterface* visitor = static_cast<AVisitorInterface*>(AUnit::GetUnitFromProxy(*it));
         if (visitor)
@@ -212,7 +218,7 @@ bool AVisSafariComponent::DetachVisitorsFromRide()
 bool AVisSafariComponent::UpdateVisitorsOnRide(float deltaTime)
 {
     m_oEnclosureAnalyser.OnUpdate(deltaTime);
-    for (Toshi::TArray<Toshi::TManagedPtr<AUnitProxy> >::Iterator it = m_aoVisitorsInRide.Begin(); it != m_aoVisitorsInRide.End(); ++it)
+    for (Toshi::TArray<Toshi::TManagedPtr<AUnitProxy> >::Iterator it(m_aoVisitorsInRide); it != m_aoVisitorsInRide.End(); ++it)
     {
         AVisitorInterface* visitor = static_cast<AVisitorInterface*>(AUnit::GetUnitFromProxy(*it));
         if (visitor)
@@ -240,7 +246,10 @@ bool AVisSafariComponent::CanRideBeOpen()
     if (m_bRideRunning && m_pNetwork->IsNetworkComplete(m_oSafariStart, m_oSafariStart) && !IsPreventedByWeather()
         && m_iSafariState != SAFARISTATE_DESTROYED)
     {
-        return !AParkManager::GetParkManager()->IsEmergencyMode();
+        if (!AParkManager::GetParkManager()->IsEmergencyMode())
+        {
+            return true;
+        }
     }
     return false;
 }
@@ -288,4 +297,37 @@ void AVisSafariComponent::UpdateBuildingStatus()
         }
     }
     m_eBuildingStatus = status;
+}
+
+// Asks whether the jeep shall be bought, or tells why it cannot be bought now
+void AVisSafariComponent::PurchaseJeep(const PPropertyValue& value)
+{
+    AUnitVehicle* jeep = static_cast<AUnitVehicle*>(m_oRideUnit.Get() == 0 ? 0 : m_oRideUnit->m_pUnit);
+    if ((jeep->IsJeepInactive() || m_iSafariState == 6) && (jeep->m_ucVehicleFlags & 0x10) == 0x10)
+    {
+        if (g_8c566c <= AParkManager::GetPlayerInfo()->GetPlayerMoney())
+        {
+            Toshi::TLString cost = ALocale::FormatMoney(g_8c566c);
+            Toshi::TLString message = ALocale::FormatTags(0x244A, PPropertyValue(cost));
+            ConfirmUnitPurchase(message);
+        }
+        else
+        {
+            g_oTheApp.GetRootTask()->GetSoundSystem()->PlaySound(0xB);
+            AMessagePopupState* popup = new AMessagePopupState(
+                Toshi::TSystem::GetLocale()->Get(0x1082), Toshi::TSystem::GetLocale()->Get(0x1083), true,
+                static_cast<AGUICommands::eSimJPCommandEnum>(3), static_cast<AGUICommands::eSimJPCommandEnum>(0),
+                static_cast<AGUICommands::eSimJPCommandEnum>(0), static_cast<AGUICommands::eSimJPCommandEnum>(0), false, 60.0f);
+            g_oTheApp.GetRootTask()->GetRootStateController()->GetCurrentGameState().TransferControl(popup);
+        }
+    }
+    else
+    {
+        g_oTheApp.GetRootTask()->GetSoundSystem()->PlaySound(0xB);
+        AMessagePopupState* popup = new AMessagePopupState(
+            Toshi::TSystem::GetLocale()->Get(0x1009), Toshi::TSystem::GetLocale()->Get(0x1085), true,
+            static_cast<AGUICommands::eSimJPCommandEnum>(3), static_cast<AGUICommands::eSimJPCommandEnum>(0),
+            static_cast<AGUICommands::eSimJPCommandEnum>(0), static_cast<AGUICommands::eSimJPCommandEnum>(0), false, 60.0f);
+        g_oTheApp.GetRootTask()->GetRootStateController()->GetCurrentGameState().TransferControl(popup);
+    }
 }

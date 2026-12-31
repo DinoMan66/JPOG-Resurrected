@@ -89,6 +89,9 @@ public:
 
 private:
     void DestroyAllPathDecals();
+
+    enum PATHDIR { };
+    void AddDecal(float x, float z, PATHDIR direction, const Toshi::TVector3& colour, bool unk);     // the flag is not used
 };
 
 #endif

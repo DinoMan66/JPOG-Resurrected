@@ -26,6 +26,7 @@ class __declspec(dllexport) AUnitComponent : public Toshi::TObject
 {
     TOSHI_DECLARE_CLASS(AUnitComponent)
     friend class AUnitBuildingDialog;
+    friend class ADemolishState;
 
 public:
     static void __stdcall InitialiseAllToshiStatics();

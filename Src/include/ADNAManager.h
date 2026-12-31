@@ -2,6 +2,7 @@
 #ifndef ADNAMANAGER_H
 #define ADNAMANAGER_H
 #include "TObject.h"
+#include "ADinoList.h"
 #include "TNodeList.h"
 #include "ADinoConstants.h"
 #include "TLString.h"
@@ -65,7 +66,7 @@ public:
     }
     __declspec(dllexport) ADinoList* GetDinoList()
     {
-        return reinterpret_cast<ADinoList*>(m_aDinoList);
+        return &m_oDinoList;
     }
     __declspec(dllexport) Toshi::TNodeList<ADNAItem>& GetMarketItems()
     {
@@ -86,7 +87,7 @@ private:
     /* 0x004 */ Toshi::TEmitter<ADNAManager, AcquisitionEvent> m_oAcquisitionEmitter;
     /* 0x010 */ Toshi::TEmitter<ADNAManager, MarketUpdateEvent> m_oMarketUpdateEmitter;
     /* 0x01C */ Toshi::TEmitter<ADNAManager, SequencingCompletedEvent> m_oSequencingCompletedEmitter;
-    /* 0x028 */ unsigned char m_aDinoList[0xA1C];
+    /* 0x028 */ ADinoList m_oDinoList;
     /* 0xA44 */ Toshi::TNodeList<ADNAItem> m_oItemsQueued;
     /* 0xA54 */ Toshi::TNodeList<ADNAItem> m_oItemsStored;
     /* 0xA64 */ Toshi::TNodeList<ADNAItem> m_oMarketItems;

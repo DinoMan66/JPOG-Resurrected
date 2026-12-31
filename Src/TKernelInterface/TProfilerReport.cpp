@@ -76,4 +76,41 @@ void __stdcall TProfiler::RecursiveReport(int id)
     }
 }
 
+// Writes the report of all profilers to Profile.txt, the most expensive first, and starts them again
+void __stdcall TProfiler::PrintSummary()
+{
+    QueryPerformanceFrequency((LARGE_INTEGER*)&m_sFrequency);
+    TCString name;
+    name.Format("Profile.txt");
+    TFile* file = TFile::Create(name, 2);
+    if (file != 0) {
+        file->GetSize();
+        file->Seek(0, TFile::TSEEK_END);
+    } else {
+        file = TFile::Create(name, 10);
+    }
+    m_pFile = file;
+    PrintHeader();
+    for (;;) {
+        TProfiler* slowest = m_sChainHead;
+        for (TProfiler* profiler = m_sChainHead; profiler != 0; profiler = profiler->m_pNext) {
+            if (!(*slowest > *profiler)) {
+                slowest = profiler;
+            }
+        }
+        if (slowest->m_unkD8) {
+            break;
+        }
+        slowest->Report(0);
+    }
+    for (TProfiler* reset = m_sChainHead; reset != 0; reset = reset->m_pNext) {
+        reset->Reset();
+    }
+    Out("\n", 0);
+    if (file != 0) {
+        TFile::Destroy(file);
+    }
+    TProfilerStarter::m_sLastActive = 0;
+}
+
 } // namespace Toshi

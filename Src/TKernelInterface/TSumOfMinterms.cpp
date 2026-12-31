@@ -70,4 +70,29 @@ bool TSumOfMinterms::ParseFunctionString(const TCString& text, const char** cons
     return false;
 }
 
+// Writes the function as text; several terms are put in brackets with the "or" symbol between them
+void TSumOfMinterms::MakeFunctionString(TCString& result, const char** const symbols, const TArray<TPCString>& variableNames) const
+{
+    if (m_aTerms.Count() == 0)
+    {
+        result += symbols[0];
+        return;
+    }
+    if (m_aTerms.Count() != 1)
+    {
+        result += symbols[5];
+        m_aTerms[0].MakeFunctionString(result, symbols, variableNames);
+        result += symbols[6];
+        for (int i = 1; i < m_aTerms.Count(); i++)
+        {
+            result += symbols[3];
+            result += symbols[5];
+            m_aTerms[i].MakeFunctionString(result, symbols, variableNames);
+            result += symbols[6];
+        }
+        return;
+    }
+    m_aTerms[0].MakeFunctionString(result, symbols, variableNames);
+}
+
 } // namespace Toshi

@@ -61,11 +61,6 @@ int AWorldCamera::GetZoomLevel()
     return m_iZoomLevel;
 }
 
-void AWorldCamera::SetInterpFovDirect(bool interpolate)
-{
-    m_fInterpFov = static_cast<float>(interpolate);
-}
-
 void AWorldCamera::SetZoomLevel(int level)
 {
     if (level >= 3)
@@ -168,11 +163,6 @@ void AWorldCamera::InputRotateUp(float amount)
 
 void AWorldCamera::InputPushDown(float amount)
 {
-}
-
-float AWorldCamera::ConstMinAltitude() const
-{
-    return -9.0f;
 }
 
 float AWorldCamera::ConstMaxAltitude() const

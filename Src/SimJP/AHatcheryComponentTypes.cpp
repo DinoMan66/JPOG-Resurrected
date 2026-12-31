@@ -7,6 +7,9 @@
 #include "AUnitBuilding.h"
 #include "PPropertyValue.h"
 #include "TMath.h"
+#include "ASaveData.h"
+#include "ADinoInfo.h"
+#include "AUnitManager.h"
 
 void AHatcheryComponent::RefreshDinoType()
 {
@@ -237,4 +240,48 @@ void AHatcheryComponent::SetCurrentDinoNumber(const PPropertyValue& value)
     ChangeNumberDemanded(0, true, true);
     ResetDinoSettings();
     AUnitBuilding::TriggerDamagedStopWorkingPopup();
+}
+
+bool AHatcheryComponent::Serialise(ASaveData& data)
+{
+    data.PutValue("CurrentDinoClass", m_eCurrentDinoClass);
+    data.PutValue("CurrentDinoType", m_iCurrentDinoType);
+    data.PutValue("NumberDemanded", m_iNumberDemanded);
+    data.PutValue("NotifyMode", static_cast<int>(m_eNotifyMode));
+    data.PutValue("NextReleaseTime", m_fNextReleaseTime);
+    data.PutValue("LastAuxPlayTime", m_fLastAuxPlayTime);
+    data.PutValue("DinoCostPaid", m_iDinoCostPaid);
+    data.PutValue("DinoCostTotal", m_iDinoCostTotal);
+    data.PutValue("CostHitTime", m_fCostHitTime);
+    data.PutValue("BatchLeft", m_iBatchLeft);
+    data.PutValue("BatchTime", m_fBatchTime);
+    data.PutValue("GrowTime", m_fGrowTime);
+    data.PutValue("IncubationMult", m_fIncubationMult);
+    data.PutValue("EnableDinoProduction", m_bProductionEnabled);
+    data.PutValue("DinoPopControlEnabled", m_bDinoPopControlEnabled);
+    data.PutValue("NumDinoTypes", m_iNumDinoTypes);
+    ADNAManager* dnaManager = AParkManager::GetDNAManager();
+    data.StartSubSection("DinoPopControl");
+    for (int i = 0; i < m_iNumDinoTypes; i++)
+    {
+        data.PutValue("DinoName", dnaManager->GetDinoList()->GetDinoInfo(i)->GetTypeName());
+        data.PutValue("Count", m_aiPopControlledTypes[i]);
+    }
+    data.EndSubSection("DinoPopControl");
+    if (m_bDinoPopControlEnabled)
+    {
+        data.StartSubSection("CurrDinoPopList");
+        AUnitManager* unitManager = AUnitManager::GetUnitManager();
+        for (int type = 0; type < m_iNumDinoTypes; type++)
+        {
+            data.PutValue("DinoName", dnaManager->GetDinoList()->GetDinoInfo(type)->GetTypeName());
+            data.PutValue("Count", m_aDinoPopLists[type].Count());
+            for (int dino = 0; dino < m_aDinoPopLists[type].Count(); dino++)
+            {
+                unitManager->SerialiseUnitProxy(data, m_aDinoPopLists[type][dino]);
+            }
+        }
+        data.EndSubSection("CurrDinoPopList");
+    }
+    return true;
 }

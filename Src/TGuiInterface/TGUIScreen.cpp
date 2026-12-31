@@ -25,14 +25,14 @@ bool TGUIScreen::Serialise(PProperties* properties)
     return false;
 }
 
+const TGUIWidgetInfo* TGUIScreen::GetStaticWidgetInfo()
+{
+    return ms_widget_info;
+}
+
 TGUIWidget* TGUIScreen::AllowsFocus(TGUIWidget* from)
 {
     return from;
-}
-
-void TGUIScreen::SetPointerSpeed(float speed)
-{
-    m_fPointerSpeed = speed;
 }
 
 bool TGUIScreen::IsPointerVisible() const
@@ -255,11 +255,11 @@ void TGUIScreen::AllowRolloverUpdate(bool allow)
 
 bool TGUIScreen::DoPointerMove(TInputInterface::InputEvent* event, int doodad)
 {
-    if (UpdatePointerPosition(event, doodad))
+    if (!UpdatePointerPosition(event, doodad))
     {
-        return true;
+        return false;
     }
-    return false;
+    return true;
 }
 
 TGUIScreen* TGUIScreen::Clone() const
@@ -324,19 +324,17 @@ bool TGUIScreen::MoveFocus(NeighbourDirection direction)
     if (widget == 0 || widget == m_pFocusedWidget) {
         return false;
     }
-    m_pAudioContext->PlaySound(m_unk120);
+    m_pAudioContext->PlaySound(m_sNavigateSound);
     ChangeWidgetFocus(widget, true);
     return true;
 }
 
 void TGUIScreen::ReleasePointer(TGUIWidget* widget)
 {
-    if (m_pPointerGrabWidget != widget) {
-        return;
+    if (m_pPointerGrabWidget == widget) {
+        WalkUpDownTree(m_pPointerGrabWidget->GetParentWidget(), GetWidgetUnderPointer(), pointer_out_callback, pointer_in_callback);
+        m_pPointerGrabWidget = 0;
     }
-    TGUIWidget* parent = m_pPointerGrabWidget->GetParentWidget();
-    WalkUpDownTree(parent, GetWidgetUnderPointer(), pointer_out_callback, pointer_in_callback);
-    m_pPointerGrabWidget = 0;
 }
 
 void TGUIScreen::ReleaseFocus(TGUIWidget* widget)

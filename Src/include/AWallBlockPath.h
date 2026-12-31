@@ -25,8 +25,9 @@ public:
     const Toshi::TVector2& GetMaxPos();
     const Toshi::TVector2& GetMinPos();
 
-private:
     static const unsigned int sm_uiWallBlockSize;
+
+private:
 
     /* 0x40 */ Toshi::TVector2 m_oMinPos;
     /* 0x48 */ Toshi::TVector2 m_oMaxPos;

@@ -42,33 +42,9 @@ int TGUIPropertySpec::GetEnumValue(const TPCString& name) const
     return -1;
 }
 
-int TGUIPropertySpec::GetEnumCount() const
-{
-    if (m_iKind == KIND_ENUMERATION) {
-        return m_iEnumCount;
-    }
-    return 0;
-}
-
-bool TGUIPropertySpec::IsEnumerated() const
-{
-    if (m_iKind != KIND_ENUMERATION) {
-        return false;
-    }
-    if (m_iEnumCount > 0) {
-        return true;
-    }
-    return false;
-}
-
 bool TGUIPropertySpec::AllowsAutoInstall() const
 {
     return m_bAutoInstall;
-}
-
-const TClass* TGUIPropertySpec::GetType() const
-{
-    return m_pType;
 }
 
 TGUIPropertySpec::TGUIPropertySpec(const TPCString& name)

@@ -12,11 +12,7 @@ PGUIDialog* AGUISystem::GetSkuDialog(const char* name)
     Toshi::TCString skuName(name);
     skuName += "_WIN";
     Toshi::TPCString optional = pool->GetOptional(skuName);
-    Toshi::TGUIWidget* widget = 0;
-    if (!optional.IsEmpty())
-    {
-        widget = m_pInterface->FindTopLevelInstance(optional, 0);
-    }
+    Toshi::TGUIWidget* widget = optional.IsEmpty() ? 0 : m_pInterface->FindTopLevelInstance(optional, 0);
     if (!widget)
     {
         widget = m_pInterface->FindTopLevelInstance(pool->Get(name), 0);

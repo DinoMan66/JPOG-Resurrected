@@ -70,11 +70,12 @@ bool AParkInfo::Deserialise(ASaveData& data)
         data.GetValue("VisiThoughtCount", m_piThoughts, count);
         data.GetValue("NumVisThoughtCnts", count);
     }
+    int* thoughts = m_piThoughts;
     for (int i = 0; i < 57; i++)
     {
-        if (m_piThoughts[i] != 0)
+        if (thoughts[i] != 0)
         {
-            m_piThoughts[i] = 0;
+            thoughts[i] = 0;
         }
     }
     if (data.GetClassVersionMajor(AHeadOfficePerformanceData::m_sClass) > 0)

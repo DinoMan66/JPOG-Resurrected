@@ -8,6 +8,7 @@
 #include "TQList.h"
 #include "TVector.h"
 #include "ATreeDistribution.h"
+#include "AUnit.h"
 
 namespace Toshi
 {
@@ -31,6 +32,7 @@ class ATreeManager : public Toshi::TTask
 
 public:
     ATreeManager();
+    virtual ~ATreeManager();
 
 public:
     enum TREEGROUP
@@ -38,6 +40,14 @@ public:
         NUM_TREEGROUPS = 3,
         TREEGROUP_NONE = 4              // name: caller (GetTreeGroupEnum returns it for an unknown name)
     };
+
+    // names: caller (PlaceTrees sets s_uiPaleoTree or s_uiModernTree)
+    enum TREETYPE
+    {
+        TREETYPE_PALEO,
+        TREETYPE_MODERN
+    };
+    enum TREEANIMATIONTYPE { };
 
     class ATreeRegionsPreview;
 
@@ -66,6 +76,23 @@ public:
         /* 0x0C */ unsigned short m_usX;
         /* 0x0E */ unsigned short m_usZ;
         /* 0x10 */ int m_unk10;
+    };
+
+    // A square of the terrain whose trees move (ApplyAnimation fills it). name: guess
+    struct AnimatedSquare : public Toshi::TNodeList<AnimatedSquare>::TNode
+    {
+        /* 0x0C */ unsigned short m_usX;
+        /* 0x0E */ unsigned short m_usZ;
+        /* 0x10 */ float m_fTime;
+        /* 0x14 */ float m_fEndTime;                         // names: guess (ApplyAnimation)
+        /* 0x18 */ unsigned char m_unk18[0x5C];
+        /* 0x74 */ TREEANIMATIONTYPE m_eType;
+    };
+
+    // A dinosaur that waits until UpdateDinos counts the trees around it. name: guess
+    struct QueuedDino : public Toshi::TNodeList<QueuedDino>::TNode
+    {
+        /* 0x0C */ Toshi::TManagedPtr<AUnitProxy> m_oUnit;
     };
 
     // The trees that belong to one building. name: guess (AddBuildingTrees fills it)
@@ -126,6 +153,8 @@ protected:
     virtual bool OnUpdate(float deltaTime);
 
 public:
+    void PlaceTrees(unsigned int x, unsigned int z, TREETYPE type);
+    void ApplyAnimation(unsigned int x, unsigned int z, TREEANIMATIONTYPE type, float time, const Toshi::TVector3& position, const Toshi::TVector3& direction, float unk);
     __declspec(dllexport) static Toshi::TLightingNode* GetLightingNode()
     {
         return g_85027c;
@@ -137,6 +166,7 @@ private:
     void SetAllVisibleTo(Toshi::TQList<ATreeNode>* list, unsigned int count, bool visible);
     void CheckVis(Toshi::TQList<ATreeNode>* list, unsigned int a, unsigned int b);
     void ResetVisibleTrees();
+    void RenderTreeList(Toshi::TQList<ATreeNode>& trees);
 
 private:
     /* 0x024 */ ATreeDistribution m_oDistribution;
@@ -145,7 +175,11 @@ private:
     /* 0x07C */ Toshi::TCString* m_pUnk7C;
     /* 0x080 */ Toshi::TCString* m_pGroupNames;
     /* 0x084 */ unsigned char m_aucGroupSizes[4];
-    /* 0x088 */ unsigned char* m_apGroupTrees[7];
+    /* 0x088 */ unsigned char* m_apGroupTrees[NUM_TREEGROUPS];
+    /* 0x094 */ float* m_unk94;                                                 // CreateTreeData makes 16 of them, one for each tree model
+    /* 0x098 */ float* m_unk98;                                                 // the same
+    /* 0x09C */ Toshi::TVector4* m_unk9C;                                       // four floats for each tree model
+    /* 0x0A0 */ Toshi::TVector4* m_unkA0;
     /* 0x0A4 */ Toshi::TQList<ATreeNode>* m_pType1Cache;
     /* 0x0A8 */ Toshi::TQList<ATreeNode>* m_pType2Cache;
     /* 0x0AC */ Toshi::TQList<ATreeNode> m_oFreeType1Trees;
@@ -163,14 +197,23 @@ private:
     /* 0x0E0 */ unsigned char* m_pDensity;
     /* 0x0E4 */ int m_iDensityWidth;
     /* 0x0E8 */ int m_iDensitySize;
-    /* 0x0EC */ unsigned char m_unkEC[0x6C];
+    /* 0x0EC */ unsigned int m_uiDensityCentre;          // names: guess; what a tree adds to its own square of m_pDensity, the four beside it and the corners
+    /* 0x0F0 */ unsigned int m_uiDensitySide;
+    /* 0x0F4 */ unsigned int m_uiDensityCorner;
+    /* 0x0F8 */ unsigned char m_unkF8[0x60];
     /* 0x158 */ unsigned int m_uiNumPlanes;         // name: caller (Render)
     /* 0x15C */ unsigned short m_usNumCacheSquares;
     /* 0x15E */ unsigned short m_usUnk15E;
     /* 0x160 */ unsigned short m_usCacheWidth;
     /* 0x162 */ unsigned short m_usUnk162;
     /* 0x164 */ Toshi::TQuaternion m_oDefaultRotation;                          // name: caller (CreateTreeNodeFromGroup)
-    /* 0x174 */ unsigned char m_unk174[0x84C];
+    /* 0x174 */ float m_unk174;
+    /* 0x178 */ float m_unk178;
+    /* 0x17C */ Toshi::TNodeList<AnimatedSquare> m_oAnimatedSquares;            // names: guess (ApplyAnimation)
+    /* 0x18C */ Toshi::TNodeList<AnimatedSquare> m_oFreeAnimatedSquares;
+    /* 0x19C */ Toshi::TNodeList<QueuedDino> m_oQueuedDinos;                    // names: guess (UpdateDinos)
+    /* 0x1AC */ Toshi::TNodeList<QueuedDino> m_oFreeQueuedDinos;
+    /* 0x1BC */ unsigned char m_unk1BC[0x804];
     /* 0x9C0 */ unsigned short* m_pVisibleSquares;
     /* 0x9C4 */ int m_unk9C4;
     /* 0x9C8 */ int m_iNumVisibleSquares;
@@ -187,13 +230,15 @@ private:
     /* 0x9F8 */ int m_iRegionX;
     /* 0x9FC */ int m_iRegionZ;
     /* 0xA00 */ int m_unkA00;
-    /* 0xA04 */ unsigned char m_unkA04[0xC];
-    /* 0xA10 */ Toshi::TQList<ATreeNode>* m_pRegionTrees;
+    /* 0xA04 */ unsigned char m_unkA04[0x8];
+    /* 0xA0C */ ATreeNode* m_pRegionTree;                                       // name: guess (GetNextType1PointInRegion: the tree it returned)
+    /* 0xA10 */ Toshi::TQList<ATreeNode>::Iterator m_oRegionTrees;              // name: guess (the next tree of the cache square)
     /* 0xA14 */ Toshi::TNodeList<BurningSquare> m_oBurningSquares;
     /* 0xA24 */ Toshi::TNodeList<BurningSquare> m_oFreeBurningSquares;
     /* 0xA34 */ Toshi::TNodeList<BuildingTrees> m_oBuildingTrees;
     /* 0xA44 */ Toshi::TNodeList<BuildingTrees> m_oFreeBuildingTrees;
-    /* 0xA54 */ unsigned char m_unkA54[0x204];
+    /* 0xA54 */ Toshi::TScene* m_pScene;                                        // name: caller (RenderTreeList draws into it)
+    /* 0xA58 */ unsigned char m_unkA58[0x200];
     /* 0xC58 */ float m_afSin[64];
     /* 0xD58 */ float m_afCos[64];
 
@@ -221,6 +266,7 @@ private:
     void PlayTreeKnockSound(ATreeNode &);
 
 public:
+    void RemoveTrees(unsigned int x, unsigned int z);
     void ReduceDensity(unsigned int, unsigned int, unsigned int);
     void IncreaseEntireDensity(unsigned int, bool);
     void BurnTrees(unsigned int, unsigned int);

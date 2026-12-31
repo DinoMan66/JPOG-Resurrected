@@ -1,4 +1,6 @@
 // AFossilMarketDialog: opening, closing and the item that has the focus.
+// the TLString destructor is a call in this file
+#define TOSHI_LSTRING_DTOR_NOT_INLINED
 #include "ADialogClasses.h"
 #include "AApplication.h"
 #include "AGUISystem.h"

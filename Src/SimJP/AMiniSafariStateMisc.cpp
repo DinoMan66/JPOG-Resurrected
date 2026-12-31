@@ -1,7 +1,9 @@
 // AMiniSafariState: the end of the shooting and of the mini game.
 #define TOSHI_LSTRING_DTOR_NOT_INLINED
 #include "AMiniSafariState.h"
+#include "ALocale.h"
 #include "ASteer.h"
+#include "PPropertyValue.h"
 #include "TMath.h"
 #include "AUnitVehicle.h"
 #include "AScopeCamera.h"
@@ -53,7 +55,7 @@ void AMiniSafariState::SetState_Shoot()
     camera->SetVertBoundAngleUp(Toshi::TMath::HALF_PI / 2.0f);
     camera->SetVertBoundAngleDown(Toshi::TMath::HALF_PI / 1.25f);
     camera->SetFacing(vehicle->GetSteer().GetFacingDir());
-    SetWeapon(static_cast<AShootingUnitComponent::Weapon>(0));
+    SetCurrentTarget(static_cast<Target*>(0));
     SetScopeZoomScale(1.0f);
     SetScopeZoomLevel(GetScopeZoomLevel(), false, true);
     m_oHUDState.SetContextCommands(static_cast<AGUICommands::eSimJPCommandEnum>(5), static_cast<AGUICommands::eSimJPCommandEnum>(0),

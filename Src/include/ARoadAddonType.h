@@ -54,7 +54,10 @@ public:
 private:
     void LoadModelFile();
 
+public:
     static const char* m_aszStyleNames[];
+
+private:
     /* 0x00 */ Toshi::TPCString m_oModelName;
     /* 0x04 */ struct AModel* m_pModelFile;
     /* 0x08 */ PositionStyle m_ePositionStyle;

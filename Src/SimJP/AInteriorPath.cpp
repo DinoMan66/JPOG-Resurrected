@@ -1,5 +1,6 @@
 // AInteriorPath: a path that units follow inside a building.
 #include "AInteriorPath.h"
+#include "TAnimation.h"
 #include "AUnitBuilding.h"
 #include "ABuildingAnimation.h"
 #include "ASaveData.h"
@@ -54,7 +55,7 @@ bool AInteriorPath::IsAnyNextPaths()
 
 float AInteriorPath::GetTimeToEnd(AUserData& user)
 {
-    return m_pData->m_pAnimation->m_fDuration - user.m_fTime;
+    return m_pData->m_pAnimation->GetLength() - user.m_fTime;
 }
 
 float AInteriorPath::GetTimeFromStart(AUserData& user)
@@ -209,13 +210,13 @@ int AInteriorPath::GetNumUsers(AUnitBuilding& building)
 
 bool AInteriorPath::IsPathNumUsersFull(AUnitBuilding& building)
 {
-    AInteriorPath* path = this;
-    while (path->m_pData->m_cSharedPathIndex >= 0)
+    // a shared path counts its users in the path of the other building
+    if (m_pData->m_cSharedPathIndex >= 0)
     {
-        path = building.GetInteriorNetworkForIndex(path->m_pData->m_cNetworkIndex).m_ppPaths[path->m_pData->m_cSharedPathIndex];
+        return building.GetInteriorNetworkForIndex(m_pData->m_cNetworkIndex).m_ppPaths[m_pData->m_cSharedPathIndex]->IsPathNumUsersFull(building);
     }
-    unsigned char maxUsers = path->m_pData->m_ucMaxUsers;
-    if (maxUsers != 0 && maxUsers <= path->m_ucNumUsers)
+    unsigned char maxUsers = m_pData->m_ucMaxUsers;
+    if (maxUsers != 0 && maxUsers <= m_ucNumUsers)
     {
         return true;
     }

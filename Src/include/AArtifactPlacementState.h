@@ -30,7 +30,9 @@ private:
         FLAG_POSITIONCHANGED = 2                      // name: caller (Render)
     };
 
-    bool IsPositionValid(const Toshi::TVector2& position);
+public:
+    static bool __stdcall IsPositionValid(const Toshi::TVector2& position);
+private:
 
     /* 0x64 */ Toshi::TTerrainDecal* m_pPositionDecal; // name: caller (RemovePositionDecal)
     /* 0x68 */ Toshi::TVector2 m_oPosition;            // name: caller (ProcessDeployCommand)

@@ -165,8 +165,8 @@ ACloudParticles* AParticleSystem::CreateClouds(const Toshi::TVector3& position, 
         return 0;
     }
     AParticlesNode* node = m_aoFreeParticles[PARTICLES_CLOUDS].RemoveHead();
-    static_cast<ACloudParticles*>(node->m_pParticles)->m_pUnk6C = &position;
-    static_cast<ACloudParticles*>(node->m_pParticles)->m_unk70 = -a;
+    static_cast<ACloudParticles*>(node->m_pParticles)->m_fFarDistance = a;
+    static_cast<ACloudParticles*>(node->m_pParticles)->m_unk70 = -b;
     node->m_pParticles->Initialize();
     if (node->m_pParticles->vf14())
     {

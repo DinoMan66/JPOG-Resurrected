@@ -3,6 +3,8 @@
 #define TGUIINTERFACE_EXPORTS
 #include "TNewDelete.h"
 #include "TGUIDisplayContext.h"
+#include "TGUIFormattedText.h"
+#include "TGUIRectangle.h"
 
 namespace Toshi {
 
@@ -91,11 +93,6 @@ void TGUIDisplayContext::SetCurrentTime(float time)
     m_fBaseTime = time;
 }
 
-void TGUIDisplayContext::SetTimeOffset(float offset)
-{
-    m_fCurrentTime = m_fBaseTime + offset;
-}
-
 TClass TGUIDisplayContext::m_sClass("TGUIDisplayContext", &TObject::m_sClass, TGUIDisplayContext::CreateObject,
                                     TGUIDisplayContext::CreateObjectInPlace, TGUIDisplayContext::InitialiseStatic,
                                     TGUIDisplayContext::DeinitialiseStatic, 0x10000);
@@ -122,6 +119,25 @@ TObject* __stdcall TGUIDisplayContext::CreateObjectInPlace(void* memory)
 TObject* __stdcall TGUIDisplayContext::CreateObject()
 {
     return 0;
+}
+
+// Draws the lines of a formatted text below each other, each aligned within width
+void TGUIDisplayContext::DrawFormattedText(TGUIFormattedText& text, int x, int y, int width, int height)
+{
+    TGUIRectangle box(0, y, 0, 0);
+    for (TNodeList<TGUIFormattedText::Segment>::Iterator it = text.GetSegments().Begin(); it != text.GetSegments().End(); ++it) {
+        if (it->m_eAlignment == 1) {
+            box.m_iX = x;
+        } else if (it->m_eAlignment == 0) {
+            box.m_iX = (width - it->m_usWidth) / 2 + x;
+        } else if (it->m_eAlignment == 2) {
+            box.m_iX = x + width - it->m_usWidth;
+        }
+        box.m_iWidth = it->m_usWidth;
+        box.m_iHeight = it->m_usHeight;
+        DrawLabel(&box, it->m_pFont, it->m_oColour, *it->m_oText, text.IsTemporaryString());
+        box.m_iY += it->m_usHeight;
+    }
 }
 
 } // namespace Toshi

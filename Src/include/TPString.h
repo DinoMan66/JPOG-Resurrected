@@ -15,6 +15,7 @@
 #define TPSTRING_H
 #include "TMemory.h"
 #include "TArray.h"
+#include "TMap.h"
 #include "TCString.h"
 #include "TFreeList.h"
 
@@ -33,6 +34,11 @@ class TWStringPool;
 #define TOSHI_PSTRING_CLASS
 #endif
 
+// AApplication.cpp sets the capacity of the kernel's two lists and imports them.
+#ifndef TOSHI_PSTRING_FREELIST_API
+#define TOSHI_PSTRING_FREELIST_API
+#endif
+
 class TOSHI_PSTRING_CLASS TPooledCString
 {
     friend class TPCString;
@@ -41,12 +47,14 @@ public:
     int      m_iRefCount;                       // +0
     TCString m_oString;                         // +4
     TCStringPool* m_pStringPool;                // +0xC (read by TPCString::GetStringPool)
-    TOSHI_FREELIST_DECLARE()
+    TOSHI_FREELIST_DECLARE_AS(TOSHI_PSTRING_FREELIST_API)
 private:
     TPooledCString(const char* s, TCStringPool* pool)
         : m_iRefCount(0), m_oString(s), m_pStringPool(pool)
     {
     }
+    // for the array that TCStringPool::ReadFile makes
+    TPooledCString() : m_iRefCount(0), m_pStringPool(0) {}
     ~TPooledCString();
     TOSHI_API void Delete();
 };
@@ -59,12 +67,13 @@ public:
     int      m_iRefCount;                       // +0
     TWString m_oString;                         // +4
     TWStringPool* m_pStringPool;                // +0xC (read by TPWString::GetStringPool)
-    TOSHI_FREELIST_DECLARE()
+    TOSHI_FREELIST_DECLARE_AS(TOSHI_PSTRING_FREELIST_API)
 private:
     TPooledWString(const TWChar* s, TWStringPool* pool)
         : m_iRefCount(0), m_oString(s), m_pStringPool(pool)
     {
     }
+    TPooledWString() : m_iRefCount(0), m_pStringPool(0) {}
     ~TPooledWString();
     TOSHI_API void Delete();
 };
@@ -227,6 +236,12 @@ public:
     }
     bool IsEmpty() const { return GetWString().IsEmpty(); }
 
+    // The order of the arrays that keep names sorted (TFileLexerUTF16::Define). name: guess (the twin of TPCString's)
+    struct Comparator
+    {
+        static int Compare(const TPWString& a, const TPWString& b) { return a.Compare(b); }
+    };
+
     TOSHI_API int Compare(const TPWString& o) const;
     TOSHI_API static const TWString ms_sEmpty;
 
@@ -299,17 +314,15 @@ protected:
 private:
     friend class TPooledCString;
 
-    // a string and the pooled object that holds it (the destructor gives the array its element count)
-    struct Entry
+    // name: guess (the twin of TPCString's: the strings are in the order of their text)
+    struct Comparator
     {
-        Entry() {}
-        ~Entry() {}
-
-        /* 0x00 */ const char* m_pString;
-        /* 0x04 */ TPooledCString* m_pPooled;
+        static int Compare(const char* const& a, const char* const& b);
     };
+    typedef TMap<const char*, TPooledCString*, Comparator> StringMap;      // name: guess
 
-    /* 0x00 */ TArray<Entry> m_oEntries;
+    // the text of each string and the pooled object that holds it
+    /* 0x00 */ StringMap m_oEntries;
 };
 
 class TOSHI_EXPORT TWStringPool
@@ -323,6 +336,7 @@ public:
     TOSHI_API TPWString GetVolatile(const TWString& s);
     TOSHI_API TPWString GetVolatile(const TWChar* s);
     TOSHI_API TPWString GetVolatile(int i);
+    TOSHI_API void Dump() const;
 
 protected:
     TOSHI_API void Remove(TPooledWString& pooled);
@@ -330,17 +344,15 @@ protected:
 private:
     friend class TPooledWString;
 
-    // a string and the pooled object that holds it (the destructor gives the array its element count)
-    struct Entry
+    // name: guess (the twin of TCStringPool's)
+    struct Comparator
     {
-        Entry() {}
-        ~Entry() {}
-
-        /* 0x00 */ const TWChar* m_pString;
-        /* 0x04 */ TPooledWString* m_pPooled;
+        static int Compare(const TWChar* const& a, const TWChar* const& b);
     };
+    typedef TMap<const TWChar*, TPooledWString*, Comparator> StringMap;    // name: guess
 
-    /* 0x00 */ TArray<Entry> m_oEntries;
+    // the text of each string and the pooled object that holds it
+    /* 0x00 */ StringMap m_oEntries;
 };
 
 // A pooled string unregisters itself from the pool that created it.

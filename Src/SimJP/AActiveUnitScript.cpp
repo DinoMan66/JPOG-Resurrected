@@ -32,6 +32,8 @@
 #include "AUnitFactoryUnitType.h"
 #include "AUnitBehaviourMgr.h"
 #include "TMath.h"
+#include "AUnitSelection.h"
+#include "ATreeManager.h"
 
 static const float s_fPushForce = 15.0f;
 static const float s_afInitialVars[13] =
@@ -73,8 +75,8 @@ void AActiveUnit::ResetBehaviours()
     if (m_pBehaviour)
     {
         m_pBehaviour->ResetBehaviours();
-        m_unkA4[1] = 0;
-        m_unkA4[2] = 0;
+        m_unkA5 = 0;
+        m_unkA6 = 0;
     }
     if (m_pAnimatableObject)
     {
@@ -255,24 +257,24 @@ AParam AActiveUnit::LockDeadPose(const AParams&)
 AParam AActiveUnit::GetNumPassedParamTarget(const AParams&)
 {
     AUnit* target = GetTargetedUnit();
-    if (!target || target->IsActiveUnit() != true || !static_cast<AActiveUnit*>(target)->m_pBehaviour)
+    if (target && target->IsActiveUnit() == true && static_cast<AActiveUnit*>(target)->m_pBehaviour)
     {
-        return AParam(0);
+        return AParam(static_cast<AActiveUnit*>(target)->m_pBehaviour->GetPassedParams().NumParams());
     }
-    return AParam(static_cast<AActiveUnit*>(target)->m_pBehaviour->GetPassedParams().NumParams());
+    return AParam(0);
 }
 
 AParam AActiveUnit::SetRageIcon(const AParams& params)
 {
     bool show = params.GetParam(0).GetBool();
     m_pUnitManager->GetUnitIcons()->UpdateIcon(this, show);
-    if (show == true)
+    if (show != true)
     {
-        m_uiActiveFlags &= ~0x22000000;
+        m_uiActiveFlags |= 0x2000000;
     }
     else
     {
-        m_uiActiveFlags |= 0x2000000;
+        m_uiActiveFlags &= ~0x22000000;
     }
     return AParam(true);
 }
@@ -424,7 +426,7 @@ AParam AActiveUnit::SetDeathDrive(const AParams&)
     {
         m_pDriveManager->m_ucPrimaryDrive = ADrivesEnumeration::DRIVE_DEAD;
     }
-    m_unkA4[0] = ADrivesEnumeration::DRIVE_DEAD;
+    m_ucDrive = ADrivesEnumeration::DRIVE_DEAD;
     if (m_pDriveManager)
     {
         m_pDriveManager->ForceRefresh();
@@ -432,7 +434,7 @@ AParam AActiveUnit::SetDeathDrive(const AParams&)
     DeleteAll(m_oDirectives, params);
     m_pBehaviour->ResetBehaviours();
     m_pBehaviour->ForceBehaviour(ADrivesEnumeration::DRIVE_COMMAND);
-    m_unkA4[2] = 0;
+    m_unkA6 = 0;
     return AParam(true);
 }
 
@@ -583,7 +585,7 @@ AParam AActiveUnit::IsAnimPlayingTarget(const AParams& params)
     AUnit* target = GetTargetedUnit();
     if (target && target->IsA(AVisibleUnit::m_sClass) == true)
     {
-        AAnimatableObject* object = static_cast<AVisibleUnit*>(target)->m_pAnimatableObject;
+        AAnimatableObject* object = static_cast<AVisibleUnit*>(target)->GetAnimatableObject();
         if (object)
         {
             bool looping = false;
@@ -666,7 +668,7 @@ AParam AActiveUnit::StopAllUserAnimationsTarget(const AParams&)
     {
         return AParam(false);
     }
-    AAnimatableObject* object = static_cast<AVisibleUnit*>(target)->m_pAnimatableObject;
+    AAnimatableObject* object = static_cast<AVisibleUnit*>(target)->GetAnimatableObject();
     if (object)
     {
         return AParam(object->StopAllUserAnimations(false));
@@ -685,7 +687,7 @@ AParam AActiveUnit::SetAutoMovementBlendTarget(const AParams& params)
     {
         return AParam(false);
     }
-    AAnimatableObject* object = static_cast<AVisibleUnit*>(target)->m_pAnimatableObject;
+    AAnimatableObject* object = static_cast<AVisibleUnit*>(target)->GetAnimatableObject();
     if (object)
     {
         return AParam(object->SetAutoMovementBlending(params.GetParam(0).GetBool()));
@@ -700,7 +702,7 @@ AParam AActiveUnit::SetLockLastPoseTarget(const AParams& params)
     {
         return AParam(false);
     }
-    AAnimatableObject* object = static_cast<AVisibleUnit*>(target)->m_pAnimatableObject;
+    AAnimatableObject* object = static_cast<AVisibleUnit*>(target)->GetAnimatableObject();
     if (object)
     {
         return AParam(object->SetLockLastPose(static_cast<OBJECT_ANIM_STATES>(f4a6600(params.GetParam(0).GetString())), params.GetParam(1).GetString(), params.GetParam(2).GetBool()));
@@ -717,7 +719,7 @@ AParam AActiveUnit::StopAnimLinkedTarget(const AParams& params)
     }
     if (target->IsA(AVisibleUnit::m_sClass) == true)
     {
-        AAnimatableObject* object = static_cast<AVisibleUnit*>(target)->m_pAnimatableObject;
+        AAnimatableObject* object = static_cast<AVisibleUnit*>(target)->GetAnimatableObject();
         if (object)
         {
             return AParam(object->StopAnimLinked(static_cast<OBJECT_ANIM_STATES>(f4a6600(params.GetParam(0).GetString())), params.GetParam(1).GetString(), params.GetParam(2).GetString(), params.GetParam(3).GetBool()));
@@ -728,13 +730,13 @@ AParam AActiveUnit::StopAnimLinkedTarget(const AParams& params)
 
 AParam AActiveUnit::AddTerritoryFactor(const AParams& params)
 {
-    if (m_pTerritory)
+    if (GetTerritory())
     {
         if (!m_oTargetedUnit.IsValid())
         {
-            return AParam(m_pTerritory->AddTerritoryFactor(params.GetParam(0).GetString(), &m_oTargetPosition, 0, *this));
+            return AParam(GetTerritory()->AddTerritoryFactor(params.GetParam(0).GetString(), &m_oTargetPosition, 0, *this));
         }
-        return AParam(m_pTerritory->AddTerritoryFactor(params.GetParam(0).GetString(), &m_oTargetPosition, m_oTargetedUnit->GetUnit(), *this));
+        return AParam(GetTerritory()->AddTerritoryFactor(params.GetParam(0).GetString(), &m_oTargetPosition, m_oTargetedUnit->GetUnit(), *this));
     }
     return AParam(false);
 }
@@ -744,11 +746,11 @@ AParam AActiveUnit::CreateKnockMusterZoneTarget(const AParams& params)
     AUnit* target = GetTargetedUnit();
     if (target && target->IsActiveUnit())
     {
-        if (params.GetParam(0).GetBool() != true || IsUnitScaredOfMe(*target) == true)
+        if (params.GetParam(0).GetBool() == true && IsUnitScaredOfMe(*target) != true)
         {
-            return AParam(static_cast<AActiveUnit*>(target)->CreateKnockMusterZone(params.GetParam(1).GetBool(), this));
+            return AParam(false);
         }
-        return AParam(false);
+        return AParam(static_cast<AActiveUnit*>(target)->CreateKnockMusterZone(params.GetParam(1).GetBool(), this));
     }
     return AParam(false);
 }
@@ -788,20 +790,21 @@ AParam AActiveUnit::LockTargetMachine(const AParams& params)
 // Puts a dead unit on the ground: its body sinks to the height of the terrain below it
 AParam AActiveUnit::SetDeadTranslate(const AParams&)
 {
-    if (m_pAnimatableObject)
+    if (!m_pAnimatableObject)
     {
-        ASimJPTerrain* terrain = AParkManager::GetTerrain();
-        ALocator* locator = m_pAnimatableObject->GetLocatorSet()->GetLocator(s_sBodyLocator);
-        if (locator)
-        {
-            Toshi::TVector3 position;
-            locator->ForceBoneUpdate();
-            locator->GetTranslate(position);
-            position.y = -terrain->GetHeightField()->GetHeight(position.x, position.z);
-            m_pSteer->SetPosition(position);
-            m_pAnimatableObject->SetTranslateLock(true);
-            return AParam(true);
-        }
+        return AParam(false);
+    }
+    ASimJPTerrain* terrain = AParkManager::GetTerrain();
+    ALocator* locator = m_pAnimatableObject->GetLocatorSet()->GetLocator(s_sBodyLocator);
+    if (locator)
+    {
+        Toshi::TVector3 position;
+        locator->ForceBoneUpdate();
+        locator->GetTranslate(position);
+        position.y = -terrain->GetHeightField()->GetHeight(position.x, position.z);
+        m_pSteer->SetPosition(position);
+        m_pAnimatableObject->SetTranslateLock(true);
+        return AParam(true);
     }
     return AParam(false);
 }
@@ -812,16 +815,13 @@ AParam AActiveUnit::SetMusterAngry(const AParams& params)
     if (params.GetParam(1).GetBool())
     {
         AUnit* target = GetTargetedUnit();
-        if (target)
+        if (!target)
         {
-            if (target->IsActiveUnit())
-            {
-                unit = static_cast<AActiveUnit*>(target);
-            }
-            else
-            {
-                return AParam(false);
-            }
+            return AParam(false);
+        }
+        if (target->IsActiveUnit())
+        {
+            unit = static_cast<AActiveUnit*>(target);
         }
         else
         {
@@ -845,16 +845,13 @@ AParam AActiveUnit::SetMusterAngryAttack(const AParams& params)
     if (params.GetParam(1).GetBool())
     {
         AUnit* target = GetTargetedUnit();
-        if (target)
+        if (!target)
         {
-            if (target->IsActiveUnit())
-            {
-                unit = static_cast<AActiveUnit*>(target);
-            }
-            else
-            {
-                return AParam(false);
-            }
+            return AParam(false);
+        }
+        if (target->IsActiveUnit())
+        {
+            unit = static_cast<AActiveUnit*>(target);
         }
         else
         {
@@ -980,7 +977,7 @@ AParam AActiveUnit::PlayAnimTarget(const AParams& params)
     AUnit* target = GetTargetedUnit();
     if (target && target->IsA(AVisibleUnit::m_sClass) == true)
     {
-        AAnimatableObject* object = static_cast<AVisibleUnit*>(target)->m_pAnimatableObject;
+        AAnimatableObject* object = static_cast<AVisibleUnit*>(target)->GetAnimatableObject();
         if (object)
         {
             OBJECT_ANIM_STATES state = static_cast<OBJECT_ANIM_STATES>(f4a6600(params.GetParam(0).GetString()));
@@ -1033,13 +1030,13 @@ AParam AActiveUnit::KillHuman(const AParams&)
     {
         return AParam(false);
     }
-    if (!target->IsHuman() || target->IsUnitInBuilding())
+    if (target->IsHuman() && !target->IsUnitInBuilding())
     {
-        return AParam(false);
+        SendEnclosureEvent("kill_human");
+        target->HurtUnit(DAMAGE_INFINITE, static_cast<AUnit::UnitHurtType>(1), this);
+        return AParam(true);
     }
-    SendEnclosureEvent("kill_human");
-    target->HurtUnit(DAMAGE_INFINITE, static_cast<AUnit::UnitHurtType>(1), this);
-    return AParam(true);
+    return AParam(false);
 }
 
 AParam AActiveUnit::ControlHuman(const AParams&)
@@ -1190,19 +1187,19 @@ AParam AActiveUnit::CanNuzzleTarget(const AParams&)
         return AParam(false);
     }
     AActiveUnit* unit = static_cast<AActiveUnit*>(target);
-    if (unit->IsLatchedOn() != true)
+    if (unit->IsLatchedOn() == true)
     {
-        return AParam(false);
+        if (unit->m_ucDrive != ADrivesEnumeration::DRIVE_SOCIAL)
+        {
+            return AParam(false);
+        }
+        if (!unit->GetAnimatableObject()->IsAutoMovementBlendOn())
+        {
+            return AParam(false);
+        }
+        return AParam(true);
     }
-    if (unit->m_unkA4[0] != ADrivesEnumeration::DRIVE_SOCIAL)
-    {
-        return AParam(false);
-    }
-    if (!unit->m_pAnimatableObject->IsAutoMovementBlendOn())
-    {
-        return AParam(false);
-    }
-    return AParam(true);
+    return AParam(false);
 }
 
 // Takes the target into the mouth
@@ -1217,7 +1214,7 @@ AParam AActiveUnit::AttachTarget(const AParams&)
     {
         return AParam(false);
     }
-    AAnimatableObject* object = static_cast<AVisibleUnit*>(target)->m_pAnimatableObject;
+    AAnimatableObject* object = static_cast<AVisibleUnit*>(target)->GetAnimatableObject();
     if (!object)
     {
         return AParam(false);
@@ -1245,7 +1242,7 @@ AParam AActiveUnit::DetachTarget(const AParams&)
     {
         return AParam(false);
     }
-    AAnimatableObject* object = static_cast<AVisibleUnit*>(target)->m_pAnimatableObject;
+    AAnimatableObject* object = static_cast<AVisibleUnit*>(target)->GetAnimatableObject();
     if (!object)
     {
         return AParam(false);
@@ -1361,26 +1358,25 @@ AParam AActiveUnit::CanJoinTargetFlock(const AParams&)
 AParam AActiveUnit::CanLatchTarget(const AParams&)
 {
     AUnit* target = GetTargetedUnit();
-    if (!target || target->IsA(AVisibleUnit::m_sClass) != true)
+    if (target && target->IsA(AVisibleUnit::m_sClass) == true)
     {
-        return AParam(false);
-    }
-    AAnimatableObject* object = static_cast<AVisibleUnit*>(target)->m_pAnimatableObject;
-    if (!object)
-    {
-        return AParam(false);
-    }
-    if (!object->GetLocatorSet()->GetFlags(1))
-    {
-        return AParam(false);
-    }
-    if (target->IsVehicle() == true)
-    {
-        return AParam(false);
-    }
-    if (object->GetLocatorSet()->GetNumFreeLocators() > 0)
-    {
-        return AParam(true);
+        AAnimatableObject* object = static_cast<AVisibleUnit*>(target)->GetAnimatableObject();
+        if (!object)
+        {
+            return AParam(false);
+        }
+        if (!object->GetLocatorSet()->GetFlags(1))
+        {
+            return AParam(false);
+        }
+        if (target->IsVehicle() == true)
+        {
+            return AParam(false);
+        }
+        if (object->GetLocatorSet()->GetNumFreeLocators() > 0)
+        {
+            return AParam(true);
+        }
     }
     return AParam(false);
 }
@@ -1416,7 +1412,7 @@ AParam AActiveUnit::FaceTargetLocator(const AParams& params)
     {
         return AParam(false);
     }
-    ALocator* locator = static_cast<AVisibleUnit*>(target)->m_pAnimatableObject->GetLocatorSet()->GetLocator(params.GetParam(0).GetString());
+    ALocator* locator = static_cast<AVisibleUnit*>(target)->GetAnimatableObject()->GetLocatorSet()->GetLocator(params.GetParam(0).GetString());
     if (!locator)
     {
         return FaceTarget(AParams());
@@ -1510,7 +1506,7 @@ AParam AActiveUnit::ReleaseTarget(const AParams&)
     {
         return AParam(false);
     }
-    if (target->m_pAnimatableObject)
+    if (target->GetAnimatableObject())
     {
         if (target->IsActiveUnit() == true)
         {
@@ -1520,7 +1516,7 @@ AParam AActiveUnit::ReleaseTarget(const AParams&)
             }
             if (target->m_iSteerEffect == 4)
             {
-                if (target->m_pAnimatableObject->DetachFromUnit(m_pAnimatableObject) == true)
+                if (target->GetAnimatableObject()->DetachFromUnit(m_pAnimatableObject) == true)
                 {
                     target->HurtUnit(AUnit::DAMAGE_INFINITE, static_cast<UnitHurtType>(1), this);
                     target->m_iSteerEffect = 3;
@@ -1581,4 +1577,83 @@ void __stdcall AActiveUnit::PreCacheGenericBehaviours()
     {
         LoadGenericBehaviours(static_cast<EGENERIC_BEHAVIOUR_TYPES>(i), path);
     }
+}
+
+// Prints the strings of the parameters when this unit is the selected one. A backslash and the letter after it stand for a control character
+AParam AActiveUnit::Print(const AParams& params)
+{
+    AUnit* unit = AParkManager::GetUnitSelection()->GetSelectedUnit();
+    if (unit && unit->GetUID() == GetUID())
+    {
+        for (int i = 0; i < params.NumParams(); i++)
+        {
+            switch (params.GetParam(i).GetType())
+            {
+            case PARAM_TYPE_NONE:
+            case PARAM_TYPE_BOOL:
+            case PARAM_TYPE_INT:
+            case PARAM_TYPE_FLOAT:
+            case PARAM_TYPE_VECTOR2:
+            case PARAM_TYPE_VECTOR3:
+            case PARAM_TYPE_VECTOR4:
+                break;
+            case PARAM_TYPE_STRING:
+            {
+                Toshi::TCString& text = const_cast<Toshi::TCString&>(params.GetParam(i).GetString());
+                for (int j = 0; j < text.Length() - 1; j++)
+                {
+                    if (text[j] == '\\')
+                    {
+                        text[j] = ' ';
+                        j++;
+                        if (text[j] == 'n')
+                        {
+                            text[j] = '\n';
+                        }
+                        else if (text[j] == 't')
+                        {
+                            text[j] = '\t';
+                        }
+                        else if (text[j] == '\\')
+                        {
+                            text[j] = '\\';
+                        }
+                        else
+                        {
+                            text[j] = ' ';
+                        }
+                    }
+                }
+                params.GetParam(i).GetString().Print();
+                break;
+            }
+            case PARAM_TYPE_WSTRING:
+            case PARAM_TYPE_PCSTRING:
+            case PARAM_TYPE_LSTRING:
+            case PARAM_TYPE_VOIDPTR:
+            case PARAM_TYPE_PARAMS:
+            case PARAM_TYPE_UNK13:
+                break;
+            }
+        }
+    }
+    return AParam();
+}
+
+AParam AActiveUnit::EatFromTree(const AParams& params)
+{
+    Toshi::TVector3 position = GetSteer().GetPosition();
+    unsigned int amount = static_cast<unsigned int>(GetTrait(6) * 4.34783f);
+    AParkManager::GetTreeManager()->ReduceDensity(static_cast<unsigned int>(position.x), static_cast<unsigned int>(position.z), amount);
+    return AParam();
+}
+
+AParam AActiveUnit::IsInGrazeArea(const AParams& params)
+{
+    ASimJPTerrain* terrain = AParkManager::GetTerrain();
+    if (terrain && terrain->IsGrass(static_cast<unsigned int>(GetSteer().GetPosition().x), static_cast<unsigned int>(GetSteer().GetPosition().z)))
+    {
+        return AParam(true);
+    }
+    return AParam(false);
 }

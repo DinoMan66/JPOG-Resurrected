@@ -11,7 +11,7 @@ bool AHeadOfficePerformanceDialog::OnDeactivate()
 
 bool AHeadOfficePerformanceDialog::OnUpdate(float deltaTime)
 {
-    int quarter = AParkManager::GetParkStats()->m_iQuartersCount;
+    int quarter = AParkManager::GetParkStats()->GetCurrentQuartersCount();
     if (quarter != m_iShownQuarter)
     {
         m_iShownQuarter = quarter;

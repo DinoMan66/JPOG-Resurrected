@@ -23,10 +23,13 @@
 #endif
 
 TOSHI_API void* tmalloc(int size, char* file, int line);
+TOSHI_API void* tmemalign(int alignment, int size);
 TOSHI_API void* tcalloc(int count, int size);
 TOSHI_API void  tfree(void* p);
 
 namespace Toshi {
+
+class TFile;
 
 class TMemory
 {
@@ -39,16 +42,25 @@ public:
         int m_unk2C[10];
     };
 
-    // What GetMemInfo reports about the heap (0x28 bytes). No field is read by the game.
+    // What GetMemInfo reports about the heap.  names: string (DumpMemInfoToFile)
     struct MemInfo
     {
-        int m_unk00[10];
+        unsigned int m_uTotalSize;
+        unsigned int m_uTotalFree;
+        unsigned int m_uTotalUsed;
+        unsigned int m_uHoles;
+        unsigned int m_uProcesses;
+        unsigned int m_uLargestHole;
+        unsigned int m_uLargestProcess;
+        unsigned int m_uSmallestHole;
+        unsigned int m_uSmallestProcess;
     };
 
     class MemBlock;
 
     TOSHI_API static void __stdcall GetMemInfo(MemInfo& info, MemBlock* block);
     TOSHI_API static void __stdcall DumpMemInfo(MemInfo& info);
+    TOSHI_API static void __stdcall DumpMemInfoToFile(MemInfo& info, TFile* file);
 
     TOSHI_API static void __stdcall GetHALMemInfo(HALMemInfo& info);
     TOSHI_API static void __stdcall DebugPrintHALMemInfo(const char* text);

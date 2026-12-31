@@ -42,9 +42,8 @@ void TProfiler::Reset()
     m_oStart.m_i64Value[0] = 0;
     m_oStart.m_i64Value[1] = 0;
     m_oStart.m_i64Value[2] = 0;
-    m_unkB0 = 0;
-    m_unkB8 = -1;
-    m_unkBC = 0x7fffffff;
+    m_i64Longest = 0;
+    m_i64Shortest = 0x7FFFFFFFFFFFFFFFi64;
     m_i64CallCount = 0;
     m_unkD8 = 0;
 }
@@ -110,11 +109,67 @@ TProfilerStarter::TProfilerStarter(TProfiler* profiler)
 {
     m_pProfiler = profiler;
     if (!TProfiler::m_sProfilerStopped) {
-        QueryPerformanceCounter((LARGE_INTEGER*)&m_i64Start);
+        QueryPerformanceCounter((LARGE_INTEGER*)&m_oStart);
         m_pParent = m_sLastActive;
         m_sLastActive = this;
-        m_unk20 = 0;
+        m_i64Nested = 0;
         m_pProfiler->m_unkD0++;
+    }
+}
+
+// Adds the time of the scope to its profiler, and to the nested time of the scope around it. A recursive scope counts only
+// as a call: its time belongs to the outer scope of the same profiler already.
+TProfilerStarter::~TProfilerStarter()
+{
+    if (TProfiler::m_sProfilerStopped) {
+        return;
+    }
+    COUNTER_STRUCT now;
+    TProfiler::GetHardwareCounterValues(now);
+    __int64 elapsed = now.m_i64Value[0] - m_oStart.m_i64Value[0];
+    COUNTER_STRUCT delta;
+    delta.m_i64Value[1] = now.m_i64Value[1] - m_oStart.m_i64Value[1];
+    delta.m_i64Value[2] = now.m_i64Value[2] - m_oStart.m_i64Value[2];
+    m_sLastActive = m_pParent;
+    bool recursive = --m_pProfiler->m_unkD0 > 0;
+    if (elapsed > m_pProfiler->m_i64Longest) {
+        m_pProfiler->m_i64Longest = elapsed;
+    }
+    if (elapsed < m_pProfiler->m_i64Shortest) {
+        m_pProfiler->m_i64Shortest = elapsed;
+    }
+    if (m_pParent) {
+        if (m_pProfiler->m_pParent) {
+            m_pProfiler->m_pParent = m_pParent->m_pProfiler;
+        } else if (m_pProfiler->m_pParent != m_pParent->m_pProfiler) {
+            // more than one parent
+            m_pProfiler->m_pParent = reinterpret_cast<TProfiler*>(1);
+        }
+        TProfilerStarter* outer;
+        if (recursive == true && (outer = RecursiveCallFrom()) != 0) {
+            m_pProfiler->m_i64CallCount++;
+            if (outer != m_pParent) {
+                m_pParent->m_i64Nested += elapsed;
+                m_pParent->m_oNested.m_i64Value[1] += delta.m_i64Value[1];
+                m_pParent->m_oNested.m_i64Value[2] += delta.m_i64Value[2];
+                outer->m_i64Nested -= elapsed - m_i64Nested;
+                outer->m_oNested.m_i64Value[1] -= delta.m_i64Value[1] - m_oNested.m_i64Value[1];
+                outer->m_oNested.m_i64Value[2] -= delta.m_i64Value[2] - m_oNested.m_i64Value[2];
+            } else {
+                m_pParent->m_i64Nested += m_i64Nested;
+                m_pParent->m_oNested.m_i64Value[1] += m_oNested.m_i64Value[1];
+                m_pParent->m_oNested.m_i64Value[2] += m_oNested.m_i64Value[2];
+            }
+        } else {
+            m_pProfiler->Add(elapsed, m_i64Nested);
+            m_pProfiler->AddCounterStructs(delta, m_oNested);
+            m_pParent->m_i64Nested += elapsed;
+            m_pParent->m_oNested.m_i64Value[1] += delta.m_i64Value[1];
+            m_pParent->m_oNested.m_i64Value[2] += delta.m_i64Value[2];
+        }
+    } else {
+        m_pProfiler->Add(elapsed, m_i64Nested);
+        m_pProfiler->AddCounterStructs(delta, m_oNested);
     }
 }
 

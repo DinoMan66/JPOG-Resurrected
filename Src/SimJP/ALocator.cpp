@@ -12,7 +12,3 @@ unsigned int ALocator::GetFlags()
     return m_uiFlags;
 }
 
-const char* ALocator::GetName() const
-{
-    return m_pData->m_szName;
-}

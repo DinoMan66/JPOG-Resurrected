@@ -10,6 +10,7 @@
 
 namespace Toshi {
 
+class TKernelInterface;
 class TScheduler;
 
 class __declspec(dllexport) TTask : public TObject, public TRefCounted, public TNodeTree<TTask>::TNode
@@ -28,6 +29,7 @@ public:
     bool IsActive() const;
     bool IsCreated() const;
     TScheduler* GetScheduler();
+    TKernelInterface* GetKernel();
 
     static TClass m_sClass;
 

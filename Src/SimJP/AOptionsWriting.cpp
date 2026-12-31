@@ -86,3 +86,33 @@ void AOptions::CloseGroup()
 {
     m_pCurrentProperties = m_pCurrentProperties->GetParentProperties();
 }
+
+// An existing array of the same length is overwritten in place; otherwise a new array replaces the option.
+void AOptions::PutOption(const char* name, const unsigned int* values, const int& count)
+{
+    if (count == 0)
+    {
+        return;
+    }
+    Toshi::TPCString key = Toshi::TSystem::GetCStringPool()->Get(name);
+    const PPropertyValue* value = m_pCurrentProperties->GetOptionalProperty(key, PPropertyValue::TYPE_ARRAY);
+    PPropertyValueArray* array;
+    if (value && (array = value->GetArray()) && count == array->Count())
+    {
+        for (int i = 0; i < count; i++)
+        {
+            (*array)[i].SetUINT32(values[i]);
+        }
+    }
+    else
+    {
+        array = new PPropertyValueArray(count);
+        for (int i = 0; i < count; i++)
+        {
+            array->Add(PPropertyValue(values[i]));
+        }
+        m_pCurrentProperties->PutPropertyUnique(key, PPropertyValue(array));
+    }
+    AOptionChangeEvent event(key);
+    m_oOptionChangeEmitter.Throw(event);
+}

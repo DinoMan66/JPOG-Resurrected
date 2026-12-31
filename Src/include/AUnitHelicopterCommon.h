@@ -67,6 +67,9 @@ public:
     bool IsMiniGameRefuelingFinished() const;
     bool IsMiniGameRefueling() const;
     virtual void CmdRemoveUserControl();
+protected:
+    virtual void Imp_UpdateControl(float deltaTime);
+public:
     virtual void ArrivalNotification();
     virtual void CmdIslandArrival(float time);
     bool IsOrderAllowed_Info();
@@ -81,8 +84,14 @@ public:
     virtual bool AssignTask(const AServiceTarget* task);
 
 private:
+    bool DoAtDepotStuff(float deltaTime);
 
     /* 0x104 */ Toshi::TEmitter<AUnitHelicopterCommon, MiniGameEvent> m_oMiniGameEmitter; // name: guess
+
+public:
+    Toshi::TEmitter<AUnitHelicopterCommon, MiniGameEvent>* GetMiniGameEmitter() { return &m_oMiniGameEmitter; }     // name: guess
+
+private:
     /* 0x110 */ bool m_unk110;
     /* 0x111 */ bool m_bShouldStayAtDepot;       // name: string "ShouldStayAtDepot"
     /* 0x114 */ AServiceTarget* m_pServiceTarget;
@@ -138,6 +147,7 @@ protected:
 
 public:
     virtual bool Serialise(ASaveData &);
+    virtual bool Deserialise(ASaveData &);
 
 public:
     virtual bool CmdRequestUserControl();

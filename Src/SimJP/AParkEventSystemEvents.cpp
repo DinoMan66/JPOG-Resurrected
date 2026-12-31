@@ -227,6 +227,12 @@ Toshi::TLString AParkEventSystem::ComputeEventMessage(AParkEventInfo& info)
     return message;
 }
 
+void AParkEventSystem::AddFolder(Folder* folder)
+{
+    m_oFolders.InsertTail(folder);
+    m_oFolderAddedEmitter.Throw(*folder);
+}
+
 void AParkEventSystem::AddEvent(AParkEvent* event)
 {
     if (g_oApplication.GetRootTask()->GetGameController()->AreGameSystemsDisabled(0x80))
@@ -284,14 +290,14 @@ AParkEventSystem::Folder* AParkEventSystem::FindParentFolder(AParkEvent* event)
 
 void AParkEventSystem::AddEventToFolder(AParkEvent* event, Folder* folder)
 {
-    if (event->m_pInfo->m_iPriority > folder->m_iPriority)
+    if (event->m_pInfo->GetPriority() > folder->GetPriority())
     {
-        folder->m_iPriority = event->m_pInfo->m_iPriority;
+        folder->m_iPriority = event->m_pInfo->GetPriority();
     }
     // the most important events come first, and the latest of them before the others
     for (Toshi::TNodeList<AParkEvent>::Iterator it = folder->m_oEvents.Begin(); it != folder->m_oEvents.End(); ++it)
     {
-        if (event->m_pInfo->m_iPriority >= it->m_pInfo->m_iPriority && event->m_fTriggerTime >= it->m_fTriggerTime)
+        if (event->m_pInfo->GetPriority() >= it->m_pInfo->GetPriority() && event->m_fTriggerTime >= it->m_fTriggerTime)
         {
             folder->m_oEvents.InsertBefore(it.Get(), event);
             return;

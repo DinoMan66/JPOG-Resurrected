@@ -1,6 +1,9 @@
 // AMailReadingState: the messages of a folder.
 #define TOSHI_STRING_ASSIGN_NOT_INLINED
 #include "AStateClasses.h"
+#include "PGUIButton.h"
+#include "TMath.h"
+#include "PGUISliderBar.h"
 #include "AParkEventSystem.h"
 #include "AParkEvent.h"
 #include "AApplication.h"
@@ -225,4 +228,38 @@ AParkEvent* AMailReadingState::FindItem(AParkEventSystem::Folder* folder, int in
         index--;
     }
     return it.Get();
+}
+
+// Shows the folder that is selected in the list; the window of the message stands above the list
+void AMailReadingState::OnActivate()
+{
+    AGameState::OnActivate();
+    PlayTransitionSound(6);
+    g_oTheApp.GetRootTask()->GetGUISystem();
+    PGUIListBox* folderList = m_pFolderHudElement->m_pFolderList;
+    AParkEventSystem* eventSystem = AParkEventSystem::GetParkEventSystem();
+    m_oFolderChangeListener.Connect(folderList->GetItemChangeEmitter(), this, OnFolderChange, 0);
+    m_oEventArrivalListener.Connect(&eventSystem->m_oEventAddedEmitter, this, OnParkEventArrival, 0);
+    m_oEventRemovalListener.Connect(&eventSystem->m_oEventRemovedEmitter, this, OnParkEventRemoval, 0);
+    m_oScrollListener.Connect(&m_pParkEventMessageScrollBar->m_oValueChangeEmitter, this, OnScrollBar, 0);
+    m_oGotoListener.Connect(&m_pParkEventMessageGoto->m_oActionEmitter, this, OnGotoButton, 0);
+    m_oDeleteListener.Connect(&m_pParkEventMessageDelete->m_oActionEmitter, this, OnDeleteButton, 0);
+    m_pFolderHudElement->vf16(true);
+    m_pFolderHudElement->f5b20e0(true);
+    folderList->RefreshItemList();
+    folderList->SelectItem(folderList->GetItemData()->Head());
+    folderList->RefreshItemList();
+    int x;
+    int y;
+    m_pFolderHudElement->GetPosition(x, y);
+    m_pParkEventMessageWindow->SetFixedWidth(Toshi::TMath::Min(400, m_pFolderHudElement->GetWidth()));
+    m_pParkEventMessageWindow->SetFixedHeight(Toshi::TMath::Min(350, y - 8 - AGUISystem::SCREEN_MARGIN_TOP));
+    m_pParkEventMessageWindow->SetPosition(x, y - m_pParkEventMessageWindow->GetHeight() - 8);
+    m_pParkEventMessageWindow->Layout(-1, -1);
+    m_pParkEventMessageWindow->Pack();
+    AMailFolderItemData* item = static_cast<AMailFolderItemData*>(folderList->GetSelectedItem());
+    m_pFolder = item ? item->m_pFolder : 0;
+    m_pEvent = m_pFolder->m_oEvents.Tail();
+    m_pPreviousEvent = m_pEvent->Prev();
+    UpdateMessage();
 }

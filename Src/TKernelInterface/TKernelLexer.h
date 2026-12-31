@@ -5,6 +5,7 @@
 #ifndef TKERNELLEXER_H
 #define TKERNELLEXER_H
 #include "TPString.h"
+#include "TSortedArray.h"
 #include "TKernelObject.h"
 #include "TKernelEmitter.h"
 #include "TKernelFiles.h"
@@ -34,6 +35,7 @@ public:
     class __declspec(dllexport) Token
     {
     public:
+        TCString tostring() const;
         const TPWString& GetString() const { return *(const TPWString*)&m_value; }
         TPWString& GetString() { return *(TPWString*)&m_value; }
 
@@ -133,6 +135,10 @@ public:
     TEmitter<TFileLexerUTF16, ParseError>* GetParseErrorEmitter();
     Token GetLastToken();
     Token GetNextToken();
+    Token PeekNextToken(int ahead);
+    void Define(const TWChar* name);
+    void Undef(const TWChar* name);
+    bool IfDef(const TWChar* name);
     bool Expect(TokenType type);
     bool Expect(TokenType type, Token& token);
     static const char* __stdcall tostring(TokenType type);
@@ -146,6 +152,8 @@ protected:
     int peek();
     int peek(int ahead);
     void fillLookAhead();
+    Token get_next_token();
+    void skipWhiteSpace();
 
 private:
     static TObject* __stdcall CreateObject();
@@ -154,6 +162,14 @@ private:
     static void __stdcall DeinitialiseStatic();
 
     bool ComputePreprocessorAllow();
+    // name: guess (skipWhiteSpace has it inlined four times)
+    void PushIf(bool allow)
+    {
+        m_iIfDepth++;
+        if (m_iIfDepth < 0x20) {
+            m_abIfStack[m_iIfDepth] = allow;
+        }
+    }
 
     // the look-ahead characters sit in a ring buffer: m_iHead is the next one to read, m_iTail the next to fill
     TFile* m_pFile;                 // +0x04
@@ -164,13 +180,19 @@ private:
     int m_iHead;                    // +0x18
     int m_iTail;                    // +0x1C
     int m_iLine;                    // +0x20
-    unsigned char m_unk24[8];       // +0x24
+    int m_iTokenBufferSize;         // +0x24 (a power of two)
+    int m_iTokenBufferMask;         // +0x28
     Token m_oLastToken;             // +0x2C (returned by GetLastToken)
-    unsigned char m_unk38[0x10];    // +0x38
+    // the tokens that PeekNextToken has read ahead sit in a ring buffer too
+    Token* m_pTokens;               // +0x38
+    int m_iTokenCount;              // +0x3C
+    int m_iTokenHead;               // +0x40 (the next one to return)
+    int m_iTokenTail;               // +0x44 (the next one to fill)
     int m_iIfDepth;                 // +0x48 (nesting depth of the conditional-compilation directives)
     bool m_abIfStack[0x20];         // +0x4C
     bool m_bPreprocessorAllow;      // +0x6C
-    unsigned char m_unk6D[0x13];    // +0x6D
+    bool m_bStopped;                   // +0x6D
+    TSortedArray<TPWString, TPWString::Comparator> m_oDefines;    // +0x70 (names given to Define)
     TEmitter<TFileLexerUTF16, ParseError> m_oParseErrorEmitter;    // +0x80
 };
 
@@ -180,6 +202,7 @@ public:
     class __declspec(dllexport) Token
     {
     public:
+        TCString tostring() const;
         const TPCString& GetString() const { return *(const TPCString*)&m_value; }
         TPCString& GetString() { return *(TPCString*)&m_value; }
 
@@ -279,6 +302,10 @@ public:
     TEmitter<TFileLexerUTF8, ParseError>* GetParseErrorEmitter();
     Token GetLastToken();
     Token GetNextToken();
+    Token PeekNextToken(int ahead);
+    void Define(const char* name);
+    void Undef(const char* name);
+    bool IfDef(const char* name);
     bool Expect(TokenType type);
     bool Expect(TokenType type, Token& token);
     static const char* __stdcall tostring(TokenType type);
@@ -292,6 +319,8 @@ protected:
     int peek();
     int peek(int ahead);
     void fillLookAhead();
+    Token get_next_token();
+    void skipWhiteSpace();
 
 private:
     static TObject* __stdcall CreateObject();
@@ -300,6 +329,14 @@ private:
     static void __stdcall DeinitialiseStatic();
 
     bool ComputePreprocessorAllow();
+    // name: guess (skipWhiteSpace has it inlined four times)
+    void PushIf(bool allow)
+    {
+        m_iIfDepth++;
+        if (m_iIfDepth < 0x20) {
+            m_abIfStack[m_iIfDepth] = allow;
+        }
+    }
 
     // the look-ahead characters sit in a ring buffer: m_iHead is the next one to read, m_iTail the next to fill
     TFile* m_pFile;                 // +0x04
@@ -310,13 +347,19 @@ private:
     int m_iHead;                    // +0x18
     int m_iTail;                    // +0x1C
     int m_iLine;                    // +0x20
-    unsigned char m_unk24[8];       // +0x24
+    int m_iTokenBufferSize;         // +0x24 (a power of two)
+    int m_iTokenBufferMask;         // +0x28
     Token m_oLastToken;             // +0x2C (returned by GetLastToken)
-    unsigned char m_unk38[0x10];    // +0x38
+    // the tokens that PeekNextToken has read ahead sit in a ring buffer too
+    Token* m_pTokens;               // +0x38
+    int m_iTokenCount;              // +0x3C
+    int m_iTokenHead;               // +0x40 (the next one to return)
+    int m_iTokenTail;               // +0x44 (the next one to fill)
     int m_iIfDepth;                 // +0x48 (nesting depth of the conditional-compilation directives)
     bool m_abIfStack[0x20];         // +0x4C
     bool m_bPreprocessorAllow;      // +0x6C
-    unsigned char m_unk6D[0x13];    // +0x6D
+    bool m_bStopped;                   // +0x6D
+    TSortedArray<TPCString, TPCString::Comparator> m_oDefines;    // +0x70 (names given to Define)
     TEmitter<TFileLexerUTF8, ParseError> m_oParseErrorEmitter;    // +0x80
 };
 

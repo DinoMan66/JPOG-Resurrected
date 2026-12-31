@@ -1,6 +1,7 @@
 // Z:\Toshi\Source\TKernel\TMatrix44ID.cpp - matrix with an ID.
 #define TOSHI_KERNEL_BUILD
 #define TOSHI_API __declspec(dllexport)
+#define TMATRIX_COPY_CONSTRUCTOR
 #include "TKernelMisc.h"
 #include "TKernelMatrixID.h"
 

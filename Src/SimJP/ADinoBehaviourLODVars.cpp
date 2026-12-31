@@ -1,14 +1,19 @@
 // ADinoBehaviourLOD: the change of the unit variables per drive.
+#define AACTIVEUNIT_HASTARGET_NOT_INLINED
 #include "ADinoBehaviourLOD.h"
 #include "AActiveUnit.h"
 #include "AApplication.h"
 #include "ARootTask.h"
 #include "TMath.h"
+#include "AParkManager.h"
+#include "ASimJPTerrain.h"
+#include "ASteer.h"
 
 static const float s_fGeneralDecrease = -0.01f;
 static const float s_fGeneralIncrease = 0.01f;
 static const float s_fDefecateRate = 0.01f;
 static const float s_fExhaustionRate = 0.01f;
+static const float s_fThirstRate = -0.01f;
 
 void ADinoBehaviourLOD::UpdateGeneral(AActiveUnit* unit)
 {
@@ -57,9 +62,29 @@ void ADinoBehaviourLOD::UpdateFlee(AActiveUnit* unit)
 // The fight itself was never finished: the damage and the chance are computed and thrown away
 void ADinoBehaviourLOD::SimFight(AActiveUnit* unit)
 {
-    if (unit->HasTarget())
+    if (!unit->HasTarget())
     {
-        unit->GetTrait(1);
-        g_oApplication.GetRootTask()->GetRandom().GetFloat();
+        return;
+    }
+    unit->GetTrait(1);
+    g_oApplication.GetRootTask()->GetRandom().GetFloat();
+}
+
+// Away from the water nothing happens yet: the result of the test at the target is not used
+void ADinoBehaviourLOD::UpdateThirst(AActiveUnit* unit)
+{
+    unsigned int x = static_cast<unsigned int>(unit->GetSteer().GetPosition().x);
+    unsigned int z = static_cast<unsigned int>(unit->GetSteer().GetPosition().z);
+    ASimJPTerrain* terrain = AParkManager::GetTerrain();
+    if (terrain->IsWater(x, z))
+    {
+        float value;
+        value = unit->GetVar(1) + m_fDeltaTime * s_fThirstRate;
+        Toshi::TMath::Clip(value, 0.0f, 1.0f);
+        unit->SetVar(1, value);
+    }
+    else
+    {
+        terrain->IsWater(static_cast<unsigned int>(unit->GetTargetPosition().x), static_cast<unsigned int>(unit->GetTargetPosition().z));
     }
 }

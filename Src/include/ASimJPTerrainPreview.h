@@ -10,6 +10,8 @@
 namespace Toshi
 {
 class TGUIScreen;
+class TGUITextureSection;
+class TResource;
 }
 
 class AAnimatableObject;
@@ -17,6 +19,10 @@ class ACamera;
 
 using Toshi::TClass;
 using Toshi::TObject;
+
+class AParticles;
+class ASimJPHeightFieldGeneration;
+class ASimJPTerrain;
 
 // Not a TObject: its vtable holds only the destructor.
 class ASimJPTerrainPreview
@@ -59,18 +65,36 @@ private:
     /* 0x28 */ float m_unk28;
     /* 0x2C */ float m_unk2C;
     /* 0x30 */ float m_unk30;
-    /* 0x34 */ int m_unk34;
+    /* 0x34 */ ASimJPHeightFieldGeneration** m_ppGenerations;              // names: caller (GenerateTerrain)
     /* 0x38 */ ATreeManager::ATreeRegionsPreview** m_ppTreeRegions;     // name: caller (GenerateTrees)
     /* 0x3C */ bool m_bRotateIsland;
     /* 0x3D */ bool m_bShowTrees;
     /* 0x3E */ bool m_bRenderSky;
-    /* 0x3F */ unsigned char m_unk3F[0x9];
+    /* 0x3F */ unsigned char m_unk3F;
+    /* 0x40 */ Toshi::TResource* m_pUnk40;               // the destructor destroys these resources
+    /* 0x44 */ Toshi::TResource* m_pUnk44;
     /* 0x48 */ ACamera* m_pCamera;
-    /* 0x4C */ unsigned char m_unk4C[0x9C];
+    /* 0x4C */ int m_unk4C;
+    /* 0x50 */ Toshi::TListener<ASimJPTerrainPreview, Toshi::TGUIScreen, Toshi::TGUIScreenPaintEvent> m_oPaintListener;      // name: guess (OnGUIPaint)
+    /* 0x64 */ Toshi::TGUITextureSection* m_unk64;     // the left half of the sky (RenderSky)
+    /* 0x68 */ short m_sUnk68;                                // the textures of the two sections
+    /* 0x6C */ Toshi::TGUITextureSection* m_unk6C;     // the right half of the sky (RenderSky)
+    /* 0x70 */ short m_sUnk70;
+    /* 0x72 */ unsigned char m_unk72[0xE];
+    /* 0x80 */ Toshi::TVector3 m_oUnk80;
+    /* 0x8C */ unsigned char m_unk8C[0x54];
+    /* 0xE0 */ unsigned int m_uiNumTerrains;                  // name: guess (the length of m_ppGenerations and m_ppTreeRegions)
+    /* 0xE4 */ int m_unkE4;
     /* 0xE8 */ int m_iTreeRegions;
-    /* 0xEC */ unsigned char m_unkEC[0x14];
+    /* 0xEC */ unsigned char m_unkEC[0x10];
+    /* 0xFC */ ASimJPTerrain* m_pTerrain;                    // name: caller (GenerateTerrain)
     /* 0x100 */ Toshi::TNodeList<TreeNode> m_oTrees;             // names: function (ResetTrees)
     /* 0x110 */ Toshi::TNodeList<TreeNode> m_oFreeTrees;
+    /* 0x120 */ unsigned int m_uiTreeModel;                  // name: guess (MAXUINT when no model is loaded)
+    /* 0x124 */ Toshi::TResource* m_pUnk124;
+    /* 0x128 */ int m_unk128;
+    /* 0x12C */ AParticles* m_pBirds;                           // name: guess (AddBirds)
+    /* 0x130 */ AParticles* m_pUnk130;
 
 public:
     void SetRivers(unsigned int count, unsigned int size);

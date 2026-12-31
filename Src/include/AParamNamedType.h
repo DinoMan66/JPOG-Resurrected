@@ -37,6 +37,7 @@ public:
     const Toshi::TCString& GetName() const;
 
 private:
+    friend class AAutoLoadingData;     // SetVariable reads the default and the name directly
     friend __declspec(dllexport) bool __stdcall operator<(const AParamNamedType& a, const AParamNamedType& b);
     /* 0x04 */ AParam m_oDefaultParam;
     /* 0x0C */ Toshi::TPCString m_oName;

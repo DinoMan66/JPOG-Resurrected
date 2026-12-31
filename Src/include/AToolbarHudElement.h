@@ -60,8 +60,15 @@ private:
 public:
     /* 0x24 */ Toshi::TGUIWidget* m_pHint;                  // name: guess (OnRolloverEvent copies the button's parameters to it)
     /* 0x28 */ Toshi::TPCString m_oOrdersCommand;           // name: caller (SetSelectedUnit)
-    /* 0x2C */ Toshi::TPCString m_aoMenus[4];               // the menus that the commands below open
-    /* 0x3C */ Toshi::TPCString m_aoMenuCommands[4];
+    // the menus that the commands below open
+    /* 0x2C */ Toshi::TPCString m_oMenu0;
+    /* 0x30 */ Toshi::TPCString m_oMenu1;
+    /* 0x34 */ Toshi::TPCString m_oMenu2;
+    /* 0x38 */ Toshi::TPCString m_oMenu3;
+    /* 0x3C */ Toshi::TPCString m_oMenuCommand0;
+    /* 0x40 */ Toshi::TPCString m_oMenuCommand1;
+    /* 0x44 */ Toshi::TPCString m_oMenuCommand2;
+    /* 0x48 */ Toshi::TPCString m_oMenuCommand3;
     /* 0x4C */ Toshi::TPCString m_oStartMenuCommand;
     /* 0x50 */ Toshi::TListener<AToolbarHudElement, AUnitSelection, AUnitSelection::UnitSelectionEvent> m_oUnitSelectionListener;
     Toshi::TListener<AToolbarHudElement, AUnitSelection, AUnitSelection::UnitSelectionEvent>& GetUnitSelectionListener();

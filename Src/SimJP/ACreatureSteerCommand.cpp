@@ -1,5 +1,10 @@
 // ACreatureSteer: the direction that the present command asks for.
 #include "ACreatureSteer.h"
+#include "TMath.h"
+#include "AActiveUnit.h"
+#include "AAnimatableObject.h"
+
+extern "C" double __cdecl sqrt(double value);
 
 void ACreatureSteer::GetCommandDir(Toshi::TVector3& direction, float deltaTime)
 {
@@ -78,4 +83,23 @@ void ACreatureSteer::HardAvoidObject(ASteerManager& steerManager, ASteer& steer,
             HardAvoidSphereSphere(m_pTraits->m_unk04 + m_pTraits->m_unk08, steer, steer.GetTraits().m_unk04 + steer.GetTraits().m_unk08);
         }
     }
+}
+
+// The push is horizontal: its length becomes the speed and its direction the facing
+bool ACreatureSteer::Imp_Command_SetPushed(const Toshi::TVector3& push, float time)
+{
+    m_iSteerState = 9;
+    ResetCommandFlags();
+    Toshi::TVector3 direction = push;
+    direction.y = 0.0f;
+    float speed = direction.Magnitude();
+    direction.Normalise();
+    static_cast<AActiveUnit*>(m_pUnitProxy->m_pUnit)->GetAnimatableObject()->SetFacingLock(true);
+    Toshi::TVector2 facing(direction.x, direction.z);
+    m_oFacing = facing;
+    m_oDesiredFacing = facing;
+    m_fDesiredSpeed = speed;
+    m_fSpeed = speed;
+    m_fPushTime = time;
+    return true;
 }

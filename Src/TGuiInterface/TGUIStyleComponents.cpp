@@ -1,6 +1,7 @@
 // TGUIStyle: what a style does with the components of its states.
 #define TGUIINTERFACE_EXPORTS
 #include "TNewDelete.h"
+#include "PProperties.h"
 #include "TGUIStyle.h"
 #include "TGUIComponent.h"
 #include "TGUIComponentCache.h"
@@ -10,6 +11,8 @@
 #include "TGUIStyleState.h"
 #include "TGUIWidget.h"
 #include "TGUIWidgetInfo.h"
+#include "TCString.h"
+#include "TGUIInterface.h"
 
 namespace Toshi {
 
@@ -31,7 +34,8 @@ bool TGUIStyle::GetComponentPreferredSize(int component, PPropertyValue* paramet
 {
     width = 0;
     height = 0;
-    for (TNodeList<TGUIStyleState>::Iterator state = m_pRootComponents[component].GetStates().Begin(); state != m_pRootComponents[component].GetStates().End(); ++state) {
+    TNodeList<TGUIStyleState>& states = m_pRootComponents[component].GetStates();
+    for (TNodeList<TGUIStyleState>::Iterator state = states.Begin(); state != states.End(); ++state) {
         for (TNodeList<TGUIComponent>::Iterator it = state->GetComponents().Begin(); it != state->GetComponents().End(); ++it) {
             int componentWidth;
             int componentHeight;
@@ -50,7 +54,8 @@ bool TGUIStyle::GetComponentPreferredSize(int component, PPropertyValue* paramet
     width = 0;
     height = 0;
     valid = true;
-    for (TNodeList<TGUIStyleState>::Iterator state = m_pRootComponents[component].GetStates().Begin(); state != m_pRootComponents[component].GetStates().End(); ++state) {
+    TNodeList<TGUIStyleState>& states = m_pRootComponents[component].GetStates();
+    for (TNodeList<TGUIStyleState>::Iterator state = states.Begin(); state != states.End(); ++state) {
         for (TNodeList<TGUIComponent>::Iterator it = state->GetComponents().Begin(); it != state->GetComponents().End(); ++it) {
             int componentWidth;
             int componentHeight;
@@ -74,10 +79,10 @@ int TGUIStyle::DeclareParameter(const TPCString& name, const TClass* type)
         }
         index = m_ucParameterCount - 1;
         m_pParameterInfos[index].m_oName = name;
-        const_cast<TGUIPropertySpec*>(m_pParameterInfos[index].m_pPropertySpec)->SetName(name);
+        m_pParameterInfos[index].m_pPropertySpec->SetName(name);
     }
     m_pParameterInfos[index].m_pType = type;
-    const_cast<TGUIPropertySpec*>(m_pParameterInfos[index].m_pPropertySpec)->SetType(type);
+    m_pParameterInfos[index].m_pPropertySpec->SetType(type);
     UpdateDependentWidgets();
     return index;
 }
@@ -85,7 +90,8 @@ int TGUIStyle::DeclareParameter(const TPCString& name, const TClass* type)
 bool TGUIStyle::IsReferencingTextureSection(const TGUITextureSection* section) const
 {
     for (int i = 0; i < m_pWidgetInfo->GetComponentCount(); i++) {
-        for (TNodeList<TGUIStyleState>::Iterator state = m_pRootComponents[i].GetStates().Begin(); state != m_pRootComponents[i].GetStates().End(); ++state) {
+        TNodeList<TGUIStyleState>& states = m_pRootComponents[i].GetStates();
+        for (TNodeList<TGUIStyleState>::Iterator state = states.Begin(); state != states.End(); ++state) {
             for (TNodeList<TGUIComponent>::Iterator it = state->GetComponents().Begin(); it != state->GetComponents().End(); ++it) {
                 if (it->IsReferencingTextureSection(section) == true) {
                     return true;
@@ -99,7 +105,8 @@ bool TGUIStyle::IsReferencingTextureSection(const TGUITextureSection* section) c
 bool TGUIStyle::IsReferencingFont(const TGUIFont* font) const
 {
     for (int i = 0; i < m_pWidgetInfo->GetComponentCount(); i++) {
-        for (TNodeList<TGUIStyleState>::Iterator state = m_pRootComponents[i].GetStates().Begin(); state != m_pRootComponents[i].GetStates().End(); ++state) {
+        TNodeList<TGUIStyleState>& states = m_pRootComponents[i].GetStates();
+        for (TNodeList<TGUIStyleState>::Iterator state = states.Begin(); state != states.End(); ++state) {
             for (TNodeList<TGUIComponent>::Iterator it = state->GetComponents().Begin(); it != state->GetComponents().End(); ++it) {
                 if (it->IsReferencingFont(font) == true) {
                     return true;
@@ -155,6 +162,45 @@ void TGUIStyle::Paint(TGUIDisplayContext* context, TGUIWidget* widget, unsigned 
             }
         }
     }
+}
+
+bool TGUIStyle::SerialiseComponents(PProperties* properties, TNodeList<TGUIComponent>& components)
+{
+    for (TNodeList<TGUIComponent>::Iterator it = components.Begin(); it != components.End(); ++it) {
+        PProperties* child = new PProperties;
+        properties->PutProperty(str_component, PPropertyValue(child));
+        it->Serialise(child, this);
+    }
+    return true;
+}
+
+// Creates the components of the "component" properties and puts them into the list
+bool TGUIStyle::DeserialiseComponents(const PProperties* properties, TNodeList<TGUIComponent>& components)
+{
+    TQList<PProperties::PProperty>::Iterator it = properties->Begin();
+    const PProperties::PProperty* property = properties->FindProperty(str_component, it);
+    while (property != 0) {
+        if (!property->GetValue()->IsType(PPropertyValue::TYPE_PROPS)) {
+            GetInterface()->Error(TCString().Format("TGUIStyle: Incorrect type of 'component' property"));
+            return false;
+        }
+        const PProperties* componentProperties = property->GetValue()->GetProperties();
+        const PPropertyValue* type = componentProperties->GetRequiredProperty(str_type, PPropertyValue::TYPE_TPCSTRING);
+        if (type == 0) {
+            GetInterface()->Error(TCString("TGUIStyle: Unspecified component class!"));
+            return false;
+        }
+        const TClass* componentClass = TClass::Find(type->GetTPCString()->GetString(0), 0);
+        if (componentClass == 0) {
+            GetInterface()->Error(TCString("TGUIStyle: Unknown component class '") + type->GetTPCString() + "'");
+            return false;
+        }
+        TGUIComponent* component = static_cast<TGUIComponent*>(componentClass->CreateObject());
+        component->Deserialise(componentProperties, this);
+        components.InsertTail(component);
+        property = properties->FindProperty(str_component, it);
+    }
+    return true;
 }
 
 } // namespace Toshi

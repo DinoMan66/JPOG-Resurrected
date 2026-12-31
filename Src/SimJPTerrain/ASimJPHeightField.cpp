@@ -61,3 +61,48 @@ void ASimJPHeightField::GetMaxAndMinHeight(unsigned int x0, unsigned int z0, uns
         }
     }
 }
+
+ASimJPHeightField::ASimJPHeightField()
+    : m_pTerrain(0),
+      m_iDeformMinX(0),
+      m_iDeformMinZ(0),
+      m_iDeformMaxX(0),
+      m_iDeformMaxZ(0),
+      m_pKernel(0),
+      m_uiBlendOriginZ(0),
+      m_uiBlendOriginX(0),
+      m_unk1FC(0),
+      m_unk200(0)
+{
+    for (int row = 0; row < 4; row++)
+    {
+        for (int column = 0; column < 4; column++)
+        {
+            m_apBuffers[row][column] = 0;
+            m_aoBufferPositions[row][column].x = -1.0f;
+            m_aoBufferPositions[row][column].y = -1.0f;
+        }
+    }
+    m_oDeformNoise.InitializePerlinNoise(1, 260.0f, 0.3f, 0.0f, 0.0f, 0.0005f * (GetFieldSectionsX() * 16), 0.0005f * (GetFieldSectionsZ() * 16),
+                                         2000.0f, 2000.0f);
+}
+
+// Gives every locked buffer back to the terrain and marks the sections it covers as changed
+void ASimJPHeightField::UnLockMultipleBuffers()
+{
+    for (int row = 0; row < 4; row++)
+    {
+        for (int column = 0; column < 4; column++)
+        {
+            if (m_apBuffers[row][column])
+            {
+                m_pTerrain->UnlockBuffer(m_apBuffers[row][column]);
+                InvalidateSections(m_aoBufferPositions[row][column], m_aucBufferFlags[row][column]);
+                m_unk124++;
+                m_apBuffers[row][column] = 0;
+            }
+            m_aoBufferPositions[row][column].x = -1.0f;
+            m_aoBufferPositions[row][column].y = -1.0f;
+        }
+    }
+}

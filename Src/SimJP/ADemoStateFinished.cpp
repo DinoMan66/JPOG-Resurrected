@@ -3,5 +3,5 @@
 
 bool ADemoState::IsFinished()
 {
-    return (m_unk4C & 0x100) != 0;
+    return (m_uiActions & 0x100) != 0;
 }

@@ -2,6 +2,7 @@
 #define TGUIINTERFACE_EXPORTS
 #include "TNewDelete.h"
 #include "TGUIWidget.h"
+#include "TGUIDisplayContext.h"
 #include "PProperties.h"
 #include "PPropertyValue.h"
 #include "TGUIComponentCache.h"
@@ -17,6 +18,7 @@
 #include "TGUILayoutManager.h"
 #include "TGUIStyleRootComponent.h"
 #include "TLString.h"
+#include "TStack.h"
 
 namespace Toshi {
 
@@ -76,8 +78,9 @@ bool TGUIWidget::OnButtonPress(TInputInterface::InputEvent* event, int doodad)
     if (inputEvent.m_bHandled) {
         return true;
     }
+    int pressed = event->GetDoodad();
     for (TGUIWidgetAction* action = m_oActions.Head(); action != m_oActions.End(); action = action->Next()) {
-        if (event->GetDoodad() == action->GetDoodadID()) {
+        if (pressed == action->GetDoodadID()) {
             if (action->IsEnabled() && !action->GetLabel()->IsEmpty()) {
                 GetScreen()->GetInputContext()->FireWidgetAction(this, action);
                 action->Throw(this);
@@ -154,9 +157,11 @@ bool TGUIWidget::IsReferencingTextureSection(const TGUITextureSection* section) 
 void TGUIWidget::Set_style_parameter(const PPropertyValue& value, TGUIStyleParameterInfo* info)
 {
     if (value.GetType() == PPropertyValue::TYPE_TLSTRING) {
-        SetParameter(info->m_iIndex, value.GetTLString());
+        int index = info->m_iIndex;
+        SetParameter(index, value.GetTLString());
     } else if (value.GetType() == &TGUITextureSection::m_sClass) {
-        SetParameter(info->m_iIndex, static_cast<TGUITextureSection*>(value.GetTObject()));
+        int index = info->m_iIndex;
+        SetParameter(index, static_cast<TGUITextureSection*>(value.GetTObject()));
     } else if (value.GetType() == PPropertyValue::TYPE_UNDEF) {
         SetParameter(info->m_iIndex, value);
     }
@@ -198,7 +203,7 @@ void TGUIWidget::OrderChildSetPosition(TGUIWidget* child, int position)
         for (int i = 1; i < position; i++) {
             ++it;
         }
-        m_oChildren.InsertBefore(it->Next(), child);
+        m_oChildren.InsertAfter(it.Get(), child);
     } else if (position <= -2) {
         TNodeList<TGUIWidget>::Iterator it = m_oChildren.End();
         for (int i = -2; i > position; i--) {
@@ -212,7 +217,8 @@ bool TGUIWidget::SerialiseState(PProperties* properties)
 {
     for (int i = 0; i < m_pWidgetInfo->GetStateVarCount(); i++) {
         const TGUIStateVarInfo* info = m_pWidgetInfo->GetStateVarInfo(i);
-        properties->PutProperty(info->m_oName, PPropertyValue((m_uiState & info->m_uiStateBits) != 0));
+        unsigned int bits = info->m_uiStateBits;
+        properties->PutProperty(info->m_oName, PPropertyValue((bits & m_uiState) != 0));
     }
     return true;
 }
@@ -236,10 +242,11 @@ bool TGUIWidget::SerialiseParameters(PProperties* properties)
 
 void TGUIWidget::GetComponentInteriorBBox(int component, int& left, int& top, int& right, int& bottom)
 {
-    left = m_pComponentCaches[component].m_oBBox.m_iX;
-    top = m_pComponentCaches[component].m_oBBox.m_iY;
-    right = m_pComponentCaches[component].m_oBBox.m_iWidth;
-    bottom = m_pComponentCaches[component].m_oBBox.m_iHeight;
+    const TGUIRectangle& bbox = m_pComponentCaches[component].m_oBBox;
+    left = bbox.m_iX;
+    top = bbox.m_iY;
+    right = bbox.m_iWidth;
+    bottom = bbox.m_iHeight;
     TGUIStyleRootComponent& root = m_pStyle->GetRootComponent(component);
     left += root.GetMarginLeft();
     top += root.GetMarginTop();
@@ -277,6 +284,115 @@ void TGUIWidget::InitParameters(int first, int last)
         } else if (type == PPropertyValue::TYPE_TLSTRING) {
             m_pParameters[i].SetTLString(TLString());
         }
+    }
+}
+
+// Moves a child forwards (position > 0) or backwards in the painting order.
+// The first loop raises the counter where it should lower it, so a child that moves forwards goes to the end
+void TGUIWidget::OrderChildMovePosition(TGUIWidget* child, int position)
+{
+    if (position < 0) {
+        if (child != m_oChildren.Head()) {
+            TNodeList<TGUIWidget>::Iterator it(child->Prev());
+            m_oChildren.Remove(child);
+            for (position++; it.Get() != m_oChildren.Head() && position < 0; position++) {
+                it = it->Prev();
+            }
+            m_oChildren.InsertBefore(it.Get(), child);
+        }
+    } else if (position > 0) {
+        if (child != m_oChildren.Tail()) {
+            TNodeList<TGUIWidget>::Iterator it(child->Next());
+            m_oChildren.Remove(child);
+            for (position--; it.Get() != m_oChildren.Tail() && position > 0; position++) {
+                it = it->Next();
+            }
+            m_oChildren.InsertAfter(it.Get(), child);
+        }
+    }
+}
+
+// Paints the children and everything below them, each before what lies on top of it.  A widget whose OnPaint returns
+// true interrupts the painting: the widget to go on with is returned, and the next call gets it as start
+TGUIWidget* TGUIWidget::Paint(TGUIDisplayContext* context, TGUIWidget* start)
+{
+    if (!m_oChildren.IsEmpty()) {
+        TGUIWidget* widget = m_oChildren.Head();
+        if (start != 0) {
+            widget = start;
+        } else {
+            context->PushClip(GetXPos(), GetYPos(), GetWidth(), GetHeight());
+        }
+        bool interrupted = false;
+        for (;;) {
+            if (widget->IsVisible()) {
+                context->PushClip(widget->GetXPos(), widget->GetYPos(), widget->GetWidth(), widget->GetHeight());
+                context->SetTimeOffset(widget->m_fAnimSync);
+                interrupted = widget->OnPaint(context);
+                if (!widget->m_oChildren.IsEmpty()) {
+                    widget = widget->m_oChildren.Head();
+                    continue;
+                }
+                context->PopClip();
+            }
+            while (!widget->Next()->IsLinked()) {
+                widget = widget->m_pParent;
+                context->PopClip();
+                if (widget == this) {
+                    return 0;
+                }
+            }
+            widget = widget->Next();
+            if (interrupted) {
+                return widget;
+            }
+        }
+    }
+    return 0;
+}
+
+// The widgets from the two arguments of FindCommonAncestor up to the first ancestor they do not share
+static TCountedStack<TGUIWidget*, 32> s_oUpPath;
+static TCountedStack<TGUIWidget*, 32> s_oDownPath;
+
+TGUIWidget* __stdcall TGUIWidget::FindCommonAncestor(TGUIWidget* a, TGUIWidget* b)
+{
+    s_oUpPath.Clear();
+    s_oDownPath.Clear();
+    if (a == b) {
+        return a;
+    }
+    for (; a != 0; a = a->m_pParent) {
+        s_oUpPath.Push(a);
+    }
+    for (; b != 0; b = b->m_pParent) {
+        s_oDownPath.Push(b);
+    }
+    TGUIWidget* common = 0;
+    while (!s_oUpPath.IsEmpty() && !s_oDownPath.IsEmpty()) {
+        TGUIWidget* top = s_oUpPath.Top();
+        if (top != s_oDownPath.Top()) {
+            return common;
+        }
+        common = top;
+        s_oUpPath.Pop();
+        s_oDownPath.Pop();
+    }
+    return common;
+}
+
+// Calls up for the widgets from the first one to below the common ancestor, then down for those that lead to the second
+void __stdcall TGUIWidget::WalkUpDownTree(TGUIWidget* from, TGUIWidget* to, void (__stdcall* up)(TGUIWidget*), void (__stdcall* down)(TGUIWidget*))
+{
+    if (from != to) {
+        FindCommonAncestor(from, to);
+        for (int i = s_oUpPath.Count(); i > 0; i--) {
+            up(s_oUpPath.Peek(i));
+        }
+        while (s_oDownPath.Count() != 0) {
+            down(s_oDownPath.Pop());
+        }
+        s_oUpPath.Clear();
     }
 }
 

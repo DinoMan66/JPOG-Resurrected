@@ -13,7 +13,7 @@ AFloraPlacementState::AFloraPlacementState(bool paleo)
     : m_oPosition(0.0f, 0.0f)
 {
     sm_bPaleo = paleo;
-    m_iUnkD4 = 3;
+    m_iBrushSize = 3;
     m_strUnkD8 = Toshi::TSystem::GetLocale()->Get(0x2865);
     m_strUnkDC = Toshi::TSystem::GetLocale()->Get(0x2865);
 }

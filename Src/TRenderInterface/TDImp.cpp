@@ -1,9 +1,6 @@
 // TRenderInterface.dll - TDImp.cpp (0x13f90-0x18690 in the original)
 // Built WITHOUT TRENDERINTERFACE_EXPORTS: the original reaches TRenderInterface::s_Interface and
 // TMaterialLibraryManager::GetMaterial through __imp_ pointers. TDImp/TDBase use TDIMP_API.
-// Not written yet: ComputeBoneBox, BoneSpaceTransform, BuildImpParentChildHierarchy, BoneRemap,
-// ComposeHierarchy, ReorderAllKeySeqs, CollapseSequences, the Import* readers, MarkMeshSet,
-// TBone::ComputeManualAndHook / ReorderKeySeqs and IsManualRestricted.
 #include "TNewDelete.h"
 #include "TDImp.h"
 #include "TFile.h"
@@ -15,18 +12,6 @@
 #include <math.h>
 
 namespace Toshi {
-
-// An IAPX vertex: the IAUX one plus a fourth dword (only the base part is cleared).
-struct SkinVertexP : public TDBase::SkinVertex                          // 0x34
-{
-    float m_fExtra;
-};
-
-// The bone names collected by MarkMeshSet (a local list, freed through a compiler-made deleting dtor).
-struct TBoneNameNode : public TNodeList<TBoneNameNode>::TNode           // 0x14
-{
-    TCString m_oName;
-};
 
 TDImp::TDImp()                                                          // 0x13f90
     : m_pSkeleton(0)

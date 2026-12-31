@@ -15,6 +15,9 @@
 #include "ASoundManager.h"
 #include "TMemory.h"
 #include "TNewDelete.h"
+#include "ADinoInfo.h"
+#include "ASimJPTerrain.h"
+#include "AUnitDinosaur.h"
 
 extern AApplication g_oTheApp;
 
@@ -124,4 +127,105 @@ void ASecurityCameraComponent::CreateCameraObject()
     Toshi::TVector3 position = m_pOwner->m_pUnit->GetSteer().GetPosition();
     AUnit* camera = AUnitManager::GetUnitManager()->CreateUnit("camera", position, Toshi::TVector3::VEC_POSY);
     m_pCameraProxy = camera->m_oProxy;
+}
+
+// The nearest live dinosaur in view. With a state to look for, only one that is in that state and of the wanted type: 0 is a
+// carnivore, 1 a herbivore, 2 any. Without one, the first dinosaur, and the caller learns what is wrong with it.
+AUnitDinosaur* ASecurityCameraComponent::ScanForSickOrEnragedDino(DinoState& state, DinoType type, bool matchState, bool lineOfSight)
+{
+    unsigned int count = 0;
+    AProxUnit* units = AUnitManager::GetUnitManager()->VicinityHashCompare(m_pOwner->m_pUnit->GetSteer().GetPosition(), m_fVisionRange, count, false,
+                                                                          500, false, AUnitDinosaur::MatchIsLiveDinosaur);
+    ASimJPTerrain* terrain = AParkManager::GetTerrain();
+    for (unsigned int i = 0; i < count; i++)
+    {
+        AUnitDinosaur* dinosaur = static_cast<AUnitDinosaur*>(units[i].m_pUnit);
+        Toshi::TVector3 start(m_pOwner->m_pUnit->GetSteer().GetPosition());
+        Toshi::TVector3 end(dinosaur->GetSteer().GetPosition());
+        if (lineOfSight == true
+            && terrain->IsLineObstructed(static_cast<unsigned int>(start.x), static_cast<unsigned int>(start.z), static_cast<unsigned int>(end.x),
+                                         static_cast<unsigned int>(end.z), 0, true, false) == true)
+        {
+            continue;
+        }
+        int dinoClass = dinosaur->GetDinoInfo()->GetDinoClass();
+        if (matchState)
+        {
+            switch (state)
+            {
+            case 0:
+                if (dinosaur->IsEnraged() == true && !dinosaur->IsComatose())
+                {
+                    if (type == 2)
+                    {
+                        state = static_cast<DinoState>(0);
+                        return dinosaur;
+                    }
+                    else if (type == 0 && (dinoClass == 3 || dinoClass == 2))
+                    {
+                        state = static_cast<DinoState>(0);
+                        return dinosaur;
+                    }
+                    else if (type == 1 && (dinoClass == 1 || dinoClass == 0))
+                    {
+                        state = static_cast<DinoState>(0);
+                        return dinosaur;
+                    }
+                }
+                break;
+            case 1:
+                if (dinosaur->IsSick() == true)
+                {
+                    if (type == 2)
+                    {
+                        state = static_cast<DinoState>(1);
+                        return dinosaur;
+                    }
+                    else if (type == 0 && (dinoClass == 3 || dinoClass == 2))
+                    {
+                        state = static_cast<DinoState>(1);
+                        return dinosaur;
+                    }
+                    else if (type == 1 && (dinoClass == 1 || dinoClass == 0))
+                    {
+                        state = static_cast<DinoState>(1);
+                        return dinosaur;
+                    }
+                }
+                break;
+            case 2:
+                if (type == 2)
+                {
+                    state = static_cast<DinoState>(2);
+                    return dinosaur;
+                }
+                else if (type == 0 && (dinoClass == 3 || dinoClass == 2))
+                {
+                    state = static_cast<DinoState>(2);
+                    return dinosaur;
+                }
+                else if (type == 1 && (dinoClass == 1 || dinoClass == 0))
+                {
+                    state = static_cast<DinoState>(2);
+                    return dinosaur;
+                }
+            }
+        }
+        else
+        {
+            if (dinosaur->IsEnraged() == true && !dinosaur->IsComatose())
+            {
+                state = static_cast<DinoState>(0);
+                return dinosaur;
+            }
+            if (dinosaur->IsSick() == true)
+            {
+                state = static_cast<DinoState>(1);
+                return dinosaur;
+            }
+            state = static_cast<DinoState>(2);
+            return dinosaur;
+        }
+    }
+    return 0;
 }

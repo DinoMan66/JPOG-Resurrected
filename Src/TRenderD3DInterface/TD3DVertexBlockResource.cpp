@@ -144,7 +144,7 @@ TOSHI_DEFINE_CLASS(TVertexBlockResource, TResource)
 TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(TVertexBlockResource)
 
 TVertexBlockResource::TVertexBlockResource()
-    : m_pFactory(0), m_uiFlags(0), m_usMaxVertices(0), m_unk3C(0), m_uiVerticesUsed(0), m_uiLockCount(0), m_unk48(0)
+    : m_pFactory(0), m_uiFlags(0), m_usMaxVertices(0), m_uiNextVertex(0), m_uiVerticesUsed(0), m_uiLockCount(0), m_unk48(0)
 {
 }
 

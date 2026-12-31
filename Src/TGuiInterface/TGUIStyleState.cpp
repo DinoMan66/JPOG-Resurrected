@@ -18,9 +18,4 @@ void TGUIStyleState::SetStateRule(const TGUIStateRule& rule)
     m_oRule = rule;
 }
 
-void TGUIStyleState::GetStateRule(TGUIStateRule& rule) const
-{
-    rule = m_oRule;
-}
-
 } // namespace Toshi

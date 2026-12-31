@@ -73,9 +73,14 @@ public:
                             int x, int y, int width, int height,
                             TGUIAlignment horizontal, TGUIAlignment vertical);
 
+// The components' Paint reads the member directly, and so does every other DLL: only TGuiInterface has the symbol.
+#if defined(TGUICOMPONENT_FUNCTIONS_INLINED) || !defined(TGUIINTERFACE_EXPORTS)
+    float GetCurrentTime() const { return m_fCurrentTime; }
+#else
     float GetCurrentTime() const;
+#endif
     void SetCurrentTime(float time);
-    void SetTimeOffset(float offset);
+    void SetTimeOffset(float offset) { m_fCurrentTime = m_fBaseTime + offset; }
 
     static TClass m_sClass;
 

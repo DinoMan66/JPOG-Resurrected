@@ -62,8 +62,8 @@ void AAnimatableObject::ClearAll()
     m_pModelInstance->m_unk3C = 0.0f;
     m_pModelInstance->m_uiFlags = 0x208;
     m_pModelInstance->m_eSeekState = static_cast<OBJECT_ANIM_STATES>(9);
-    m_pModelInstance->m_unk50[0] = 0.0f;
-    m_pModelInstance->m_unk50[1] = 0.0f;
+    m_pModelInstance->m_unk50 = 0.0f;
+    m_pModelInstance->m_unk54 = 0.0f;
     m_pModelInstance->m_fSeekFrame = 0.0f;
     m_pModelInstance->m_fSeekTime = 0.0f;
     m_pModelInstance->m_fSeekSpeed = 1.0f;

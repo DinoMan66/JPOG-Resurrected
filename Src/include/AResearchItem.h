@@ -22,6 +22,7 @@ class PProperties;
 
 class AResearchItem : public Toshi::TObject, public Toshi::TNodeList<AResearchItem>::TNode
 {
+    friend class AResearchManager;
     friend class AResearchDialog;
     friend class AUnitDialog;
 

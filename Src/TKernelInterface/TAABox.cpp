@@ -1,14 +1,10 @@
 // Z:\Toshi\Source\TKernel\TAABox.cpp - axis-aligned bounding box (centre + half-extents).
-// BoxUnion is not written yet.
 #define TOSHI_KERNEL_BUILD
 #define TOSHI_API __declspec(dllexport)
+#include "TMath.h"
 #include "TVector.h"
 
 namespace Toshi {
-
-TAABox::TAABox()
-{
-}
 
 TAABox::TAABox(const TAABox& other)
 {
@@ -55,6 +51,28 @@ const TVector3& TAABox::GetBounds() const
 const TVector3& TAABox::GetCentre() const
 {
     return m_oCentre;
+}
+
+// The box around all of them
+void TAABox::BoxUnion(TAABox* boxes, unsigned int count)
+{
+    if (boxes == 0 || count == 0) {
+        return;
+    }
+    TVector3 smallest = boxes[0].m_oCentre - boxes[0].m_oBounds;
+    TVector3 largest = boxes[0].m_oCentre + boxes[0].m_oBounds;
+    for (unsigned int i = 1; i < count; i++) {
+        TVector3 boxSmallest = boxes[i].m_oCentre - boxes[i].m_oBounds;
+        TVector3 boxLargest = boxes[i].m_oCentre + boxes[i].m_oBounds;
+        smallest.x = TMath::Min(boxSmallest.x, smallest.x);
+        smallest.y = TMath::Min(boxSmallest.y, smallest.y);
+        smallest.z = TMath::Min(boxSmallest.z, smallest.z);
+        largest.x = TMath::Max(boxLargest.x, largest.x);
+        largest.y = TMath::Max(boxLargest.y, largest.y);
+        largest.z = TMath::Max(boxLargest.z, largest.z);
+    }
+    m_oCentre = (largest + smallest) * 0.5f;
+    m_oBounds = largest - m_oCentre;
 }
 
 TPlane::PlaneComparison TAABox::ComparePlane(TPlane& plane)

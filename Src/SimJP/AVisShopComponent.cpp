@@ -137,13 +137,14 @@ void AVisShopComponent::ModifySouvenirType(const PPropertyValue& value)
     }
     else
     {
-        if (m_iCurrentSouvenirType == 1)
+        switch (m_iCurrentSouvenirType)
         {
+        case 1:
             m_iCurrentSouvenirType = 2;
-        }
-        else if (m_iCurrentSouvenirType == 2)
-        {
+            break;
+        case 2:
             m_iCurrentSouvenirType = 0;
+            break;
         }
     }
     m_iVisitorCost = data->GetFoodTypeCost(m_iCurrentSouvenirType);

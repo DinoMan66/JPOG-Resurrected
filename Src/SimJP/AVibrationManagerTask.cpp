@@ -32,14 +32,8 @@ bool AVibrationManager::OnCreate()
 
 void AVibrationManager::OnDestroy()
 {
-    while (!m_oFreeVibrations.IsEmpty())
-    {
-        m_oFreeVibrations.RemoveHead();
-    }
-    while (!m_oVibrations.IsEmpty())
-    {
-        m_oVibrations.RemoveHead();
-    }
+    m_oFreeVibrations.RemoveAll();
+    m_oVibrations.RemoveAll();
     delete[] m_pVibrations;
     m_oOptionLoadListener.Disconnect();
     Toshi::TTask::OnDestroy();
@@ -65,12 +59,13 @@ void AVibrationManager::OnDeactivate()
 
 void AVibrationManager::AddVibration(const Toshi::TVector4& position, float strength, float duration, float unk28, float unk2C, int type)
 {
-    if (!m_oFreeVibrations.IsEmpty())
+    if (m_oFreeVibrations.IsEmpty())
     {
-        AVibration* vibration = m_oFreeVibrations.RemoveHead();
-        vibration->f668790(position, strength, duration, unk28, unk2C, type);
-        m_oVibrations.InsertTail(vibration);
+        return;
     }
+    AVibration* vibration = m_oFreeVibrations.RemoveHead();
+    vibration->f668790(position, strength, duration, unk28, unk2C, type);
+    m_oVibrations.InsertTail(vibration);
 }
 
 void AVibrationManager::RemoveAllVibrations()

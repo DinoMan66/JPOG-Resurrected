@@ -27,7 +27,10 @@ private:
     static void __stdcall InitialiseStatic();
     static void __stdcall DeinitialiseStatic();
 
-    TGUIInterface* m_pInterface;    // +0x10
+    static bool sm_bInitialisedStatics;
+    static TPCString sm_psSkuFunction;  // the property with the SKUs that a dialog is for
+
+    TGUIInterface* m_pInterface;        // +0x10
 };
 
 } // namespace Toshi

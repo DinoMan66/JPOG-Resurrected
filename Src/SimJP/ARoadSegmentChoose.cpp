@@ -11,6 +11,7 @@ ARoadSegment::~ARoadSegment()
 {
     EjectAllUsers();
     AParkManager::GetTerrain()->DestroyDecal(m_pDecal);
+    m_oNotifyUnits.DeleteAll();
 }
 
 AUnit* ARoadSegment::ChooseUnitOnSegment() const

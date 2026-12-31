@@ -1,5 +1,7 @@
 // ATerrainSelection: the cursor, its colour and the obstructions.
+#define TQLIST_FORM 1
 #include "ATerrainSelection.h"
+#include "TMath.h"
 #include "AParkManager.h"
 #include "ASimJPTerrain.h"
 #include "ATreeManager.h"
@@ -73,4 +75,32 @@ void ATerrainSelection::SetCircleSelection(const Toshi::TVector2& center, unsign
     m_uiWidth = width;
     m_uiHeight = height;
     BuildCursor();
+}
+
+// Nothing happens once all of the foot prints are in use
+void ATerrainSelection::AddUIFootPrint(unsigned int x, unsigned int y, eUIRot rotation, float alpha, const Toshi::TVector3& colour, Toshi::TMaterial* material)
+{
+    if (m_oFreeFootPrints.IsEmpty())
+    {
+        return;
+    }
+    UIFootPrint* footPrint = m_oFreeFootPrints.RemoveHead();
+    footPrint->m_usX = x;
+    footPrint->m_usY = y;
+    footPrint->m_pMaterial = material;
+    footPrint->m_eRotation = rotation;
+    footPrint->m_oColour = colour;
+    Toshi::TMath::Clip(footPrint->m_oColour.x, 0.0f, 1.0f);
+    Toshi::TMath::Clip(footPrint->m_oColour.y, 0.0f, 1.0f);
+    Toshi::TMath::Clip(footPrint->m_oColour.z, 0.0f, 1.0f);
+    footPrint->m_fAlpha = alpha;
+    for (Toshi::TQList<UIFootPrint>::Iterator it = m_oFootPrints.Begin(); it != Toshi::TQList<UIFootPrint>::Iterator(m_oFootPrints.End()); ++it)
+    {
+        if (material <= it->m_pMaterial)
+        {
+            footPrint->InsertBefore(it);
+            return;
+        }
+    }
+    m_oFootPrints.InsertTail(footPrint);
 }

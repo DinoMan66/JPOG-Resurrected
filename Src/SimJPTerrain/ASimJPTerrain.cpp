@@ -8,7 +8,9 @@
 // other than the int one, CalcTerrainIntersectDist, PlaceRegion, IsInRegion(Fast), the initialisers,
 // ComputeStrataPoint, ApplyOffsetToPos, s_vSunlight.
 #define SIMJPTERRAIN_EXPORTS
+#include <stdlib.h>
 #include "ASimJPTerrain.h"
+#include "TMath.h"
 #include "ASimJPHeightField.h"
 #include "TNewDelete.h"
 
@@ -184,7 +186,7 @@ void ASimJPTerrain::SetFlags(unsigned int x, unsigned int z, unsigned int flags)
 // The UI flags of the 8x8 block holding (x, z): which quarter of its section it is picks the field
 unsigned int ASimJPTerrain::GetUIFlags(unsigned int x, unsigned int z) const
 {
-    if (x >= GetHeightField()->GetFieldSizeX() || z >= GetHeightField()->GetFieldSizeZ())
+    if (x >= m_pHeightField->GetFieldSizeX() || z >= m_pHeightField->GetFieldSizeZ())
         return 0;
 
     unsigned int sectionX = x >> 4;
@@ -593,3 +595,152 @@ ASimJPTerrain::~ASimJPTerrain()
 }
 
 TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ASimJPTerrain)
+
+// Goes from UI block to UI block with Bresenham's method. Trees do not stop who walks there, but slow him down.
+bool ASimJPTerrain::IsLineObstructed(unsigned int x0, unsigned int z0, unsigned int x1, unsigned int z1, float* pSpeed, bool bSkipFirst, bool bSkipLast) const
+{
+    unsigned int x = x0;
+    unsigned int z = z0;
+    unsigned int distanceX = abs((int)(x1 - x0));
+    unsigned int distanceZ = abs((int)(z1 - z0));
+    int stepX = x1 > x0 ? (int)s_uiTerrainUIBlockSize : -(int)s_uiTerrainUIBlockSize;
+    int stepZ = z1 > z0 ? (int)s_uiTerrainUIBlockSize : -(int)s_uiTerrainUIBlockSize;
+    int sideX = stepX;
+    int sideZ = stepZ;
+    int denominator;
+    int numerator;
+    int add;
+    int count;
+    if (distanceX >= distanceZ)
+    {
+        stepZ = 0;
+        sideX = 0;
+        denominator = distanceX;
+        numerator = distanceX / 2;
+        add = distanceZ;
+        count = (int)(distanceX * 0.125f) + 1;
+    }
+    else
+    {
+        stepX = 0;
+        sideZ = 0;
+        denominator = distanceZ;
+        numerator = distanceZ / 2;
+        add = distanceX;
+        count = (int)(distanceZ * 0.125f) + 1;
+    }
+
+    int i = 0;
+    if (bSkipFirst == true)
+    {
+        numerator += add;
+        if (numerator >= denominator)
+        {
+            numerator -= denominator;
+            x += sideX;
+            z += sideZ;
+        }
+        x += stepX;
+        z += stepZ;
+        i = 1;
+    }
+    if (bSkipLast == true)
+    {
+        count--;
+    }
+
+    int buildings = 0;
+    int waterBlocks = 0;
+    int trees = 0;
+    for (; i <= count; i++)
+    {
+        unsigned int flags = GetUIFlags(x, z);
+        if (flags == s_uiBuilding || flags == s_uiPartialObstructedBuilding || flags == s_uiFence)
+        {
+            buildings++;
+        }
+        else if (flags == s_uiWater)
+        {
+            waterBlocks++;
+        }
+        else if (flags == s_uiPaleoTree || flags == s_uiModernTree)
+        {
+            trees++;
+        }
+        numerator += add;
+        if (numerator >= denominator)
+        {
+            numerator -= denominator;
+            x += sideX;
+            z += sideZ;
+        }
+        x += stepX;
+        z += stepZ;
+    }
+
+    bool bObstructed = false;
+    float speed = 1.0f;
+    if (buildings > 0)
+    {
+        bObstructed = true;
+        speed = 0.0f;
+    }
+    if (trees >= 2)
+    {
+        speed = Toshi::TMath::Min(speed, (float)trees / (float)count * -0.5f + 0.75f);
+    }
+    if (waterBlocks > 0)
+    {
+        bObstructed = true;
+    }
+    if (pSpeed != 0)
+    {
+        *pSpeed = speed;
+    }
+    return bObstructed;
+}
+
+// Only a section that crosses the zero level is looked at point by point
+void ASimJPTerrain::InitializeUIFlags()
+{
+    for (unsigned int z = 0; z < GetHeightField()->GetFieldSectionsZ(); z++)
+    {
+        for (unsigned int x = 0; x < GetHeightField()->GetFieldSectionsX(); x++)
+        {
+            float baseHeight = GetHeightField()->GetSection(x, z)->m_fBaseHeight;
+            float highest = baseHeight + 127.0f * Toshi::THeightField::s_fSectionHRangeOn128;
+            float lowest = baseHeight - 128.0f * Toshi::THeightField::s_fSectionHRangeOn128;
+            if (lowest > 0.0f)
+            {
+                SetUIFlags(x * 16 + 4, z * 16 + 4, s_uiWater);
+                SetUIFlags(x * 16 + 12, z * 16 + 4, s_uiWater);
+                SetUIFlags(x * 16 + 4, z * 16 + 12, s_uiWater);
+                SetUIFlags(x * 16 + 12, z * 16 + 12, s_uiWater);
+            }
+            else if (highest > 0.0f)
+            {
+                for (int blockZ = 0; blockZ < 2; blockZ++)
+                {
+                    for (int blockX = 0; blockX < 2; blockX++)
+                    {
+                        unsigned int startX = x * 16 + blockX * 8;
+                        unsigned int startZ = z * 16 + blockZ * 8;
+                        bool water = false;
+                        for (unsigned int pointZ = 0; pointZ < 8; pointZ++)
+                        {
+                            for (unsigned int pointX = 0; pointX < 8; pointX++)
+                            {
+                                water |= GetHeightField()->GetHeight(startX + pointX, startZ + pointZ) <= 0.0f;
+                            }
+                        }
+                        if (water)
+                        {
+                            SetUIFlags(startX + 4, startZ + 4, s_uiWater);
+                        }
+                    }
+                }
+            }
+            GetSection(x, z)->SetDirty(true);
+        }
+    }
+}

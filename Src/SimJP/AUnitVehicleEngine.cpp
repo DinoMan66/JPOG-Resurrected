@@ -91,5 +91,5 @@ void AUnitVehicle::PlayExplodeAnimation()
 void AUnitVehicle::CreateSmoulderParticles()
 {
     m_pSmokeParticles = g_oTheApp.GetRootTask()->GetGameController()->GetParticleSystem()->CreateSmokeParticles(m_pSteer->GetPosition());
-    m_pSmokeParticles->SetNumParticles(m_uiNumSmokeParticles);
+    m_pSmokeParticles->SetNumParticles(m_iNumSmoulderParticles);
 }

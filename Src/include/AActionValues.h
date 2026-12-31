@@ -29,6 +29,7 @@ public:
     {
         return Toshi::TMath::Min(GetValue(type), 1.0f);
     }
+    float GetOverallScore() const;
     unsigned int GetDinoSeenMask() const;
     int GetBestDinoSeenWorth() const;
 
@@ -52,7 +53,8 @@ public:
     };
     enum AActionStyle
     {
-        AActionStyle_0
+        AActionStyle_0,
+        AActionStyle_1
     };
 
     static const Toshi::TCString& __stdcall GetName(AActionTypes action);
@@ -63,6 +65,8 @@ public:
     float GetValue(AActionTypes action, AQualities::QualityTypes quality);
 
 private:
+    AActionValues();
+
     struct Action
     {
         float m_afQualities[AQualities::NUM_QUALITIES];

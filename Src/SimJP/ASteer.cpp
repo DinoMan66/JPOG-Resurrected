@@ -23,11 +23,6 @@ float ASteer::GetCurrentFullSpeed()
     return GetSpeedFromModifier(m_fSpeedModifier);
 }
 
-float ASteer::GetSpeedModifier() const
-{
-    return m_fSpeedModifier;
-}
-
 Toshi::TEmitter<ASteer, ASteer::SteerEvent>& ASteer::GetSteerEvent()
 {
     return m_oSteerEvent;
@@ -537,4 +532,9 @@ Toshi::TVector2 ASteer::GetRelativeToVehicle2D(const Toshi::TVector2& offset)
     relative.y = Toshi::TVector2::DotProduct(forward, offset);
     relative.x = Toshi::TVector2::DotProduct(right, offset);
     return relative;
+}
+
+ASteer::ASteer(const ASteer& other)
+    : Toshi::TObject(other), m_oSteerEvent(this), m_pUnitProxy(0), m_fSpeedModifier(other.m_fSpeedModifier)
+{
 }

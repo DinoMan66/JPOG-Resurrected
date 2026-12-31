@@ -1,4 +1,5 @@
 // APriceTagHudElement: the price tag shown on the HUD.
+#define TOSHI_LSTRING_DTOR_NOT_INLINED
 #include "APriceTagHudElement.h"
 #include "TNewDelete.h"
 #include "ALocale.h"

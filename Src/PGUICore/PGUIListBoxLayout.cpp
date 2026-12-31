@@ -252,10 +252,10 @@ bool PGUIListBox::DoButtonEvent(Toshi::TInputInterface::InputEvent* event, int d
             return Navigate(event, 1);
         }
         switch (event->GetDoodad()) {
-        case 0x30009:
-            return Navigate(event, -1);
         case 0x3000A:
             return Navigate(event, 1);
+        case 0x30009:
+            return Navigate(event, -1);
         default:
             return false;
         }

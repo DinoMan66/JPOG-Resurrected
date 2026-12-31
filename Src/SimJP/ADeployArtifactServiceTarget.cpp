@@ -42,3 +42,10 @@ const Toshi::TVector3 ADeployArtifactServiceTarget::GetTargetPos() const
 {
     return m_oTargetPos;
 }
+
+ADeployArtifactServiceTarget::ADeployArtifactServiceTarget(const Toshi::TVector3& position, int artifactType)
+    : AServiceTarget(0, static_cast<TargetType>(11), 100, 0)
+{
+    m_oTargetPos = position;
+    m_iArtifactType = artifactType;
+}

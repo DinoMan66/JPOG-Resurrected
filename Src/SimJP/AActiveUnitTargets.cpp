@@ -89,7 +89,7 @@ void AActiveUnit::DrivesSwitched()
         m_pAnimatableObject->m_pRandomAnimations->Clear();
         m_pAnimatableObject->RemoveAllNotifications();
     }
-    AUnitManager::GetUnitManager()->FastLookupRemove(*this, m_unkA4[1]);
+    AUnitManager::GetUnitManager()->FastLookupRemove(*this, m_unkA5);
     AUnitManager::GetUnitManager()->FastLookupInsert(*this, GetCurrentDrive());
     m_oActionUnit = 0;
 }
@@ -160,7 +160,7 @@ unsigned char AActiveUnit::GetCurrentDrive() const
     {
         return ADrivesEnumeration::DRIVE_FLEE;
     }
-    if (m_unkA4[0] == ADrivesEnumeration::DRIVE_COMMAND)
+    if (m_ucDrive == ADrivesEnumeration::DRIVE_COMMAND)
     {
         if (m_uiActiveFlags & 0x80000)
         {
@@ -171,14 +171,14 @@ unsigned char AActiveUnit::GetCurrentDrive() const
             return m_pBehaviour->GetPrevBehaviour();
         }
     }
-    else if (m_unkA4[0] == ADrivesEnumeration::DRIVE_FLOCK)
+    else if (m_ucDrive == ADrivesEnumeration::DRIVE_FLOCK)
     {
         if (m_pBehaviour)
         {
             return m_pBehaviour->GetPrevBehaviour();
         }
     }
-    else if (m_unkA4[0] == ADrivesEnumeration::DRIVE_EAT)
+    else if (m_ucDrive == ADrivesEnumeration::DRIVE_EAT)
     {
         if (IsDinosaur() && static_cast<const AUnitDinosaur*>(this)->IsCarnivore())
         {
@@ -186,10 +186,10 @@ unsigned char AActiveUnit::GetCurrentDrive() const
             {
                 return ADrivesEnumeration::DRIVE_HUNT;
             }
-            return m_unkA4[0];
+            return m_ucDrive;
         }
     }
-    return m_unkA4[0];
+    return m_ucDrive;
 }
 
 bool AActiveUnit::SetCommandMode()
@@ -198,9 +198,9 @@ bool AActiveUnit::SetCommandMode()
     {
         m_pDriveManager->m_ucPrimaryDrive = ADrivesEnumeration::DRIVE_COMMAND;
     }
-    m_unkA4[0] = ADrivesEnumeration::DRIVE_COMMAND;
-    m_unkA4[1] = ADrivesEnumeration::DRIVE_COMMAND;
-    m_unkA4[2] = 0;
+    m_ucDrive = ADrivesEnumeration::DRIVE_COMMAND;
+    m_unkA5 = ADrivesEnumeration::DRIVE_COMMAND;
+    m_unkA6 = 0;
     return true;
 }
 
@@ -305,16 +305,9 @@ bool AActiveUnit::IsNonCannibalFoodTargetCompare(const AUnit& unit, const AUnit&
     {
         return false;
     }
-    if (other.IsHuman() != true)
+    if (other.IsHuman() != true && (other.IsUnitWaitingToDie() == true || other.IsUnitAttached() == true))
     {
-        if (other.IsUnitWaitingToDie() == true)
-        {
-            return false;
-        }
-        if (other.IsUnitAttached() == true)
-        {
-            return false;
-        }
+        return false;
     }
     if (best && unit.IsPreferredPrey(other.GetUnitFlagID()) == true && !unit.IsPreferredPrey(best->GetUnitFlagID()))
     {

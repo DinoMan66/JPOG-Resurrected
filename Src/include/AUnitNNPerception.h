@@ -27,6 +27,7 @@ public:
     bool AreInputsZero();
     const NNOutputs* GetOutputs();
     const float* GetInputs();
+    void Learn(const AUnit& unit);
 
 private:
     /* 0x04 */ AUnitNNManager::AUnitNNNode* m_pNetwork;       // name: function CreateUnitNNNode

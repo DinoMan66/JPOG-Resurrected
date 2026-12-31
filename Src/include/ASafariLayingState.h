@@ -33,6 +33,7 @@ private:
     void RemoveFlag(unsigned char flag);
     void SetFlag(unsigned char flag);
     void AllocateDecals();
+    void AddDecal(Toshi::TVector2& position, const Toshi::TVector3& colour);
 
 private:
     // A decal on the terrain
@@ -84,6 +85,9 @@ private:
     /* 0x1B8 */ APositionArrow* m_pArrow;                        // name: caller (Init)
 
     ASafariLayingState();
+
+public:
+    ASafariLayingState(ASafariNetwork* network, Toshi::TVector2& start, Toshi::TVector2& end, unsigned int& direction);
 
 private:
     // In-class inline: the original never calls it out of line.

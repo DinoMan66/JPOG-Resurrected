@@ -104,3 +104,13 @@ bool AMoviePlayer::StartMovie(char* filename, bool a, char* subtitles, bool b)
 Toshi::AMoviePlayer::~AMoviePlayer()
 {
 }
+
+Toshi::AMoviePlayer::AMoviePlayer()
+{
+    m_unk04 = true;
+    m_bInitialized = false;
+    m_bFrameReady = false;
+    m_bFullScreen = true;
+    m_bPaused = false;
+    m_bRenderMovie = true;
+}

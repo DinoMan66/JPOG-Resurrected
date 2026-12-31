@@ -15,7 +15,7 @@
 extern AApplication g_oTheApp;
 
 AFrontEndScenarioState::AFrontEndScenarioState()
-    : AFrontEndDialogState("FrontEndScenario"), m_pMissionList(0), m_unk7C(0), m_unk88(-1)
+    : AFrontEndDialogState("FrontEndScenario"), m_pMissionList(0), m_pDescription(0), m_unk88(-1)
 {
 }
 

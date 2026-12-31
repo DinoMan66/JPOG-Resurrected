@@ -1,0 +1,27 @@
+Read CLAUDE.md and continue the JPOG decompilation.
+
+START
+- Do what "Current state" lists under Next. If a round was sent but not scored, score it first. I build the rounds and give you the
+  results (ALL.txt), unless you can reach my computer and collect them yourself. If the results are missing, ask me for them.
+- Apply any Notes\UNSENT_*.txt that is not in the source yet, and bring back matches lost in earlier rounds.
+
+WORK
+- Work Notes\FOR_OPUS.md from the top, and take unwritten functions from Tools/next.py --round 200, from all game files at once.
+- Leave out everything with a sign of -Op. next.py skips those functions; if you still meet one, move it to Notes\WAITING_FOR_OP.md.
+- Every build is a full rebuild of about 17 minutes 22 seconds. Make each round as big as you can, and put all header changes into it.
+- Fill up a round with second attempts on open mismatches when few cheap new functions are left.
+
+BEFORE SENDING A ROUND
+- Run Tools/layoutcheck.py on changed headers and explain or fix every SIZE line.
+- Run Tools/precheck.py on every .cpp you wrote or changed. After a header change, run it on every .cpp of the DLLs that use the header.
+- Never use unused locals, volatile or empty blocks to force a match. The anti-cheat reports them as fakematches.
+
+AFTER EACH ROUND
+- Score it, then give me the complete CLAUDE.md, attempts.csv, function_tracker.csv and COMPILER_LIMITED.md (or write them to my
+  computer if you can reach it). Then start the next round.
+- Keep "Current state" in CLAUDE.md to one entry of at most 15 lines. Move the details to Notes\HISTORY.md.
+- Name every source file that became empty, so I can delete it before the next build.
+- Re-read CLAUDE.md every 60 minutes.
+
+AT THE END
+Report the functions matched, the matches lost, the first-try rate, and how many functions without a sign of -Op are left.

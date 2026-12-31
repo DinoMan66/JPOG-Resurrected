@@ -2,6 +2,12 @@
 #include "ARootState.h"
 #include "ARootStateController.h"
 #include "TNewDelete.h"
+#include "AApplication.h"
+#include "ARootTask.h"
+#include "ASoundManager.h"
+#include "TScheduler.h"
+
+extern AApplication g_oTheApp;
 
 TOSHI_DEFINE_CLASS_FUNCTIONS_CONCRETE(ARootStateController)
 
@@ -78,10 +84,13 @@ bool ARootStateController::OnCreate()
 
 ARootState* ARootStateController::GetState(const Toshi::TClass& stateClass)
 {
-    ARootState* state = &m_pBaseAppState->GetCurrent();
-    while (state && !state->IsA(stateClass))
+    ARootState* state;
+    for (state = &m_pBaseAppState->GetCurrent(); state != 0; state = state->GetParent())
     {
-        state = state->m_pParent;
+        if (state->IsA(stateClass))
+        {
+            break;
+        }
     }
     return state;
 }

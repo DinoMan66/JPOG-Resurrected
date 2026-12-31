@@ -64,3 +64,7 @@ void ASafariNetworkManager::ReferenceGate(const Toshi::TVector2& position, ASafa
     gate->m_oPosition = position;
     m_oGates.InsertTail(gate);
 }
+
+ASafariNetworkManager::~ASafariNetworkManager()
+{
+}

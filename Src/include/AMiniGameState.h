@@ -1,8 +1,11 @@
 // AMiniGameState (SimJP.exe): base state of the photo, shooting and driving mini-games.
 #ifndef AMINIGAMESTATE_H
 #define AMINIGAMESTATE_H
+#include "AFeatureLock.h"
 #include "AShootingUnitComponent.h"
 #include "AHudElement.h"
+#include "AGUIRenderClasses.h"
+#include "AUnitSelectionHudElement.h"
 #include "AGameState.h"
 #include "TVector.h"
 #include "TManagedPtr.h"
@@ -10,19 +13,32 @@
 #include "AParam.h"
 #include "AParams.h"
 
-namespace Toshi { class TGUIScreen; class TGUIScreenPaintEvent; class TCString; }
+namespace Toshi { class TGUIScreen; class TGUIScreenPaintEvent; class TCString; class TLocalisedString; }
 
 class ALocator;
 class APhotoAlbum;
+
+// Holds one use of a localised text, as Toshi::TLString does. The class is not exported: name invented (from its destructor 0x54bd80,
+// which counts the use back and deletes the text after the last one; TakePhoto has one too).
+class ATextReference
+{
+public:
+    ATextReference() : m_pText(0) {}
+    ~ATextReference();
+
+private:
+    /* 0x00 */ Toshi::TLocalisedString* m_pText;
+};
 
 class AMiniGameStatsHudElement : public AWidgetHudElement
 {
 public:
     AMiniGameStatsHudElement();
-    virtual ~AMiniGameStatsHudElement();
+    virtual ~AMiniGameStatsHudElement() {}
 
     void f5ae5e0(float deltaTime);
     void f5b0740(bool show);                // the fuel gauge
+    void f5b0e00(float unk);
     void f5b0980(bool show);                // the passengers
     void f5b0a10(bool show);                // the number of items
     void f5b0a50(Toshi::TGUITextureSection* icon, int count, int maxCount);
@@ -32,6 +48,18 @@ public:
 
 using Toshi::TClass;
 using Toshi::TObject;
+
+// The arrow that points at the target of the mission
+class AMiniGameArrow : public AGUIRenderModel                // name: guess
+{
+private:
+    /* 0x104 */ int m_unk104;
+    /* 0x108 */ int m_unk108;
+
+public:
+    // turns the arrow to the position
+    void f54b910(const Toshi::TVector3& unk1, const Toshi::TVector3& unk2, const Toshi::TVector3& position);
+};
 
 class AMiniGameMouseHudElement : public AWidgetHudElement
 {
@@ -71,6 +99,7 @@ public:
         void f5b5a50(unsigned int flags);
     };
 
+    int f5b5ab0();                          // AMiniRgrAttackState::OnInsertion takes two flags with it
     Target* f5b5ac0(unsigned int uid);
 
     /* 0x1C */ unsigned char m_unk1C[0x110];
@@ -79,7 +108,7 @@ class AScoreHudElement : public AWidgetHudElement
 {
 public:
     AScoreHudElement();
-    virtual ~AScoreHudElement();
+    virtual ~AScoreHudElement() {}
 
     /* 0x1C */ int m_unk1C;
 };
@@ -114,6 +143,7 @@ public:
 namespace Toshi
 {
 class TGUIRectangle;
+class TGUITextureSection;
 }
 class AUnitStaff;
 class AScopeCamera;
@@ -283,6 +313,7 @@ protected:
     void SetState(State state);
 
 private:
+    void Initialise();
     static bool __stdcall OnGUIPaintHandler(AMiniGameState* state, Toshi::TGUIScreen* screen, Toshi::TGUIScreenPaintEvent* event);
 
 protected:
@@ -293,6 +324,13 @@ private:
     Target* FindDistTarget(Target* target, bool next) const;
 
 protected:
+    static const char* sm_cazAimCursorTextureNames[];
+    static const char* sm_cazZoomScopeTextureNames[];
+    static const char* sm_cazArrowTextureNames[];
+    static const char* sm_caScopeOverlayTextureNames[];
+    static const Toshi::TCString sm_coHighlightRecticalTextureName;
+    static const Toshi::TCString sm_coBlankTexture;
+
     /* 0x48 */ float m_fFollowAngleHorizontal;
     /* 0x4C */ float m_fFollowAngleVertical;
     /* 0x50 */ float m_unk50;                   // name: unknown; AMiniRgrAttackState::SetCameraPos sets it with the two angles
@@ -303,8 +341,11 @@ protected:
     /* 0x58 */ bool m_bShowMouse;
     /* 0x59 */ bool m_bShowStats;
     /* 0x5A */ bool m_bUnk5A;
-    /* 0x5B */ unsigned char m_unk5B[0xD];
-    /* 0x68 */ AUnitProxy* m_pOwner;
+    /* 0x5B */ bool m_bLoadGameAllowed;                // names: caller (OnRemoval gives the features back)
+    /* 0x5C */ bool m_bSaveGameAllowed;
+    /* 0x5D */ AFeatureLock m_oFeatureLock;
+    /* 0x65 */ unsigned char m_unk65[3];
+    /* 0x68 */ Toshi::TManagedPtr<AUnitProxy> m_pOwner;
     /* 0x6C */ CameraType m_eCameraType;               // names: caller (SetCameraType)
     /* 0x70 */ CameraType m_ePreviousCameraType;
     /* 0x74 */ State m_eState;
@@ -313,7 +354,7 @@ protected:
     /* 0x7C */ int m_iScore;
     /* 0x80 */ float m_fEndTime;
     /* 0x84 */ float m_fHintTime;
-    /* 0x88 */ unsigned char m_unk88[0x4];
+    /* 0x88 */ ATextReference m_oUnk88;
     /* 0x8C */ AShootingUnitComponent::Weapon m_eWeapon;
     /* 0x90 */ int m_unk90;
     /* 0x94 */ int m_aiBulletsPerMag[6];
@@ -334,35 +375,43 @@ protected:
     /* 0x10C */ Toshi::TManagedPtr<AUnitProxy> m_oScopeUnit;
     /* 0x110 */ ALocator* m_pScopeLocator;
     /* 0x114 */ bool m_unk114;
-    /* 0x115 */ unsigned char m_unk115[0x43];
+    /* 0x115 */ unsigned char m_unk115[0x7];
+    /* 0x11C */ float m_fReloadStartTime;                       // names: guess (ReloadWeapon)
+    /* 0x120 */ float m_fReloadEndTime;
+    /* 0x124 */ float m_fRecoilStartTime;                       // names: guess (ShootWeapon)
+    /* 0x128 */ float m_fRecoilEndTime;
+    /* 0x12C */ unsigned char m_unk12C[0x4];
+    /* 0x130 */ int m_unk130;                                   // back to 0 with every miss
+    /* 0x134 */ int m_iMissesInARow;
+    /* 0x138 */ int m_unk138;                                   // back to 0 with every hit
+    /* 0x13C */ int m_iHitsInARow;
+    /* 0x140 */ Toshi::TVector3 m_oUnk140;                       // both for the arrow (UpdateArrow)
+    /* 0x14C */ Toshi::TVector3 m_oUnk14C;
     /* 0x158 */ int m_iTargetFrame;           // name: caller (UpdateTargets drops the targets of an earlier frame)
     /* 0x15C */ Toshi::TArray<ProxUnit> m_aProxUnits;    // name: from GetProxList
     /* 0x16C */ unsigned char m_unk16C[0xC];
     /* 0x178 */ float m_fProxRange;
-    /* 0x17C */ int m_unk17C;
-    /* 0x180 */ int m_unk180;
-    /* 0x184 */ int m_unk184;
-    /* 0x188 */ int m_unk188;
+    /* 0x17C */ Toshi::TArray<Target> m_aTargetPool;          // name: caller (Initialise puts them all into the list of free ones)
     /* 0x18C */ Toshi::TNodeList<Target> m_oTargets;
     /* 0x19C */ Toshi::TNodeList<Target> m_oFreeTargets;     // name: caller (NewTargetPtr, DeleteTargetFromList)
     /* 0x1AC */ Toshi::TManagedPtr<AUnitProxy> m_oCurrentTargetUnit;
     /* 0x1B0 */ Target* m_pCurrentTarget;     // name: from GetCurrentTarget
     /* 0x1B4 */ float m_fCurrTargetDrawDist;
     /* 0x1B8 */ float m_fOtherTargetDrawDist;
-    /* 0x1BC */ AUnitProxy* m_pShootAim;
+    /* 0x1BC */ Toshi::TManagedPtr<AUnitProxy> m_pShootAim;
     /* 0x1C0 */ UnitShotPosition m_eShotPosition;         // name: from GetShotInfo
     /* 0x1C4 */ Toshi::TVector3 m_oShotPosition;
     /* 0x1D0 */ float m_unk1D0;
     /* 0x1D4 */ int m_iArrowTarget;
     /* 0x1D8 */ Toshi::TVector3 m_oArrowTargetPos;
     /* 0x1E4 */ Toshi::TManagedPtr<AUnitProxy> m_oArrowTargetUnit;
-    /* 0x1E8 */ unsigned char m_unk1E8[0x10C];
+    /* 0x1E8 */ AMiniGameArrow m_oArrow;                     // name: guess (UpdateArrow)
     /* 0x2F4 */ AMiniGameStatsHudElement m_oStatsHud;
     /* 0x364 */ AScoreHudElement m_oScoreHud;
     /* 0x384 */ ATimeLeftHudElement m_oTimeLeftHud;
     /* 0x3AC */ ARadarHudElement m_oRadarHud;
     /* 0x4D8 */ AMiniGameMouseHudElement m_oMouseHud;
-    /* 0x4FC */ unsigned char m_unk4FC[0x74];
+    /* 0x4FC */ AUnitSelectionHudElement m_oUnitSelectionHud;
     /* 0x570 */ AMiniGameMsgHudElement m_oMessageHud;
     /* 0x5A4 */ AMiniGameMsgHudElement m_aPhotoHuds[4];   // name: guess (SetState_TakePhoto hides them)
     /* 0x674 */ bool m_bTargettingRectical;
@@ -371,7 +420,11 @@ protected:
     /* 0x678 */ float m_unk678;
     /* 0x67C */ float m_unk67C;
     /* 0x680 */ float m_unk680;
-    /* 0x684 */ unsigned char m_unk684[0x94];
+    // names: the static arrays that Initialise loads them from
+    /* 0x684 */ Toshi::TGUITextureSection* m_apAimCursors[13];
+    /* 0x6B8 */ Toshi::TGUITextureSection* m_apArrows[4];
+    /* 0x6C8 */ Toshi::TGUITextureSection* m_apZoomScopes[8];
+    /* 0x6E8 */ Toshi::TGUITextureSection* m_apScopeOverlays[12];
     /* 0x718 */ float m_unk718;
     /* 0x71C */ float m_unk71C;
     /* 0x720 */ unsigned char m_unk720;
@@ -379,8 +432,8 @@ protected:
     /* 0x724 */ APhotoAlbum* m_pPhotoAlbum;
     /* 0x728 */ unsigned char m_unk728;
     /* 0x729 */ unsigned char m_unk729[0x3];
-    /* 0x72C */ int m_unk72C;
-    /* 0x730 */ int m_unk730;
+    /* 0x72C */ Toshi::TGUITextureSection* m_pHighlightRectical;
+    /* 0x730 */ Toshi::TGUITextureSection* m_pBlankTexture;
     /* 0x734 */ float m_unk734;
     /* 0x738 */ unsigned char m_unk738;
     /* 0x739 */ unsigned char m_unk739;
@@ -499,6 +552,7 @@ protected:
     Target * FindPrevTarget(Target *) const;
 
 protected:
+    void UpdateArrow();
     void ResetMoneyPaidHUD();
     void UpdateMoneyPaidHUD(float deltaTime);
 
@@ -517,6 +571,23 @@ protected:
     Target * AddTarget(Toshi::TManagedPtr<AUnitProxy> const &);
     void AddAllProxTargets();
     Target * NearestTarget() const;
+private:
+    void PlayShootingVoiceOver(AUnit* unit, UnitShotPosition shotPosition);
+
+protected:
+    // names: guess (ShootWeapon has the miss at four places)
+    void CountHit()
+    {
+        m_iMissesInARow = 0;
+        m_iHitsInARow++;
+        m_unk138 = 0;
+    }
+    void CountMiss()
+    {
+        m_iHitsInARow = 0;
+        m_iMissesInARow++;
+        m_unk130 = 0;
+    }
     UnitShotPosition GetShotInfo(Toshi::TVector3 &) const;
     void SetArrowTargetUnit(Toshi::TManagedPtr<AUnitProxy> const &);
 
@@ -559,25 +630,17 @@ public:
     Toshi::TVector2 TransformMouseInput_MoveScopeCamera(const Toshi::TInputInterface::InputEvent* event, AInputMap* inputMap) const;
     Toshi::TVector2 TransformStickInput_MoveScopeCamera(const Toshi::TInputInterface::InputEvent* event, AInputMap* inputMap) const;
     void DoScopeCameraMove(const Toshi::TVector2& movement, AScopeCamera& camera, bool stick);
+    void DoScopeCameraZoom(float amount, AScopeCamera& camera);
+
+protected:
+    float GetTimeLeft() const;
 };
 
-// What a target knows about its unit (the class is not named anywhere: name invented)
-class AMiniGameTargetUnit
+class AMiniGameState::Target : public AMiniGameState::ProxUnit, public Toshi::TNodeList<AMiniGameState::Target>::TNode
 {
 public:
-    AUnit* GetUnit() const
-    {
-        return m_oUnit.Get() == 0 ? 0 : m_oUnit.Get()->m_pUnit;
-    }
+    virtual ~Target() {}
 
-    /* 0x00 */ unsigned char m_unk00[0x4];
-    /* 0x04 */ Toshi::TManagedPtr<AUnitProxy> m_oUnit;    // name: guess
-    /* 0x08 */ float m_fDistance;                         // name: caller (NearestTarget looks for the smallest)
-};
-
-class AMiniGameState::Target : public AMiniGameTargetUnit, public Toshi::TNodeList<AMiniGameState::Target>::TNode
-{
-public:
     void f54be70(const ProxUnit& proxUnit);
     void f54bed0();
 
@@ -585,6 +648,7 @@ public:
     /* 0x1C */ int m_iFrame;                              // name: caller (UpdateTargets)
     /* 0x20 */ bool m_bCurrent;                           // name: caller (SetCurrentTarget)
     /* 0x24 */ int m_iVisible;                            // name: caller (PrevVisibleTarget)
+    /* 0x28 */ int m_unk28;                               // the pool's elements are 0x2C bytes apart
 };
 
 #endif

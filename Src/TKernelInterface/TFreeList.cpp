@@ -1,5 +1,6 @@
 // Z:\Toshi\Source\TKernel\TFreeList.cpp - fixed-size block allocator (simple members only).
 #define TOSHI_API __declspec(dllexport)
+#define TOSHI_KERNEL_BUILD
 #include "TFreeList.h"
 
 namespace Toshi {

@@ -88,10 +88,11 @@ bool AUnitBuilding::UnitEnterBuildingNetwork(AUnit& unit, AInteriorNetworkNames:
     for (int i = 0; i < m_iNumBuildingExits; i++)
     {
         AInteriorLink* link = m_pBuildingExits[i].GetInteriorLinkForNetwork(*this, type, index);
-        if (link)
+        if (!link)
         {
-            return UnitEnterBuilding(unit, m_pBuildingExits[i], *link);
+            continue;
         }
+        return UnitEnterBuilding(unit, m_pBuildingExits[i], *link);
     }
     return false;
 }
@@ -101,10 +102,11 @@ bool AUnitBuilding::UnitEnterBuildingNetworkPath(AUnit& unit, AInteriorNetworkNa
     for (int i = 0; i < m_iNumBuildingExits; i++)
     {
         AInteriorLink* link = m_pBuildingExits[i].GetInteriorLinkForNetworkPath(*this, type, index);
-        if (link)
+        if (!link)
         {
-            return UnitEnterBuilding(unit, m_pBuildingExits[i], *link);
+            continue;
         }
+        return UnitEnterBuilding(unit, m_pBuildingExits[i], *link);
     }
     return false;
 }
@@ -145,8 +147,8 @@ Toshi::TVector2 AUnitBuilding::GetFootPrintCentre()
     Toshi::TVector3 position;
     m_pSteer->GetPosition(position);
     Toshi::TVector2 centre;
-    centre.x = position.x + m_unkF8;
-    centre.y = position.z + m_unkFC;
+    centre.x = position.x + m_unkF8.x;
+    centre.y = position.z + m_unkF8.y;
     return centre;
 }
 

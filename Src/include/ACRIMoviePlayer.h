@@ -74,6 +74,30 @@ public:
     int GetFrameBufferWidth();
     int GetFrameBufferHeight();
 
+public:
+    // What InitializeMoviePlayer fills in before it calls the library (the library's own names are not known)
+    struct CRISetup
+    {
+        /* 0x00 */ float m_fFrameRate;          // name: guess (60.0)
+        /* 0x04 */ int m_unk04;
+        /* 0x08 */ int m_unk08;
+        /* 0x0C */ int m_unk0C;
+        /* 0x10 */ unsigned char m_unk10[0x10];
+    };
+    struct CRIPlayerSetup
+    {
+        /* 0x00 */ int m_unk00;
+        /* 0x04 */ int m_unk04;                 // 6000000
+        /* 0x08 */ int m_iWidth;                // name: guess (640)
+        /* 0x0C */ int m_iHeight;               // name: guess (480)
+        /* 0x10 */ int m_unk10;
+        /* 0x14 */ int m_unk14;
+        /* 0x18 */ void* m_pWorkArea;           // name: caller (InitializeMoviePlayer)
+        /* 0x1C */ int m_iWorkAreaSize;         // name: caller (InitializeMoviePlayer)
+        /* 0x20 */ int m_unk20;                 // 0x11
+        /* 0x24 */ unsigned char m_unk24[0xC];
+    };
+
 private:
     static void __cdecl CRI_err_func(void* object, char* message);
     void ConvertARGBToRGBA(unsigned char* bits, int width, int height);
@@ -81,21 +105,8 @@ private:
     /* 0x10 */ IDirectSound* m_pDirectSound;           // name: caller (InitializeAudioResource)
     /* 0x14 */ int m_unk14;
     /* 0x18 */ unsigned char m_unk18[0x8];
-    /* 0x20 */ int m_unk20;
-    /* 0x24 */ int m_unk24;
-    /* 0x28 */ int m_unk28;
-    /* 0x2C */ int m_unk2C;
-    /* 0x30 */ unsigned char m_unk30[0x10];
-    /* 0x40 */ int m_unk40;
-    /* 0x44 */ int m_unk44;
-    /* 0x48 */ int m_unk48;
-    /* 0x4C */ int m_unk4C;
-    /* 0x50 */ int m_unk50;
-    /* 0x54 */ int m_unk54;
-    /* 0x58 */ void* m_pWorkArea;                      // name: caller (InitializeMoviePlayer)
-    /* 0x5C */ int m_iWorkAreaSize;                    // name: caller (InitializeMoviePlayer)
-    /* 0x60 */ int m_unk60;
-    /* 0x64 */ unsigned char m_unk64[0xC];
+    /* 0x20 */ CRISetup m_oSetup;                      // name: guess (InitializeMoviePlayer fills it and hands it to the library)
+    /* 0x40 */ CRIPlayerSetup m_oPlayerSetup;          // name: guess (InitializeMoviePlayer: the player is made from it)
     /* 0x70 */ CRIPlayer* m_pPlayer;
     /* 0x74 */ CRIFrame m_oFrame;
     /* 0xB4 */ int m_iFrameBufferWidth;

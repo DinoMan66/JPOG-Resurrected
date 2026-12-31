@@ -21,14 +21,14 @@ bool AUnitDinosaurDebugDialog::OnEnergyValueChange(AUnitDinosaurDebugDialog* dia
 
 bool AUnitDinosaurDebugDialog::OnHungerValueChange(AUnitDinosaurDebugDialog* dialog, PGUISliderBar*, Toshi::TGUIValueChangeEvent* event)
 {
-    AUnit* unit = dialog->m_pAttachedUnit->m_pUnit;
+    AUnit* unit = dialog->m_pAttachedUnit->GetUnit();
     unit->SetVar(0, -event->m_oValue.GetFloat() + 1.0f);
     return true;
 }
 
 bool AUnitDinosaurDebugDialog::OnThirstValueChange(AUnitDinosaurDebugDialog* dialog, PGUISliderBar*, Toshi::TGUIValueChangeEvent* event)
 {
-    AUnit* unit = dialog->m_pAttachedUnit->m_pUnit;
+    AUnit* unit = dialog->m_pAttachedUnit->GetUnit();
     unit->SetVar(1, -event->m_oValue.GetFloat() + 1.0f);
     return true;
 }

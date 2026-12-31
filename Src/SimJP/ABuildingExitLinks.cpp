@@ -3,6 +3,8 @@
 #include "ABuildingExit.h"
 #include "AUnitBuilding.h"
 #include "TNewDelete.h"
+#include "AUnitFactoryUnitType.h"
+#include "TSystem.h"
 
 ABuildingExit::ABuildingExit()
     : m_oPosition(Toshi::TVector3::VEC_ZERO), m_oDirection(Toshi::TVector3::VEC_ZERO), m_pRoadPoint(0), m_pSafariPoint(0), m_iFlags(0), m_iRoadX(0),
@@ -46,6 +48,45 @@ AInteriorLink* ABuildingExit::GetInteriorLinkForNetworkPath(AUnitBuilding& build
         }
     }
     return 0;
+}
+
+// The kind and the flags of the exit; an exit that is not on a road has the road square that it leads to
+void ABuildingExit::Create(AUnitBuilding& building, int index, const PProperties* properties)
+{
+    if (properties)
+    {
+        Toshi::TCStringPool* pool = Toshi::TSystem::GetCStringPool();
+        static Toshi::TPCString s_oFlags = pool->Get("Flags");
+        static Toshi::TPCString s_oType = pool->Get("Type");
+        static Toshi::TPCString s_oOptionalFlags = pool->Get("OptionalFlags");
+        static Toshi::TPCString s_oSnapToStart = pool->Get("SnapToStart");
+        static Toshi::TPCString s_oPosX = pool->Get("PosX");
+        static Toshi::TPCString s_oPosY = pool->Get("PosY");
+        building.GetTypeInfo()->m_oTypeName.GetCString().GetString(0);
+        int value = 0;
+        AUnitFactoryUnitType::GetUnitAttribute(value, s_oFlags, properties);
+        m_iFlags = value;
+        Toshi::TPCString type;
+        AUnitFactoryUnitType::GetUnitAttribute(type, s_oType, properties);
+        AddTypeFlags(type, m_iFlags);
+        Toshi::TPCString optionalFlags;
+        AUnitFactoryUnitType::GetUnitAttribute(optionalFlags, s_oOptionalFlags, properties);
+        AddOptionalFlags(optionalFlags, m_iFlags);
+        value = 0;
+        AUnitFactoryUnitType::GetUnitAttribute(value, s_oSnapToStart, properties);
+        if (value > 0)
+        {
+            m_iFlags |= 2;
+        }
+        if ((m_iFlags & 1) || (m_iFlags & 4))
+        {
+            return;
+        }
+        AUnitFactoryUnitType::GetUnitAttribute(value, s_oPosX, properties);
+        m_iRoadX = value;
+        AUnitFactoryUnitType::GetUnitAttribute(value, s_oPosY, properties);
+        m_iRoadY = value;
+    }
 }
 
 void __stdcall ABuildingExit::AddTypeFlags(Toshi::TPCString& name, int& flags)

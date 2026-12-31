@@ -2,7 +2,7 @@
 #ifndef AMODELREPOSINITDATA_H
 #define AMODELREPOSINITDATA_H
 
-class AModelReposInitData
+struct AModelReposInitData
 {
 
 public:

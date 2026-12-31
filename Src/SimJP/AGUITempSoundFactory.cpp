@@ -53,3 +53,13 @@ short AGUITempSoundFactory::GetSoundID(const PPropertyName& name)
     }
     return -1;
 }
+
+short AGUITempSoundFactory::FindSoundID(const PPropertyName& name)
+{
+    Toshi::TMap<PPropertyName, int, Toshi::TComparator<PPropertyName> >::Iterator it = m_oSounds.FindPair(name);
+    if (it.m_index != -1)
+    {
+        return static_cast<short>(it->m_oValue);
+    }
+    return -1;
+}

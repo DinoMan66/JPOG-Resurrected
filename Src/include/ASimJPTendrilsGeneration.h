@@ -1,9 +1,11 @@
 // ASimJPTendrilsGeneration (SimJPTerrain.dll, Z:\Projects\SimJP\Source\world\
 // ASimJPTendrilsGeneration.cpp): a tree of branching tendrils (ASimJPSingleTendril), walked
-// depth first with GetNext / ResetTraversal. Copy constructor and operator= are compiler-generated.
+// depth first with GetNext / ResetTraversal. operator= is compiler-generated.
 #ifndef ASIMJPTENDRILSGENERATION_H
 #define ASIMJPTENDRILSGENERATION_H
 #include "SimJPTerrainAPI.h"
+
+class ASimJPHeightFieldGeneration;
 
 class SIMJPTERRAIN_API ASimJPTendrilsGeneration
 {
@@ -13,6 +15,12 @@ public:
     {
     public:
         ASimJPSingleTendril(float x, float y, float dirX, float dirY, float, int, int, float, int depth, float);
+        ASimJPSingleTendril(const ASimJPSingleTendril& other)
+            : m_fX(other.m_fX), m_fY(other.m_fY), m_fDirX(other.m_fDirX), m_fDirY(other.m_fDirY), m_fLength(other.m_fLength),
+              m_sNoOfChildren(other.m_sNoOfChildren), m_ppChildren(other.m_ppChildren), m_sCurChild(other.m_sCurChild),
+              m_bVisited(other.m_bVisited)
+        {
+        }
         ~ASimJPSingleTendril();
 
         ASimJPSingleTendril* GetNext();
@@ -20,6 +28,7 @@ public:
 
     private:
         friend class ASimJPTendrilsGeneration;   // Normalize scales every tendril
+        friend class ASimJPHeightFieldGeneration;    // ConvertToHeightField draws every tendril
 
         /* 0x00 */ float m_fX;                  // start point
         /* 0x04 */ float m_fY;

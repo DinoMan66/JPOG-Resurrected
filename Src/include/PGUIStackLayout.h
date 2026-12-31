@@ -53,6 +53,9 @@ protected:
     PGUIStackLayout(const PGUIStackLayout& other);
     virtual const Toshi::TArray<Toshi::TGUIPropertySpec*>* GetPropertyInfoSet() const;      // slot 11
     virtual const Toshi::TSortedArray<Toshi::TGUIPropertySpec*, Toshi::TGUIPropertySpec::Comparator>* GetPropertyInfoOrderedSet() const;   // slot 12
+    // Sums up the sizes of the placed children, those that stretch along the flow apart
+    virtual void CalculateLayoutSizes(Toshi::TGUIWidget* widget, bool sameSize, int& maxWidth, int& maxHeight, int& totalWidth, int& totalHeight,
+                                      int& stretchWidth, int& stretchHeight, int& stretchCount, int& count, int& invalidCount) const;   // slot 16
 
 protected:
     static Toshi::TSortedArray<Toshi::TGUIPropertySpec*, Toshi::TGUIPropertySpec::Comparator>* ms_oPropertySetOrdered;

@@ -23,6 +23,11 @@ Toshi::TObject* __stdcall ARandomAnimations::CreateObjectInPlace(void* memory)
     return 0;
 }
 
+Toshi::TClass& ARandomAnimations::GetClass() const
+{
+    return m_sClass;
+}
+
 void ARandomAnimations::Clear()
 {
     m_oFreeNodes.Append(m_oNodes);

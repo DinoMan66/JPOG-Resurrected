@@ -56,8 +56,17 @@ public:
             m_aoHints[i] = hints[i];
         }
     }
-    AGUIMenuItem(PGUIMenuTreeItemStyle* style, Toshi::TPCString command, Toshi::TLString* const hints, const PPropertyValue& value,
-                 ItemType type, unsigned int state);
+    __declspec(dllexport) AGUIMenuItem(PGUIMenuTreeItemStyle* style, Toshi::TPCString command, Toshi::TLString* const hints,
+                 const PPropertyValue& value, ItemType type, unsigned int state)
+        : PGUIMenuTreeItem(style, 0, state), m_oCommand(command), m_eHintType(static_cast<HintTypes>(0)), m_eType(type)
+    {
+        m_pParameterValues = new PPropertyValue[1];
+        m_pParameterValues[0] = value;
+        for (int i = 0; i < NUM_HINT_TYPES; i++)
+        {
+            m_aoHints[i] = hints[i];
+        }
+    }
     AGUIMenuItem(PGUIMenuTreeItemStyle* style, Toshi::TPCString command, Toshi::TLString hint, const PPropertyValue& value,
                  ItemType type, unsigned int state);
     AGUIMenuItem(PGUIMenuTreeItemStyle* style, Toshi::TPCString command, Toshi::TLString hint, const PPropertyValue& value1,

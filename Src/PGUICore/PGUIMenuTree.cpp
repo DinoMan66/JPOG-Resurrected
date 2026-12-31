@@ -75,26 +75,6 @@ Toshi::TGUIScreen* PGUIMenuTree::GetScreen() const
     return m_pScreen;
 }
 
-int PGUIMenuTree::GetScreenMarginBottom() const
-{
-    return m_iMarginBottom;
-}
-
-int PGUIMenuTree::GetScreenMarginTop() const
-{
-    return m_iMarginTop;
-}
-
-int PGUIMenuTree::GetScreenMarginRight() const
-{
-    return m_iMarginRight;
-}
-
-int PGUIMenuTree::GetScreenMarginLeft() const
-{
-    return m_iMarginLeft;
-}
-
 void PGUIMenuTree::SetScreenMarginBottom(int margin)
 {
     m_iMarginBottom = margin;

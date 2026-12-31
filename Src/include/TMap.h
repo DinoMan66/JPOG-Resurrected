@@ -56,6 +56,13 @@ public:
     {
         return Find(Pair(key));
     }
+    // The same with a pair of its own.  name: guess (TLocale::FindLocaleInfo clears the key first)
+    Iterator FindPair(const K& key)
+    {
+        Pair pair;
+        pair.m_oKey = key;
+        return Find(pair);
+    }
     void Insert(const K& key, const V& value)
     {
         bool found = false;

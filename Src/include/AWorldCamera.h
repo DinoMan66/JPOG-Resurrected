@@ -28,7 +28,11 @@ public:
     virtual float ConstTerrainOffset() const;
     int GetDirection();
     int GetZoomLevel();
-    void SetInterpFovDirect(bool interpolate);
+    // In-class inline: ARootTask::LoadGameController writes the member directly.
+    __declspec(dllexport) void SetInterpFovDirect(bool interpolate)
+    {
+        m_fInterpFov = static_cast<float>(interpolate);
+    }
     void SetZoomLevel(int level);
     virtual void InputZoomOut();
     virtual void InputZoomOut(float amount);
@@ -48,7 +52,7 @@ public:
     virtual void InputPushBackwards(float amount);
     virtual void InputPushForwards(float amount);
 protected:
-    virtual float ConstMinAltitude() const;
+    __declspec(dllexport) virtual float ConstMinAltitude() const { return scm_fMinAlt; }
     virtual float ConstMaxAltitude() const;
     virtual float ConstPushSpeed() const;                       // slot 61
 protected:
@@ -83,6 +87,7 @@ protected:
     /* 0x3C8 */ float m_fDefaultDistance;
 
 protected:
+    Toshi::TVector3 GetCollisionOffset();
     static bool __stdcall CanCollideWithCamera(AUnit* unit);
 
 public:
@@ -112,6 +117,9 @@ private:
 
 protected:
     static const float scm_fMaxPushSpeed;
+
+private:
+    static const float scm_fMinAlt;
 };
 
 #endif

@@ -1,56 +1,16 @@
 // Z:\Toshi\Source\TKernel\TLString.cpp - the reference-counted handle to a localised string.
 #define TOSHI_API __declspec(dllexport)
 #define TOSHI_EXPORT_LSTRING
+#define TOSHI_LSTRING_DTOR_NOT_INLINED
 #include "TKernelLString.h"
 
 namespace Toshi {
-
-TLString::TLString()
-{
-    m_pData = 0;
-}
-
-TLString::TLString(TLocalisedString* data)
-{
-    m_pData = data;
-    if (m_pData) {
-        m_pData->m_iRefCount++;
-    }
-}
-
-TLString::TLString(const TLString& other)
-{
-    m_pData = 0;
-    if (other.m_pData) {
-        m_pData = other.m_pData;
-        if (m_pData) {
-            m_pData->m_iRefCount++;
-        }
-    }
-}
 
 TLString::~TLString()
 {
     if (m_pData) {
         Release();
     }
-}
-
-TLString& TLString::operator=(const TLString& other)
-{
-    TLocalisedString* data = other.m_pData;
-    if (m_pData != data) {
-        if (m_pData) {
-            if (--m_pData->m_iRefCount == 0) {
-                m_pData->Delete();
-            }
-        }
-        m_pData = other.m_pData;
-        if (m_pData) {
-            m_pData->m_iRefCount++;
-        }
-    }
-    return *this;
 }
 
 bool TLString::operator<(const TLString& other) const

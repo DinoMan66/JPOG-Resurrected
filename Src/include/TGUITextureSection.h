@@ -96,7 +96,7 @@ private:
     /* 0x22 */ unsigned char m_unk22;
     /* 0x23 */ unsigned char m_unk23;
     unsigned char m_bWrap : 1;              // +0x24
-    unsigned char m_bMirrorX : 1;
+    unsigned char m_bMirrorX : 1;           // name: caller (TGUITextureAnimationBlock::Save: the order of the constructor)
     unsigned char m_bMirrorY : 1;
     unsigned char m_ucUnk24 : 5;
     /* 0x25 */ unsigned char m_unk25[3];

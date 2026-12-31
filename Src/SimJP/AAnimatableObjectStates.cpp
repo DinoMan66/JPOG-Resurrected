@@ -1,7 +1,15 @@
 // AAnimatableObject: stopping animation states and moving.
 #include "AAnimatableObject.h"
+#include "AApplication.h"
+#include "ARootTask.h"
+#include "AAnimationSystem.h"
+#include "AAnimationState.h"
+#include "ARandomAnimations.h"
 #include "AAnimatableObjectType.h"
 #include "AMoveAnimationSet.h"
+#include "TNewDelete.h"
+
+extern AApplication g_oTheApp;
 
 bool AAnimatableObject::StopAnimExplicit(OBJECT_ANIM_STATES state, unsigned int animationID)
 {
@@ -45,4 +53,27 @@ bool AAnimatableObject::IsAnimStatePlaying(OBJECT_ANIM_STATES state, bool exact)
         return false;
     }
     return true;
+}
+
+// Starts with three free nodes for the animations of a move
+AAnimatableObject::AAnimatableObject()
+    : m_pMoveAnimation(0), m_pMoveNode(0), m_unk50(0), m_unk54(0), m_unk58(0), m_pMoveSet(&sm_oDefaultMoveSet)
+{
+    m_pObjectType = 0;
+    m_pRandomAnimations = new ARandomAnimations(*this);
+    m_pModelInstance = 0;
+    for (int i = 0; i < 3; i++)
+    {
+        m_oFreeMoveNodes.InsertTail(new AMoveAnimNode);
+    }
+}
+
+AAnimatableObject::~AAnimatableObject()
+{
+    if (g_oTheApp.GetRootTask()->GetAnimationSystem())
+    {
+        g_oTheApp.GetRootTask()->GetAnimationSystem()->DeInitialiseModel(m_pModelInstance);
+        m_pModelInstance = 0;
+    }
+    delete m_pRandomAnimations;
 }

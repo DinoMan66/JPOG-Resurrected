@@ -1,10 +1,15 @@
 // Z:\Toshi\Source\TGUI - TGUIComponent. The original file name is not in the binary's strings.
 // Deserialise, Serialise, InitialiseStatic and the cache are still to do.
 #define TGUIINTERFACE_EXPORTS
+#define TOSHI_MATH_CLIP_INT
+#define TGUICOMPONENT_FUNCTIONS_INLINED
 #include "TNewDelete.h"
 #include "TGUIComponent.h"
 #include "TGUIElement.h"
 #include "TGUIComponentInfo.h"
+#include "TGUIFunction.h"
+#include "TMath.h"
+#include "TGUIRectangle.h"
 
 namespace Toshi {
 
@@ -14,8 +19,8 @@ TGUIComponent::TGUIComponent()
     , m_cMarginTop(0)
     , m_cMarginBottom(0)
 {
-    m_apChildren[0] = 0;
-    m_apChildren[1] = 0;
+    m_apFunctions[0] = 0;
+    m_apFunctions[1] = 0;
 }
 
 TGUIComponent::TGUIComponent(const TGUIComponent& other)
@@ -25,10 +30,10 @@ TGUIComponent::TGUIComponent(const TGUIComponent& other)
     , m_cMarginBottom(other.m_cMarginBottom)
 {
     for (int i = 0; i < 2; i++) {
-        if (other.m_apChildren[i]) {
-            m_apChildren[i] = other.m_apChildren[i]->Clone();
+        if (other.m_apFunctions[i]) {
+            m_apFunctions[i] = other.m_apFunctions[i]->Clone();
         } else {
-            m_apChildren[i] = 0;
+            m_apFunctions[i] = 0;
         }
     }
 }
@@ -36,8 +41,8 @@ TGUIComponent::TGUIComponent(const TGUIComponent& other)
 TGUIComponent::~TGUIComponent()
 {
     for (int i = 0; i < 2; i++) {
-        if (m_apChildren[i]) {
-            delete m_apChildren[i];
+        if (m_apFunctions[i]) {
+            delete m_apFunctions[i];
         }
     }
 }

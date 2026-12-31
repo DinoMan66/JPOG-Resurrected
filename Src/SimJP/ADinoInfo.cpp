@@ -114,3 +114,29 @@ void ADinoInfo::UnloadModel()
         m_unk3C = 0;
     }
 }
+
+ADinoInfo::ADinoInfo()
+    : m_pUnitTypeInfo(0),
+      m_uiRarity(0),
+      m_uiPeriod(0),
+      m_uiRating(0),
+      m_uiRequired(0),
+      m_uiChanceLocation0(0),
+      m_uiChanceLocation1(0),
+      m_uiChanceLocation2(0),
+      m_uiDinoClass(0),
+      m_uiSpecial(0),
+      m_uiSelectedSet(0),
+      m_uiExposed(0),
+      m_iCRP(0),
+      m_cAmountDNA(0),
+      m_unk1C(1.0f),
+      m_unk20(false),
+      m_cIndex(-1),
+      m_unk22(0xff),
+      m_ucPopulation(0),
+      m_cBatchPopulation(1),
+      m_bBeenInPark(false),
+      m_unk3C(0)
+{
+}

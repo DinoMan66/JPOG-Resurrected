@@ -32,10 +32,11 @@ private:
     /* 0x140 */ AInstanceNode* m_pModel;               // name: caller (OnRemoval)
     /* 0x144 */ bool m_bUnk144;
     /* 0x148 */ int m_iAddonType;                      // name: caller (constructor)
-    /* 0x14C */ int m_unk14C;
+    /* 0x14C */ Toshi::TPCString m_oModelName;           // name: string "Model" (LoadTraits)
 
 public:
     ARoadAddonPlacementState(const char* modelName);
+    virtual ~ARoadAddonPlacementState();
 
 private:
     void LoadModel();

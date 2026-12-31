@@ -11,6 +11,10 @@ using Toshi::TObject;
 
 class AAwardItem;
 class AAwardManager;
+namespace Toshi
+{
+class TGUITextureSection;
+}
 class PPropertyValue;
 
 class AAwardEffect : public Toshi::TObject, public Toshi::TNodeList<AAwardEffect>::TNode
@@ -36,7 +40,7 @@ public:
     static AAwardEffect* __stdcall Create(const PPropertyValue* value, AAwardItem* item, AAwardManager* manager);
 
 private:
-    /* 0x10 */ int m_unk10;
+    /* 0x10 */ Toshi::TGUITextureSection* m_pIcon;     // name: guess (Create looks the "icon" property up)
 
     // virtual functions in the original vtable order
 public:

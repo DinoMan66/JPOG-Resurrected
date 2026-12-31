@@ -11,6 +11,8 @@
 #include "TSystem.h"
 #include "TTextureFactory.h"
 #include "TRenderInterface.h"
+#include "TRenderD3DInterface.h"
+#include "TMSWindow.h"
 #include "AApplication.h"
 #include "ARootTask.h"
 
@@ -23,7 +25,13 @@ struct IDirectSound
     virtual long __stdcall QueryInterface(const void* iid, void** object) = 0;
     virtual unsigned long __stdcall AddRef() = 0;
     virtual unsigned long __stdcall Release() = 0;
+    virtual long __stdcall CreateSoundBuffer(const void* description, void** buffer, void* outer) = 0;
+    virtual long __stdcall GetCaps(void* caps) = 0;
+    virtual long __stdcall DuplicateSoundBuffer(void* original, void** duplicate) = 0;
+    virtual long __stdcall SetCooperativeLevel(HWND window, unsigned long level) = 0;
 };
+
+extern "C" long __stdcall DirectSoundCreate(const void* device, IDirectSound** directSound, void* outer);
 
 extern AApplication g_oTheApp;
 extern bool g_853a60;
@@ -124,6 +132,21 @@ bool ABINKMoviePlayer::Update(float deltaTime)
     m_unk213 = false;
     BinkSleep(500);
     return false;
+}
+
+bool ABINKMoviePlayer::InitializeAudioResource()
+{
+    TRenderInterface* renderer = g_oTheApp.GetRootTask()->GetRenderInterface();
+    if (DirectSoundCreate(0, &m_pDirectSound, 0) >= 0)
+    {
+        m_pDirectSound->SetCooperativeLevel(static_cast<TRenderD3DInterface*>(renderer)->GetMSWindow()->GetHWND(), 2);
+        BinkSetSoundSystem(BinkOpenDirectSound, reinterpret_cast<unsigned long>(m_pDirectSound));
+    }
+    else
+    {
+        m_pDirectSound = 0;
+    }
+    return true;
 }
 
 bool ABINKMoviePlayer::StartMovie(char* filename, bool loop, char* subtitles, bool b)

@@ -1,4 +1,4 @@
-// The default constructors of TGUILayoutManager and TGUITextureSection. They live in a file of their own so that
+// The default constructors of TGUILayoutManager and TGUITextureSection, and the destructor of the latter. They live in a file of their own so that
 // CreateObject/CreateObjectInPlace call them out of line, as the original does (MATCHING_NOTES "TU-split rule").
 #define TGUIINTERFACE_EXPORTS
 #include "TNewDelete.h"
@@ -23,6 +23,10 @@ TGUITextureSection::TGUITextureSection() : m_sTexture(-1)
     m_bWrap = false;
     m_bMirrorX = false;
     m_bMirrorY = false;
+}
+
+TGUITextureSection::~TGUITextureSection()
+{
 }
 
 } // namespace Toshi

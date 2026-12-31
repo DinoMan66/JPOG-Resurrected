@@ -181,6 +181,9 @@ private:
 
 public:
     void SpawnDeadJeepInFrontOfDepot(float angle);
+
+private:
+    float GetDinoQuality(AQualities::QualityTypes type) const;
 };
 
 #endif

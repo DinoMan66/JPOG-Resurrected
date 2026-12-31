@@ -141,6 +141,7 @@ public:
     void LoadFrontEndController();
     int FindMaterialLibrary(const char* name);
     void UnloadDinosaurLibraries();
+    void IncrementLoadingProgress(float amount, const char* text, int textID);      // parameter names: guess
 
 protected:
     virtual void OnDestroy();
@@ -184,7 +185,8 @@ private:
     /* 0xF8 */ AMaterialLibraryRef m_aMaterialLibraries[NUM_MATERIAL_LIBRARIES];
     /* 0x1C8 */ bool m_bCheatMode;
     /* 0x1C9 */ bool m_bDeserialising;
-    /* 0x1CA */ unsigned char m_unk1CA[0xA];
+    /* 0x1CC */ float m_unk1CC;
+    /* 0x1D0 */ float m_unk1D0;
 
     static bool ms_bShowLoadTip;
     static float ms_fFarClip;
@@ -193,7 +195,7 @@ private:
     static int ms_iSkySetting0;
     static int ms_iSkySetting1;
     static float ms_fSkySetting2;
-    static const char* ms_apszMaterialLibraryNames[];
+    static const char* sm_aszMaterialLibraryNames[];
 public:
     virtual bool OnCreate();
 
@@ -228,6 +230,7 @@ public:
 public:
     bool IsRenderWorld();
     bool Serialise(ASaveData &);
+    bool Deserialise(ASaveData& data);
 
 private:
     void CreateInputSystem();
@@ -247,6 +250,10 @@ private:
 
 public:
     void LoadGameController();
+    void StartLoadingProgress();
+
+private:
+    void InitTerrain();
 
 public:
     static void __stdcall SerialiseOptions();

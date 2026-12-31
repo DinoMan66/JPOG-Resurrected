@@ -1,6 +1,6 @@
 // Z:\Toshi\Source\TGUI - TGUITextureBlock. The original file name is not in the binary's strings.
-// The constructor, Load and Save are still to do.
 #define TGUIINTERFACE_EXPORTS
+#define TOSHI_STRING_DTOR_INLINED
 #include "TNewDelete.h"
 #include "TGUITextureBlock.h"
 #include "TSystem.h"
@@ -57,6 +57,19 @@ bool TGUITextureBlock::Load(PPropertyReader* reader)
         delete properties;
     }
     return true;
+}
+
+// The names used in a definition file.  names: string (the constructor sets them)
+static TPCString s_oTextureName;                // "texture"
+static TPCString s_oAllowTransparentName;       // "allow_transparent"
+
+TGUITextureBlock::TGUITextureBlock(TGUIInterface* gui)
+    : PPropertyBlock(TSystem::GetCStringPool()->Get("textures"), PRIORITY_1), m_pInterface(gui)
+{
+    if (s_oTextureName.IsEmpty()) {
+        s_oTextureName = TSystem::GetCStringPool()->Get("texture");
+        s_oAllowTransparentName = TSystem::GetCStringPool()->Get("allow_transparent");
+    }
 }
 
 } // namespace Toshi

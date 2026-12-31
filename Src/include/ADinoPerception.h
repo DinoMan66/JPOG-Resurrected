@@ -42,6 +42,7 @@ public:
         ~UnitCache();
 
         APUnitAnalysisCacheData* f669c10(int list, const AUnit& unit, UnitFilter filter);
+        APUnitAnalysisCacheData* f66a0e0(const AUnit& unit, UnitFilter filter);
         APUnitAnalysisCacheData* f669eb0(int list, const AUnit& unit, UnitFilter filter, const Toshi::TVector3* offset);
         void f66a530(const AUnit& unit, const AUnit& other, float time, float duration, int unk);
         bool f66a6f0(const AUnit& unit, const AUnit& other);
@@ -90,7 +91,10 @@ protected:
     bool IsDetectable(const AUnit& unit, const AUnit& other);
 
 private:
+public:
     static void __stdcall DeactivateUnitCache(const Toshi::TNodeList<APUnitAnalysisCacheData>& cache);
+
+private:
     static bool __stdcall DefaultCmpFn(const AUnit& unit, const AUnit& other, const AUnit* target, bool& found);
 
     /* 0x004 */ UnitCache m_oUnitCache;

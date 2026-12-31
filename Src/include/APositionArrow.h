@@ -27,6 +27,7 @@ public:
     void Render();
     void SetVisible(const bool& visible);
     void SetPosition(const Toshi::TVector3& position);
+    void SetPosition(const Toshi::TVector2& position);
     // In-class inline: the original never calls it out of line.
     __declspec(dllexport) void SetWaveAmplitude(const float& amplitude)
     {
@@ -43,7 +44,8 @@ private:
     /* 0x04 */ class AAnimatableObject* m_pAnimObject;
     /* 0x08 */ Toshi::TVector2 m_oPosition;
     /* 0x10 */ float m_fTerrainHeightOffset;
-    /* 0x14 */ unsigned char m_unk14[0x8];
+    /* 0x14 */ float m_unk14;
+    /* 0x18 */ float m_unk18;
     /* 0x1C */ float m_fWaveFreq;
     /* 0x20 */ float m_fWaveAmplitude;
 

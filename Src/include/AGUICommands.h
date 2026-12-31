@@ -13,6 +13,8 @@ public:
     enum eSimJPCommandEnum { };
 
 public:
+    AGUICommands();
+    ~AGUICommands();
     static Toshi::TLString __stdcall GetCommandString(eSimJPCommandEnum command);
     static Toshi::TPCString __stdcall GetCommandName(eSimJPCommandEnum command);
     static eSimJPCommandEnum __stdcall FindCommand(const Toshi::TPCString& name);

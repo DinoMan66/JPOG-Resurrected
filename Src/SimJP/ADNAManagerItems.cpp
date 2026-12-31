@@ -307,7 +307,7 @@ void ADNAManager::UpdateFossilMarket(int count)
     {
         ADNAItem* item = new ADNAItem;
         item->Create(*dinoList);
-        if ((item->m_eType == 0 || item->m_eType == 1) && dinoList->GetDinoInfo(item->m_iDinoIndex)->m_cAmountDNA < 100)
+        if ((item->m_eType == 0 || item->m_eType == 1) && dinoList->GetDinoInfo(item->m_iDinoIndex)->GetAmountDNA() < 100)
         {
             while (m_oMarketItems.Count() >= g_8c563c)
             {

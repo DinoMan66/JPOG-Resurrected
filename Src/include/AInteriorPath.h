@@ -16,11 +16,7 @@ class AUnitBuilding;
 class ASaveData;
 class PProperties;
 
-struct AInteriorAnimation
-{
-    /* 0x00 */ unsigned char m_unk00[0x1C];
-    /* 0x1C */ float m_fDuration;
-};
+namespace Toshi { class TCString; class TSkeletonSequence; }
 
 class AInteriorPathData : public AUnitStaticData
 {
@@ -28,6 +24,7 @@ class AInteriorPathData : public AUnitStaticData
 
 public:
     enum PathFlags { };
+    enum { NUM_PATH_FLAGS = 13, NUM_PATH_HOOKS = 8 };
 
     AInteriorPathData();
     virtual ~AInteriorPathData();
@@ -35,9 +32,11 @@ public:
                         int count);
     virtual const Toshi::TClass& GetPathClass();
 
-    /* 0x04 */ AInteriorAnimation* m_pAnimation;
-    /* 0x08 */ int m_unk08;
-    /* 0x0C */ int m_unk0C;
+    static const char* sm_szInteriorFlagNames[];
+
+    /* 0x04 */ Toshi::TSkeletonSequence* m_pAnimation;
+    /* 0x08 */ int m_iAnimation;             // names: function (SetAnimation), -1 for none
+    /* 0x0C */ int m_iBone;
     /* 0x10 */ float m_fUserSpacing;          // seconds between two users. names: caller (AddUser, UpdateUser)
     /* 0x14 */ float m_fQueueSpacing;         // how far the next user in the queue stops before this one
     /* 0x18 */ unsigned short m_usFlags;
@@ -60,6 +59,7 @@ protected:
 
 private:
     void SetNextPathList(char*);
+    void SetAnimation(AUnitBuilding& building, const Toshi::TCString& animationName, const Toshi::TCString& boneName);
 };
 
 namespace Toshi { class TVector3; }
@@ -96,6 +96,7 @@ protected:
 public:
     AInteriorNetworkNames::NetworkTypes GetNetworkType(class AUnitBuilding& building);
     int GetNetworkPathNumber(class AUnitBuilding& building);
+    void RemoveUser(AUnitBuilding& building, AUnit& unit, AUserData& user);
 
 protected:
     bool IsUserAtQueueHead(AUnit& unit);
@@ -207,6 +208,9 @@ private:
 
 protected:
     static void __stdcall RotateVectorForBuildingFacing(AUnitBuilding&, Toshi::TVector3&);
+
+public:
+    void QueueUser(AUnit& unit, AUserData& user);
 };
 
 #endif

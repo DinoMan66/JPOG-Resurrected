@@ -1,5 +1,7 @@
 // PGUIMenuBar accessors. The original file name is not in the binary's strings.
 #define PGUICORE_EXPORTS
+// the string assignments are calls in this file (MATCHING_NOTES #21)
+#define TOSHI_STRING_ASSIGN_NOT_INLINED
 #include "PGUIMenuBar.h"
 #include "TNewDelete.h"
 #include "TGUIWidgetInfo.h"
@@ -31,11 +33,6 @@ PGUIMenuTreeItem* PGUIMenuBar::GetRootItem() const
 PGUIMenuTree* PGUIMenuBar::GetMenuTree() const
 {
     return m_pMenuTree;
-}
-
-void PGUIMenuBar::SetMenuTree(PGUIMenuTree* tree)
-{
-    m_pMenuTree = tree;
 }
 
 const Toshi::TArray<Toshi::TGUIPropertySpec*>* PGUIMenuBar::GetPropertyInfoSet() const

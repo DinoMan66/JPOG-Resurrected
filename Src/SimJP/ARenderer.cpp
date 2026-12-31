@@ -34,13 +34,6 @@ float ARenderer::GetFarClip()
     return m_fFarClip;
 }
 
-float ARenderer::SetFarClip(float farClip)
-{
-    float previous = m_fFarClip;
-    m_fFarClip = farClip;
-    return previous;
-}
-
 void ARenderer::RenderSea(Toshi::TTerrainSection* section)
 {
 }
@@ -89,4 +82,23 @@ void ARenderer::OnDestroy()
     m_oRenderListener.Disconnect();
     m_oRenderSkyListener.Disconnect();
     TTask::OnDestroy();
+}
+
+Toshi::TTerrainSection* ARenderer::ms_pStartOfSectionList;
+
+// The list of the terrain sections that are in view
+extern int* g_84b094;
+extern int g_84b090;
+extern int g_84b08c;
+
+void ARenderer::LeaveInGameState()
+{
+    ms_pStartOfSectionList = 0;
+    if (g_84b094)
+    {
+        delete[] g_84b094;
+    }
+    g_84b094 = 0;
+    g_84b090 = 0;
+    g_84b08c = 0;
 }

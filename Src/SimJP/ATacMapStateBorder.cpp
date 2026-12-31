@@ -42,3 +42,21 @@ void ATacMapState::SetMusterOrange(unsigned int pixel)
         m_pusStaticPixels[pixel] |= 0x8000;
     }
 }
+
+unsigned int ATacMapState::Get32BitColour(const Toshi::TVector3& colour, float alpha)
+{
+    return static_cast<unsigned int>(colour.x * 255.0f) | (static_cast<unsigned int>(colour.y * 255.0f) << 8) |
+           (static_cast<unsigned int>(colour.z * 255.0f) << 16) | (static_cast<unsigned int>(alpha * 255.0f) << 24);
+}
+
+unsigned short ATacMapState::Get16BitColour(const Toshi::TVector3& colour, float alpha)
+{
+    return (static_cast<unsigned int>(colour.x * 31.0f) << 10) | (static_cast<unsigned int>(colour.y * 31.0f) << 5) |
+           static_cast<unsigned int>(colour.z * 31.0f) | ((alpha == 1.0f ? 1 : 0) << 15);
+}
+
+void ATacMapState::CreateTextures()
+{
+    s_oRock.f4765b0("Data\\gen_rock.ppm", 0, 1);
+    s_oGrass.f4765b0("Data\\gen_gras.ppm", 0, 1);
+}

@@ -1,10 +1,6 @@
 // AEQualities (SimJP.exe): construction and destruction.
 #include "AVisitorInterface.h"
 
-AEQualities::AEQualities()
-{
-}
-
 float AEQualities::GetDinosaurExperience(const AExperienceModifiers& modifiers) const
 {
     ExpQualityComments comment;

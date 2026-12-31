@@ -70,7 +70,7 @@ public:
 public:
 
 public:
-    const char* GetName() const;
+    __declspec(dllexport) const char* GetName() const { return m_pData->m_szName; }
 
 public:
     void ForceBoneUpdate();

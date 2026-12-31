@@ -8,6 +8,9 @@
 #include "ASoundManager.h"
 #include "AVisSafariComponent.h"
 #include "AActiveUnit.h"
+#include "AParticles.h"
+
+extern AApplication g_oTheApp;
 
 Toshi::TClass& AUnitVehicle::GetClass() const
 {

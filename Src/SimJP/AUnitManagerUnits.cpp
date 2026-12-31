@@ -134,9 +134,9 @@ void AUnitManager::FindUnitsOnRoadSegment(const ARoadSegment& segment, Toshi::TN
 
 AUnit* AUnitManager::FindUnitOfType(const AUnitFactoryUnitType* type, Toshi::TNodeList<AUnit>::Iterator& it)
 {
-    for (; it != Toshi::TNodeList<AUnit>::Iterator(m_oUnitList.End()); ++it)
+    for (; it != m_oUnitList.End(); ++it)
     {
-        if (!(it->m_uiUnitFlags & AUnit::UNITFLAG_DYING) && type == it->m_pTypeInfo)
+        if (!(it->GetUnitFlags() & AUnit::UNITFLAG_DYING) && type == it->GetTypeInfo())
         {
             AUnit* unit = it.Get();
             ++it;
@@ -194,7 +194,7 @@ void AUnitManager::DeserialiseUnitProxyList(ASaveData& data, Toshi::TNodeList<AU
 void AUnitManager::DestroyAllUnits()
 {
     m_unk19260 = 0;
-    for (Toshi::TNodeList<AUnit>::Iterator it = m_oUnitList.Begin(); it != Toshi::TNodeList<AUnit>::Iterator(m_oUnitList.End()); ++it)
+    for (Toshi::TNodeList<AUnit>::Iterator it = GetUnitList().Begin(); it != Toshi::TNodeList<AUnit>::Iterator(GetUnitList().End()); ++it)
     {
         if (!(it->GetUnitFlags() & AUnit::UNITFLAG_DYING))
         {
